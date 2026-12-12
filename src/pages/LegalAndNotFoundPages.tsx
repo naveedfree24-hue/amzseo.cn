@@ -1,0 +1,93 @@
+import { Link } from 'react-router-dom';
+import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
+
+function LegalShell({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
+  return (
+    <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-7 sm:p-10 space-y-5 shadow-sm">
+        <header className="border-b border-[#EADEC9] pb-5">
+          <h1 className="text-3xl font-bold text-[#2A1A10] font-display">{title}</h1>
+          <p className="mt-1.5 text-xs text-[#7D6352]">Last updated: {updated}</p>
+        </header>
+        <div className="space-y-4 text-sm text-[#3D2516] leading-relaxed">{children}</div>
+      </article>
+    </div>
+  );
+}
+
+export function PrivacyPage() {
+  const { t } = useI18n();
+  usePageSeoMeta({ title: `${t.footer.privacy} | amzseo.cn`, description: 'How amzseo.cn collects, processes, and protects personal and technical audit data.' });
+  return (
+    <LegalShell title={t.footer.privacy} updated="2026-12-12">
+      <p>amzseo.cn respects visitor privacy. Basic anonymous website audits (€0 plan) and standalone browser-local SEO tools do not require account registration.</p>
+      <h2 className="text-base font-bold text-[#2A1A10] pt-2">1. Data Collected</h2>
+      <p>When you submit a public URL for live inspection, our server fetches only that public webpage and does not store raw page HTML. Client-side utilities run strictly inside your browser memory without uploading text or files. If you create an account or submit a consultation enquiry, we store your name, email address, and project/enquiry metadata in our SQLite database.</p>
+      <h2 className="text-base font-bold text-[#2A1A10] pt-2">2. Passwords &amp; Security</h2>
+      <p>Account passwords are salted and hashed with cryptographic scrypt before storage. We never store plaintext passwords or sell personal information to third parties.</p>
+      <h2 className="text-base font-bold text-[#2A1A10] pt-2">3. Advertising Readiness</h2>
+      <p>No third-party advertising scripts are loaded by default. Should Google AdSense be enabled in the future following publisher approval, an explicit consent notice will be provided.</p>
+    </LegalShell>
+  );
+}
+
+export function TermsPage() {
+  const { t } = useI18n();
+  usePageSeoMeta({ title: `${t.footer.terms} | amzseo.cn`, description: 'Terms of use for amzseo.cn tools, audit reports, €9.99/month workspace plan, and consulting enquiries.' });
+  return (
+    <LegalShell title={t.footer.terms} updated="2026-12-12">
+      <p>By using amzseo.cn, you agree to submit only public website URLs that you own or are authorized to inspect for legitimate diagnostic purposes.</p>
+      <h2 className="text-base font-bold text-[#2A1A10] pt-2">1. Acceptable Use</h2>
+      <p>Automated abuse, denial-of-service attempts, or probing internal/restricted network endpoints is strictly prohibited and blocked by server-side validation and rate limits.</p>
+      <h2 className="text-base font-bold text-[#2A1A10] pt-2">2. Plans &amp; Consulting Services</h2>
+      <p>The first checker tier remains €0 forever. Paid Pro Workspace subscriptions (€9.99/month) and custom audit packages (from €99) are governed by clear written scope confirmation.</p>
+    </LegalShell>
+  );
+}
+
+export function CookiePolicyPage() {
+  const { t } = useI18n();
+  usePageSeoMeta({ title: `${t.footer.cookies} | amzseo.cn`, description: 'Information about browser storage and cookie usage on amzseo.cn.' });
+  return (
+    <LegalShell title={t.footer.cookies} updated="2026-12-12">
+      <p>amzseo.cn operates without invasive tracking cookies. Anonymous audit history may be saved locally inside your browser’s localStorage for your convenience and can be cleared at any time.</p>
+      <p>Advertising cookies are not active unless and until third-party advertising is approved and explicitly consented to by the visitor.</p>
+    </LegalShell>
+  );
+}
+
+export function DisclaimerPage() {
+  const { t } = useI18n();
+  usePageSeoMeta({ title: `${t.footer.disclaimer} | amzseo.cn`, description: 'Important scope limitations and SEO ranking disclaimers for amzseo.cn.' });
+  return (
+    <LegalShell title={t.footer.disclaimer} updated="2026-12-12">
+      <p>amzseo.cn provides technical and on-page HTML diagnostics based on live webpage responses. Technical audit scores reflect adherence to structural web standards and do not guarantee search engine rankings, organic traffic volume, or revenue outcomes.</p>
+      <p>amzseo.cn operates without external paid SEO API dependencies; if affiliate links are introduced in editorial guides in the future, they will be clearly disclosed.</p>
+    </LegalShell>
+  );
+}
+
+export function NotFoundPage() {
+  const { t, localePath } = useI18n();
+  usePageSeoMeta({ title: '404 – Page Not Found | amzseo.cn', description: 'The requested page could not be found.', noindex: true });
+
+  return (
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-16 bg-[#FAF5EC]">
+      <div className="max-w-md text-center space-y-4 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-8">
+        <p className="text-5xl font-extrabold text-[#3D2516] font-display tabular-nums">404</p>
+        <h1 className="text-2xl font-bold text-[#2A1A10] font-display">Page Not Found</h1>
+        <p className="text-sm text-[#5C4332]">
+          The page you requested does not exist or may have moved. Use our free SEO checker or browse our 20 dedicated tools below.
+        </p>
+        <div className="pt-2 flex items-center justify-center gap-3">
+          <Link to={localePath('/')} className="px-5 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold">
+            {t.nav.home}
+          </Link>
+          <Link to={localePath('/tools')} className="px-5 py-2.5 rounded-lg bg-[#F3EAD9] border border-[#6B442A] text-[#2A1A10] text-xs font-semibold">
+            {t.nav.tools}
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

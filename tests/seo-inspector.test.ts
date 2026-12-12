@@ -1,0 +1,251 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { isPrivateOrReservedIp, validatePublicUrlSyntax } from '../src/lib/security/ssrf.ts';
+import { analyzeHtmlDocument } from '../src/lib/seo/analyzer.ts';
+import { calculateSeoScores } from '../src/lib/scoring/engine.ts';
+import { generateAuditPdfBytes } from '../src/lib/reports/pdfGenerator.ts';
+import {
+  authenticateUser,
+  createSession,
+  createUser,
+  createUserProject,
+  deleteUserAudit,
+  getDb,
+  getUserAuditById,
+  getUserBySessionToken,
+  saveAuditRecord,
+} from '../src/lib/database/db.ts';
+
+test('SSRF protection blocks localhost, private ranges, metadata IP, non-HTTP schemes, and invalid ports', () => {
+  assert.equal(isPrivateOrReservedIp('127.0.0.1'), true);
+  assert.equal(isPrivateOrReservedIp('10.12.0.5'), true);
+  assert.equal(isPrivateOrReservedIp('172.16.5.4'), true);
+  assert.equal(isPrivateOrReservedIp('192.168.1.10'), true);
+  assert.equal(isPrivateOrReservedIp('169.254.169.254'), true);
+  assert.equal(isPrivateOrReservedIp('::1'), true);
+  assert.equal(isPrivateOrReservedIp('::ffff:127.0.0.1'), true);
+  assert.equal(isPrivateOrReservedIp('93.184.216.34'), false);
+
+  assert.throws(() => validatePublicUrlSyntax('http://localhost:3000'));
+  assert.throws(() => validatePublicUrlSyntax('http://127.0.0.1/admin'));
+  assert.throws(() => validatePublicUrlSyntax('http://169.254.169.254/latest/meta-data'));
+  assert.throws(() => validatePublicUrlSyntax('file:///etc/passwd'));
+  assert.throws(() => validatePublicUrlSyntax('https://user:pass@example.com'));
+  assert.throws(() => validatePublicUrlSyntax('https://example.com:8080'));
+
+  const valid = validatePublicUrlSyntax('example.com/blog');
+  assert.equal(valid.protocol, 'https:');
+  assert.equal(valid.hostname, 'example.com');
+});
+
+test('HTML analyzer detects title, meta description, headings, canonical, images, links, JSON-LD, and Open Graph', () => {
+  const sampleHtml = `
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <title>Technical SEO Audit Guide for Modern Websites</title>
+        <meta name="description" content="Learn how to audit your website metadata, canonical tags, headings, and internal links cleanly without guesswork." />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="canonical" href="https://example.com/guide" />
+        <meta property="og:title" content="Technical SEO Audit Guide" />
+        <meta property="og:description" content="Step-by-step technical audit guide." />
+        <meta property="og:image" content="https://example.com/cover.jpg" />
+        <meta property="og:url" content="https://example.com/guide" />
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"SEO Guide"}</script>
+      </head>
+      <body>
+        <main>
+          <h1>Complete Technical SEO Audit Guide</h1>
+          <h2>Why Metadata Matters</h2>
+          <p>${'Structured semantic HTML helps search engines parse content reliably. '.repeat(25)}</p>
+          <img src="/diagram.png" alt="Technical architecture diagram" width="800" height="600" />
+          <img src="/missing-alt.png" />
+          <a href="/tools">SEO Tools</a>
+          <a href="https://external-site.org/broken">Broken Reference</a>
+        </main>
+      </body>
+    </html>
+  `;
+
+  const verifiedLinks = new Map<string, { status: 'verified_ok' | 'confirmed_broken' | 'unverified'; httpStatus?: number }>([
+    ['https://example.com/tools', { status: 'verified_ok', httpStatus: 200 }],
+    ['https://external-site.org/broken', { status: 'confirmed_broken', httpStatus: 404 }],
+  ]);
+
+  const result = analyzeHtmlDocument({
+    requestedUrl: 'https://example.com/guide',
+    finalUrl: 'https://example.com/guide',
+    httpStatus: 200,
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+    contentType: 'text/html; charset=utf-8',
+    html: sampleHtml,
+    byteLength: Buffer.byteLength(sampleHtml),
+    responseTimeMs: 140,
+    redirects: [],
+    robotsTxt: { accessible: true, url: 'https://example.com/robots.txt', sitemaps: ['https://example.com/sitemap.xml'] },
+    verifiedLinksMap: verifiedLinks,
+  });
+
+  assert.equal(result.metrics.titleLength, 45);
+  assert.equal(result.metrics.h1Count, 1);
+  assert.equal(result.metrics.totalImages, 2);
+  assert.equal(result.metrics.missingAltCount, 1);
+  assert.equal(result.metrics.confirmedBrokenLinksCount, 1);
+  assert.equal(result.metrics.structuredDataBlocks[0]?.types[0], 'Article');
+  assert.ok(result.overallScore > 50 && result.overallScore < 100);
+});
+
+test('Scoring engine excludes unverified checks from category denominator', () => {
+  const res = calculateSeoScores([
+    {
+      issueCode: 'T1',
+      category: 'technical',
+      severity: 'pass',
+      status: 'pass',
+      weight: 50,
+      title: 'HTTPS',
+      description: 'OK',
+      evidence: 'HTTPS',
+      whyItMatters: 'Security',
+      howToFix: 'None',
+    },
+    {
+      issueCode: 'T2',
+      category: 'technical',
+      severity: 'info',
+      status: 'unable_to_verify',
+      weight: 50,
+      title: 'Unverified item',
+      description: 'Timed out',
+      evidence: 'Timeout',
+      whyItMatters: 'Info',
+      howToFix: 'Retry',
+    },
+  ]);
+
+  const tech = res.categories.find((c) => c.id === 'technical');
+  assert.equal(tech?.score, 100);
+  assert.equal(tech?.unverified, 1);
+});
+
+test('PDF generator produces valid %PDF binary output', async () => {
+  const sample = analyzeHtmlDocument({
+    requestedUrl: 'https://example.com',
+    finalUrl: 'https://example.com',
+    httpStatus: 200,
+    headers: {},
+    contentType: 'text/html',
+    html: '<html lang="en"><head><title>Example Domain Test Title</title></head><body><h1>Hello</h1></body></html>',
+    byteLength: 100,
+    responseTimeMs: 50,
+    redirects: [],
+  });
+
+  const pdfBytes = await generateAuditPdfBytes(sample);
+  const header = Buffer.from(pdfBytes.slice(0, 5)).toString('ascii');
+  assert.equal(header, '%PDF-');
+  assert.ok(pdfBytes.length > 1000);
+});
+
+test('SQLite database enforces password hashing, session lookup, and user ownership isolation', () => {
+  const db = getDb(':memory:');
+  const alice = createUser(db, 'Alice', 'alice@example.com', 'StrongPass123!');
+  const bob = createUser(db, 'Bob', 'bob@example.com', 'AnotherPass456!');
+
+  assert.equal(authenticateUser(db, 'alice@example.com', 'wrongpass'), null);
+  const authedAlice = authenticateUser(db, 'alice@example.com', 'StrongPass123!');
+  assert.equal(authedAlice?.id, alice.id);
+
+  const token = createSession(db, alice.id);
+  const sessionUser = getUserBySessionToken(db, token);
+  assert.equal(sessionUser?.email, 'alice@example.com');
+
+  const proj = createUserProject(db, alice.id, 'https://alice-site.com', 'Alice Site');
+  const audit = analyzeHtmlDocument({
+    requestedUrl: 'https://alice-site.com',
+    finalUrl: 'https://alice-site.com',
+    httpStatus: 200,
+    headers: {},
+    contentType: 'text/html',
+    html: '<html><head><title>Alice Site</title></head><body><h1>Alice</h1></body></html>',
+    byteLength: 80,
+    responseTimeMs: 40,
+    redirects: [],
+  });
+
+  saveAuditRecord(db, audit, alice.id, proj.id);
+
+  // Alice can access and delete her audit; Bob cannot
+  assert.ok(getUserAuditById(db, audit.id, alice.id));
+  assert.equal(getUserAuditById(db, audit.id, bob.id), null);
+  assert.equal(deleteUserAudit(db, audit.id, bob.id), false);
+  assert.equal(deleteUserAudit(db, audit.id, alice.id), true);
+  db.close();
+});
+
+import { SEO_TOOLS_CATALOG } from '../src/content/toolsCatalog.ts';
+import { BLOG_ARTICLES, BLOG_CATEGORIES } from '../src/content/blogData.ts';
+import { MASTER_BLOG_POSTS_BATCH_1 } from '../src/content/masterBlogPostsBatch1.ts';
+
+test('Catalog and blog integrity: 20 unique tools, 32 unique blog articles, zero broken links, and 12 AEO guides verified', () => {
+  assert.equal(SEO_TOOLS_CATALOG.length, 20);
+  const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
+  assert.equal(toolIds.size, 20);
+
+  for (const tool of SEO_TOOLS_CATALOG) {
+    assert.ok(tool.bestWayToUse.length >= 3);
+    assert.ok(tool.howItImprovesSite.length >= 3);
+    for (const cid of tool.companionToolIds) {
+      assert.ok(toolIds.has(cid), `Unknown companion tool ${cid} on ${tool.id}`);
+    }
+  }
+
+  assert.equal(BLOG_ARTICLES.length, 32);
+  const blogSlugs = new Set(BLOG_ARTICLES.map((a) => a.slug));
+  assert.equal(blogSlugs.size, 32);
+
+  const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));
+  for (const article of BLOG_ARTICLES) {
+    assert.ok(categorySlugs.has(article.categorySlug), `Invalid category ${article.categorySlug} on ${article.slug}`);
+    for (const tid of article.relatedToolIds) {
+      assert.ok(toolIds.has(tid), `Broken tool link ${tid} on ${article.slug}`);
+    }
+    for (const rel of article.relatedArticleSlugs) {
+      assert.ok(blogSlugs.has(rel), `Broken related blog slug ${rel} on ${article.slug}`);
+    }
+  }
+
+  assert.equal(MASTER_BLOG_POSTS_BATCH_1.length, 12);
+  for (const post of MASTER_BLOG_POSTS_BATCH_1) {
+    assert.equal(post.author.name, 'Naveed Afzal');
+    assert.ok(post.sections.length >= 3);
+    assert.equal(post.faqs.length, 4);
+    assert.ok(post.sections.some((s) => Boolean(s.tableData)));
+    for (const sec of post.sections) {
+      assert.ok(sec.heading.endsWith('?'), `Heading must be Q&A on ${post.slug}: ${sec.heading}`);
+      assert.ok(sec.directAnswer && sec.directAnswer.length > 20, `Missing directAnswer on ${post.slug}`);
+    }
+  }
+});
+import { SUPPORTED_LOCALES, getTranslations } from '../src/i18n/locales.ts';
+
+test('Internationalization: 24 languages with country flags, RTL codes, and full UI dictionaries', () => {
+  assert.equal(SUPPORTED_LOCALES.length, 24);
+  const codes = new Set(SUPPORTED_LOCALES.map((l) => l.code));
+  assert.equal(codes.size, 24);
+
+  for (const loc of SUPPORTED_LOCALES) {
+    assert.ok(loc.flag.length >= 2, `Missing country flag for ${loc.code}`);
+    assert.equal(loc.countryCode.length, 2, `Invalid countryCode for ${loc.code}`);
+    assert.ok(loc.nativeName.length > 0, `Missing nativeName for ${loc.code}`);
+
+    const dict = getTranslations(loc.code);
+    assert.ok(dict.hero.headline.length > 5, `Missing hero.headline for ${loc.code}`);
+    assert.ok(dict.toolsUi.directoryTitle.length > 3, `Missing toolsUi.directoryTitle for ${loc.code}`);
+    assert.ok(dict.pricingUi.freeName.length > 2, `Missing pricingUi.freeName for ${loc.code}`);
+    assert.ok(dict.footer.language.length > 1, `Missing footer.language for ${loc.code}`);
+  }
+
+  assert.equal(SUPPORTED_LOCALES.find((l) => l.code === 'ar')?.dir, 'rtl');
+  assert.equal(SUPPORTED_LOCALES.find((l) => l.code === 'ur')?.dir, 'rtl');
+});

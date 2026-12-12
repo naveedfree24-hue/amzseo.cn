@@ -1,0 +1,335 @@
+import dns from 'node:dns/promises';
+import net from 'node:net';
+import http from 'node:http';
+import https from 'node:https';
+import { URL } from 'node:url';
+
+export interface ValidatedDestination {
+  url: URL;
+  resolvedIp: string;
+  family: 4 | 6;
+}
+
+const BLOCKED_HOSTNAMES = new Set([
+  'localhost',
+  'localhost.localdomain',
+  'ip6-localhost',
+  'ip6-loopback',
+  'metadata.google.internal',
+  'metadata',
+  '169.254.169.254',
+]);
+
+function ipv4ToInt(ip: string): number {
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) {
+    return 0;
+  }
+  return (((parts[0] << 24) >>> 0) + (parts[1] << 16) + (parts[2] << 8) + parts[3]) >>> 0;
+}
+
+function inIpv4Range(ipInt: number, start: string, end: string): boolean {
+  return ipInt >= ipv4ToInt(start) && ipInt <= ipv4ToInt(end);
+}
+
+export function isPrivateOrReservedIp(ip: string): boolean {
+  const cleaned = ip.trim().toLowerCase();
+  if (!cleaned) return true;
+
+  // Handle IPv4-mapped IPv6 addresses like ::ffff:127.0.0.1
+  if (cleaned.startsWith('::ffff:')) {
+    const mapped = cleaned.slice(7);
+    if (net.isIPv4(mapped)) {
+      return isPrivateOrReservedIp(mapped);
+    }
+  }
+
+  if (net.isIPv4(cleaned)) {
+    const n = ipv4ToInt(cleaned);
+    return (
+      inIpv4Range(n, '0.0.0.0', '0.255.255.255') || // Current network
+      inIpv4Range(n, '10.0.0.0', '10.255.255.255') || // RFC1918 private
+      inIpv4Range(n, '100.64.0.0', '100.127.255.255') || // CGNAT
+      inIpv4Range(n, '127.0.0.0', '127.255.255.255') || // Loopback
+      inIpv4Range(n, '169.254.0.0', '169.254.255.255') || // Link-local / Cloud metadata
+      inIpv4Range(n, '172.16.0.0', '172.31.255.255') || // RFC1918 private
+      inIpv4Range(n, '192.0.0.0', '192.0.0.255') || // IETF protocol assignments
+      inIpv4Range(n, '192.0.2.0', '192.0.2.255') || // TEST-NET-1
+      inIpv4Range(n, '192.88.99.0', '192.88.99.255') || // 6to4 relay
+      inIpv4Range(n, '192.168.0.0', '192.168.255.255') || // RFC1918 private
+      inIpv4Range(n, '198.18.0.0', '198.19.255.255') || // Benchmarking
+      inIpv4Range(n, '198.51.100.0', '198.51.100.255') || // TEST-NET-2
+      inIpv4Range(n, '203.0.113.0', '203.0.113.255') || // TEST-NET-3
+      inIpv4Range(n, '224.0.0.0', '255.255.255.255') // Multicast / reserved / broadcast
+    );
+  }
+
+  if (net.isIPv6(cleaned)) {
+    const normalized = cleaned.split('%')[0];
+    if (normalized === '::' || normalized === '::1') return true;
+    // Unique local fc00::/7 (fc.. or fd..)
+    if (normalized.startsWith('fc') || normalized.startsWith('fd')) return true;
+    // Link-local fe80::/10 (fe8, fe9, fea, feb)
+    if (/^fe[89ab]/.test(normalized)) return true;
+    // Multicast ff00::/8
+    if (normalized.startsWith('ff')) return true;
+    // IPv4-compatible ::/96 or 64:ff9b::
+    if (normalized.startsWith('::') && normalized.includes('.')) {
+      const possibleV4 = normalized.slice(normalized.lastIndexOf(':') + 1);
+      if (net.isIPv4(possibleV4)) return isPrivateOrReservedIp(possibleV4);
+    }
+    return false;
+  }
+
+  return true;
+}
+
+export function validatePublicUrlSyntax(rawInput: string): URL {
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
+    throw new Error('Please enter a website URL.');
+  }
+  if (trimmed.length > 2048) {
+    throw new Error('URL exceeds maximum allowed length.');
+  }
+
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(withScheme);
+  } catch {
+    throw new Error('Invalid URL format. Please enter a valid http:// or https:// web address.');
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('Only HTTP and HTTPS protocols are permitted.');
+  }
+
+  if (parsed.username || parsed.password) {
+    throw new Error('Embedded credentials in URLs are not allowed.');
+  }
+
+  if (parsed.port && parsed.port !== '80' && parsed.port !== '443') {
+    throw new Error('Only standard web ports (80 and 443) are permitted.');
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  if (!host || BLOCKED_HOSTNAMES.has(host) || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) {
+    throw new Error('Local or internal network addresses cannot be audited.');
+  }
+
+  if (net.isIP(host) && isPrivateOrReservedIp(host)) {
+    throw new Error('Private or reserved IP addresses cannot be audited.');
+  }
+
+  if (!net.isIP(host) && !host.includes('.')) {
+    throw new Error('Please provide a fully qualified public domain name (e.g., https://example.com).');
+  }
+
+  return parsed;
+}
+
+export async function resolveAndValidateDestination(rawOrUrl: string | URL): Promise<ValidatedDestination> {
+  const parsed = typeof rawOrUrl === 'string' ? validatePublicUrlSyntax(rawOrUrl) : validatePublicUrlSyntax(rawOrUrl.toString());
+  const host = parsed.hostname.toLowerCase();
+
+  if (net.isIP(host)) {
+    if (isPrivateOrReservedIp(host)) {
+      throw new Error('Target IP address resolves to a restricted network range.');
+    }
+    return {
+      url: parsed,
+      resolvedIp: host,
+      family: net.isIPv6(host) ? 6 : 4,
+    };
+  }
+
+  let records: Array<{ address: string; family: number }>;
+  try {
+    records = await dns.lookup(host, { all: true, verbatim: true });
+  } catch {
+    throw new Error(`Could not resolve DNS for domain "${host}". Verify the domain exists and is publicly reachable.`);
+  }
+
+  if (!records || records.length === 0) {
+    throw new Error(`No public IP records found for "${host}".`);
+  }
+
+  for (const rec of records) {
+    if (isPrivateOrReservedIp(rec.address)) {
+      throw new Error('Domain resolves to a private, loopback, or reserved IP address and was blocked.');
+    }
+  }
+
+  const primary = records.find((r) => r.family === 4) ?? records[0];
+  return {
+    url: parsed,
+    resolvedIp: primary.address,
+    family: primary.family === 6 ? 6 : 4,
+  };
+}
+
+export interface SafeFetchOptions {
+  method?: 'GET' | 'HEAD';
+  timeoutMs?: number;
+  maxBytes?: number;
+  maxRedirects?: number;
+  allowedContentTypes?: string[];
+  acceptHeader?: string;
+}
+
+export interface SafeFetchResponse {
+  finalUrl: string;
+  status: number;
+  headers: Record<string, string>;
+  contentType: string;
+  bodyText: string;
+  byteLength: number;
+  redirects: Array<{ url: string; status: number }>;
+  responseTimeMs: number;
+}
+
+function executePinnedRequest(
+  dest: ValidatedDestination,
+  method: 'GET' | 'HEAD',
+  timeoutMs: number,
+  maxBytes: number,
+  acceptHeader: string
+): Promise<{ status: number; headers: Record<string, string>; buffer: Buffer }> {
+  return new Promise((resolve, reject) => {
+    const isHttps = dest.url.protocol === 'https:';
+    const port = dest.url.port ? Number(dest.url.port) : isHttps ? 443 : 80;
+    const pathAndQuery = `${dest.url.pathname || '/'}${dest.url.search || ''}`;
+
+    const requestOptions: https.RequestOptions = {
+      protocol: dest.url.protocol,
+      hostname: dest.url.hostname,
+      port,
+      path: pathAndQuery,
+      method,
+      timeout: timeoutMs,
+      headers: {
+        Host: dest.url.host,
+        'User-Agent': 'amzseo.cn-Bot/1.0 (+https://amzseo.cn; technical-audit)',
+        Accept: acceptHeader,
+        'Accept-Encoding': 'identity',
+        Connection: 'close',
+      },
+      // Pin the already-validated IP address to prevent DNS rebinding (TOCTOU)
+      lookup: (_hostname, _opts, cb) => {
+        cb(null, dest.resolvedIp, dest.family);
+      },
+    };
+
+    const transport = isHttps ? https : http;
+    const req = transport.request(requestOptions, (res) => {
+      const status = res.statusCode ?? 0;
+      const normalizedHeaders: Record<string, string> = {};
+      for (const [k, v] of Object.entries(res.headers)) {
+        if (typeof v === 'string') {
+          normalizedHeaders[k.toLowerCase()] = v;
+        } else if (Array.isArray(v)) {
+          normalizedHeaders[k.toLowerCase()] = v.join(', ');
+        }
+      }
+
+      if (method === 'HEAD' || (status >= 300 && status < 400)) {
+        res.resume();
+        resolve({ status, headers: normalizedHeaders, buffer: Buffer.alloc(0) });
+        return;
+      }
+
+      const chunks: Buffer[] = [];
+      let totalBytes = 0;
+      let abortedForSize = false;
+
+      res.on('data', (chunk: Buffer) => {
+        totalBytes += chunk.length;
+        if (totalBytes > maxBytes) {
+          abortedForSize = true;
+          req.destroy(new Error(`Response exceeded maximum allowed size of ${Math.round(maxBytes / 1024)} KB.`));
+          return;
+        }
+        chunks.push(chunk);
+      });
+
+      res.on('end', () => {
+        if (!abortedForSize) {
+          resolve({
+            status,
+            headers: normalizedHeaders,
+            buffer: Buffer.concat(chunks),
+          });
+        }
+      });
+
+      res.on('error', (err) => {
+        reject(err);
+      });
+    });
+
+    req.on('timeout', () => {
+      req.destroy(new Error(`Request timed out after ${timeoutMs}ms.`));
+    });
+
+    req.on('error', (err) => {
+      reject(err);
+    });
+
+    req.end();
+  });
+}
+
+export async function safePublicFetch(
+  targetUrl: string,
+  options: SafeFetchOptions = {}
+): Promise<SafeFetchResponse> {
+  const {
+    method = 'GET',
+    timeoutMs = 10000,
+    maxBytes = 2 * 1024 * 1024,
+    maxRedirects = 5,
+    allowedContentTypes,
+    acceptHeader = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  } = options;
+
+  const startedAt = Date.now();
+  const redirects: Array<{ url: string; status: number }> = [];
+  let currentUrl = validatePublicUrlSyntax(targetUrl).toString();
+
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    const dest = await resolveAndValidateDestination(currentUrl);
+    const res = await executePinnedRequest(dest, method, timeoutMs, maxBytes, acceptHeader);
+
+    if (res.status >= 300 && res.status < 400 && res.headers.location) {
+      if (hop === maxRedirects) {
+        throw new Error(`Exceeded maximum redirect limit (${maxRedirects}).`);
+      }
+      const nextUrlObj = new URL(res.headers.location, dest.url);
+      redirects.push({ url: currentUrl, status: res.status });
+      currentUrl = validatePublicUrlSyntax(nextUrlObj.toString()).toString();
+      continue;
+    }
+
+    const contentType = (res.headers['content-type'] ?? '').toLowerCase();
+    if (allowedContentTypes && allowedContentTypes.length > 0 && method !== 'HEAD') {
+      const matches = allowedContentTypes.some((allowed) => contentType.includes(allowed));
+      if (contentType && !matches) {
+        throw new Error(`Unsupported content type "${contentType.split(';')[0]}". Expected ${allowedContentTypes.join(' or ')}.`);
+      }
+    }
+
+    return {
+      finalUrl: dest.url.toString(),
+      status: res.status,
+      headers: res.headers,
+      contentType,
+      bodyText: res.buffer.toString('utf8'),
+      byteLength: res.buffer.length,
+      redirects,
+      responseTimeMs: Date.now() - startedAt,
+    };
+  }
+
+  throw new Error('Redirect resolution failed.');
+}

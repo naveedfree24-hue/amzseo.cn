@@ -1,0 +1,6 @@
+{
+  "name": "SEO Inspector",
+  "description": "Understand Your Website. Fix SEO Problems. Grow Your Rankings. Technical SEO audit platform, 20 free SEO tools, multilingual guides, and downloadable PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

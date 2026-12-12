@@ -1,0 +1,49 @@
+# amzseo.cn
+> Technical SEO Audit Platform & 20 Dedicated Browser/Server SEO Tools
+> Author & Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
+> Baseline: 20 Dedicated Tools | 32 Technical Guides | 24 Languages | Updated: 2026-12-12
+> Pricing: First Checker Plan Free (€0 forever) | Pro Workspace €9.99/month | Human Audits From €99
+
+## Core Platform Pages
+- [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with PDF export.
+- [20 Dedicated SEO Tools Directory](/en/tools): Individual tool pages with workspaces, Best Way to Use steps, and impact guides.
+- [32 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
+- [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, and amzseo.cn, 2QRCode, and FixPDF portfolio.
+- [Pricing & Plans](/en/pricing): €0 Free Basic Checker, €9.99/mo Pro Workspace Plan, and Human-Reviewed Audits.
+- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 20 tool URLs, 10 categories, and 32 blog articles.
+
+## 20 Dedicated SEO Tool URLs
+- [Meta Title Checker](/en/tools/meta-title-checker)
+- [Meta Description Checker](/en/tools/meta-description-checker)
+- [H1 Checker](/en/tools/h1-checker)
+- [Word Counter](/en/tools/word-counter)
+- [Keyword Density Calculator](/en/tools/keyword-density)
+- [Robots.txt Viewer](/en/tools/robots-txt-viewer)
+- [XML Sitemap Viewer](/en/tools/xml-sitemap-viewer)
+- [Canonical URL Checker](/en/tools/canonical-checker)
+- [Open Graph Checker](/en/tools/open-graph-checker)
+- [Schema Markup Validator](/en/tools/schema-validator)
+- [SERP Snippet Preview](/en/tools/serp-snippet-preview)
+- [Redirect Checker](/en/tools/redirect-checker)
+- [Broken Link Checker](/en/tools/broken-link-checker)
+- [Image Alt Text Checker](/en/tools/image-alt-checker)
+- [UTM URL Builder](/en/tools/utm-url-builder)
+- [Slug Generator](/en/tools/slug-generator)
+- [XML Sitemap Generator](/en/tools/xml-sitemap-generator)
+- [Robots.txt Generator](/en/tools/robots-txt-generator)
+- [Keyword Tracking Template Generator](/en/tools/keyword-tracking-template)
+- [SEO Content Outline Generator](/en/tools/content-outline-generator)
+
+## Latest 12 Technical SEO Workflow Guides
+- [How to Fix Truncated Meta Title Tags in Google Search Results Free](/en/blog/how-to-fix-truncated-meta-title-tags-in-google-search-results)
+- [How to Write 155-Character Meta Descriptions Without SERP Truncation](/en/blog/how-to-write-155-character-meta-descriptions-without-truncation)
+- [How to Fix Multiple H1 Headings on WordPress and React Pages Cleanly](/en/blog/how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages)
+- [How to Check Keyword Density Without Over-Optimizing Blog Articles](/en/blog/how-to-check-keyword-density-without-over-optimizing-blog-articles)
+- [How to Audit Robots.txt Disallow Rules Blocking Googlebot Crawl Access](/en/blog/how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl)
+- [How to Inspect XML Sitemap URLs Returning 404 or Redirect Errors](/en/blog/how-to-inspect-xml-sitemap-urls-returning-404-or-redirect-errors)
+- [How to Fix Duplicate Query-String URLs Using Self-Referencing Canonicals](/en/blog/how-to-fix-duplicate-query-string-urls-using-self-referencing-canonicals)
+- [How to Fix Missing Open Graph Preview Images on LinkedIn and X](/en/blog/how-to-fix-missing-open-graph-preview-images-on-linkedin-and-x)
+- [How to Validate JSON-LD Schema Markup Syntax Errors Before Launch](/en/blog/how-to-validate-json-ld-schema-markup-syntax-errors-before-launch)
+- [How to Find and Eliminate 301 Redirect Chains Slowing Page Speed](/en/blog/how-to-find-and-eliminate-301-redirect-chains-slowing-page-speed)
+- [How to Build Clean UTM Tracking URLs Without Breaking Canonical Tags](/en/blog/how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags)
+- [How to Generate SEO-Friendly URL Slugs and Robots.txt Files Offline](/en/blog/how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline)

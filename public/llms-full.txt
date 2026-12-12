@@ -1,0 +1,43 @@
+# amzseo.cn — Complete Technical Architecture & Editorial Reference
+Updated: 2026-12-12 | Principal Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
+
+## Architecture & Privacy Model
+amzseo.cn delivers verifiable technical SEO auditing and 20 standalone diagnostic tools without paid third-party SEO APIs.
+- Browser-local tools (Word Counter, Keyword Density Calculator, SERP Snippet Preview, UTM URL Builder, Slug Generator, XML Sitemap Generator, Robots.txt Generator, Keyword Tracking Template Generator, Content Outline Generator) execute 100% locally in browser JavaScript with zero server uploads.
+- Live URL inspection tools (Checker, Meta Title/Description/H1/Canonical/Open Graph/Image Alt Checkers, Schema Extractor, Robots.txt Viewer, XML Sitemap Viewer, Redirect Checker, Broken Link Checker) fetch only public URLs via our SSRF-hardened server fetcher with DNS pinning and private IP blocking.
+
+## Pricing
+- Free Basic Checker (€0 forever): Live single-page audits, PDF reports, and all 20 SEO tools with zero signup.
+- Pro Workspace Plan (€9.99/month): Saved website projects, persistent SQLite audit history, and report management.
+- Human-Reviewed Audits (From €99): Direct technical review and custom optimization by Naveed Afzal.
+
+## Founder & Architect Portfolio
+- Name: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
+- Role: Full Stack Developer, Technical SEO Specialist & Freelance Consultant (10+ years experience)
+- Background: Worked with IBM and Codra; Freelancer & Founder
+- Education: Bachelor's Degree, Wah Degree College, Pakistan
+- Stack: JavaScript (JS), Python, CSS/HTML, React/Next.js, WordPress, SEO & Digital Marketing, Analytics & Data, Project Management, UI/UX Design
+- Spoken Languages: French, English, Italian, Urdu, Punjabi, Turkish
+- Flagship Platforms: amzseo.cn, 2QRCode (https://2qcrode.com), FixPDF (https://fixpdf.org/make)
+
+## Dedicated Tool Catalog & Direct Impact
+1. /en/tools/meta-title-checker — Verify live <title> length (30–60 chars) to prevent desktop/mobile truncation.
+2. /en/tools/meta-description-checker — Audit meta descriptions (120–160 chars) to prevent incomplete snippets.
+3. /en/tools/h1-checker — Ensure a single clear <h1> per URL for accessibility and DOM clarity.
+4. /en/tools/word-counter — Count words, characters, sentences, and 200-WPM reading time locally.
+5. /en/tools/keyword-density — Detect unintended single-term or 2-word repetition 100% locally.
+6. /en/tools/robots-txt-viewer — Inspect live /robots.txt rules, HTTP status, and Sitemap directives.
+7. /en/tools/xml-sitemap-viewer — Parse live sitemap.xml & sitemapindex <loc> lists for clean canonicals.
+8. /en/tools/canonical-checker — Confirm self-referencing absolute https:// canonicals strip query strings.
+9. /en/tools/open-graph-checker — Audit og:title, og:description, og:image (1200x630), and og:url cards.
+10. /en/tools/schema-validator — Extract live JSON-LD and validate RFC 8259 JSON syntax & @type locally.
+11. /en/tools/serp-snippet-preview — Simulate live desktop search result snippets in browser memory.
+12. /en/tools/redirect-checker — Trace HTTP 301/302/308 hop chains and TTFB latency.
+13. /en/tools/broken-link-checker — Sample page links and isolate confirmed 404/410/5xx errors from 403 bot blocks.
+14. /en/tools/image-alt-checker — Audit missing image alt attributes and missing width/height dimensions.
+15. /en/tools/utm-url-builder — Encode lowercase UTM campaign links locally without breaking canonicals.
+16. /en/tools/slug-generator — Normalize headlines into clean lowercase hyphenated ASCII slugs locally.
+17. /en/tools/xml-sitemap-generator — Build and download escaped UTF-8 sitemap.xml files offline.
+18. /en/tools/robots-txt-generator — Build and download valid robots.txt files offline.
+19. /en/tools/keyword-tracking-template — Export RFC 4180 CSV tracking sheets for Search Console workflows.
+20. /en/tools/content-outline-generator — Generate sequential H1/H2/H3 article structures offline without AI APIs.

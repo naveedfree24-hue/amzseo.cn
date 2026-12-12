@@ -1,0 +1,738 @@
+import React, { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, ExternalLink, Search } from 'lucide-react';
+import {
+  BLOG_ARTICLES,
+  BLOG_CATEGORIES,
+  getArticleBySlug,
+  getCategoryBySlug,
+} from '../content/blogData.ts';
+import { getToolById, SEO_TOOLS_CATALOG } from '../content/toolsCatalog.ts';
+import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
+import { MEDIA_ASSETS, resolveMediaUrl } from '../lib/mediaAssets.ts';
+
+function getArticleCover(slug: string, coverImage?: string): string {
+  return resolveMediaUrl(coverImage, slug);
+}
+
+function ChecklistItemText({ item }: { item: string }) {
+  const { localePath } = useI18n();
+  const match = item.match(/\/en\/tools\/([a-z0-9-]+)/);
+  if (!match) return <span>{item}</span>;
+  const fullToken = match[0];
+  const toolSlug = match[1];
+  const toolDef = getToolById(toolSlug);
+  const parts = item.split(fullToken);
+  return (
+    <span>
+      {parts[0]}
+      <Link
+        to={localePath(`/tools/${toolSlug}`)}
+        className="font-semibold text-[#6B442A] underline decoration-[#CBB89D] hover:text-[#3D2516]"
+      >
+        {toolDef ? toolDef.name : `/tools/${toolSlug}`}
+      </Link>
+      {parts.slice(1).join(fullToken)}
+    </span>
+  );
+}
+
+export function BlogHomePage() {
+  const { locale, t, localePath } = useI18n();
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState<string | null>(null);
+  const pageSize = 8;
+  const totalGuides = BLOG_ARTICLES.length;
+
+  usePageSeoMeta({
+    title: 'SEO Blog & Technical Guides | amzseo.cn',
+    description: `${totalGuides} practical technical SEO tutorials covering metadata limits, sitemaps, canonical URLs, Open Graph previews, WordPress, and migrations on amzseo.cn.`,
+  });
+
+  const featured = BLOG_ARTICLES.find((a) => a.featured) ?? BLOG_ARTICLES[0];
+  const popular = BLOG_ARTICLES.filter((a) => a.popular).slice(0, 5);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return BLOG_ARTICLES;
+    return BLOG_ARTICLES.filter(
+      (a) =>
+        a.title.toLowerCase().includes(q) ||
+        a.frTitle.toLowerCase().includes(q) ||
+        a.metaDescription.toLowerCase().includes(q) ||
+        (a.primaryKeyword?.toLowerCase().includes(q) ?? false) ||
+        a.categorySlug.toLowerCase().includes(q)
+    );
+  }, [query]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pagedArticles = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNewsletterStatus(null);
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail, locale }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Subscription failed.');
+      setNewsletterStatus(
+        data.alreadySubscribed ? 'This email is already subscribed.' : 'Subscribed to monthly technical SEO guides.'
+      );
+      setNewsletterEmail('');
+    } catch (err) {
+      setNewsletterStatus(err instanceof Error ? err.message : 'Unable to subscribe.');
+    }
+  };
+
+  return (
+    <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* Blog Hero + Search */}
+        <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-sm">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#6B442A]">
+              {totalGuides} Technical Guides · Author: Naveed Afzal · Updated 2026-12-12
+            </p>
+            <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
+              {t.sections.blogTitle}
+            </h1>
+            <p className="mt-3 text-base text-[#5C4332]">
+              {t.sections.blogSubtitle}
+            </p>
+          </div>
+          <div className="w-full lg:w-80 relative">
+            <Search className="w-4 h-4 text-[#7D6352] absolute start-3.5 top-3.5" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder={t.blogUi.searchPlaceholder}
+              aria-label={t.blogUi.searchPlaceholder}
+              className="w-full ps-10 pe-4 py-2.5 text-sm bg-white border border-[#6B442A] text-[#2A1A10] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+            />
+          </div>
+        </div>
+
+        {/* Category Links */}
+        <div className="flex flex-wrap gap-2">
+          {BLOG_CATEGORIES.map((cat) => (
+            <Link
+              key={cat.slug}
+              to={localePath(`/blog/category/${cat.slug}`)}
+              className="px-3.5 py-2 rounded-lg bg-[#FFFDF8] border border-[#CBB89D] hover:border-[#6B442A] text-xs font-semibold text-[#5C4332] hover:text-[#2A1A10] transition-colors"
+            >
+              {locale === 'fr' ? cat.frName : cat.name}
+            </Link>
+          ))}
+        </div>
+
+        {/* Featured Article */}
+        {!query && (
+          <article className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
+            <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-[#F3EAD9] border-b lg:border-b-0 lg:border-e border-[#CBB89D]">
+              <img
+                src={getArticleCover(featured.slug, featured.coverImage)}
+                alt={locale === 'fr' ? featured.frTitle : featured.title}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+              <p className="text-xs font-semibold text-[#92400E]">
+                {t.blogUi.featuredLabel} · {featured.updatedAt} · {featured.readingTimeMinutes} min · {featured.author.name}
+              </p>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-[#2A1A10] font-display [text-wrap:balance]">
+                <Link to={localePath(`/blog/${featured.slug}`)} className="hover:text-[#6B442A] transition-colors">
+                  {locale === 'fr' ? featured.frTitle : featured.title}
+                </Link>
+              </h2>
+              <p className="mt-3 text-base text-[#5C4332] leading-relaxed">
+                {locale === 'fr' ? featured.frMetaDescription : featured.metaDescription}
+              </p>
+              <div className="mt-6">
+                <Link
+                  to={localePath(`/blog/${featured.slug}`)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold transition-colors"
+                >
+                  <span>{t.sections.readMore}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </article>
+        )}
+
+        {/* Main Articles Grid + Sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-8 space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {pagedArticles.map((post) => {
+                const title = locale === 'fr' ? post.frTitle : post.title;
+                const desc = locale === 'fr' ? post.frMetaDescription : post.metaDescription;
+                return (
+                  <article
+                    key={post.slug}
+                    className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm"
+                  >
+                    <div>
+                      <div className="aspect-[16/9] bg-[#F3EAD9] border-b border-[#CBB89D] overflow-hidden">
+                        <img
+                          src={getArticleCover(post.slug, post.coverImage)}
+                          alt={title}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="p-5 sm:p-6">
+                        <p className="text-xs text-[#7D6352]">
+                          {post.categorySlug.replace(/-/g, ' ')} · {post.updatedAt} · {post.readingTimeMinutes} min
+                        </p>
+                        <h3 className="mt-2 text-lg font-bold text-[#2A1A10] font-display leading-snug">
+                          <Link to={localePath(`/blog/${post.slug}`)} className="hover:text-[#6B442A] transition-colors">
+                            {title}
+                          </Link>
+                        </h3>
+                        <p className="mt-2 text-sm text-[#5C4332] leading-relaxed">{desc}</p>
+                      </div>
+                    </div>
+                    <div className="px-5 sm:px-6 pb-5">
+                      <Link
+                        to={localePath(`/blog/${post.slug}`)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B442A] hover:text-[#3D2516]"
+                      >
+                        <span>{t.sections.readMore}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {pagedArticles.length === 0 && (
+              <div className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-8 text-center text-sm text-[#5C4332]">
+                {t.blogUi.noResults}
+              </div>
+            )}
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center gap-2 pt-2">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => {
+                      setPage(p);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                      page === p
+                        ? 'bg-[#3D2516] text-[#FAF5EC]'
+                        : 'bg-[#FFFDF8] border border-[#CBB89D] text-[#5C4332] hover:border-[#6B442A]'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <aside className="lg:col-span-4 space-y-6">
+            {/* Popular Guides */}
+            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
+              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.popularGuides}</h3>
+              <ul className="mt-4 space-y-3 text-sm">
+                {popular.map((p) => (
+                  <li key={p.slug} className="border-b border-[#EADEC9] pb-2.5 last:border-b-0 last:pb-0">
+                    <Link to={localePath(`/blog/${p.slug}`)} className="font-medium text-[#2A1A10] hover:text-[#6B442A]">
+                      {locale === 'fr' ? p.frTitle : p.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Highlighted SEO Tools */}
+            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
+              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.dedicatedTools}</h3>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {SEO_TOOLS_CATALOG.slice(0, 8).map((tool) => (
+                  <li key={tool.id}>
+                    <Link to={localePath(`/tools/${tool.id}`)} className="text-[#6B442A] hover:text-[#3D2516] hover:underline font-medium">
+                      {tool.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Newsletter Signup */}
+            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
+              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.newsletterTitle}</h3>
+              <p className="mt-1.5 text-xs text-[#5C4332]">
+                {t.blogUi.newsletterDesc}
+              </p>
+              <form onSubmit={handleNewsletterSubmit} className="mt-4 space-y-2.5">
+                <input
+                  type="email"
+                  required
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  aria-label="Email address for newsletter"
+                  className="w-full px-3.5 py-2 text-sm bg-white border border-[#CBB89D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+                />
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold cursor-pointer"
+                >
+                  {t.blogUi.subscribeBtn}
+                </button>
+              </form>
+              {newsletterStatus && <p className="mt-2.5 text-xs text-emerald-700">{newsletterStatus}</p>}
+            </div>
+
+            {/* Reserved AdSense Informational Container */}
+            <div
+              aria-label="Reserved informational placement"
+              className="bg-[#F3EAD9] border border-dashed border-[#CBB89D] rounded-2xl p-5 text-center text-xs text-[#7D6352]"
+            >
+              Informational placement area (AdSense scripts disabled until publisher approval &amp; consent configuration).
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function BlogCategoryPage() {
+  const { categorySlug } = useParams();
+  const { locale, t, localePath } = useI18n();
+  const category = getCategoryBySlug(categorySlug);
+  const articles = BLOG_ARTICLES.filter((a) => a.categorySlug === categorySlug);
+
+  usePageSeoMeta({
+    title: category ? `${category.name} Guides | amzseo.cn` : 'Blog Category | amzseo.cn',
+    description: category?.description || 'Browse amzseo.cn technical SEO guides by category.',
+  });
+
+  if (!category) {
+    return (
+      <div className="bg-[#FAF5EC] min-h-screen py-16">
+        <div className="max-w-4xl mx-auto px-4">
+          <h1 className="text-2xl font-bold text-[#2A1A10] font-display">Category Not Found</h1>
+          <Link to={localePath('/blog')} className="mt-4 inline-block text-sm font-semibold text-[#6B442A] underline">
+            Back to Blog
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <nav aria-label="Breadcrumb" className="text-xs text-[#7D6352] flex items-center gap-2">
+          <Link to={localePath('/')} className="hover:text-[#2A1A10]">{t.nav.home}</Link>
+          <span>/</span>
+          <Link to={localePath('/blog')} className="hover:text-[#2A1A10]">{t.nav.blog}</Link>
+          <span>/</span>
+          <span className="text-[#2A1A10] font-medium">{locale === 'fr' ? category.frName : category.name}</span>
+        </nav>
+
+        <div>
+          <h1 className="text-3xl font-bold text-[#2A1A10] font-display">
+            {locale === 'fr' ? category.frName : category.name}
+          </h1>
+          <p className="mt-2 text-base text-[#5C4332]">{category.description}</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {articles.map((post) => (
+            <article key={post.slug} className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl overflow-hidden flex flex-col justify-between">
+              <div>
+                <div className="aspect-[16/9] bg-[#F3EAD9] border-b border-[#CBB89D]">
+                  <img
+                    src={getArticleCover(post.slug, post.coverImage)}
+                    alt={locale === 'fr' ? post.frTitle : post.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-6">
+                  <p className="text-xs text-[#7D6352]">{post.updatedAt} · {post.readingTimeMinutes} min</p>
+                  <h2 className="mt-2 text-lg font-bold text-[#2A1A10] font-display">
+                    <Link to={localePath(`/blog/${post.slug}`)} className="hover:text-[#6B442A]">
+                      {locale === 'fr' ? post.frTitle : post.title}
+                    </Link>
+                  </h2>
+                  <p className="mt-2 text-sm text-[#5C4332]">
+                    {locale === 'fr' ? post.frMetaDescription : post.metaDescription}
+                  </p>
+                </div>
+              </div>
+              <div className="px-6 pb-6">
+                <Link to={localePath(`/blog/${post.slug}`)} className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B442A]">
+                  <span>{t.sections.readMore}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function BlogArticlePage() {
+  const { slug } = useParams();
+  const { locale, t, localePath } = useI18n();
+  const article = getArticleBySlug(slug);
+  const category = article ? getCategoryBySlug(article.categorySlug) : undefined;
+
+  const displayTitle = article ? (locale === 'fr' ? article.frTitle : article.title) : 'Article Not Found';
+  const displayDesc = article ? (locale === 'fr' ? article.frMetaDescription : article.metaDescription) : '';
+  const seoTitle = article ? (locale === 'fr' ? article.frTitle : article.metaTitle || article.title) : 'Article Not Found';
+
+  usePageSeoMeta({
+    title: seoTitle,
+    description: displayDesc,
+    jsonLd: article
+      ? {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Article',
+              headline: displayTitle,
+              description: displayDesc,
+              datePublished: article.publishedAt,
+              dateModified: article.updatedAt,
+              author: { '@type': 'Person', name: article.author.name },
+              publisher: { '@type': 'Organization', name: 'amzseo.cn' },
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${window.location.origin}/${locale}` },
+                { '@type': 'ListItem', position: 2, name: 'Blog', item: `${window.location.origin}/${locale}/blog` },
+                { '@type': 'ListItem', position: 3, name: displayTitle },
+              ],
+            },
+            ...(article.faqs.length > 0
+              ? [
+                  {
+                    '@type': 'FAQPage',
+                    mainEntity: article.faqs.map((faq) => ({
+                      '@type': 'Question',
+                      name: faq.question,
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: faq.answer,
+                      },
+                    })),
+                  },
+                ]
+              : []),
+          ],
+        }
+      : undefined,
+  });
+
+  if (!article) {
+    return (
+      <div className="bg-[#FAF5EC] min-h-screen py-16">
+        <div className="max-w-4xl mx-auto px-4">
+          <h1 className="text-2xl font-bold text-[#2A1A10] font-display">Article Not Found</h1>
+          <Link to={localePath('/blog')} className="mt-4 inline-block text-sm font-semibold text-[#6B442A] underline">
+            Return to Blog
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const relatedTools = SEO_TOOLS_CATALOG.filter((tool) => article.relatedToolIds.includes(tool.id));
+  const relatedPosts = BLOG_ARTICLES.filter((p) => article.relatedArticleSlugs.includes(p.slug));
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+
+  return (
+    <div className="bg-[#FAF5EC] min-h-screen py-10 sm:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="text-xs text-[#7D6352] flex flex-wrap items-center gap-2 mb-6">
+          <Link to={localePath('/')} className="hover:text-[#2A1A10]">{t.nav.home}</Link>
+          <span>/</span>
+          <Link to={localePath('/blog')} className="hover:text-[#2A1A10]">{t.nav.blog}</Link>
+          {category && (
+            <>
+              <span>/</span>
+              <Link to={localePath(`/blog/category/${category.slug}`)} className="hover:text-[#2A1A10]">
+                {locale === 'fr' ? category.frName : category.name}
+              </Link>
+            </>
+          )}
+          <span>/</span>
+          <span className="text-[#2A1A10] font-medium truncate">{displayTitle}</span>
+        </nav>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <article className="lg:col-span-8 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10 space-y-8 shadow-sm">
+            <header className="space-y-4 border-b border-[#EADEC9] pb-6">
+              <p className="text-xs font-medium text-[#7D6352]">
+                {category ? (locale === 'fr' ? category.frName : category.name) : article.categorySlug} · Published {article.publishedAt} · Updated {article.updatedAt} · {article.readingTimeMinutes} min read
+              </p>
+              <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display leading-tight [text-wrap:balance]">
+                {displayTitle}
+              </h1>
+              <p className="text-base text-[#5C4332] leading-relaxed">{displayDesc}</p>
+              <div className="flex items-center gap-3 pt-2">
+                <img
+                  src={article.author.avatar}
+                  alt={article.author.name}
+                  onError={(e) => {
+                    e.currentTarget.src = MEDIA_ASSETS.authorLeadEngineer;
+                  }}
+                  className="w-11 h-11 rounded-full object-cover border border-[#6B442A]"
+                />
+                <div className="text-xs">
+                  <Link to={localePath('/about')} className="font-semibold text-[#2A1A10] hover:text-[#6B442A] underline decoration-[#CBB89D]">
+                    {article.author.name}
+                  </Link>
+                  <p className="text-[#7D6352]">{article.author.role}</p>
+                </div>
+              </div>
+            </header>
+
+            <div className="aspect-[16/9] rounded-xl overflow-hidden border border-[#6B442A] bg-[#F3EAD9]">
+              <img
+                src={getArticleCover(article.slug, article.coverImage)}
+                alt={displayTitle}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            {/* Table of Contents */}
+            <nav aria-label="Table of contents" className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+              <p className="text-xs font-bold text-[#2A1A10] uppercase tracking-wide mb-2">{t.blogUi.tableOfContents}</p>
+              <ul className="space-y-1.5 text-sm">
+                {article.sections.map((sec, idx) => (
+                  <li key={idx}>
+                    <a href={`#sec-${idx}`} className="text-[#6B442A] hover:text-[#3D2516] hover:underline font-medium">
+                      {sec.heading}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {locale === 'fr' && (
+              <div className="p-4 rounded-xl bg-[#F3EAD9] border border-[#CBB89D] text-sm text-[#2A1A10] leading-relaxed">
+                {article.frIntro}
+              </div>
+            )}
+
+            {/* Sections */}
+            <div className="space-y-8">
+              {article.sections.map((sec, idx) => (
+                <section key={idx} id={`sec-${idx}`} className="space-y-3.5">
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#2A1A10] font-display [text-wrap:balance]">
+                    {sec.heading}
+                  </h2>
+
+                  {sec.directAnswer && (
+                    <p className="p-3.5 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] text-sm text-[#2A1A10] leading-relaxed">
+                      <strong>{t.blogUi.directAnswerLabel}</strong> {sec.directAnswer}
+                    </p>
+                  )}
+
+                  {sec.paragraphs.map((p, pIdx) => (
+                    <p key={pIdx} className="text-base text-[#3D2516] leading-relaxed">{p}</p>
+                  ))}
+
+                  {sec.tableData && (
+                    <div className="overflow-x-auto pt-1">
+                      <table className="w-full text-left text-xs font-mono border border-[#6B442A]">
+                        <caption className="text-start text-xs font-sans font-semibold text-[#5C4332] mb-2">
+                          {sec.tableData.caption}
+                        </caption>
+                        <thead className="bg-[#3D2516] text-[#FAF5EC]">
+                          <tr>
+                            {sec.tableData.headers.map((h) => (
+                              <th key={h} className="px-3 py-2.5 border-b border-[#6B442A] font-semibold">
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#CBB89D] bg-white text-[#2A1A10]">
+                          {sec.tableData.rows.map((row, rIdx) => (
+                            <tr key={rIdx} className="hover:bg-[#FAF5EC]">
+                              {row.map((cell, cIdx) => (
+                                <td key={cIdx} className={`px-3 py-2.5 ${cIdx === 0 ? 'font-semibold' : ''}`}>
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {sec.checklist && (
+                    <ul className="space-y-2 pt-2">
+                      {sec.checklist.map((item, cIdx) => (
+                        <li key={cIdx} className="flex items-start gap-2.5 text-sm text-[#3D2516]">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
+                          <ChecklistItemText item={item} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {sec.codeExample && (
+                    <pre className="p-4 rounded-xl bg-[#2A1A10] text-[#FAF5EC] text-xs font-mono overflow-x-auto border border-[#6B442A]">
+                      {sec.codeExample}
+                    </pre>
+                  )}
+                </section>
+              ))}
+            </div>
+
+            {/* External Primary Sources */}
+            {article.externalSources && article.externalSources.length > 0 && (
+              <section className="pt-6 border-t border-[#EADEC9] space-y-3">
+                <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.blogUi.externalSourcesTitle}</h2>
+                <ul className="space-y-2 text-xs">
+                  {article.externalSources.map((src) => (
+                    <li key={src.url}>
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-[#6B442A] hover:text-[#3D2516] underline"
+                      >
+                        <span>{src.label}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* Article FAQs */}
+            {article.faqs.length > 0 && (
+              <section className="pt-6 border-t border-[#EADEC9] space-y-4">
+                <h2 className="text-xl font-bold text-[#2A1A10] font-display">{t.blogUi.faqsTitle}</h2>
+                {article.faqs.map((faq, idx) => (
+                  <div key={idx} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                    <h3 className="text-sm font-bold text-[#2A1A10]">{faq.question}</h3>
+                    <p className="mt-1.5 text-sm text-[#5C4332] leading-relaxed">{faq.answer}</p>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {/* Author Biography & Social Sharing */}
+            <footer className="pt-6 border-t border-[#EADEC9] space-y-6">
+              <div className="flex flex-col sm:flex-row items-start gap-4 p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                <img
+                  src={article.author.avatar}
+                  alt={article.author.name}
+                  onError={(e) => {
+                    e.currentTarget.src = MEDIA_ASSETS.authorLeadEngineer;
+                  }}
+                  className="w-16 h-16 rounded-xl object-cover border border-[#6B442A] shrink-0"
+                />
+                <div>
+                  <Link to={localePath('/about')} className="text-sm font-bold text-[#2A1A10] hover:text-[#6B442A]">
+                    {article.author.name}
+                  </Link>
+                  <p className="text-xs font-medium text-[#92400E]">{article.author.role}</p>
+                  <p className="mt-2 text-xs text-[#5C4332] leading-relaxed">{article.author.bio}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="font-semibold text-[#5C4332]">{t.blogUi.shareGuide}</span>
+                <a
+                  href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(displayTitle)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-lg border border-[#CBB89D] text-[#3D2516] hover:bg-[#FAF5EC]"
+                >
+                  Share on X
+                </a>
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-lg border border-[#CBB89D] text-[#3D2516] hover:bg-[#FAF5EC]"
+                >
+                  Share on LinkedIn
+                </a>
+              </div>
+            </footer>
+          </article>
+
+          <aside className="lg:col-span-4 space-y-6">
+            <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6">
+              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.runLiveAuditTitle}</h3>
+              <p className="mt-1.5 text-xs text-[#5C4332]">
+                {t.blogUi.runLiveAuditDesc}
+              </p>
+              <Link
+                to={localePath('/checker')}
+                className="mt-4 block text-center py-2.5 px-4 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold transition-colors"
+              >
+                {t.hero.runAudit}
+              </Link>
+            </div>
+
+            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
+              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.dedicatedTools}</h3>
+              <ul className="mt-3 space-y-2.5 text-sm">
+                {relatedTools.map((tool) => (
+                  <li key={tool.id}>
+                    <Link
+                      to={localePath(`/tools/${tool.id}`)}
+                      className="text-[#6B442A] hover:text-[#3D2516] hover:underline font-semibold flex items-center justify-between"
+                    >
+                      <span>{tool.name}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
+              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.relatedArticlesTitle}</h3>
+              <ul className="mt-3 space-y-3 text-sm">
+                {relatedPosts.map((rp) => (
+                  <li key={rp.slug}>
+                    <Link to={localePath(`/blog/${rp.slug}`)} className="text-[#2A1A10] hover:text-[#6B442A] font-medium">
+                      {locale === 'fr' ? rp.frTitle : rp.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
