@@ -186,8 +186,9 @@ test('SQLite database enforces password hashing, session lookup, and user owners
 import { SEO_TOOLS_CATALOG } from '../src/content/toolsCatalog.ts';
 import { BLOG_ARTICLES, BLOG_CATEGORIES } from '../src/content/blogData.ts';
 import { MASTER_BLOG_POSTS_BATCH_1 } from '../src/content/masterBlogPostsBatch1.ts';
+import { MASTER_BLOG_POSTS_BATCH_2 } from '../src/content/masterBlogPostsBatch2.ts';
 
-test('Catalog and blog integrity: 20 unique tools, 32 unique blog articles, zero broken links, and 12 AEO guides verified', () => {
+test('Catalog and blog integrity: 20 unique tools, 37 unique blog articles, zero broken links, and 17 AEO guides verified', () => {
   assert.equal(SEO_TOOLS_CATALOG.length, 20);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
   assert.equal(toolIds.size, 20);
@@ -200,9 +201,9 @@ test('Catalog and blog integrity: 20 unique tools, 32 unique blog articles, zero
     }
   }
 
-  assert.equal(BLOG_ARTICLES.length, 32);
+  assert.equal(BLOG_ARTICLES.length, 37);
   const blogSlugs = new Set(BLOG_ARTICLES.map((a) => a.slug));
-  assert.equal(blogSlugs.size, 32);
+  assert.equal(blogSlugs.size, 37);
 
   const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));
   for (const article of BLOG_ARTICLES) {
@@ -216,7 +217,8 @@ test('Catalog and blog integrity: 20 unique tools, 32 unique blog articles, zero
   }
 
   assert.equal(MASTER_BLOG_POSTS_BATCH_1.length, 12);
-  for (const post of MASTER_BLOG_POSTS_BATCH_1) {
+  assert.equal(MASTER_BLOG_POSTS_BATCH_2.length, 5);
+  for (const post of [...MASTER_BLOG_POSTS_BATCH_1, ...MASTER_BLOG_POSTS_BATCH_2]) {
     assert.equal(post.author.name, 'Naveed Afzal');
     assert.ok(post.sections.length >= 3);
     assert.equal(post.faqs.length, 4);

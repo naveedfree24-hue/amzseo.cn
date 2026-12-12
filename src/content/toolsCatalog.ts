@@ -142,6 +142,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['keyword-density', 'content-outline-generator', 'h1-checker'],
     relatedBlogSlugs: [
+      'how-to-check-seo-word-count-and-track-keywords-with-csv',
       'how-to-check-keyword-density-without-over-optimizing-blog-articles',
       'how-to-structure-h1-h2-h3-headings',
     ],
@@ -418,6 +419,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['redirect-checker', 'xml-sitemap-viewer', 'canonical-checker'],
     relatedBlogSlugs: [
+      'how-to-find-and-fix-broken-404-links-before-losing-rankings',
       'how-to-find-broken-links',
       'how-to-perform-complete-website-seo-audit',
       'prepare-website-for-seo-migration',
@@ -449,6 +451,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['open-graph-checker', 'broken-link-checker', 'meta-description-checker'],
     relatedBlogSlugs: [
+      'how-to-fix-missing-image-alt-text-and-cls-dimensions-seo',
       'how-to-fix-missing-image-alt-text',
       'improve-website-loading-performance',
     ],
@@ -539,6 +542,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['xml-sitemap-viewer', 'robots-txt-generator', 'canonical-checker'],
     relatedBlogSlugs: [
+      'how-to-create-a-valid-xml-sitemap-and-robots-txt-from-scratch',
       'what-is-an-xml-sitemap',
       'how-to-inspect-xml-sitemap-urls-returning-404-or-redirect-errors',
     ],
@@ -569,6 +573,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['robots-txt-viewer', 'xml-sitemap-generator', 'slug-generator'],
     relatedBlogSlugs: [
+      'how-to-create-a-valid-xml-sitemap-and-robots-txt-from-scratch',
       'how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline',
       'how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl',
       'how-to-fix-common-robots-txt-problems',
@@ -600,6 +605,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['keyword-density', 'content-outline-generator', 'meta-title-checker'],
     relatedBlogSlugs: [
+      'how-to-check-seo-word-count-and-track-keywords-with-csv',
       'how-to-check-keyword-density-without-over-optimizing-blog-articles',
       'how-to-perform-complete-website-seo-audit',
     ],
@@ -630,6 +636,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['h1-checker', 'word-counter', 'keyword-density'],
     relatedBlogSlugs: [
+      'how-to-build-an-seo-content-outline-using-h1-h2-h3-hierarchy',
       'how-to-structure-h1-h2-h3-headings',
       'how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages',
     ],

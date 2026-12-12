@@ -33,12 +33,12 @@ function SeverityIcon({ issue }: { issue: AuditIssueItem }) {
   return <Info className="w-5 h-5 text-blue-600 shrink-0" aria-hidden="true" />;
 }
 
-function statusBadgeLabel(issue: AuditIssueItem): string {
-  if (issue.status === 'pass') return 'Pass';
-  if (issue.status === 'unable_to_verify') return 'Unable to Verify';
-  if (issue.status === 'not_applicable') return 'Not Applicable';
-  if (issue.severity === 'critical') return 'Critical';
-  if (issue.severity === 'warning') return 'Warning';
+function statusBadgeLabel(issue: AuditIssueItem, t: ReturnType<typeof useI18n>['t']): string {
+  if (issue.status === 'pass') return t.audit.passed;
+  if (issue.status === 'unable_to_verify') return t.audit.unverified;
+  if (issue.status === 'not_applicable') return 'N/A';
+  if (issue.severity === 'critical') return t.audit.critical;
+  if (issue.severity === 'warning') return t.audit.warnings;
   return 'Info';
 }
 
@@ -58,6 +58,7 @@ export function AuditReportView({
     'headings' | 'images' | 'links' | 'schema' | 'social'
   >('headings');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   const toggleIssue = (code: string) => {
     setExpandedCodes((prev) => ({ ...prev, [code]: !prev[code] }));
@@ -65,6 +66,7 @@ export function AuditReportView({
 
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
+    setPdfError(null);
     try {
       const pdfBytes = await generateAuditPdfBytes(audit);
       const blob = new Blob([pdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
@@ -77,6 +79,8 @@ export function AuditReportView({
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+    } catch (err) {
+      setPdfError(err instanceof Error ? err.message : 'Unable to generate PDF report in this browser.');
     } finally {
       setDownloadingPdf(false);
     }
@@ -175,6 +179,12 @@ export function AuditReportView({
           )}
         </div>
 
+        {pdfError && (
+          <div role="alert" className="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
+            {pdfError}
+          </div>
+        )}
+
         {/* Score Overview + Category Breakdown */}
         <div className="mt-8 pt-8 border-t border-[#E7D8BE] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-[#FAF5EC] rounded-xl border border-[#6B442A]/50">
@@ -238,6 +248,8 @@ export function AuditReportView({
               { id: 'technical', label: t.audit.technical },
               { id: 'onpage', label: t.audit.onpage },
               { id: 'indexability', label: t.audit.indexability },
+              { id: 'images_links', label: t.audit.imagesLinks },
+              { id: 'structured_social', label: t.audit.structuredSocial },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -271,7 +283,7 @@ export function AuditReportView({
                         {issue.title}
                       </p>
                       <p className="text-xs text-[#6B442A] mt-0.5">
-                        {statusBadgeLabel(issue)} · {categoryLabel(issue.category, issue.category)} · {issue.description}
+                        {statusBadgeLabel(issue, t)} · {categoryLabel(issue.category, issue.category)} · {issue.description}
                       </p>
                     </div>
                   </div>

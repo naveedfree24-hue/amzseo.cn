@@ -75,9 +75,9 @@ export function AboutPage() {
     {
       name: '2QRCode',
       tagline: 'Create & Customize QR Codes Easily',
-      url: 'https://2qcrode.com',
+      url: 'https://2qrcode.com',
       external: true,
-      label: 'https://2qcrode.com',
+      label: 'https://2qrcode.com',
       summary:
         'Dedicated QR creation and customization web platform built for fast SVG/PNG generation, marketing campaigns, and print-ready vector output.',
     },

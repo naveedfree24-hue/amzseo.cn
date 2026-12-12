@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ExternalLink, Search } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ExternalLink, Search, X } from 'lucide-react';
 import {
   BLOG_ARTICLES,
   BLOG_CATEGORIES,
@@ -117,8 +117,21 @@ export function BlogHomePage() {
               }}
               placeholder={t.blogUi.searchPlaceholder}
               aria-label={t.blogUi.searchPlaceholder}
-              className="w-full ps-10 pe-4 py-2.5 text-sm bg-white border border-[#6B442A] text-[#2A1A10] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+              className="w-full ps-10 pe-9 py-2.5 text-sm bg-white border border-[#6B442A] text-[#2A1A10] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#92400E]"
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setPage(1);
+                }}
+                aria-label="Clear blog search"
+                className="absolute end-3 top-3 text-[#6B442A] hover:text-[#2A1A10] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
 

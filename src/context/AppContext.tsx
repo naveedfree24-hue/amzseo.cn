@@ -38,8 +38,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(ANON_HISTORY_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setAnonymousHistory(parsed.slice(0, 12));
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const validEntries = parsed.slice(0, 12);
+          setAnonymousHistory(validEntries);
+          if (validEntries[0]?.audit) {
+            setActiveAudit(validEntries[0].audit);
+          }
         }
       }
     } catch {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Loader2, RefreshCw, Search } from 'lucide-react';
+import { ArrowRight, Loader2, RefreshCw, Search, X } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext.tsx';
 import { useAppContext } from '../../context/AppContext.tsx';
 import type { AuditResult } from '../../types/seo.ts';
@@ -57,9 +57,23 @@ export function AuditInputBar({
         body: JSON.stringify({ url: target }),
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(
+          res.ok
+            ? 'Received unexpected non-JSON response from audit service.'
+            : `Audit request failed (HTTP ${res.status}). Please retry.`
+        );
+      }
       if (!res.ok) {
-        throw new Error(data.error || 'Could not complete website audit.');
+        throw new Error(
+          typeof data.error === 'string' && data.error
+            ? data.error
+            : `Could not complete website audit (HTTP ${res.status}).`
+        );
       }
 
       const audit = data.audit as AuditResult;
@@ -80,7 +94,8 @@ export function AuditInputBar({
   };
 
   const quickExamples = [
-    { label: 'amzseo.cn', value: 'https://amzseo.cn' },
+    { label: 'fixpdf.org', value: 'https://fixpdf.org' },
+    { label: '2qrcode.com', value: 'https://2qrcode.com' },
     { label: 'example.com', value: 'https://example.com' },
     { label: 'wikipedia.org', value: 'https://www.wikipedia.org' },
   ];
@@ -103,8 +118,18 @@ export function AuditInputBar({
             placeholder={t.hero.urlPlaceholder}
             aria-label={t.hero.urlPlaceholder}
             disabled={loading}
-            className="w-full ps-11 pe-4 py-3.5 text-base text-[#2A180D] bg-[#FFFDF8] border border-[#CBB89D] sm:border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6B442A] placeholder:text-[#9C7A63]"
+            className="w-full ps-11 pe-9 py-3.5 text-base text-[#2A180D] bg-[#FFFDF8] border border-[#CBB89D] sm:border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6B442A] placeholder:text-[#9C7A63]"
           />
+          {url && !loading && (
+            <button
+              type="button"
+              onClick={() => setUrl('')}
+              aria-label="Clear URL"
+              className="absolute end-3 text-[#7D6352] hover:text-[#2A180D] cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
         <button
           type="submit"

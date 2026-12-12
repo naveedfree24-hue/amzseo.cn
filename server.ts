@@ -287,6 +287,18 @@ async function startServer() {
           allowedContentTypes: ['text/plain', 'text/html'],
           acceptHeader: 'text/plain,*/*;q=0.5',
         });
+        const isNotFoundOrHtml = fetched.status >= 400 || fetched.contentType.includes('text/html');
+        if (isNotFoundOrHtml) {
+          res.json({
+            url: fetched.finalUrl,
+            status: fetched.status,
+            notFound: true,
+            content: '',
+            sitemaps: [],
+            userAgents: [],
+          });
+          return;
+        }
         const lines = fetched.bodyText.split(/\r?\n/);
         const sitemaps = lines
           .filter((l) => /^sitemap:/i.test(l.trim()))
@@ -298,6 +310,7 @@ async function startServer() {
         res.json({
           url: fetched.finalUrl,
           status: fetched.status,
+          notFound: false,
           content: fetched.bodyText.slice(0, 60000),
           sitemaps,
           userAgents: Array.from(new Set(userAgents)),
@@ -311,22 +324,35 @@ async function startServer() {
         const fetched = await safePublicFetch(sitemapTarget, {
           method: 'GET',
           timeoutMs: 7000,
-          maxBytes: 1024 * 1024,
+          maxBytes: 1536 * 1024,
           maxRedirects: 3,
-          allowedContentTypes: ['xml', 'text/plain'],
+          allowedContentTypes: ['xml', 'text/plain', 'text/html'],
           acceptHeader: 'application/xml,text/xml,*/*;q=0.5',
         });
+        if (fetched.status >= 400 || (!fetched.contentType.includes('xml') && !fetched.bodyText.trim().startsWith('<'))) {
+          res.status(422).json({
+            error: `No XML sitemap found at ${fetched.finalUrl} (HTTP ${fetched.status}). Try entering an explicit .xml sitemap URL or check robots.txt.`,
+          });
+          return;
+        }
         const $ = cheerio.load(fetched.bodyText, { xmlMode: true });
         const locs: string[] = [];
         $('url > loc, sitemap > loc').each((_, el) => {
           if (locs.length < 150) locs.push($(el).text().trim());
         });
+        const totalUrlsParsed = $('url > loc, sitemap > loc').length;
+        if (totalUrlsParsed === 0 && fetched.contentType.includes('text/html')) {
+          res.status(422).json({
+            error: `Expected XML sitemap at ${fetched.finalUrl}, but server returned an HTML page (HTTP ${fetched.status}).`,
+          });
+          return;
+        }
         const isSitemapIndex = $('sitemapindex').length > 0;
         res.json({
           url: fetched.finalUrl,
           status: fetched.status,
           isSitemapIndex,
-          totalUrlsParsed: $('url > loc, sitemap > loc').length,
+          totalUrlsParsed,
           urls: locs,
           rawPreview: fetched.bodyText.slice(0, 8000),
         });

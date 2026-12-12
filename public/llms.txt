@@ -1,16 +1,16 @@
 # amzseo.cn
 > Technical SEO Audit Platform & 20 Dedicated Browser/Server SEO Tools
 > Author & Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
-> Baseline: 20 Dedicated Tools | 32 Technical Guides | 24 Languages | Updated: 2026-12-12
+> Baseline: 20 Dedicated Tools | 37 Technical Guides | 24 Languages | Updated: 2026-12-12
 > Pricing: First Checker Plan Free (€0 forever) | Pro Workspace €9.99/month | Human Audits From €99
 
 ## Core Platform Pages
 - [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with PDF export.
 - [20 Dedicated SEO Tools Directory](/en/tools): Individual tool pages with workspaces, Best Way to Use steps, and impact guides.
-- [32 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
+- [37 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
 - [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, and amzseo.cn, 2QRCode, and FixPDF portfolio.
 - [Pricing & Plans](/en/pricing): €0 Free Basic Checker, €9.99/mo Pro Workspace Plan, and Human-Reviewed Audits.
-- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 20 tool URLs, 10 categories, and 32 blog articles.
+- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 20 tool URLs, 10 categories, and 37 blog articles.
 
 ## 20 Dedicated SEO Tool URLs
 - [Meta Title Checker](/en/tools/meta-title-checker)
@@ -34,7 +34,12 @@
 - [Keyword Tracking Template Generator](/en/tools/keyword-tracking-template)
 - [SEO Content Outline Generator](/en/tools/content-outline-generator)
 
-## Latest 12 Technical SEO Workflow Guides
+## Latest 17 Technical SEO Workflow Guides
+- [How to Find and Fix Broken 404 Links Before Losing Search Rankings](/en/blog/how-to-find-and-fix-broken-404-links-before-losing-rankings)
+- [How to Fix Missing Image Alt Text and CLS Width-Height Attributes Safely](/en/blog/how-to-fix-missing-image-alt-text-and-cls-dimensions-seo)
+- [How to Check SEO Word Count and Track Keyword Targets Using Free CSV Templates](/en/blog/how-to-check-seo-word-count-and-track-keywords-with-csv)
+- [How to Build an SEO Content Outline Using Semantic H1, H2, and H3 Hierarchy](/en/blog/how-to-build-an-seo-content-outline-using-h1-h2-h3-hierarchy)
+- [How to Create a Valid XML Sitemap and Robots.txt File From Scratch Offline](/en/blog/how-to-create-a-valid-xml-sitemap-and-robots-txt-from-scratch)
 - [How to Fix Truncated Meta Title Tags in Google Search Results Free](/en/blog/how-to-fix-truncated-meta-title-tags-in-google-search-results)
 - [How to Write 155-Character Meta Descriptions Without SERP Truncation](/en/blog/how-to-write-155-character-meta-descriptions-without-truncation)
 - [How to Fix Multiple H1 Headings on WordPress and React Pages Cleanly](/en/blog/how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages)

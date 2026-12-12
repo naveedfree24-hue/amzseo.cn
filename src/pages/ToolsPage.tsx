@@ -68,9 +68,28 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode, url: target }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to inspect URL.');
+      const rawBody = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(rawBody);
+      } catch {
+        throw new Error(`Inspection returned an unexpected non-JSON response (HTTP ${res.status}).`);
+      }
+      if (!res.ok) {
+        throw new Error(typeof data.error === 'string' && data.error ? data.error : 'Failed to inspect URL.');
+      }
       setInspectResult(data);
+      if (mode === 'page_tags') {
+        if (typeof data.title === 'string' && data.title.trim()) {
+          setTitleInput(data.title);
+        }
+        if (typeof data.description === 'string' && data.description.trim()) {
+          setDescInput(data.description);
+        }
+        if (typeof data.finalUrl === 'string') {
+          setSerpUrl(data.finalUrl);
+        }
+      }
     } catch (err) {
       setInspectError(err instanceof Error ? err.message : 'Request failed.');
     } finally {
@@ -291,7 +310,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
         <span className="text-[#6B442A] font-medium">{t.toolsUi.quickSampleLabel}</span>
-        {['https://amzseo.cn', 'https://example.com'].map((sample) => (
+        {['https://fixpdf.org', 'https://2qrcode.com', 'https://example.com'].map((sample) => (
           <button
             key={sample}
             type="button"
@@ -450,7 +469,14 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       {activeTool.id === 'robots-txt-viewer' && (
         <div>
           {renderServerFetchBar('robots', 'Fetch robots.txt')}
-          {inspectResult && typeof inspectResult.content === 'string' && (
+          {inspectResult && inspectResult.notFound === true && (
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950">
+              No <span className="font-mono">robots.txt</span> file found at{' '}
+              <span className="font-mono break-all">{String(inspectResult.url)}</span> (HTTP{' '}
+              {String(inspectResult.status)}). Crawlers treat a missing robots.txt as unconstrained access.
+            </div>
+          )}
+          {inspectResult && inspectResult.notFound !== true && typeof inspectResult.content === 'string' && (
             <div className="space-y-4">
               <div className="text-xs text-[#5C3D2E] tabular-nums">
                 Status: HTTP {String(inspectResult.status)} · URL: {String(inspectResult.url)} · Sitemaps: {Array.isArray(inspectResult.sitemaps) ? inspectResult.sitemaps.length : 0}

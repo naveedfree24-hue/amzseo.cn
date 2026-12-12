@@ -1056,8 +1056,8 @@ export function analyzeHtmlDocument(input: AnalyzeHtmlInput): AuditResult {
 export async function runFullSeoAudit(targetUrl: string): Promise<AuditResult> {
   const pageRes = await safePublicFetch(targetUrl, {
     method: 'GET',
-    timeoutMs: 10000,
-    maxBytes: 2 * 1024 * 1024,
+    timeoutMs: 9000,
+    maxBytes: 3 * 1024 * 1024,
     maxRedirects: 5,
     allowedContentTypes: ['text/html', 'application/xhtml+xml'],
   });
@@ -1065,39 +1065,7 @@ export async function runFullSeoAudit(targetUrl: string): Promise<AuditResult> {
   const finalObj = new URL(pageRes.finalUrl);
   const robotsUrl = `${finalObj.origin}/robots.txt`;
 
-  // Fetch robots.txt safely
-  let robotsTxt: AnalyzeHtmlInput['robotsTxt'] = {
-    accessible: false,
-    url: robotsUrl,
-    sitemaps: [],
-  };
-  try {
-    const robotsRes = await safePublicFetch(robotsUrl, {
-      method: 'GET',
-      timeoutMs: 4000,
-      maxBytes: 256 * 1024,
-      maxRedirects: 3,
-      allowedContentTypes: ['text/plain', 'text/html'],
-      acceptHeader: 'text/plain,*/*;q=0.5',
-    });
-    if (robotsRes.status >= 200 && robotsRes.status < 300) {
-      const sitemaps = robotsRes.bodyText
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter((line) => /^sitemap:\s*/i.test(line))
-        .map((line) => line.replace(/^sitemap:\s*/i, '').trim())
-        .filter(Boolean);
-      robotsTxt = {
-        accessible: true,
-        url: robotsUrl,
-        sitemaps: Array.from(new Set(sitemaps)).slice(0, 10),
-      };
-    }
-  } catch {
-    robotsTxt = { accessible: false, url: robotsUrl, sitemaps: [] };
-  }
-
-  // Safely verify up to 10 unique links from the page
+  // Safely collect up to 10 unique links from the page
   const $ = cheerio.load(pageRes.bodyText);
   const uniqueUrls: string[] = [];
   const seen = new Set<string>();
@@ -1123,44 +1091,71 @@ export async function runFullSeoAudit(targetUrl: string): Promise<AuditResult> {
     { status: 'verified_ok' | 'confirmed_broken' | 'unverified'; httpStatus?: number; errorNote?: string }
   >();
 
-  await Promise.all(
+  // Fetch robots.txt and verify sampled links concurrently within a bounded budget
+  const robotsPromise: Promise<AnalyzeHtmlInput['robotsTxt']> = (async () => {
+    try {
+      const robotsRes = await safePublicFetch(robotsUrl, {
+        method: 'GET',
+        timeoutMs: 3000,
+        maxBytes: 256 * 1024,
+        maxRedirects: 3,
+        allowedContentTypes: ['text/plain', 'text/html'],
+        acceptHeader: 'text/plain,*/*;q=0.5',
+      });
+      if (robotsRes.status >= 200 && robotsRes.status < 300 && !robotsRes.contentType.includes('text/html')) {
+        const sitemaps = robotsRes.bodyText
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => /^sitemap:\s*/i.test(line))
+          .map((line) => line.replace(/^sitemap:\s*/i, '').trim())
+          .filter(Boolean);
+        return {
+          accessible: true,
+          url: robotsUrl,
+          sitemaps: Array.from(new Set(sitemaps)).slice(0, 10),
+        };
+      }
+    } catch {
+      // Fall through to inaccessible
+    }
+    return { accessible: false, url: robotsUrl, sitemaps: [] };
+  })();
+
+  const linkChecksPromise = Promise.all(
     uniqueUrls.map(async (linkUrl) => {
       try {
         const res = await safePublicFetch(linkUrl, {
           method: 'HEAD',
-          timeoutMs: 3500,
+          timeoutMs: 2500,
           maxBytes: 64 * 1024,
           maxRedirects: 3,
         });
         if (res.status >= 200 && res.status < 400) {
           verifiedLinksMap.set(linkUrl, { status: 'verified_ok', httpStatus: res.status });
-        } else if (res.status === 405 || res.status === 403) {
-          // Some servers reject HEAD or bot-check; try lightweight GET or mark unverified if 403
-          if (res.status === 405) {
-            const getRes = await safePublicFetch(linkUrl, {
-              method: 'GET',
-              timeoutMs: 3500,
-              maxBytes: 128 * 1024,
-              maxRedirects: 3,
-            });
-            if (getRes.status >= 200 && getRes.status < 400) {
-              verifiedLinksMap.set(linkUrl, { status: 'verified_ok', httpStatus: getRes.status });
-            } else if (getRes.status === 404 || getRes.status === 410 || getRes.status >= 500) {
-              verifiedLinksMap.set(linkUrl, { status: 'confirmed_broken', httpStatus: getRes.status });
-            } else {
-              verifiedLinksMap.set(linkUrl, {
-                status: 'unverified',
-                httpStatus: getRes.status,
-                errorNote: `HTTP ${getRes.status} (bot/access restricted)`,
-              });
-            }
+        } else if (res.status === 405) {
+          const getRes = await safePublicFetch(linkUrl, {
+            method: 'GET',
+            timeoutMs: 2500,
+            maxBytes: 128 * 1024,
+            maxRedirects: 3,
+          });
+          if (getRes.status >= 200 && getRes.status < 400) {
+            verifiedLinksMap.set(linkUrl, { status: 'verified_ok', httpStatus: getRes.status });
+          } else if (getRes.status === 404 || getRes.status === 410 || getRes.status >= 500) {
+            verifiedLinksMap.set(linkUrl, { status: 'confirmed_broken', httpStatus: getRes.status });
           } else {
             verifiedLinksMap.set(linkUrl, {
               status: 'unverified',
-              httpStatus: res.status,
-              errorNote: 'HTTP 403 (bot protection)',
+              httpStatus: getRes.status,
+              errorNote: `HTTP ${getRes.status} (bot/access restricted)`,
             });
           }
+        } else if (res.status === 403 || res.status === 429) {
+          verifiedLinksMap.set(linkUrl, {
+            status: 'unverified',
+            httpStatus: res.status,
+            errorNote: `HTTP ${res.status} (bot protection)`,
+          });
         } else if (res.status === 404 || res.status === 410 || res.status >= 500) {
           verifiedLinksMap.set(linkUrl, { status: 'confirmed_broken', httpStatus: res.status });
         } else {
@@ -1174,6 +1169,9 @@ export async function runFullSeoAudit(targetUrl: string): Promise<AuditResult> {
       }
     })
   );
+
+  const linkBudget = new Promise<void>((resolve) => setTimeout(resolve, 3800));
+  const [robotsTxt] = await Promise.all([robotsPromise, Promise.race([linkChecksPromise, linkBudget])]);
 
   return analyzeHtmlDocument({
     requestedUrl: targetUrl,

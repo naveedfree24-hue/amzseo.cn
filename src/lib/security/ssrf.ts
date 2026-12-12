@@ -2,12 +2,14 @@ import dns from 'node:dns/promises';
 import net from 'node:net';
 import http from 'node:http';
 import https from 'node:https';
+import zlib from 'node:zlib';
 import { URL } from 'node:url';
 
 export interface ValidatedDestination {
   url: URL;
   resolvedIp: string;
   family: 4 | 6;
+  candidates: Array<{ address: string; family: 4 | 6 }>;
 }
 
 const BLOCKED_HOSTNAMES = new Set([
@@ -137,10 +139,12 @@ export async function resolveAndValidateDestination(rawOrUrl: string | URL): Pro
     if (isPrivateOrReservedIp(host)) {
       throw new Error('Target IP address resolves to a restricted network range.');
     }
+    const fam: 4 | 6 = net.isIPv6(host) ? 6 : 4;
     return {
       url: parsed,
       resolvedIp: host,
-      family: net.isIPv6(host) ? 6 : 4,
+      family: fam,
+      candidates: [{ address: host, family: fam }],
     };
   }
 
@@ -161,11 +165,17 @@ export async function resolveAndValidateDestination(rawOrUrl: string | URL): Pro
     }
   }
 
-  const primary = records.find((r) => r.family === 4) ?? records[0];
+  const ordered = [
+    ...records.filter((r) => r.family === 4),
+    ...records.filter((r) => r.family === 6),
+  ].map((r) => ({ address: r.address, family: (r.family === 6 ? 6 : 4) as 4 | 6 }));
+
+  const primary = ordered[0];
   return {
     url: parsed,
     resolvedIp: primary.address,
-    family: primary.family === 6 ? 6 : 4,
+    family: primary.family,
+    candidates: ordered,
   };
 }
 
@@ -189,12 +199,32 @@ export interface SafeFetchResponse {
   responseTimeMs: number;
 }
 
-function executePinnedRequest(
+function decodeCompressedBuffer(raw: Buffer, contentEncoding?: string): Buffer {
+  const enc = (contentEncoding ?? '').toLowerCase().trim();
+  try {
+    if (enc.includes('gzip') || (raw.length >= 2 && raw[0] === 0x1f && raw[1] === 0x8b)) {
+      return zlib.gunzipSync(raw);
+    }
+    if (enc.includes('br')) {
+      return zlib.brotliDecompressSync(raw);
+    }
+    if (enc.includes('deflate')) {
+      return zlib.inflateSync(raw);
+    }
+  } catch {
+    // Return raw buffer if server declared encoding inaccurately
+  }
+  return raw;
+}
+
+function executePinnedRequestOnce(
   dest: ValidatedDestination,
+  candidate: { address: string; family: 4 | 6 },
   method: 'GET' | 'HEAD',
   timeoutMs: number,
   maxBytes: number,
-  acceptHeader: string
+  acceptHeader: string,
+  userAgent: string
 ): Promise<{ status: number; headers: Record<string, string>; buffer: Buffer }> {
   return new Promise((resolve, reject) => {
     const isHttps = dest.url.protocol === 'https:';
@@ -210,14 +240,15 @@ function executePinnedRequest(
       timeout: timeoutMs,
       headers: {
         Host: dest.url.host,
-        'User-Agent': 'amzseo.cn-Bot/1.0 (+https://amzseo.cn; technical-audit)',
+        'User-Agent': userAgent,
         Accept: acceptHeader,
-        'Accept-Encoding': 'identity',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Encoding': 'gzip, deflate, br',
         Connection: 'close',
       },
       // Pin the already-validated IP address to prevent DNS rebinding (TOCTOU)
       lookup: (_hostname, _opts, cb) => {
-        cb(null, dest.resolvedIp, dest.family);
+        cb(null, candidate.address, candidate.family);
       },
     };
 
@@ -255,10 +286,12 @@ function executePinnedRequest(
 
       res.on('end', () => {
         if (!abortedForSize) {
+          const rawBuf = Buffer.concat(chunks);
+          const decoded = decodeCompressedBuffer(rawBuf, normalizedHeaders['content-encoding']);
           resolve({
             status,
             headers: normalizedHeaders,
-            buffer: Buffer.concat(chunks),
+            buffer: decoded,
           });
         }
       });
@@ -280,6 +313,55 @@ function executePinnedRequest(
   });
 }
 
+async function executePinnedRequest(
+  dest: ValidatedDestination,
+  method: 'GET' | 'HEAD',
+  timeoutMs: number,
+  maxBytes: number,
+  acceptHeader: string
+): Promise<{ status: number; headers: Record<string, string>; buffer: Buffer }> {
+  const defaultUa = 'Mozilla/5.0 (compatible; amzseo.cn-Inspector/1.0; +https://amzseo.cn)';
+  const browserUa =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+  let lastErr: unknown = null;
+  const maxTry = Math.min(2, dest.candidates.length);
+
+  for (let i = 0; i < maxTry; i++) {
+    const candidate = dest.candidates[i];
+    try {
+      const res = await executePinnedRequestOnce(
+        dest,
+        candidate,
+        method,
+        timeoutMs,
+        maxBytes,
+        acceptHeader,
+        defaultUa
+      );
+      if (method === 'GET' && (res.status === 403 || res.status === 406)) {
+        try {
+          return await executePinnedRequestOnce(
+            dest,
+            candidate,
+            method,
+            timeoutMs,
+            maxBytes,
+            acceptHeader,
+            browserUa
+          );
+        } catch {
+          return res;
+        }
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error('Failed to connect to target host.');
+}
+
 export async function safePublicFetch(
   targetUrl: string,
   options: SafeFetchOptions = {}
@@ -287,7 +369,7 @@ export async function safePublicFetch(
   const {
     method = 'GET',
     timeoutMs = 10000,
-    maxBytes = 2 * 1024 * 1024,
+    maxBytes = 3 * 1024 * 1024,
     maxRedirects = 5,
     allowedContentTypes,
     acceptHeader = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',

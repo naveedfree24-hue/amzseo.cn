@@ -18,7 +18,7 @@ amzseo.cn delivers verifiable technical SEO auditing and 20 standalone diagnosti
 - Education: Bachelor's Degree, Wah Degree College, Pakistan
 - Stack: JavaScript (JS), Python, CSS/HTML, React/Next.js, WordPress, SEO & Digital Marketing, Analytics & Data, Project Management, UI/UX Design
 - Spoken Languages: French, English, Italian, Urdu, Punjabi, Turkish
-- Flagship Platforms: amzseo.cn, 2QRCode (https://2qcrode.com), FixPDF (https://fixpdf.org/make)
+- Flagship Platforms: amzseo.cn, 2QRCode (https://2qrcode.com), FixPDF (https://fixpdf.org/make)
 
 ## Dedicated Tool Catalog & Direct Impact
 1. /en/tools/meta-title-checker — Verify live <title> length (30–60 chars) to prevent desktop/mobile truncation.
