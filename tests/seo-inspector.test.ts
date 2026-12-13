@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isPrivateOrReservedIp, validatePublicUrlSyntax } from '../src/lib/security/ssrf.ts';
+import { createPinnedLookup, isPrivateOrReservedIp, validatePublicUrlSyntax } from '../src/lib/security/ssrf.ts';
 import { analyzeHtmlDocument } from '../src/lib/seo/analyzer.ts';
 import { calculateSeoScores } from '../src/lib/scoring/engine.ts';
 import { generateAuditPdfBytes } from '../src/lib/reports/pdfGenerator.ts';
@@ -36,6 +36,22 @@ test('SSRF protection blocks localhost, private ranges, metadata IP, non-HTTP sc
   const valid = validatePublicUrlSyntax('example.com/blog');
   assert.equal(valid.protocol, 'https:');
   assert.equal(valid.hostname, 'example.com');
+
+  const lookup = createPinnedLookup({ address: '93.184.216.34', family: 4 });
+  lookup('example.com', { all: true, hints: 32 }, (err: unknown, addresses: unknown) => {
+    assert.equal(err, null);
+    assert.deepEqual(addresses, [{ address: '93.184.216.34', family: 4 }]);
+  });
+  lookup('example.com', { family: 4 }, (err: unknown, addr: unknown, fam: unknown) => {
+    assert.equal(err, null);
+    assert.equal(addr, '93.184.216.34');
+    assert.equal(fam, 4);
+  });
+  lookup('example.com', (err: unknown, addr: unknown, fam: unknown) => {
+    assert.equal(err, null);
+    assert.equal(addr, '93.184.216.34');
+    assert.equal(fam, 4);
+  });
 });
 
 test('HTML analyzer detects title, meta description, headings, canonical, images, links, JSON-LD, and Open Graph', () => {

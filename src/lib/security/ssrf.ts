@@ -217,6 +217,31 @@ function decodeCompressedBuffer(raw: Buffer, contentEncoding?: string): Buffer {
   return raw;
 }
 
+export function createPinnedLookup(candidate: { address: string; family: 4 | 6 }) {
+  return (
+    _hostname: string,
+    optsOrCb: unknown,
+    maybeCb?: (...args: unknown[]) => void
+  ) => {
+    const cb = (typeof optsOrCb === 'function' ? optsOrCb : maybeCb) as
+      | ((err: NodeJS.ErrnoException | null, address: unknown, family?: number) => void)
+      | undefined;
+    if (!cb) return;
+
+    const wantsAll =
+      typeof optsOrCb === 'object' &&
+      optsOrCb !== null &&
+      Boolean((optsOrCb as { all?: boolean }).all);
+
+    if (wantsAll) {
+      cb(null, [{ address: candidate.address, family: candidate.family }]);
+      return;
+    }
+
+    cb(null, candidate.address, candidate.family);
+  };
+}
+
 function executePinnedRequestOnce(
   dest: ValidatedDestination,
   candidate: { address: string; family: 4 | 6 },
@@ -224,12 +249,29 @@ function executePinnedRequestOnce(
   timeoutMs: number,
   maxBytes: number,
   acceptHeader: string,
-  userAgent: string
+  userAgent: string,
+  isBrowserRetry = false
 ): Promise<{ status: number; headers: Record<string, string>; buffer: Buffer }> {
   return new Promise((resolve, reject) => {
     const isHttps = dest.url.protocol === 'https:';
     const port = dest.url.port ? Number(dest.url.port) : isHttps ? 443 : 80;
     const pathAndQuery = `${dest.url.pathname || '/'}${dest.url.search || ''}`;
+
+    const headers: Record<string, string> = {
+      Host: dest.url.host,
+      'User-Agent': userAgent,
+      Accept: acceptHeader,
+      'Accept-Language': 'en-US,en;q=0.9',
+      'Accept-Encoding': 'gzip, deflate, br',
+      Connection: 'close',
+    };
+    if (isBrowserRetry) {
+      headers['Upgrade-Insecure-Requests'] = '1';
+      headers['Cache-Control'] = 'no-cache';
+      headers['Sec-Fetch-Dest'] = 'document';
+      headers['Sec-Fetch-Mode'] = 'navigate';
+      headers['Sec-Fetch-Site'] = 'none';
+    }
 
     const requestOptions: https.RequestOptions = {
       protocol: dest.url.protocol,
@@ -238,18 +280,12 @@ function executePinnedRequestOnce(
       path: pathAndQuery,
       method,
       timeout: timeoutMs,
-      headers: {
-        Host: dest.url.host,
-        'User-Agent': userAgent,
-        Accept: acceptHeader,
-        'Accept-Language': 'en-US,en;q=0.9',
-        'Accept-Encoding': 'gzip, deflate, br',
-        Connection: 'close',
-      },
+      agent: false,
+      family: candidate.family,
+      ...(isHttps && !net.isIP(dest.url.hostname) ? { servername: dest.url.hostname } : {}),
+      headers,
       // Pin the already-validated IP address to prevent DNS rebinding (TOCTOU)
-      lookup: (_hostname, _opts, cb) => {
-        cb(null, candidate.address, candidate.family);
-      },
+      lookup: createPinnedLookup(candidate) as https.RequestOptions['lookup'],
     };
 
     const transport = isHttps ? https : http;
@@ -348,7 +384,8 @@ async function executePinnedRequest(
             timeoutMs,
             maxBytes,
             acceptHeader,
-            browserUa
+            browserUa,
+            true
           );
         } catch {
           return res;
