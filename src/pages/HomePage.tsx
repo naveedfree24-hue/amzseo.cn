@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowRight,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Code2,
@@ -19,10 +21,11 @@ import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { translateToolCategory } from '../i18n/locales.ts';
 import { AuditInputBar } from '../components/audit/AuditInputBar.tsx';
 import { AuditReportView } from '../components/audit/AuditReportView.tsx';
+import { ScoreRing } from '../components/audit/ScoreRing.tsx';
 import { SEO_TOOLS_CATALOG } from '../content/toolsCatalog.ts';
 import { BLOG_ARTICLES } from '../content/blogData.ts';
 import { calculateSeoScores } from '../lib/scoring/engine.ts';
-import { MEDIA_ASSETS, resolveMediaUrl } from '../lib/mediaAssets.ts';
+import { resolveMediaUrl } from '../lib/mediaAssets.ts';
 import type { AuditIssueItem, AuditResult } from '../types/seo.ts';
 
 function buildIllustrativeSampleAudit(): AuditResult {
@@ -267,12 +270,58 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="h-full min-h-[260px] rounded-2xl overflow-hidden border-2 border-[#6B442A] bg-[#F3EAD9] shadow-sm">
-                <img
-                  src={MEDIA_ASSETS.heroSeoWorkspace}
-                  alt="Engineering workstation displaying live HTML technical SEO analysis on amzseo.cn"
-                  className="w-full h-full object-cover"
-                />
+              <div className="h-full rounded-2xl border-2 border-[#6B442A] bg-[#FAF5EC] p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5">
+                <div className="flex items-center justify-between gap-3 border-b border-[#EADEC9] pb-4">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">
+                      {t.sections.sampleLabel}
+                    </p>
+                    <p className="mt-0.5 text-sm font-bold text-[#2A1A10] font-mono">example-business.com</p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-md bg-[#FFFDF8] border border-[#CBB89D] text-[11px] font-mono font-semibold text-[#3D2516]">
+                    HTTP 200 · 185ms
+                  </span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center gap-5">
+                  <div className="shrink-0 bg-[#FFFDF8] border border-[#EADEC9] rounded-xl p-3">
+                    <ScoreRing score={sampleAudit.overallScore} size={112} strokeWidth={9} />
+                  </div>
+                  <div className="w-full space-y-2.5">
+                    {sampleAudit.categories.map((cat) => {
+                      const score = cat.score ?? 0;
+                      return (
+                        <div key={cat.id} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs tabular-nums">
+                            <span className="font-semibold text-[#2A1A10] truncate">{cat.name}</span>
+                            <span className="font-mono font-bold text-[#6B442A]">
+                              {cat.score !== null ? `${cat.score}%` : 'N/A'} ({cat.weightPercentage}%)
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full bg-[#EADEC9] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${
+                                score >= 80 ? 'bg-emerald-600' : score >= 55 ? 'bg-amber-500' : 'bg-red-600'
+                              }`}
+                              style={{ width: `${score}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#EADEC9] text-xs">
+                  <div className="flex items-center gap-2 bg-[#FFFDF8] border border-[#EADEC9] rounded-lg px-3 py-2 text-[#2A1A10]">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                    <span className="truncate font-medium">HTTPS &amp; Self-Canonical OK</span>
+                  </div>
+                  <div className="flex items-center gap-2 bg-[#FFFDF8] border border-[#EADEC9] rounded-lg px-3 py-2 text-[#2A1A10]">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+                    <span className="truncate font-medium">3 Images Missing Alt Text</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

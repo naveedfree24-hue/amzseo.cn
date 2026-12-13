@@ -79,8 +79,14 @@ export function BlogHomePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: newsletterEmail, locale }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Subscription failed.');
+      const raw = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Subscription service returned HTTP ${res.status}.`);
+      }
+      if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Subscription failed.');
       setNewsletterStatus(
         data.alreadySubscribed ? 'This email is already subscribed.' : 'Subscribed to monthly technical SEO guides.'
       );

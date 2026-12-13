@@ -27,6 +27,13 @@ import { checkRateLimit, isValidEmail, sanitizePlainText } from './src/lib/secur
 import { safePublicFetch, validatePublicUrlSyntax } from './src/lib/security/ssrf.ts';
 import { SEO_TOOLS_CATALOG } from './src/content/toolsCatalog.ts';
 import { BLOG_ARTICLES, BLOG_CATEGORIES } from './src/content/blogData.ts';
+import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  inspectSeoToolUrl,
+  SUPPORTED_LOCALE_CODES,
+  ToolInspectHttpError,
+} from './src/lib/seo/toolInspector.ts';
 import type { AuditResult, UserProfile } from './src/types/seo.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -268,225 +275,14 @@ async function startServer() {
     const mode = sanitizePlainText(req.body?.mode, 40);
     const rawUrl = sanitizePlainText(req.body?.url, 2048);
 
-    let parsedUrl: URL;
     try {
-      parsedUrl = validatePublicUrlSyntax(rawUrl);
+      const result = await inspectSeoToolUrl(mode, rawUrl);
+      res.json(result);
     } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid URL.' });
-      return;
-    }
-
-    try {
-      if (mode === 'robots') {
-        const robotsUrl = `${parsedUrl.origin}/robots.txt`;
-        const fetched = await safePublicFetch(robotsUrl, {
-          method: 'GET',
-          timeoutMs: 6000,
-          maxBytes: 512 * 1024,
-          maxRedirects: 3,
-          allowedContentTypes: ['text/plain', 'text/html'],
-          acceptHeader: 'text/plain,*/*;q=0.5',
-        });
-        const isNotFoundOrHtml = fetched.status >= 400 || fetched.contentType.includes('text/html');
-        if (isNotFoundOrHtml) {
-          res.json({
-            url: fetched.finalUrl,
-            status: fetched.status,
-            notFound: true,
-            content: '',
-            sitemaps: [],
-            userAgents: [],
-          });
-          return;
-        }
-        const lines = fetched.bodyText.split(/\r?\n/);
-        const sitemaps = lines
-          .filter((l) => /^sitemap:/i.test(l.trim()))
-          .map((l) => l.trim().replace(/^sitemap:\s*/i, ''));
-        const userAgents = lines
-          .filter((l) => /^user-agent:/i.test(l.trim()))
-          .map((l) => l.trim().replace(/^user-agent:\s*/i, ''));
-
-        res.json({
-          url: fetched.finalUrl,
-          status: fetched.status,
-          notFound: false,
-          content: fetched.bodyText.slice(0, 60000),
-          sitemaps,
-          userAgents: Array.from(new Set(userAgents)),
-        });
+      if (err instanceof ToolInspectHttpError) {
+        res.status(err.status).json({ error: err.message });
         return;
       }
-
-      if (mode === 'sitemap') {
-        const sitemapTarget =
-          parsedUrl.pathname.endsWith('.xml') ? parsedUrl.toString() : `${parsedUrl.origin}/sitemap.xml`;
-        const fetched = await safePublicFetch(sitemapTarget, {
-          method: 'GET',
-          timeoutMs: 7000,
-          maxBytes: 1536 * 1024,
-          maxRedirects: 3,
-          allowedContentTypes: ['xml', 'text/plain', 'text/html'],
-          acceptHeader: 'application/xml,text/xml,*/*;q=0.5',
-        });
-        if (fetched.status >= 400 || (!fetched.contentType.includes('xml') && !fetched.bodyText.trim().startsWith('<'))) {
-          res.status(422).json({
-            error: `No XML sitemap found at ${fetched.finalUrl} (HTTP ${fetched.status}). Try entering an explicit .xml sitemap URL or check robots.txt.`,
-          });
-          return;
-        }
-        const $ = cheerio.load(fetched.bodyText, { xmlMode: true });
-        const locs: string[] = [];
-        $('url > loc, sitemap > loc').each((_, el) => {
-          if (locs.length < 150) locs.push($(el).text().trim());
-        });
-        const totalUrlsParsed = $('url > loc, sitemap > loc').length;
-        if (totalUrlsParsed === 0 && fetched.contentType.includes('text/html')) {
-          res.status(422).json({
-            error: `Expected XML sitemap at ${fetched.finalUrl}, but server returned an HTML page (HTTP ${fetched.status}).`,
-          });
-          return;
-        }
-        const isSitemapIndex = $('sitemapindex').length > 0;
-        res.json({
-          url: fetched.finalUrl,
-          status: fetched.status,
-          isSitemapIndex,
-          totalUrlsParsed,
-          urls: locs,
-          rawPreview: fetched.bodyText.slice(0, 8000),
-        });
-        return;
-      }
-
-      if (mode === 'redirects') {
-        const fetched = await safePublicFetch(parsedUrl.toString(), {
-          method: 'GET',
-          timeoutMs: 8000,
-          maxBytes: 256 * 1024,
-          maxRedirects: 8,
-        });
-        res.json({
-          requestedUrl: parsedUrl.toString(),
-          finalUrl: fetched.finalUrl,
-          finalStatus: fetched.status,
-          hops: fetched.redirects,
-          responseTimeMs: fetched.responseTimeMs,
-        });
-        return;
-      }
-
-      if (mode === 'page_tags' || mode === 'broken_links') {
-        const fetched = await safePublicFetch(parsedUrl.toString(), {
-          method: 'GET',
-          timeoutMs: 9000,
-          maxBytes: 1536 * 1024,
-          maxRedirects: 5,
-          allowedContentTypes: ['text/html', 'application/xhtml+xml'],
-        });
-        const $ = cheerio.load(fetched.bodyText);
-
-        if (mode === 'page_tags') {
-          const title = $('head > title').first().text().trim() || '';
-          const description = $('meta[name="description" i]').first().attr('content')?.trim() || '';
-          const canonical = $('link[rel~="canonical" i]').first().attr('href')?.trim() || '';
-          const h1s = $('h1').map((_, el) => $(el).text().replace(/\s+/g, ' ').trim()).get();
-          const og = {
-            title: $('meta[property="og:title" i]').first().attr('content')?.trim() || '',
-            description: $('meta[property="og:description" i]').first().attr('content')?.trim() || '',
-            image: $('meta[property="og:image" i]').first().attr('content')?.trim() || '',
-            url: $('meta[property="og:url" i]').first().attr('content')?.trim() || '',
-            type: $('meta[property="og:type" i]').first().attr('content')?.trim() || '',
-          };
-          const images = $('img')
-            .slice(0, 50)
-            .map((_, el) => ({
-              src: $(el).attr('src') || '',
-              alt: $(el).attr('alt') ?? null,
-              width: $(el).attr('width') || '',
-              height: $(el).attr('height') || '',
-            }))
-            .get();
-          const jsonLd = $('script[type="application/ld+json" i]')
-            .map((_, el) => $(el).html()?.trim() || '')
-            .get()
-            .filter(Boolean);
-
-          res.json({
-            finalUrl: fetched.finalUrl,
-            status: fetched.status,
-            title,
-            description,
-            canonical,
-            h1s,
-            og,
-            images,
-            jsonLd,
-          });
-          return;
-        }
-
-        // mode === 'broken_links'
-        const candidateLinks: Array<{ url: string; anchor: string; internal: boolean }> = [];
-        const seen = new Set<string>();
-        const originHost = new URL(fetched.finalUrl).hostname;
-
-        $('a[href]').each((_, el) => {
-          if (candidateLinks.length >= 15) return;
-          const href = $(el).attr('href')?.trim();
-          if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.toLowerCase().startsWith('javascript:')) return;
-          try {
-            const abs = new URL(href, fetched.finalUrl);
-            if ((abs.protocol === 'http:' || abs.protocol === 'https:') && !seen.has(abs.toString())) {
-              seen.add(abs.toString());
-              candidateLinks.push({
-                url: abs.toString(),
-                anchor: $(el).text().replace(/\s+/g, ' ').trim().slice(0, 60) || '(no text)',
-                internal: abs.hostname === originHost,
-              });
-            }
-          } catch {
-            // skip malformed
-          }
-        });
-
-        const checked = await Promise.all(
-          candidateLinks.map(async (item) => {
-            try {
-              const r = await safePublicFetch(item.url, {
-                method: 'HEAD',
-                timeoutMs: 3500,
-                maxBytes: 64 * 1024,
-                maxRedirects: 3,
-              });
-              const state =
-                r.status >= 200 && r.status < 400
-                  ? 'ok'
-                  : r.status === 404 || r.status === 410 || r.status >= 500
-                    ? 'broken'
-                    : 'unverified';
-              return { ...item, httpStatus: r.status, state };
-            } catch (err) {
-              return {
-                ...item,
-                httpStatus: null,
-                state: 'unverified',
-                note: err instanceof Error ? err.message : 'Timeout',
-              };
-            }
-          })
-        );
-
-        res.json({
-          finalUrl: fetched.finalUrl,
-          sampledCount: checked.length,
-          results: checked,
-        });
-        return;
-      }
-
-      res.status(400).json({ error: 'Unknown inspection mode.' });
-    } catch (err) {
       res.status(422).json({ error: err instanceof Error ? err.message : 'Inspection failed.' });
     }
   });
@@ -614,17 +410,7 @@ async function startServer() {
   // Platform Technical SEO: robots.txt, llms.txt, llms-full.txt & sitemap.xml
   app.get('/robots.txt', (req: Request, res: Response) => {
     const origin = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
-    const lines = [
-      'User-agent: *',
-      'Allow: /',
-      ...SUPPORTED_LOCALES.flatMap((loc) => [
-        `Disallow: /${loc}/dashboard`,
-        `Disallow: /${loc}/audit`,
-      ]),
-      'Disallow: /api/',
-      `Sitemap: ${origin.replace(/\/$/, '')}/sitemap.xml`,
-    ];
-    res.type('text/plain').send(lines.join('\n'));
+    res.type('text/plain').send(buildRobotsTxt(origin));
   });
 
   app.get('/llms.txt', (_req: Request, res: Response) => {
@@ -647,46 +433,7 @@ async function startServer() {
 
   app.get('/sitemap.xml', (req: Request, res: Response) => {
     const origin = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-    const staticEntries: Array<{ path: string; lastmod: string; freq: string }> = [
-      { path: '', lastmod: '2026-12-12', freq: 'weekly' },
-      { path: '/checker', lastmod: '2026-12-12', freq: 'weekly' },
-      { path: '/tools', lastmod: '2026-12-12', freq: 'weekly' },
-      { path: '/pricing', lastmod: '2026-12-12', freq: 'monthly' },
-      { path: '/services', lastmod: '2026-12-12', freq: 'monthly' },
-      { path: '/blog', lastmod: '2026-12-12', freq: 'weekly' },
-      { path: '/about', lastmod: '2026-12-12', freq: 'monthly' },
-      { path: '/contact', lastmod: '2026-12-12', freq: 'monthly' },
-      { path: '/faq', lastmod: '2026-12-12', freq: 'monthly' },
-      { path: '/privacy', lastmod: '2026-12-12', freq: 'yearly' },
-      { path: '/terms', lastmod: '2026-12-12', freq: 'yearly' },
-      { path: '/cookies', lastmod: '2026-12-12', freq: 'yearly' },
-      { path: '/disclaimer', lastmod: '2026-12-12', freq: 'yearly' },
-      ...SEO_TOOLS_CATALOG.map((tool) => ({
-        path: `/tools/${tool.id}`,
-        lastmod: '2026-12-12',
-        freq: 'weekly',
-      })),
-      ...BLOG_CATEGORIES.map((cat) => ({
-        path: `/blog/category/${cat.slug}`,
-        lastmod: '2026-12-12',
-        freq: 'weekly',
-      })),
-      ...BLOG_ARTICLES.map((article) => ({
-        path: `/blog/${article.slug}`,
-        lastmod: article.updatedAt,
-        freq: 'weekly',
-      })),
-    ];
-
-    const urlEntries = SUPPORTED_LOCALES.flatMap((loc) =>
-      staticEntries.map((entry) => {
-        const full = `${origin}/${loc}${entry.path}`;
-        return `  <url>\n    <loc>${full}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>${entry.freq}</changefreq>\n  </url>`;
-      })
-    );
-
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries.join('\n')}\n</urlset>`;
-    res.type('application/xml').send(xml);
+    res.type('application/xml').send(buildSitemapXml(origin));
   });
 
   // Vite integration in dev vs static dist in production

@@ -70,9 +70,15 @@ export function DashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Authentication failed.');
-      setAuthSession(data.token, data.user);
+      const raw = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Authentication service returned HTTP ${res.status}. Anonymous checker and all 21 SEO tools remain available without signing in.`);
+      }
+      if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Authentication failed.');
+      setAuthSession(data.token as string, data.user as never);
       setPassword('');
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
@@ -94,8 +100,14 @@ export function DashboardPage() {
         },
         body: JSON.stringify({ name: projectName, website: projectUrl }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not add project.');
+      const raw = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Project service returned HTTP ${res.status}.`);
+      }
+      if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not add project.');
       setProjectName('');
       setProjectUrl('');
       loadDashboard();

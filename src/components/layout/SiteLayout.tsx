@@ -4,6 +4,7 @@ import { Check, ChevronDown, Menu, X } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext.tsx';
 import { SUPPORTED_LOCALES, type LocaleCode } from '../../i18n/locales.ts';
 import { useAppContext } from '../../context/AppContext.tsx';
+import { CountryFlag } from './CountryFlag.tsx';
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   const { locale, localeMeta, t, switchLocale, localePath } = useI18n();
@@ -82,9 +83,8 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 aria-label={`${t.footer.language}: ${localeMeta.nativeName}`}
                 className="inline-flex items-center gap-2 text-xs font-semibold text-[#3D2516] bg-[#FAF5EC] hover:bg-[#F3EAD9] border border-[#6B442A]/60 rounded-lg px-3 py-2 cursor-pointer transition-colors whitespace-nowrap"
               >
-                <span className="text-base leading-none" aria-hidden="true">{localeMeta.flag}</span>
+                <CountryFlag countryCode={localeMeta.countryCode} className="w-5 h-3.5" />
                 <span>{localeMeta.nativeName}</span>
-                <span className="text-[10px] font-mono text-[#7D6352]">{localeMeta.countryCode}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-[#6B442A]" aria-hidden="true" />
               </button>
 
@@ -98,8 +98,9 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                     <span className="text-xs font-bold text-[#3D2516] uppercase tracking-wider">
                       {t.footer.language} ({SUPPORTED_LOCALES.length})
                     </span>
-                    <span className="text-[11px] text-[#7D6352]">
-                      {localeMeta.flag} {localeMeta.nativeName}
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#7D6352]">
+                      <CountryFlag countryCode={localeMeta.countryCode} className="w-4 h-3" />
+                      <span>{localeMeta.nativeName}</span>
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -121,12 +122,12 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                               : 'hover:bg-[#F3EAD9] text-[#2A180D]'
                           }`}
                         >
-                          <span className="flex items-center gap-2 min-w-0">
-                            <span className="text-base leading-none shrink-0" aria-hidden="true">{loc.flag}</span>
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <CountryFlag countryCode={loc.countryCode} className="w-5 h-3.5" />
                             <span className="truncate">
                               <span className="block truncate leading-tight">{loc.nativeName}</span>
                               <span className={`block text-[10px] truncate ${selected ? 'text-[#EADEC9]' : 'text-[#7D6352]'}`}>
-                                {loc.name} · {loc.countryCode}
+                                {loc.name}
                               </span>
                             </span>
                           </span>
@@ -224,7 +225,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                       loc.code === locale ? 'bg-[#3D2516] text-[#FFFDF8] font-semibold' : 'bg-[#FAF5EC] text-[#2A180D]'
                     }`}
                   >
-                    <span className="text-base leading-none">{loc.flag}</span>
+                    <CountryFlag countryCode={loc.countryCode} className="w-4 h-3" />
                     <span className="truncate">{loc.nativeName}</span>
                   </button>
                 ))}

@@ -121,9 +121,15 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, website, service, message, consent, locale, companyFax }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not submit enquiry.');
-      setReferenceId(data.referenceId || 1);
+      const raw = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Enquiry service returned HTTP ${res.status}. Please try again or email support@amzseo.cn.`);
+      }
+      if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not submit enquiry.');
+      setReferenceId(typeof data.referenceId === 'number' ? data.referenceId : 1);
       setName('');
       setEmail('');
       setWebsite('');
