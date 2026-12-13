@@ -188,10 +188,13 @@ import { BLOG_ARTICLES, BLOG_CATEGORIES } from '../src/content/blogData.ts';
 import { MASTER_BLOG_POSTS_BATCH_1 } from '../src/content/masterBlogPostsBatch1.ts';
 import { MASTER_BLOG_POSTS_BATCH_2 } from '../src/content/masterBlogPostsBatch2.ts';
 
-test('Catalog and blog integrity: 20 unique tools, 37 unique blog articles, zero broken links, and 17 AEO guides verified', () => {
-  assert.equal(SEO_TOOLS_CATALOG.length, 20);
+test('Catalog and blog integrity: 21 unique tools, 37 unique blog articles, zero broken links, and 17 AEO guides verified', () => {
+  assert.equal(SEO_TOOLS_CATALOG.length, 21);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
-  assert.equal(toolIds.size, 20);
+  assert.equal(toolIds.size, 21);
+  const densityChecker = SEO_TOOLS_CATALOG.find((t) => t.id === 'keyword-density-checker');
+  assert.ok(densityChecker, 'Missing keyword-density-checker catalog entry');
+  assert.equal(densityChecker.usesServerFetch, false);
 
   for (const tool of SEO_TOOLS_CATALOG) {
     assert.ok(tool.bestWayToUse.length >= 3);

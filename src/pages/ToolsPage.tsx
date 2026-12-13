@@ -5,6 +5,7 @@ import { getToolById, SEO_TOOLS_CATALOG, type SeoToolDef } from '../content/tool
 import { getArticleBySlug } from '../content/blogData.ts';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { translateToolCategory } from '../i18n/locales.ts';
+import { KeywordDensityWorkspace } from '../components/tools/KeywordDensityWorkspace.tsx';
 
 function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -412,7 +413,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         </div>
       )}
 
-      {(activeTool.id === 'word-counter' || activeTool.id === 'keyword-density') && (
+      {activeTool.id === 'word-counter' && (
         <div className="space-y-6">
           <div>
             <label className="block text-sm font-semibold text-[#2A180D] mb-2">Paste Article or Page Copy</label>
@@ -437,33 +438,11 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               </div>
             ))}
           </div>
-          {activeTool.id === 'keyword-density' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="border border-[#CBB89D] rounded-xl p-4 bg-[#FAF5EC]">
-                <h3 className="text-sm font-semibold text-[#2A180D] mb-3">Top Single Terms</h3>
-                <div className="space-y-2 text-xs tabular-nums">
-                  {wordMetrics.topSingle.map((row) => (
-                    <div key={row.term} className="flex justify-between py-1 border-b border-[#E7D8BE]">
-                      <span className="font-medium text-[#2A180D]">{row.term}</span>
-                      <span className="text-[#5C3D2E]">{row.count} ({row.pct}%)</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="border border-[#CBB89D] rounded-xl p-4 bg-[#FAF5EC]">
-                <h3 className="text-sm font-semibold text-[#2A180D] mb-3">Top 2-Word Phrases</h3>
-                <div className="space-y-2 text-xs tabular-nums">
-                  {wordMetrics.topBigrams.map((row) => (
-                    <div key={row.term} className="flex justify-between py-1 border-b border-[#E7D8BE]">
-                      <span className="font-medium text-[#2A180D]">{row.term}</span>
-                      <span className="text-[#5C3D2E]">{row.count} ({row.pct}%)</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
+      )}
+
+      {(activeTool.id === 'keyword-density-checker' || activeTool.id === 'keyword-density') && (
+        <KeywordDensityWorkspace />
       )}
 
       {activeTool.id === 'robots-txt-viewer' && (
@@ -997,7 +976,7 @@ export function ToolDetailPage() {
 
   usePageSeoMeta({
     title: tool ? tool.metaTitle : 'SEO Tool Not Found',
-    description: tool ? tool.metaDescription : 'Explore 20 dedicated SEO tools on amzseo.cn.',
+    description: tool ? tool.metaDescription : 'Explore 21 dedicated SEO tools on amzseo.cn.',
     jsonLd: tool
       ? {
           '@context': 'https://schema.org',

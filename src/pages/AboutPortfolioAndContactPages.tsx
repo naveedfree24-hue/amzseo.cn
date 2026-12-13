@@ -65,12 +65,12 @@ export function AboutPage() {
   const flagshipPlatforms = [
     {
       name: 'amzseo.cn',
-      tagline: 'Multilingual Technical SEO Audit & 20-Tool Diagnostic Suite',
+      tagline: 'Multilingual Technical SEO Audit & 21-Tool Diagnostic Suite',
       url: localePath('/tools'),
       external: false,
       label: t.hero.exploreTools,
       summary:
-        'Full-stack SSRF-hardened web inspection platform and 20 dedicated SEO tools running on native HTML parsing, Schema validation, and pdf-lib export without paid external APIs.',
+        'Full-stack SSRF-hardened web inspection platform and 21 dedicated SEO tools running on native HTML parsing, Schema validation, and pdf-lib export without paid external APIs.',
     },
     {
       name: '2QRCode',

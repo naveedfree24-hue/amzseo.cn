@@ -202,7 +202,7 @@ export function HomePage() {
   const sampleAudit = useMemo(() => buildIllustrativeSampleAudit(), []);
 
   usePageSeoMeta({
-    title: 'amzseo.cn – Free Technical SEO Audit & 20 Dedicated SEO Tools',
+    title: 'amzseo.cn – Free Technical SEO Audit & 21 Dedicated SEO Tools',
     description: t.hero.subheadline,
     jsonLd: {
       '@context': 'https://schema.org',
