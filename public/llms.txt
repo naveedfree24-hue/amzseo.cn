@@ -1,16 +1,16 @@
 # amzseo.cn
 > Technical SEO Audit Platform & 21 Dedicated Browser/Server SEO Tools
 > Author & Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
-> Baseline: 21 Dedicated Tools | 37 Technical Guides | 24 Languages | Updated: 2026-12-13
+> Baseline: 21 Dedicated Tools | 47 Technical Guides | 24 Languages | Updated: 2026-12-13
 > Pricing: First Checker Plan Free (€0 forever) | Pro Workspace €9.99/month | Human Audits From €99
 
 ## Core Platform Pages
 - [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with PDF export.
 - [21 Dedicated SEO Tools Directory](/en/tools): Individual tool pages with workspaces, Best Way to Use steps, and impact guides.
-- [37 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
+- [47 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
 - [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, and amzseo.cn, 2QRCode, and FixPDF portfolio.
 - [Pricing & Plans](/en/pricing): €0 Free Basic Checker, €9.99/mo Pro Workspace Plan, and Human-Reviewed Audits.
-- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 21 tool URLs, 10 categories, and 37 blog articles.
+- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 21 tool URLs, 10 categories, and 47 blog articles.
 
 ## 21 Dedicated SEO Tool URLs
 - [Meta Title Checker](/en/tools/meta-title-checker)
@@ -35,7 +35,17 @@
 - [Keyword Tracking Template Generator](/en/tools/keyword-tracking-template)
 - [SEO Content Outline Generator](/en/tools/content-outline-generator)
 
-## Latest 17 Technical SEO Workflow Guides
+## Latest 27 Technical SEO Workflow Guides
+- [How to Measure 2-Word and 3-Word Keyword Density in Real Time Without Stuffing](/en/blog/how-to-measure-2-word-and-3-word-keyword-density-for-seo)
+- [How to Preview Desktop and Mobile Google SERP Snippets Before Publishing a Page](/en/blog/how-to-preview-google-desktop-and-mobile-serp-snippets-before-publishing)
+- [How to Check HTML Title Tag Pixel Width and Prevent Ellipsis Cutoffs on Google](/en/blog/how-to-check-title-tag-pixel-width-for-high-ctr-search-snippets)
+- [How to Audit and Fix Missing or Rewritten Meta Descriptions Across Landing Pages](/en/blog/how-to-audit-and-fix-meta-descriptions-rewritten-by-google)
+- [How to Verify Self-Referencing Canonical Tags on Paginated and Filtered Pages](/en/blog/how-to-verify-self-referencing-canonical-tags-on-paginated-pages)
+- [How to Extract Live JSON-LD Schema and Fix RFC 8259 Syntax Errors Before Launch](/en/blog/how-to-debug-json-ld-faq-and-article-schema-syntax-offline)
+- [How to Fix Relative og:image URLs Breaking Link Preview Thumbnails on Social Feeds](/en/blog/how-to-fix-relative-og-image-urls-breaking-social-link-previews)
+- [How to Standardize Lowercase UTM Campaign Parameters Without Hurting Canonical SEO](/en/blog/how-to-standardize-lowercase-utm-parameters-without-hurting-seo)
+- [How to Clean Accented Characters and Stop Words From WordPress and React URL Slugs](/en/blog/how-to-clean-accented-characters-from-seo-url-slugs-for-wordpress)
+- [How to Trace HTTP-to-HTTPS and www Redirect Chains Cutting Crawl Speed and TTFB](/en/blog/how-to-spot-http-to-https-and-www-redirect-chains-cutting-crawl-speed)
 - [How to Find and Fix Broken 404 Links Before Losing Search Rankings](/en/blog/how-to-find-and-fix-broken-404-links-before-losing-rankings)
 - [How to Fix Missing Image Alt Text and CLS Width-Height Attributes Safely](/en/blog/how-to-fix-missing-image-alt-text-and-cls-dimensions-seo)
 - [How to Check SEO Word Count and Track Keyword Targets Using Free CSV Templates](/en/blog/how-to-check-seo-word-count-and-track-keywords-with-csv)

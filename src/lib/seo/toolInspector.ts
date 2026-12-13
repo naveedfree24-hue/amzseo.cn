@@ -67,42 +67,99 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
     }
 
     if (mode === 'sitemap') {
-      const sitemapTarget =
-        parsedUrl.pathname.endsWith('.xml') ? parsedUrl.toString() : `${parsedUrl.origin}/sitemap.xml`;
-      const fetched = await safePublicFetch(sitemapTarget, {
-        method: 'GET',
-        timeoutMs: 7000,
-        maxBytes: 1536 * 1024,
-        maxRedirects: 3,
-        allowedContentTypes: ['xml', 'text/plain', 'text/html'],
-        acceptHeader: 'application/xml,text/xml,*/*;q=0.5',
-      });
-      if (fetched.status >= 400 || (!fetched.contentType.includes('xml') && !fetched.bodyText.trim().startsWith('<'))) {
+      const explicitXml = /\.xml(\?.*)?$/i.test(parsedUrl.pathname + parsedUrl.search);
+      const candidates: Array<{ url: string; source: string }> = explicitXml
+        ? [{ url: parsedUrl.toString(), source: 'direct' }]
+        : [
+            { url: `${parsedUrl.origin}/sitemap.xml`, source: '/sitemap.xml' },
+            { url: `${parsedUrl.origin}/sitemap_index.xml`, source: '/sitemap_index.xml' },
+            { url: `${parsedUrl.origin}/wp-sitemap.xml`, source: '/wp-sitemap.xml' },
+          ];
+
+      if (!explicitXml) {
+        try {
+          const robotsRes = await safePublicFetch(`${parsedUrl.origin}/robots.txt`, {
+            method: 'GET',
+            timeoutMs: 4000,
+            maxBytes: 256 * 1024,
+            maxRedirects: 3,
+            allowedContentTypes: ['text/plain', 'text/html'],
+          });
+          if (robotsRes.status < 400 && !robotsRes.contentType.includes('text/html')) {
+            const declared = robotsRes.bodyText
+              .split(/\r?\n/)
+              .filter((l) => /^sitemap:/i.test(l.trim()))
+              .map((l) => l.trim().replace(/^sitemap:\s*/i, ''))
+              .filter((u) => /^https?:\/\//i.test(u));
+            for (const u of declared.reverse()) {
+              if (!candidates.some((c) => c.url === u)) {
+                candidates.unshift({ url: u, source: 'robots.txt' });
+              }
+            }
+          }
+        } catch {
+          // ignore robots lookup errors during sitemap discovery
+        }
+      }
+
+      let resolvedFetched: Awaited<ReturnType<typeof safePublicFetch>> | null = null;
+      let resolvedSource = 'direct';
+      let lastStatus = 404;
+      let lastUrl = candidates[0]?.url || parsedUrl.toString();
+
+      for (const cand of candidates) {
+        try {
+          const fetched = await safePublicFetch(cand.url, {
+            method: 'GET',
+            timeoutMs: 7000,
+            maxBytes: 2048 * 1024,
+            maxRedirects: 3,
+            allowedContentTypes: ['xml', 'text/plain', 'text/html'],
+            acceptHeader: 'application/xml,text/xml,*/*;q=0.5',
+          });
+          lastStatus = fetched.status;
+          lastUrl = fetched.finalUrl;
+          const looksXml =
+            fetched.status < 400 &&
+            (fetched.contentType.includes('xml') || /^\s*(<\?xml|<urlset|<sitemapindex)/i.test(fetched.bodyText));
+          if (looksXml) {
+            resolvedFetched = fetched;
+            resolvedSource = cand.source;
+            break;
+          }
+        } catch {
+          // try next candidate
+        }
+      }
+
+      if (!resolvedFetched) {
         throw new ToolInspectHttpError(
           422,
-          `No XML sitemap found at ${fetched.finalUrl} (HTTP ${fetched.status}). Try entering an explicit .xml sitemap URL or check robots.txt.`
+          `No XML sitemap found at ${lastUrl} (HTTP ${lastStatus}). Try entering a direct .xml sitemap URL or verify robots.txt declares a Sitemap line.`
         );
       }
-      const $ = cheerio.load(fetched.bodyText, { xmlMode: true });
+
+      const $ = cheerio.load(resolvedFetched.bodyText, { xmlMode: true });
       const locs: string[] = [];
       $('url > loc, sitemap > loc').each((_, el) => {
         if (locs.length < 150) locs.push($(el).text().trim());
       });
       const totalUrlsParsed = $('url > loc, sitemap > loc').length;
-      if (totalUrlsParsed === 0 && fetched.contentType.includes('text/html')) {
+      if (totalUrlsParsed === 0 && resolvedFetched.contentType.includes('text/html')) {
         throw new ToolInspectHttpError(
           422,
-          `Expected XML sitemap at ${fetched.finalUrl}, but server returned an HTML page (HTTP ${fetched.status}).`
+          `Expected XML sitemap at ${resolvedFetched.finalUrl}, but server returned an HTML page (HTTP ${resolvedFetched.status}).`
         );
       }
       const isSitemapIndex = $('sitemapindex').length > 0;
       return {
-        url: fetched.finalUrl,
-        status: fetched.status,
+        url: resolvedFetched.finalUrl,
+        status: resolvedFetched.status,
+        discoveredVia: resolvedSource,
         isSitemapIndex,
         totalUrlsParsed,
         urls: locs,
-        rawPreview: fetched.bodyText.slice(0, 8000),
+        rawPreview: resolvedFetched.bodyText.slice(0, 8000),
       };
     }
 
@@ -136,18 +193,44 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
         const title = $('head > title').first().text().trim() || '';
         const description = $('meta[name="description" i]').first().attr('content')?.trim() || '';
         const canonical = $('link[rel~="canonical" i]').first().attr('href')?.trim() || '';
+        let resolvedCanonical = '';
+        if (canonical) {
+          try {
+            resolvedCanonical = new URL(canonical, fetched.finalUrl).toString();
+          } catch {
+            resolvedCanonical = canonical;
+          }
+        }
         const h1s = $('h1').map((_, el) => $(el).text().replace(/\s+/g, ' ').trim()).get();
+        const ogImageRaw =
+          $('meta[property="og:image" i]').first().attr('content')?.trim() ||
+          $('meta[name="twitter:image" i]').first().attr('content')?.trim() ||
+          '';
+        let resolvedOgImage = '';
+        if (ogImageRaw) {
+          try {
+            resolvedOgImage = new URL(ogImageRaw, fetched.finalUrl).toString();
+          } catch {
+            resolvedOgImage = ogImageRaw;
+          }
+        }
         const og = {
-          title: $('meta[property="og:title" i]').first().attr('content')?.trim() || '',
-          description: $('meta[property="og:description" i]').first().attr('content')?.trim() || '',
-          image: $('meta[property="og:image" i]').first().attr('content')?.trim() || '',
+          title:
+            $('meta[property="og:title" i]').first().attr('content')?.trim() ||
+            $('meta[name="twitter:title" i]').first().attr('content')?.trim() ||
+            '',
+          description:
+            $('meta[property="og:description" i]').first().attr('content')?.trim() ||
+            $('meta[name="twitter:description" i]').first().attr('content')?.trim() ||
+            '',
+          image: ogImageRaw,
           url: $('meta[property="og:url" i]').first().attr('content')?.trim() || '',
           type: $('meta[property="og:type" i]').first().attr('content')?.trim() || '',
         };
         const images = $('img')
           .slice(0, 50)
           .map((_, el) => ({
-            src: $(el).attr('src') || '',
+            src: $(el).attr('src') || $(el).attr('data-src') || '',
             alt: $(el).attr('alt') ?? null,
             width: $(el).attr('width') || '',
             height: $(el).attr('height') || '',
@@ -164,8 +247,10 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
           title,
           description,
           canonical,
+          resolvedCanonical,
           h1s,
           og,
+          resolvedOgImage,
           images,
           jsonLd,
         };
@@ -203,29 +288,57 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
         }
       });
 
+      const classifyStatus = (status: number) =>
+        status >= 200 && status < 400
+          ? 'ok'
+          : status === 404 || status === 410 || status >= 500
+            ? 'broken'
+            : 'unverified';
+
       const checked = await Promise.all(
         candidateLinks.map(async (item) => {
           try {
-            const r = await safePublicFetch(item.url, {
+            let r = await safePublicFetch(item.url, {
               method: 'HEAD',
               timeoutMs: 3500,
-              maxBytes: 64 * 1024,
+              maxBytes: 32 * 1024,
               maxRedirects: 3,
             });
-            const state =
-              r.status >= 200 && r.status < 400
-                ? 'ok'
-                : r.status === 404 || r.status === 410 || r.status >= 500
-                  ? 'broken'
-                  : 'unverified';
-            return { ...item, httpStatus: r.status, state };
-          } catch (err) {
-            return {
-              ...item,
-              httpStatus: null,
-              state: 'unverified',
-              note: err instanceof Error ? err.message : 'Timeout',
-            };
+            if (r.status === 403 || r.status === 405 || r.status === 501) {
+              try {
+                r = await safePublicFetch(item.url, {
+                  method: 'GET',
+                  timeoutMs: 4000,
+                  maxBytes: 64 * 1024,
+                  maxRedirects: 3,
+                });
+              } catch {
+                // keep HEAD response if GET fails or exceeds size
+              }
+            }
+            return { ...item, httpStatus: r.status, state: classifyStatus(r.status) };
+          } catch {
+            try {
+              const g = await safePublicFetch(item.url, {
+                method: 'GET',
+                timeoutMs: 4000,
+                maxBytes: 64 * 1024,
+                maxRedirects: 3,
+              });
+              return { ...item, httpStatus: g.status, state: classifyStatus(g.status) };
+            } catch (err) {
+              const msg = err instanceof Error ? err.message : 'Timeout';
+              // Response exceeded maxBytes means target served >64KB cleanly with HTTP 200
+              if (msg.includes('exceeded maximum allowed size')) {
+                return { ...item, httpStatus: 200, state: 'ok' };
+              }
+              return {
+                ...item,
+                httpStatus: null,
+                state: 'unverified',
+                note: msg,
+              };
+            }
           }
         })
       );

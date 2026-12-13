@@ -42,27 +42,72 @@ function downloadTextFile(filename: string, content: string, mime = 'text/plain;
   URL.revokeObjectURL(url);
 }
 
+function getDefaultToolUrl(toolId: string): string {
+  switch (toolId) {
+    case 'redirect-checker':
+      return 'http://wikipedia.org';
+    case 'xml-sitemap-viewer':
+      return 'https://2qrcode.com/sitemap.xml';
+    case 'schema-validator':
+      return 'https://schema.org';
+    case 'robots-txt-viewer':
+      return 'https://www.wikipedia.org';
+    default:
+      return 'https://www.wikipedia.org';
+  }
+}
+
+function getToolQuickSamples(
+  mode: 'robots' | 'sitemap' | 'redirects' | 'page_tags' | 'broken_links',
+  toolId: string
+): string[] {
+  if (mode === 'redirects') {
+    return ['http://wikipedia.org', 'https://wikipedia.org', 'https://www.w3.org'];
+  }
+  if (mode === 'sitemap') {
+    return ['https://2qrcode.com/sitemap.xml', 'https://schema.org/sitemap.xml', 'https://www.w3.org'];
+  }
+  if (toolId === 'schema-validator') {
+    return ['https://schema.org', 'https://www.wikipedia.org', 'https://www.w3.org'];
+  }
+  return ['https://www.wikipedia.org', 'https://www.w3.org', 'https://schema.org'];
+}
+
+const SAMPLE_WORD_COUNTER_TEXT = `Technical SEO audits inspect how search crawlers access, render, and index every public URL on your website. Start with clean HTTP 200 status codes, verified canonical tags, and an accurate XML sitemap.
+
+When writing articles and product pages, structure headings sequentially from one clear H1 down to H2 and H3 subtopics. Keep meta descriptions concise so search snippets stay readable on both desktop and mobile screens.`;
+
 function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
   const { t } = useI18n();
-  const [inspectUrl, setInspectUrl] = useState('https://example.com');
+  const [inspectUrl, setInspectUrl] = useState(() => getDefaultToolUrl(activeTool.id));
   const [inspectLoading, setInspectLoading] = useState(false);
   const [inspectError, setInspectError] = useState<string | null>(null);
   const [inspectResult, setInspectResult] = useState<Record<string, unknown> | null>(null);
+  const [ogImgError, setOgImgError] = useState(false);
+  const [serpDevice, setSerpDevice] = useState<'desktop' | 'mobile'>('desktop');
 
   useEffect(() => {
     setInspectError(null);
     setInspectResult(null);
+    setOgImgError(false);
+    setInspectUrl(getDefaultToolUrl(activeTool.id));
   }, [activeTool.id]);
 
   const runServerInspect = async (
     mode: 'robots' | 'sitemap' | 'redirects' | 'page_tags' | 'broken_links',
     overrideUrl?: string
   ) => {
-    const target = overrideUrl ?? inspectUrl;
-    if (overrideUrl) setInspectUrl(overrideUrl);
+    const rawTarget = (overrideUrl ?? inspectUrl).trim();
+    if (!rawTarget) {
+      setInspectError('Please enter a public website URL to inspect (e.g. https://www.wikipedia.org).');
+      return;
+    }
+    const target = /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
+    setInspectUrl(overrideUrl ? overrideUrl : target);
     setInspectLoading(true);
     setInspectError(null);
     setInspectResult(null);
+    setOgImgError(false);
     try {
       const res = await fetch('/api/tools/inspect', {
         method: 'POST',
@@ -104,23 +149,35 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
   };
 
   const [titleInput, setTitleInput] = useState('Technical SEO Audit Guide & Free Checker | amzseo.cn');
-  const [descInput, setDescInput] = useState('Inspect live HTML metadata, headings, broken links, canonical tags, and structured data free on amzseo.cn with zero third-party APIs.');
+  const [descInput, setDescInput] = useState(
+    'Inspect live HTML metadata, headings, broken links, canonical tags, and structured data free on amzseo.cn with zero third-party APIs.'
+  );
   const [serpUrl, setSerpUrl] = useState('https://amzseo.cn/en/tools/serp-snippet-preview');
-  const [rawText, setRawText] = useState('Search engine optimization starts with clean HTML structure, fast server responses, clear title tags, and accessible image alt attributes.');
-  const [jsonLdInput, setJsonLdInput] = useState('{\n  "@context": "https://schema.org",\n  "@type": "WebApplication",\n  "name": "amzseo.cn"\n}');
+  const [rawText, setRawText] = useState(
+    'Search engine optimization starts with clean HTML structure, fast server responses, clear title tags, and accessible image alt attributes.'
+  );
+  const [jsonLdInput, setJsonLdInput] = useState(
+    '{\n  "@context": "https://schema.org",\n  "@type": "WebApplication",\n  "name": "amzseo.cn"\n}'
+  );
 
   const [utmBase, setUtmBase] = useState('https://amzseo.cn/en/tools');
   const [utmSource, setUtmSource] = useState('newsletter');
   const [utmMedium, setUtmMedium] = useState('email');
   const [utmCampaign, setUtmCampaign] = useState('technical_audit_guide');
+  const [utmTerm, setUtmTerm] = useState('');
+  const [utmContent, setUtmContent] = useState('');
   const [slugTitle, setSlugTitle] = useState('How to Fix Missing Image Alt Text in 2026!');
   const [stripStopWords, setStripStopWords] = useState(true);
-  const [sitemapUrlsText, setSitemapUrlsText] = useState('https://amzseo.cn/en\nhttps://amzseo.cn/en/tools\nhttps://amzseo.cn/en/blog');
+  const [sitemapUrlsText, setSitemapUrlsText] = useState(
+    'https://amzseo.cn/en\nhttps://amzseo.cn/en/tools\nhttps://amzseo.cn/en/blog'
+  );
   const [sitemapFreq, setSitemapFreq] = useState('weekly');
   const [robotsAgent, setRobotsAgent] = useState('*');
   const [robotsDisallow, setRobotsDisallow] = useState('/dashboard/\n/api/');
   const [robotsSitemap, setRobotsSitemap] = useState('https://amzseo.cn/sitemap.xml');
-  const [kwListText, setKwListText] = useState('how to fix truncated meta title tags, https://amzseo.cn/en/tools/meta-title-checker, High\ncheck xml sitemap returning 404, https://amzseo.cn/en/tools/xml-sitemap-viewer, High\nvalidate json ld schema markup syntax, https://amzseo.cn/en/tools/schema-validator, Medium');
+  const [kwListText, setKwListText] = useState(
+    'how to fix truncated meta title tags, https://amzseo.cn/en/tools/meta-title-checker, High\ncheck xml sitemap returning 404, https://amzseo.cn/en/tools/xml-sitemap-viewer, High\nvalidate json ld schema markup syntax, https://amzseo.cn/en/tools/schema-validator, Medium'
+  );
   const [outlineTopic, setOutlineTopic] = useState('Technical SEO Audit for E-commerce Websites');
   const [outlineIntent, setOutlineIntent] = useState<'how-to' | 'checklist' | 'comparison'>('how-to');
   const [outlineAudience, setOutlineAudience] = useState('E-commerce founders & developers');
@@ -130,29 +187,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
     const words = trimmed ? trimmed.split(/\s+/).filter(Boolean) : [];
     const sentences = trimmed ? trimmed.split(/[.!?]+/).filter((s) => s.trim().length > 0) : [];
     const paragraphs = trimmed ? trimmed.split(/\n+/).filter((p) => p.trim().length > 0) : [];
-    const readingMins = Math.max(1, Math.ceil(words.length / 200));
-
-    const stopWords = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'your', 'you', 'are', 'can', 'not', 'have', 'into', 'how', 'what', 'when', 'use']);
-    const cleanWords = words.map((w) => w.toLowerCase().replace(/[^a-z0-9\u00C0-\u024F-]/gi, '')).filter((w) => w.length >= 2 && !stopWords.has(w));
-
-    const freq = new Map<string, number>();
-    for (const w of cleanWords) freq.set(w, (freq.get(w) ?? 0) + 1);
-
-    const bigrams = new Map<string, number>();
-    for (let i = 0; i < cleanWords.length - 1; i++) {
-      const pair = `${cleanWords[i]} ${cleanWords[i + 1]}`;
-      bigrams.set(pair, (bigrams.get(pair) ?? 0) + 1);
-    }
-
-    const total = Math.max(1, cleanWords.length);
-    const topSingle = Array.from(freq.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 10)
-      .map(([term, count]) => ({ term, count, pct: ((count / total) * 100).toFixed(1) }));
-    const topBigrams = Array.from(bigrams.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6)
-      .map(([term, count]) => ({ term, count, pct: ((count / total) * 100).toFixed(1) }));
+    const readingMins = words.length === 0 ? 0 : Math.max(1, Math.ceil(words.length / 200));
 
     return {
       wordCount: words.length,
@@ -161,22 +196,25 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       sentenceCount: sentences.length,
       paragraphCount: paragraphs.length,
       readingMins,
-      topSingle,
-      topBigrams,
     };
   }, [rawText]);
 
   const generatedUtmUrl = useMemo(() => {
     try {
-      const u = new URL(utmBase.startsWith('http') ? utmBase : `https://${utmBase}`);
-      if (utmSource.trim()) u.searchParams.set('utm_source', utmSource.trim());
-      if (utmMedium.trim()) u.searchParams.set('utm_medium', utmMedium.trim());
-      if (utmCampaign.trim()) u.searchParams.set('utm_campaign', utmCampaign.trim());
+      const cleanedBase = utmBase.trim();
+      if (!cleanedBase) return 'Enter a destination base URL (e.g. https://amzseo.cn/en/tools)';
+      const u = new URL(/^https?:\/\//i.test(cleanedBase) ? cleanedBase : `https://${cleanedBase}`);
+      const norm = (val: string) => val.trim().toLowerCase().replace(/\s+/g, '_');
+      if (utmSource.trim()) u.searchParams.set('utm_source', norm(utmSource));
+      if (utmMedium.trim()) u.searchParams.set('utm_medium', norm(utmMedium));
+      if (utmCampaign.trim()) u.searchParams.set('utm_campaign', norm(utmCampaign));
+      if (utmTerm.trim()) u.searchParams.set('utm_term', norm(utmTerm));
+      if (utmContent.trim()) u.searchParams.set('utm_content', norm(utmContent));
       return u.toString();
     } catch {
       return 'Enter a valid base URL (e.g. https://amzseo.cn/en/tools)';
     }
-  }, [utmBase, utmSource, utmMedium, utmCampaign]);
+  }, [utmBase, utmSource, utmMedium, utmCampaign, utmTerm, utmContent]);
 
   const generatedSlug = useMemo(() => {
     const stop = new Set(['a', 'an', 'the', 'in', 'on', 'at', 'to', 'for', 'of', 'and', 'or', 'is']);
@@ -192,28 +230,33 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
     return (filtered.length > 0 ? filtered : tokens).join('-');
   }, [slugTitle, stripStopWords]);
 
+  const sitemapParsedUrls = useMemo(
+    () =>
+      sitemapUrlsText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => /^https?:\/\//i.test(l)),
+    [sitemapUrlsText]
+  );
+
   const generatedSitemapXml = useMemo(() => {
-    const urls = sitemapUrlsText
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter((l) => /^https?:\/\//i.test(l));
-    const entries = urls
+    const entries = sitemapParsedUrls
       .map(
         (u) =>
           `  <url>\n    <loc>${u.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</loc>\n    <changefreq>${sitemapFreq}</changefreq>\n  </url>`
       )
       .join('\n');
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>`;
-  }, [sitemapUrlsText, sitemapFreq]);
+  }, [sitemapParsedUrls, sitemapFreq]);
 
   const generatedRobotsTxt = useMemo(() => {
     const disallows = robotsDisallow
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean)
-      .map((p) => `Disallow: ${p}`);
+      .map((p) => `Disallow: ${p.startsWith('/') ? p : `/${p}`}`);
     return [
-      `User-agent: ${robotsAgent || '*'}`,
+      `User-agent: ${robotsAgent.trim() || '*'}`,
       'Allow: /',
       ...disallows,
       robotsSitemap.trim() ? `Sitemap: ${robotsSitemap.trim()}` : '',
@@ -221,6 +264,15 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       .filter(Boolean)
       .join('\n');
   }, [robotsAgent, robotsDisallow, robotsSitemap]);
+
+  const kwRowsCount = useMemo(
+    () =>
+      kwListText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean).length,
+    [kwListText]
+  );
 
   const generatedCsvTemplate = useMemo(() => {
     const header = 'Target Keyword,Target URL,Priority,Baseline Position,Current Position,Last Checked Date,Search Console Notes';
@@ -271,6 +323,18 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
     };
   }, [outlineTopic, outlineIntent, outlineAudience]);
 
+  const outlineMarkdown = useMemo(() => {
+    const lines = [`# ${generatedOutline.h1}`, ''];
+    for (const sec of generatedOutline.sections) {
+      lines.push(`## ${sec.h2}`);
+      for (const h3 of sec.h3s) {
+        lines.push(`### ${h3}`);
+      }
+      lines.push('');
+    }
+    return lines.join('\n').trim();
+  }, [generatedOutline]);
+
   const jsonLdValidation = useMemo(() => {
     try {
       const parsed = JSON.parse(jsonLdInput);
@@ -293,48 +357,57 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
   const renderServerFetchBar = (
     mode: 'robots' | 'sitemap' | 'redirects' | 'page_tags' | 'broken_links',
     buttonLabel: string
-  ) => (
-    <div className="mb-6">
-      <div className="flex flex-col sm:flex-row gap-3">
-        <input
-          type="url"
-          value={inspectUrl}
-          onChange={(e) => setInspectUrl(e.target.value)}
-          placeholder="https://example.com"
-          aria-label="Target URL to inspect"
-          className="flex-1 px-4 py-2.5 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6B442A] text-[#2A180D]"
-        />
-        <button
-          type="button"
-          onClick={() => runServerInspect(mode)}
-          disabled={inspectLoading}
-          className="px-5 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#53321E] disabled:bg-[#9C7A63] text-[#FFFDF8] text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+  ) => {
+    const samples = getToolQuickSamples(mode, activeTool.id);
+    return (
+      <div className="mb-6">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void runServerInspect(mode);
+          }}
+          className="flex flex-col sm:flex-row gap-3"
         >
-          {inspectLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-          <span>{inspectLoading ? 'Fetching...' : buttonLabel}</span>
-        </button>
-      </div>
-      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-[#6B442A] font-medium">{t.toolsUi.quickSampleLabel}</span>
-        {['https://fixpdf.org', 'https://2qrcode.com', 'https://example.com'].map((sample) => (
+          <input
+            type="text"
+            inputMode="url"
+            value={inspectUrl}
+            onChange={(e) => setInspectUrl(e.target.value)}
+            placeholder={getDefaultToolUrl(activeTool.id)}
+            aria-label="Target URL to inspect"
+            className="flex-1 px-4 py-2.5 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6B442A] text-[#2A180D]"
+          />
           <button
-            key={sample}
-            type="button"
+            type="submit"
             disabled={inspectLoading}
-            onClick={() => runServerInspect(mode, sample)}
-            className="px-2.5 py-1 rounded-md bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] font-mono text-[11px] font-semibold cursor-pointer transition-colors"
+            className="px-5 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#53321E] disabled:bg-[#9C7A63] text-[#FFFDF8] text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {sample.replace('https://', '')}
+            {inspectLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+            <span>{inspectLoading ? 'Fetching...' : buttonLabel}</span>
           </button>
-        ))}
-      </div>
-      {inspectError && (
-        <div className="mt-3 p-3 rounded-lg bg-red-50 border border-red-300 text-xs text-red-900">
-          {inspectError}
+        </form>
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-[#6B442A] font-medium">{t.toolsUi.quickSampleLabel}</span>
+          {samples.map((sample) => (
+            <button
+              key={sample}
+              type="button"
+              disabled={inspectLoading}
+              onClick={() => runServerInspect(mode, sample)}
+              className="px-2.5 py-1 rounded-md bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] font-mono text-[11px] font-semibold cursor-pointer transition-colors"
+            >
+              {sample.replace(/^https?:\/\//, '')}
+            </button>
+          ))}
         </div>
-      )}
-    </div>
-  );
+        {inspectError && (
+          <div className="mt-3 p-3 rounded-lg bg-red-50 border border-red-300 text-xs text-red-900">
+            {inspectError}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div>
@@ -342,10 +415,29 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-5">
           {renderServerFetchBar('page_tags', 'Fetch Live Page Title')}
           {inspectResult && typeof inspectResult.title === 'string' && (
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-sm">
-              <p className="text-xs text-[#6B442A]">Fetched from {String(inspectResult.finalUrl)}</p>
-              <p className="mt-1 font-semibold text-[#2A180D]">{inspectResult.title || '(No title found)'}</p>
-              <p className="mt-1 text-xs tabular-nums text-[#5C3D2E]">{inspectResult.title.length} characters</p>
+            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-sm space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-[#6B442A]">Fetched from {String(inspectResult.finalUrl)} (HTTP {String(inspectResult.status)})</p>
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                    inspectResult.title.length >= 30 && inspectResult.title.length <= 60
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                      : inspectResult.title.length === 0
+                        ? 'bg-red-50 border-red-300 text-red-800'
+                        : 'bg-amber-50 border-amber-300 text-amber-900'
+                  }`}
+                >
+                  {inspectResult.title.length === 0
+                    ? 'Missing'
+                    : inspectResult.title.length >= 30 && inspectResult.title.length <= 60
+                      ? 'Optimal Length'
+                      : inspectResult.title.length > 60
+                        ? 'May Truncate'
+                        : 'Short Title'}
+                </span>
+              </div>
+              <p className="font-semibold text-[#2A180D]">{inspectResult.title || '(No <title> element found)'}</p>
+              <p className="text-xs tabular-nums text-[#5C3D2E]">{inspectResult.title.length} characters</p>
             </div>
           )}
           <div>
@@ -356,9 +448,9 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               onChange={(e) => setTitleInput(e.target.value)}
               className="w-full px-4 py-2.5 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6B442A]"
             />
-            <div className="mt-2 flex items-center justify-between text-xs tabular-nums">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
               <span className={titleInput.length >= 30 && titleInput.length <= 60 ? 'text-emerald-700 font-semibold' : 'text-[#92400E] font-semibold'}>
-                {titleInput.length} / 60 characters ({titleInput.length < 30 ? 'Too short' : titleInput.length > 60 ? 'May truncate' : 'Ideal range'})
+                {titleInput.length} / 60 characters · ~{Math.round(titleInput.length * 8.6)}px ({titleInput.length < 30 ? 'Too short' : titleInput.length > 60 ? 'May truncate' : 'Ideal range'})
               </span>
               <CopyButton text={`<title>${titleInput}</title>`} label="Copy HTML" />
             </div>
@@ -370,10 +462,29 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-5">
           {renderServerFetchBar('page_tags', 'Fetch Live Meta Description')}
           {inspectResult && typeof inspectResult.description === 'string' && (
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-sm">
-              <p className="text-xs text-[#6B442A]">Fetched from {String(inspectResult.finalUrl)}</p>
-              <p className="mt-1 text-[#2A180D]">{inspectResult.description || '(No meta description found)'}</p>
-              <p className="mt-1 text-xs tabular-nums text-[#5C3D2E]">{inspectResult.description.length} characters</p>
+            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-sm space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-[#6B442A]">Fetched from {String(inspectResult.finalUrl)} (HTTP {String(inspectResult.status)})</p>
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                    inspectResult.description.length >= 120 && inspectResult.description.length <= 160
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                      : inspectResult.description.length === 0
+                        ? 'bg-red-50 border-red-300 text-red-800'
+                        : 'bg-amber-50 border-amber-300 text-amber-900'
+                  }`}
+                >
+                  {inspectResult.description.length === 0
+                    ? 'Missing'
+                    : inspectResult.description.length >= 120 && inspectResult.description.length <= 160
+                      ? 'Ideal Range'
+                      : inspectResult.description.length > 160
+                        ? 'Over 160 Chars'
+                        : 'Short Description'}
+                </span>
+              </div>
+              <p className="text-[#2A180D]">{inspectResult.description || '(No meta description tag declared on this URL — use the editor below to draft one.)'}</p>
+              <p className="text-xs tabular-nums text-[#5C3D2E]">{inspectResult.description.length} characters</p>
             </div>
           )}
           <div>
@@ -384,7 +495,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               onChange={(e) => setDescInput(e.target.value)}
               className="w-full px-4 py-2.5 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6B442A]"
             />
-            <div className="mt-2 flex items-center justify-between text-xs tabular-nums">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
               <span className={descInput.length >= 120 && descInput.length <= 160 ? 'text-emerald-700 font-semibold' : 'text-[#92400E] font-semibold'}>
                 {descInput.length} / 160 characters ({descInput.length < 120 ? 'Could be more descriptive' : descInput.length > 160 ? 'Likely truncated' : 'Ideal range'})
               </span>
@@ -398,17 +509,36 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-4">
           {renderServerFetchBar('page_tags', 'Inspect Live H1 Tags')}
           {inspectResult && Array.isArray(inspectResult.h1s) && (
-            <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2">
-              <p className="text-sm font-semibold text-[#2A180D] tabular-nums">
-                Found {inspectResult.h1s.length} H1 heading(s) on {String(inspectResult.finalUrl)}
-              </p>
+            <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-[#2A180D] tabular-nums">
+                  Found {inspectResult.h1s.length} H1 heading(s) on {String(inspectResult.finalUrl)}
+                </p>
+                <span
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+                    inspectResult.h1s.length === 1
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                      : inspectResult.h1s.length === 0
+                        ? 'bg-red-50 border-red-300 text-red-800'
+                        : 'bg-amber-50 border-amber-300 text-amber-900'
+                  }`}
+                >
+                  {inspectResult.h1s.length === 1
+                    ? 'Healthy: Single H1'
+                    : inspectResult.h1s.length === 0
+                      ? 'Missing H1'
+                      : 'Warning: Multiple H1s'}
+                </span>
+              </div>
               {inspectResult.h1s.length === 0 ? (
-                <p className="text-xs text-red-700">No H1 heading detected on this page.</p>
+                <p className="text-xs text-red-800">
+                  No &lt;h1&gt; element detected in the raw HTML response. If this site renders purely via client-side JavaScript, verify SSR/pre-rendering.
+                </p>
               ) : (
                 <ul className="space-y-1.5 text-sm text-[#2A180D]">
                   {(inspectResult.h1s as string[]).map((h, i) => (
                     <li key={i} className="font-mono text-xs bg-[#FFFDF8] p-2.5 rounded-lg border border-[#CBB89D]">
-                      H1 #{i + 1}: {h}
+                      H1 #{i + 1} ({h.length} chars): {h}
                     </li>
                   ))}
                 </ul>
@@ -421,20 +551,40 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       {activeTool.id === 'word-counter' && (
         <div className="space-y-6">
           <div>
-            <label className="block text-sm font-semibold text-[#2A180D] mb-2">Paste Article or Page Copy</label>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label className="block text-sm font-semibold text-[#2A180D]">Paste Article or Page Copy</label>
+              <div className="flex items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setRawText(SAMPLE_WORD_COUNTER_TEXT)}
+                  className="px-2.5 py-1 rounded-md bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] font-medium cursor-pointer"
+                >
+                  Load Sample Article
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRawText('')}
+                  className="px-2.5 py-1 rounded-md bg-[#FFFDF8] hover:bg-[#F3EAD9] border border-[#CBB89D] text-[#6B442A] font-medium cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
             <textarea
               rows={7}
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
+              placeholder="Paste your article, landing page copy, or product description..."
               className="w-full px-4 py-3 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6B442A]"
             />
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 tabular-nums">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 tabular-nums">
             {[
               { label: 'Words', val: wordMetrics.wordCount },
               { label: 'Characters', val: wordMetrics.charCount },
               { label: 'No Spaces', val: wordMetrics.charNoSpaces },
               { label: 'Sentences', val: wordMetrics.sentenceCount },
+              { label: 'Paragraphs', val: wordMetrics.paragraphCount },
               { label: 'Read Time', val: `${wordMetrics.readingMins} min` },
             ].map((stat) => (
               <div key={stat.label} className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
@@ -462,8 +612,37 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           )}
           {inspectResult && inspectResult.notFound !== true && typeof inspectResult.content === 'string' && (
             <div className="space-y-4">
-              <div className="text-xs text-[#5C3D2E] tabular-nums">
-                Status: HTTP {String(inspectResult.status)} · URL: {String(inspectResult.url)} · Sitemaps: {Array.isArray(inspectResult.sitemaps) ? inspectResult.sitemaps.length : 0}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
+                <div className="p-3 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                  <p className="text-[#6B442A]">HTTP Status</p>
+                  <p className="mt-0.5 font-bold text-[#2A180D]">HTTP {String(inspectResult.status)} OK</p>
+                </div>
+                <div className="p-3 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                  <p className="text-[#6B442A]">User-Agent Directives</p>
+                  <p className="mt-0.5 font-bold text-[#2A180D]">
+                    {Array.isArray(inspectResult.userAgents) && inspectResult.userAgents.length > 0
+                      ? (inspectResult.userAgents as string[]).slice(0, 4).join(', ')
+                      : 'None'}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                  <p className="text-[#6B442A]">Declared Sitemaps</p>
+                  <p className="mt-0.5 font-bold text-[#2A180D]">
+                    {Array.isArray(inspectResult.sitemaps) ? inspectResult.sitemaps.length : 0} URL(s)
+                  </p>
+                </div>
+              </div>
+              {Array.isArray(inspectResult.sitemaps) && inspectResult.sitemaps.length > 0 && (
+                <div className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-xs space-y-1">
+                  <p className="font-semibold text-[#3D2516]">Sitemap Directives Found:</p>
+                  {(inspectResult.sitemaps as string[]).map((sm, idx) => (
+                    <p key={idx} className="font-mono text-[#92400E] break-all">{sm}</p>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-center justify-between text-xs text-[#5C3D2E]">
+                <span className="truncate font-mono">{String(inspectResult.url)}</span>
+                <CopyButton text={inspectResult.content} label="Copy robots.txt" />
               </div>
               <pre className="p-4 rounded-xl bg-[#26160C] text-[#FAF5EC] text-xs font-mono overflow-x-auto max-h-96">
                 {inspectResult.content || '(Empty robots.txt)'}
@@ -478,19 +657,38 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           {renderServerFetchBar('sitemap', 'Fetch & Parse XML Sitemap')}
           {inspectResult && Array.isArray(inspectResult.urls) && (
             <div className="space-y-4">
-              <p className="text-sm font-semibold text-[#2A180D] tabular-nums">
-                Parsed {String(inspectResult.totalUrlsParsed)} URL(s) from {String(inspectResult.url)}
-              </p>
-              <div className="max-h-80 overflow-y-auto border border-[#CBB89D] rounded-xl divide-y divide-[#E7D8BE] text-xs font-mono bg-[#FAF5EC]">
-                {(inspectResult.urls as string[]).map((u, idx) => (
-                  <div key={idx} className="px-4 py-2 flex items-center justify-between gap-3">
-                    <span className="truncate text-[#2A180D]">{u}</span>
-                    <a href={u} target="_blank" rel="noopener noreferrer" className="text-[#6B442A] shrink-0">
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-semibold text-[#2A180D] tabular-nums">
+                    Parsed {String(inspectResult.totalUrlsParsed)} URL(s) from {String(inspectResult.url)}
+                  </p>
+                  <p className="text-xs text-[#6B442A]">
+                    Format: {inspectResult.isSitemapIndex ? 'XML Sitemap Index (<sitemapindex>)' : 'Standard URL Set (<urlset>)'}
+                    {typeof inspectResult.discoveredVia === 'string' && inspectResult.discoveredVia !== 'direct'
+                      ? ` · Auto-discovered via ${inspectResult.discoveredVia}`
+                      : ''}
+                  </p>
+                </div>
+                {inspectResult.urls.length > 0 && (
+                  <CopyButton text={(inspectResult.urls as string[]).join('\n')} label="Copy URL List" />
+                )}
               </div>
+              {inspectResult.urls.length === 0 ? (
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950">
+                  Valid XML document loaded, but 0 &lt;loc&gt; entries were found inside &lt;url&gt; or &lt;sitemap&gt; tags.
+                </div>
+              ) : (
+                <div className="max-h-80 overflow-y-auto border border-[#CBB89D] rounded-xl divide-y divide-[#E7D8BE] text-xs font-mono bg-[#FAF5EC]">
+                  {(inspectResult.urls as string[]).map((u, idx) => (
+                    <div key={idx} className="px-4 py-2 flex items-center justify-between gap-3">
+                      <span className="truncate text-[#2A180D]">{u}</span>
+                      <a href={u} target="_blank" rel="noopener noreferrer" aria-label={`Open ${u}`} className="text-[#6B442A] shrink-0">
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -499,34 +697,88 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       {activeTool.id === 'canonical-checker' && (
         <div>
           {renderServerFetchBar('page_tags', 'Check Canonical URL')}
-          {inspectResult && typeof inspectResult.finalUrl === 'string' && (
-            <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2 text-sm">
-              <p><span className="text-[#6B442A]">Inspected URL:</span> <span className="font-mono text-xs">{String(inspectResult.finalUrl)}</span></p>
-              <p><span className="text-[#6B442A]">Declared Canonical:</span> <span className="font-mono text-xs font-semibold text-[#2A180D]">{String(inspectResult.canonical || 'Missing')}</span></p>
-            </div>
-          )}
+          {inspectResult && typeof inspectResult.finalUrl === 'string' && (() => {
+            const finalStr = String(inspectResult.finalUrl);
+            const rawCanonical = String(inspectResult.canonical || '');
+            const resolvedStr = String(inspectResult.resolvedCanonical || rawCanonical);
+            const isMissing = !rawCanonical;
+            const norm = (s: string) => s.replace(/\/$/, '');
+            const isSelfMatch = !isMissing && norm(finalStr) === norm(resolvedStr);
+            return (
+              <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-3 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-[#2A180D]">Canonical Evaluation</span>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-md text-xs font-semibold border ${
+                      isMissing
+                        ? 'bg-red-50 border-red-300 text-red-800'
+                        : isSelfMatch
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                          : 'bg-amber-50 border-amber-300 text-amber-900'
+                    }`}
+                  >
+                    {isMissing
+                      ? 'Missing Canonical Tag'
+                      : isSelfMatch
+                        ? 'Self-Referencing Match'
+                        : 'Points to Different URL'}
+                  </span>
+                </div>
+                <p><span className="text-[#6B442A]">Inspected Final URL:</span> <span className="font-mono text-xs break-all">{finalStr}</span></p>
+                <p><span className="text-[#6B442A]">Declared Canonical:</span> <span className="font-mono text-xs font-semibold text-[#2A180D] break-all">{rawCanonical || 'Missing'}</span></p>
+                {rawCanonical && resolvedStr && resolvedStr !== rawCanonical && (
+                  <p><span className="text-[#6B442A]">Resolved Absolute Target:</span> <span className="font-mono text-xs text-[#92400E] break-all">{resolvedStr}</span></p>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
       {activeTool.id === 'open-graph-checker' && (
         <div>
           {renderServerFetchBar('page_tags', 'Inspect Open Graph Tags')}
-          {inspectResult && inspectResult.og && typeof inspectResult.og === 'object' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2 text-xs">
-                {Object.entries(inspectResult.og as Record<string, string>).map(([k, v]) => (
-                  <p key={k}><strong className="text-[#2A180D]">og:{k}:</strong> <span className="text-[#5C3D2E] break-all">{v || 'Missing'}</span></p>
-                ))}
-              </div>
-              <div className="border-2 border-[#6B442A] rounded-xl overflow-hidden bg-[#FFFDF8]">
-                <div className="p-4">
-                  <p className="text-[11px] text-[#6B442A] uppercase">{String(inspectResult.finalUrl)}</p>
-                  <p className="mt-1 font-bold text-[#2A180D] text-sm">{(inspectResult.og as Record<string, string>).title || 'No og:title'}</p>
-                  <p className="mt-1 text-xs text-[#5C3D2E] line-clamp-2">{(inspectResult.og as Record<string, string>).description || 'No og:description'}</p>
+          {inspectResult && inspectResult.og && typeof inspectResult.og === 'object' ? (() => {
+            const ogData = inspectResult.og as Record<string, string>;
+            const previewImg = String(inspectResult.resolvedOgImage || ogData.image || '');
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2 text-xs">
+                  <p className="font-semibold text-[#2A180D] pb-1 border-b border-[#E7D8BE]">Extracted Social Metadata</p>
+                  {Object.entries(ogData).map(([k, v]) => (
+                    <p key={k} className="flex items-start gap-2">
+                      <span className={`font-semibold shrink-0 ${v ? 'text-emerald-700' : 'text-red-700'}`}>
+                        {v ? 'OK' : 'Missing'}
+                      </span>
+                      <span>
+                        <strong className="text-[#2A180D]">og:{k}:</strong>{' '}
+                        <span className="text-[#5C3D2E] break-all">{v || 'Not declared'}</span>
+                      </span>
+                    </p>
+                  ))}
+                </div>
+                <div className="border-2 border-[#6B442A] rounded-xl overflow-hidden bg-[#FFFDF8]">
+                  {previewImg && !ogImgError ? (
+                    <img
+                      src={previewImg}
+                      alt={ogData.title || 'Open Graph preview'}
+                      onError={() => setOgImgError(true)}
+                      className="w-full h-44 object-cover border-b border-[#E7D8BE]"
+                    />
+                  ) : (
+                    <div className="w-full h-32 bg-[#F3EAD9] border-b border-[#E7D8BE] flex items-center justify-center text-xs text-[#6B442A] px-4 text-center">
+                      {previewImg ? 'Remote host blocks external preview image embedding' : 'No og:image / twitter:image declared'}
+                    </div>
+                  )}
+                  <div className="p-4">
+                    <p className="text-[11px] text-[#6B442A] uppercase truncate">{String(inspectResult.finalUrl)}</p>
+                    <p className="mt-1 font-bold text-[#2A180D] text-sm">{ogData.title || 'No og:title'}</p>
+                    <p className="mt-1 text-xs text-[#5C3D2E] line-clamp-2">{ogData.description || 'No og:description'}</p>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : null}
+            );
+          })() : null}
         </div>
       )}
 
@@ -534,23 +786,52 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-5">
           {renderServerFetchBar('page_tags', 'Extract JSON-LD from URL')}
           {inspectResult && Array.isArray(inspectResult.jsonLd) && (
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-xs">
-              <p className="font-semibold text-[#2A180D]">Found {inspectResult.jsonLd.length} JSON-LD script block(s) on live URL.</p>
-              {inspectResult.jsonLd.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setJsonLdInput(String((inspectResult.jsonLd as string[])[0]))}
-                  className="mt-2 px-3 py-1.5 rounded-lg bg-[#FFFDF8] border border-[#6B442A] text-[#3D2516] font-semibold cursor-pointer"
-                >
-                  Load Block #1 into Validator
-                </button>
+            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-xs space-y-2">
+              <p className="font-semibold text-[#2A180D]">
+                Found {inspectResult.jsonLd.length} JSON-LD script block(s) on {String(inspectResult.finalUrl)}.
+              </p>
+              {inspectResult.jsonLd.length === 0 ? (
+                <p className="text-[#6B442A]">
+                  No &lt;script type="application/ld+json"&gt; blocks were declared on this URL. Try schema.org or paste JSON-LD directly below.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {(inspectResult.jsonLd as string[]).map((block, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setJsonLdInput(block)}
+                      className="px-3 py-1.5 rounded-lg bg-[#FFFDF8] hover:bg-[#F3EAD9] border border-[#6B442A] text-[#3D2516] font-semibold cursor-pointer"
+                    >
+                      Load Block #{idx + 1}
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
           )}
           <div>
-            <label className="block text-sm font-semibold text-[#2A180D] mb-2">JSON-LD Markup</label>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label className="block text-sm font-semibold text-[#2A180D]">JSON-LD Markup</label>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      setJsonLdInput(JSON.stringify(JSON.parse(jsonLdInput), null, 2));
+                    } catch {
+                      // keep text for user to inspect parse error
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] text-xs font-semibold cursor-pointer"
+                >
+                  Format JSON
+                </button>
+                <CopyButton text={jsonLdInput} label="Copy JSON-LD" />
+              </div>
+            </div>
             <textarea
-              rows={6}
+              rows={7}
               value={jsonLdInput}
               onChange={(e) => setJsonLdInput(e.target.value)}
               className="w-full px-4 py-3 text-xs font-mono bg-[#FFFDF8] border border-[#6B442A] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6B442A]"
@@ -568,7 +849,9 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#3D2516] mb-1">Page Title ({titleInput.length} chars)</label>
+              <label className="block text-xs font-semibold text-[#3D2516] mb-1">
+                Page Title ({titleInput.length} / 60 chars)
+              </label>
               <input type="text" value={titleInput} onChange={(e) => setTitleInput(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
             <div>
@@ -576,18 +859,45 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               <input type="text" value={serpUrl} onChange={(e) => setSerpUrl(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#3D2516] mb-1">Meta Description ({descInput.length} chars)</label>
+              <label className="block text-xs font-semibold text-[#3D2516] mb-1">
+                Meta Description ({descInput.length} / {serpDevice === 'mobile' ? 120 : 160} chars)
+              </label>
               <textarea rows={2} value={descInput} onChange={(e) => setDescInput(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
           </div>
-          <div className="p-5 rounded-xl border-2 border-[#6B442A] bg-white max-w-2xl">
-            <p className="text-xs text-[#6B442A] mb-2">Search Snippet Preview</p>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center p-1 bg-[#F3EAD9] border border-[#CBB89D] rounded-lg text-xs">
+              {(['desktop', 'mobile'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setSerpDevice(mode)}
+                  className={`px-3 py-1 rounded-md font-semibold capitalize cursor-pointer ${
+                    serpDevice === mode ? 'bg-[#3D2516] text-[#FFFDF8]' : 'text-[#5C3D2E]'
+                  }`}
+                >
+                  {mode} Preview
+                </button>
+              ))}
+            </div>
+            <CopyButton
+              text={`<title>${titleInput}</title>\n<meta name="description" content="${descInput.replace(/"/g, '&quot;')}" />`}
+              label="Copy HTML Meta"
+            />
+          </div>
+
+          <div className={`p-5 rounded-xl border-2 border-[#6B442A] bg-white ${serpDevice === 'mobile' ? 'max-w-sm' : 'max-w-2xl'}`}>
+            <p className="text-[11px] uppercase tracking-wider text-[#6B442A] mb-2">{serpDevice} Search Snippet Preview</p>
             <p className="text-xs text-slate-700 truncate">{serpUrl}</p>
             <p className="text-lg text-blue-800 font-medium leading-snug mt-0.5">
               {titleInput.length > 60 ? titleInput.slice(0, 57) + '...' : titleInput}
             </p>
             <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-              {descInput.length > 160 ? descInput.slice(0, 157) + '...' : descInput}
+              {(() => {
+                const limit = serpDevice === 'mobile' ? 120 : 160;
+                return descInput.length > limit ? descInput.slice(0, limit - 3) + '...' : descInput;
+              })()}
             </p>
           </div>
         </div>
@@ -596,86 +906,186 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       {activeTool.id === 'redirect-checker' && (
         <div>
           {renderServerFetchBar('redirects', 'Trace Redirects')}
-          {inspectResult && typeof inspectResult.finalUrl === 'string' && (
-            <div className="space-y-3 text-xs">
-              <p className="text-sm font-semibold text-[#2A180D]">
-                Final URL: {String(inspectResult.finalUrl)} (HTTP {String(inspectResult.finalStatus)} · {String(inspectResult.responseTimeMs)} ms)
-              </p>
-              {Array.isArray(inspectResult.hops) && inspectResult.hops.length > 0 ? (
-                <div className="space-y-2">
-                  {(inspectResult.hops as Array<{ url: string; status: number }>).map((hop, i) => (
-                    <div key={i} className="p-3 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] font-mono">
-                      Hop {i + 1}: HTTP {hop.status} — {hop.url}
-                    </div>
-                  ))}
+          {inspectResult && typeof inspectResult.finalUrl === 'string' && (() => {
+            const hops = Array.isArray(inspectResult.hops)
+              ? (inspectResult.hops as Array<{ url: string; status: number }>)
+              : [];
+            return (
+              <div className="space-y-3 text-xs">
+                <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold text-[#2A180D] break-all">
+                      Final URL: {String(inspectResult.finalUrl)}
+                    </p>
+                    <p className="text-xs text-[#5C3D2E] mt-0.5 tabular-nums">
+                      HTTP {String(inspectResult.finalStatus)} · {hops.length} redirect hop(s) · {String(inspectResult.responseTimeMs)} ms
+                    </p>
+                  </div>
+                  <span
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+                      hops.length <= 1
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                        : 'bg-amber-50 border-amber-300 text-amber-900'
+                    }`}
+                  >
+                    {hops.length === 0 ? 'Direct (0 Hops)' : hops.length === 1 ? 'Single Hop OK' : `Chain (${hops.length} Hops)`}
+                  </span>
                 </div>
-              ) : (
-                <p className="text-[#5C3D2E]">Direct 200 response with 0 redirect hops.</p>
-              )}
-            </div>
-          )}
+                {hops.length > 0 && (
+                  <div className="space-y-2">
+                    {hops.map((hop, i) => (
+                      <div key={i} className="p-3 rounded-lg bg-[#FFFDF8] border border-[#CBB89D] font-mono break-all">
+                        Hop {i + 1}: HTTP {hop.status} → {hop.url}
+                      </div>
+                    ))}
+                    <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 font-mono text-emerald-900 break-all">
+                      Final Destination: HTTP {String(inspectResult.finalStatus)} → {String(inspectResult.finalUrl)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
       {activeTool.id === 'broken-link-checker' && (
-        <div>
+        <div className="space-y-4">
           {renderServerFetchBar('broken_links', 'Scan Sampled Page Links')}
-          {inspectResult && Array.isArray(inspectResult.results) && (
-            <div className="overflow-x-auto border border-[#6B442A] rounded-xl">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF5EC] border-b border-[#CBB89D] text-[#3D2516]">
-                  <tr>
-                    <th className="py-2.5 px-4 font-semibold">URL</th>
-                    <th className="py-2.5 px-4 font-semibold">Scope</th>
-                    <th className="py-2.5 px-4 font-semibold text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E7D8BE]">
-                  {(inspectResult.results as Array<{ url: string; internal: boolean; httpStatus: number | null; state: string; note?: string }>).map((r, i) => (
-                    <tr key={i}>
-                      <td className="py-2.5 px-4 font-mono max-w-xs truncate">{r.url}</td>
-                      <td className="py-2.5 px-4">{r.internal ? 'Internal' : 'External'}</td>
-                      <td className="py-2.5 px-4 text-right font-semibold tabular-nums">
-                        {r.state === 'ok' && <span className="text-emerald-700">OK ({r.httpStatus})</span>}
-                        {r.state === 'broken' && <span className="text-red-700">Broken ({r.httpStatus})</span>}
-                        {r.state === 'unverified' && <span className="text-[#6B442A]">{r.note || 'Unverified'}</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {inspectResult && Array.isArray(inspectResult.results) && (() => {
+            const rows = inspectResult.results as Array<{
+              url: string;
+              anchor?: string;
+              internal: boolean;
+              httpStatus: number | null;
+              state: string;
+              note?: string;
+            }>;
+            const okCount = rows.filter((r) => r.state === 'ok').length;
+            const brokenCount = rows.filter((r) => r.state === 'broken').length;
+            const unverifiedCount = rows.filter((r) => r.state === 'unverified').length;
+            return (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
+                  <div className="p-3 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                    <p className="text-[#6B442A]">Sampled Links</p>
+                    <p className="mt-0.5 text-lg font-bold text-[#2A180D]">{rows.length}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300">
+                    <p className="text-emerald-800">Healthy (2xx/3xx)</p>
+                    <p className="mt-0.5 text-lg font-bold text-emerald-900">{okCount}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-300">
+                    <p className="text-red-800">Broken (404/410/5xx)</p>
+                    <p className="mt-0.5 text-lg font-bold text-red-900">{brokenCount}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-300">
+                    <p className="text-amber-900">Unverified (Bot Shield)</p>
+                    <p className="mt-0.5 text-lg font-bold text-amber-950">{unverifiedCount}</p>
+                  </div>
+                </div>
+                {rows.length === 0 ? (
+                  <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950">
+                    No static &lt;a href&gt; HTTP links were found on {String(inspectResult.finalUrl)}. Pages built purely as client-side JavaScript SPAs may not expose links in initial HTML.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border border-[#6B442A] rounded-xl">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#FAF5EC] border-b border-[#CBB89D] text-[#3D2516]">
+                        <tr>
+                          <th className="py-2.5 px-4 font-semibold">URL</th>
+                          <th className="py-2.5 px-4 font-semibold">Scope</th>
+                          <th className="py-2.5 px-4 font-semibold text-right">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E7D8BE]">
+                        {rows.map((r, i) => (
+                          <tr key={i}>
+                            <td className="py-2.5 px-4 font-mono max-w-xs truncate" title={r.url}>{r.url}</td>
+                            <td className="py-2.5 px-4">{r.internal ? 'Internal' : 'External'}</td>
+                            <td className="py-2.5 px-4 text-right font-semibold tabular-nums">
+                              {r.state === 'ok' && <span className="text-emerald-700">OK ({r.httpStatus})</span>}
+                              {r.state === 'broken' && <span className="text-red-700">Broken ({r.httpStatus})</span>}
+                              {r.state === 'unverified' && (
+                                <span className="text-[#6B442A]">
+                                  {r.httpStatus ? `Unverified (HTTP ${r.httpStatus})` : r.note || 'Unverified'}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
       {activeTool.id === 'image-alt-checker' && (
-        <div>
+        <div className="space-y-4">
           {renderServerFetchBar('page_tags', 'Inspect Images on Page')}
-          {inspectResult && Array.isArray(inspectResult.images) && (
-            <div className="overflow-x-auto border border-[#6B442A] rounded-xl">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF5EC] border-b border-[#CBB89D] text-[#3D2516]">
-                  <tr>
-                    <th className="py-2.5 px-4 font-semibold">Image Src</th>
-                    <th className="py-2.5 px-4 font-semibold">Alt Text</th>
-                    <th className="py-2.5 px-4 font-semibold text-right">Size Attrs</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E7D8BE]">
-                  {(inspectResult.images as Array<{ src: string; alt: string | null; width: string; height: string }>).map((img, i) => (
-                    <tr key={i}>
-                      <td className="py-2.5 px-4 font-mono max-w-xs truncate">{img.src}</td>
-                      <td className="py-2.5 px-4">
-                        {img.alt === null ? <span className="text-red-700 font-semibold">Missing alt</span> : img.alt === '' ? <span className="text-[#6B442A]">Empty alt=""</span> : img.alt}
-                      </td>
-                      <td className="py-2.5 px-4 text-right tabular-nums">{img.width && img.height ? `${img.width}×${img.height}` : 'Missing'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {inspectResult && Array.isArray(inspectResult.images) && (() => {
+            const imgs = inspectResult.images as Array<{ src: string; alt: string | null; width: string; height: string }>;
+            const missingAlt = imgs.filter((img) => img.alt === null).length;
+            const missingDims = imgs.filter((img) => !img.width || !img.height).length;
+            return (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
+                  <div className="p-3 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                    <p className="text-[#6B442A]">Images Sampled</p>
+                    <p className="mt-0.5 text-lg font-bold text-[#2A180D]">{imgs.length}</p>
+                  </div>
+                  <div className={`p-3 rounded-xl border ${missingAlt > 0 ? 'bg-red-50 border-red-300' : 'bg-emerald-50 border-emerald-300'}`}>
+                    <p className={missingAlt > 0 ? 'text-red-800' : 'text-emerald-800'}>Missing alt Attributes</p>
+                    <p className={`mt-0.5 text-lg font-bold ${missingAlt > 0 ? 'text-red-900' : 'text-emerald-900'}`}>{missingAlt}</p>
+                  </div>
+                  <div className={`p-3 rounded-xl border ${missingDims > 0 ? 'bg-amber-50 border-amber-300' : 'bg-emerald-50 border-emerald-300'}`}>
+                    <p className={missingDims > 0 ? 'text-amber-900' : 'text-emerald-800'}>Missing Width/Height</p>
+                    <p className={`mt-0.5 text-lg font-bold ${missingDims > 0 ? 'text-amber-950' : 'text-emerald-900'}`}>{missingDims}</p>
+                  </div>
+                </div>
+                {imgs.length === 0 ? (
+                  <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950">
+                    No &lt;img&gt; elements were found in the static HTML response for {String(inspectResult.finalUrl)}. Try https://www.w3.org or https://www.wikipedia.org.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border border-[#6B442A] rounded-xl">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#FAF5EC] border-b border-[#CBB89D] text-[#3D2516]">
+                        <tr>
+                          <th className="py-2.5 px-4 font-semibold">Image Src</th>
+                          <th className="py-2.5 px-4 font-semibold">Alt Text</th>
+                          <th className="py-2.5 px-4 font-semibold text-right">Size Attrs</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E7D8BE]">
+                        {imgs.map((img, i) => (
+                          <tr key={i}>
+                            <td className="py-2.5 px-4 font-mono max-w-xs truncate" title={img.src}>{img.src || '(no src)'}</td>
+                            <td className="py-2.5 px-4">
+                              {img.alt === null ? (
+                                <span className="text-red-700 font-semibold">Missing alt</span>
+                              ) : img.alt === '' ? (
+                                <span className="text-[#6B442A]">Empty alt="" (decorative)</span>
+                              ) : (
+                                img.alt
+                              )}
+                            </td>
+                            <td className="py-2.5 px-4 text-right tabular-nums">
+                              {img.width && img.height ? `${img.width}×${img.height}` : <span className="text-amber-800">Missing</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -684,19 +1094,27 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-[#3D2516] mb-1">Destination URL</label>
-              <input type="url" value={utmBase} onChange={(e) => setUtmBase(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
+              <input type="text" inputMode="url" value={utmBase} onChange={(e) => setUtmBase(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#3D2516] mb-1">utm_source</label>
-              <input type="text" value={utmSource} onChange={(e) => setUtmSource(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
+              <input type="text" value={utmSource} onChange={(e) => setUtmSource(e.target.value)} placeholder="newsletter, linkedin, google" className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#3D2516] mb-1">utm_medium</label>
-              <input type="text" value={utmMedium} onChange={(e) => setUtmMedium(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
+              <input type="text" value={utmMedium} onChange={(e) => setUtmMedium(e.target.value)} placeholder="email, social, cpc" className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-[#3D2516] mb-1">utm_campaign</label>
-              <input type="text" value={utmCampaign} onChange={(e) => setUtmCampaign(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
+              <input type="text" value={utmCampaign} onChange={(e) => setUtmCampaign(e.target.value)} placeholder="spring_launch_2026" className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#3D2516] mb-1">utm_term (optional)</label>
+              <input type="text" value={utmTerm} onChange={(e) => setUtmTerm(e.target.value)} placeholder="technical seo audit" className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#3D2516] mb-1">utm_content (optional)</label>
+              <input type="text" value={utmContent} onChange={(e) => setUtmContent(e.target.value)} placeholder="header_cta" className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
           </div>
           <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] flex items-center justify-between gap-4">
@@ -712,13 +1130,21 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             <label className="block text-xs font-semibold text-[#3D2516] mb-1">Page or Article Title</label>
             <input type="text" value={slugTitle} onChange={(e) => setSlugTitle(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
           </div>
-          <label className="inline-flex items-center gap-2 text-xs text-[#3D2516] cursor-pointer">
-            <input type="checkbox" checked={stripStopWords} onChange={(e) => setStripStopWords(e.target.checked)} />
-            <span>Remove common English stop words</span>
-          </label>
-          <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] flex items-center justify-between gap-4">
-            <span className="font-mono text-sm font-semibold text-[#92400E]">/{generatedSlug}</span>
-            <CopyButton text={generatedSlug} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-2 text-xs text-[#3D2516] cursor-pointer">
+              <input type="checkbox" checked={stripStopWords} onChange={(e) => setStripStopWords(e.target.checked)} />
+              <span>Remove common English stop words</span>
+            </label>
+            <span className="text-xs font-mono text-[#6B442A] tabular-nums">
+              {generatedSlug ? generatedSlug.split('-').length : 0} word(s) · {generatedSlug.length} chars
+            </span>
+          </div>
+          <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2">
+            <div className="flex items-center justify-between gap-4">
+              <span className="font-mono text-sm font-semibold text-[#92400E] break-all">/{generatedSlug}</span>
+              <CopyButton text={generatedSlug} />
+            </div>
+            <p className="text-xs font-mono text-[#6B442A] break-all">https://amzseo.cn/blog/{generatedSlug}</p>
           </div>
         </div>
       )}
@@ -727,10 +1153,13 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1">
-              <label className="block text-xs font-semibold text-[#3D2516] mb-1">One Canonical URL per Line</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-[#3D2516]">One Canonical URL per Line</label>
+                <span className="text-[11px] font-mono text-[#6B442A] tabular-nums">{sitemapParsedUrls.length} valid URL(s)</span>
+              </div>
               <textarea rows={4} value={sitemapUrlsText} onChange={(e) => setSitemapUrlsText(e.target.value)} className="w-full px-3.5 py-2 text-xs font-mono bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
-            <div className="w-40">
+            <div className="w-full sm:w-44">
               <label className="block text-xs font-semibold text-[#3D2516] mb-1">Changefreq</label>
               <select value={sitemapFreq} onChange={(e) => setSitemapFreq(e.target.value)} className="w-full px-3 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg">
                 <option value="daily">daily</option>
@@ -740,7 +1169,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             </div>
           </div>
           <pre className="p-4 rounded-xl bg-[#26160C] text-[#FAF5EC] text-xs font-mono overflow-x-auto">{generatedSitemapXml}</pre>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <CopyButton text={generatedSitemapXml} label="Copy XML" />
             <button
               type="button"
@@ -756,6 +1185,39 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
 
       {activeTool.id === 'robots-txt-generator' && (
         <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-[#6B442A] font-medium">Presets:</span>
+            <button
+              type="button"
+              onClick={() => {
+                setRobotsAgent('*');
+                setRobotsDisallow('/dashboard/\n/api/');
+              }}
+              className="px-2.5 py-1 rounded-md bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] font-medium cursor-pointer"
+            >
+              Standard SaaS
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRobotsAgent('*');
+                setRobotsDisallow('/wp-admin/\n/wp-login.php\n/?s=');
+              }}
+              className="px-2.5 py-1 rounded-md bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] font-medium cursor-pointer"
+            >
+              WordPress Site
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRobotsAgent('*');
+                setRobotsDisallow('/cart/\n/checkout/\n/account/');
+              }}
+              className="px-2.5 py-1 rounded-md bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] font-medium cursor-pointer"
+            >
+              E-Commerce Store
+            </button>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#3D2516] mb-1">User-agent</label>
@@ -771,7 +1233,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             </div>
           </div>
           <pre className="p-4 rounded-xl bg-[#26160C] text-[#FAF5EC] text-xs font-mono">{generatedRobotsTxt}</pre>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <CopyButton text={generatedRobotsTxt} label="Copy robots.txt" />
             <button
               type="button"
@@ -787,15 +1249,18 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
 
       {activeTool.id === 'keyword-tracking-template' && (
         <div className="space-y-4">
-          <p className="text-xs text-[#5C3D2E]">
-            Generates a clean CSV spreadsheet template for tracking keyword targets alongside your Google Search Console exports (no third-party ranking APIs required).
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C3D2E]">
+            <p>
+              Generates a clean CSV spreadsheet template for tracking keyword targets alongside your Google Search Console exports (no third-party ranking APIs required).
+            </p>
+            <span className="font-mono font-semibold text-[#92400E] tabular-nums">{kwRowsCount} row(s)</span>
+          </div>
           <div>
             <label className="block text-xs font-semibold text-[#3D2516] mb-1">Entries (Keyword, Target URL, Priority per line)</label>
             <textarea rows={4} value={kwListText} onChange={(e) => setKwListText(e.target.value)} className="w-full px-3.5 py-2 text-xs font-mono bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
           </div>
           <pre className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-xs font-mono overflow-x-auto">{generatedCsvTemplate}</pre>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <CopyButton text={generatedCsvTemplate} label="Copy CSV" />
             <button
               type="button"
@@ -839,6 +1304,17 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                 ))}
               </div>
             ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <CopyButton text={outlineMarkdown} label="Copy Markdown Outline" />
+            <button
+              type="button"
+              onClick={() => downloadTextFile('seo-content-outline.md', outlineMarkdown, 'text/markdown;charset=utf-8')}
+              className="px-3.5 py-1.5 rounded-lg bg-[#3D2516] text-[#FFFDF8] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download outline.md</span>
+            </button>
           </div>
         </div>
       )}
