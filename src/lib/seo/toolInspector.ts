@@ -167,7 +167,8 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
       const fetched = await safePublicFetch(parsedUrl.toString(), {
         method: 'GET',
         timeoutMs: 8000,
-        maxBytes: 256 * 1024,
+        maxBytes: 512 * 1024,
+        truncateOnMaxBytes: true,
         maxRedirects: 8,
       });
       return {
@@ -188,11 +189,12 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
           maxBytes: 64 * 1024,
           maxRedirects: 6,
         });
-        if (fetched.status === 403 || fetched.status === 405 || fetched.status === 501) {
+        if (fetched.status === 400 || fetched.status === 403 || fetched.status === 405 || fetched.status === 501) {
           fetched = await safePublicFetch(parsedUrl.toString(), {
             method: 'GET',
             timeoutMs: 8000,
-            maxBytes: 1536 * 1024,
+            maxBytes: 1024 * 1024,
+            truncateOnMaxBytes: true,
             maxRedirects: 6,
           });
         }
@@ -200,16 +202,22 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
         fetched = await safePublicFetch(parsedUrl.toString(), {
           method: 'GET',
           timeoutMs: 8000,
-          maxBytes: 1536 * 1024,
+          maxBytes: 1024 * 1024,
+          truncateOnMaxBytes: true,
           maxRedirects: 6,
         });
       }
+      const botBlocked = Boolean(
+        (fetched.headers['cf-mitigated'] || '').toLowerCase().includes('challenge') ||
+          (fetched.status === 403 && /just a moment|attention required/i.test(fetched.bodyText.slice(0, 2000)))
+      );
       return {
         requestedUrl: parsedUrl.toString(),
         finalUrl: fetched.finalUrl,
         status: fetched.status,
         responseTimeMs: fetched.responseTimeMs,
         hops: fetched.redirects,
+        botBlocked,
         headers: fetched.headers,
       };
     }
@@ -217,11 +225,16 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
     if (mode === 'page_tags' || mode === 'broken_links' || mode === 'links') {
       const fetched = await safePublicFetch(parsedUrl.toString(), {
         method: 'GET',
-        timeoutMs: 9000,
-        maxBytes: 1536 * 1024,
+        timeoutMs: 9500,
+        maxBytes: 3072 * 1024,
+        truncateOnMaxBytes: true,
         maxRedirects: 5,
         allowedContentTypes: ['text/html', 'application/xhtml+xml'],
       });
+      const botBlocked = Boolean(
+        (fetched.headers['cf-mitigated'] || '').toLowerCase().includes('challenge') ||
+          (fetched.status === 403 && /just a moment|attention required|enable javascript and cookies/i.test(fetched.bodyText.slice(0, 2500)))
+      );
       const $ = cheerio.load(fetched.bodyText);
 
       if (mode === 'page_tags') {
@@ -294,6 +307,7 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
         return {
           finalUrl: fetched.finalUrl,
           status: fetched.status,
+          botBlocked,
           title,
           description,
           canonical,
@@ -369,6 +383,7 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
         return {
           finalUrl: fetched.finalUrl,
           status: fetched.status,
+          botBlocked,
           totalUniqueLinks: seen.size,
           internalCount,
           externalCount,
@@ -493,27 +508,27 @@ export function buildRobotsTxt(origin: string): string {
 export function buildSitemapXml(origin: string): string {
   const cleanOrigin = origin.replace(/\/$/, '');
   const staticEntries: Array<{ path: string; lastmod: string; freq: string }> = [
-    { path: '', lastmod: '2026-12-13', freq: 'weekly' },
-    { path: '/checker', lastmod: '2026-12-13', freq: 'weekly' },
-    { path: '/tools', lastmod: '2026-12-13', freq: 'weekly' },
-    { path: '/pricing', lastmod: '2026-12-13', freq: 'monthly' },
-    { path: '/services', lastmod: '2026-12-13', freq: 'monthly' },
-    { path: '/blog', lastmod: '2026-12-13', freq: 'weekly' },
-    { path: '/about', lastmod: '2026-12-13', freq: 'monthly' },
-    { path: '/contact', lastmod: '2026-12-13', freq: 'monthly' },
-    { path: '/faq', lastmod: '2026-12-13', freq: 'monthly' },
-    { path: '/privacy', lastmod: '2026-12-13', freq: 'yearly' },
-    { path: '/terms', lastmod: '2026-12-13', freq: 'yearly' },
-    { path: '/cookies', lastmod: '2026-12-13', freq: 'yearly' },
-    { path: '/disclaimer', lastmod: '2026-12-13', freq: 'yearly' },
+    { path: '', lastmod: '2026-12-14', freq: 'weekly' },
+    { path: '/checker', lastmod: '2026-12-14', freq: 'weekly' },
+    { path: '/tools', lastmod: '2026-12-14', freq: 'weekly' },
+    { path: '/pricing', lastmod: '2026-12-14', freq: 'monthly' },
+    { path: '/services', lastmod: '2026-12-14', freq: 'monthly' },
+    { path: '/blog', lastmod: '2026-12-14', freq: 'weekly' },
+    { path: '/about', lastmod: '2026-12-14', freq: 'monthly' },
+    { path: '/contact', lastmod: '2026-12-14', freq: 'monthly' },
+    { path: '/faq', lastmod: '2026-12-14', freq: 'monthly' },
+    { path: '/privacy', lastmod: '2026-12-14', freq: 'yearly' },
+    { path: '/terms', lastmod: '2026-12-14', freq: 'yearly' },
+    { path: '/cookies', lastmod: '2026-12-14', freq: 'yearly' },
+    { path: '/disclaimer', lastmod: '2026-12-14', freq: 'yearly' },
     ...SEO_TOOLS_CATALOG.map((tool) => ({
       path: `/tools/${tool.id}`,
-      lastmod: '2026-12-13',
+      lastmod: '2026-12-14',
       freq: 'weekly',
     })),
     ...BLOG_CATEGORIES.map((cat) => ({
       path: `/blog/category/${cat.slug}`,
-      lastmod: '2026-12-13',
+      lastmod: '2026-12-14',
       freq: 'weekly',
     })),
     ...BLOG_ARTICLES.map((article) => ({

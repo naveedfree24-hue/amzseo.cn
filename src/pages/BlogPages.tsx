@@ -629,6 +629,31 @@ export function BlogArticlePage() {
               ))}
             </div>
 
+            {article.plusPoint && (
+              <aside className="p-6 rounded-2xl bg-[#F3EAD9] border-2 border-[#6B442A] space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#92400E]">
+                  Reader Plus Point · {article.plusPoint.title}
+                </p>
+                <p className="text-sm text-[#2A1A10] leading-relaxed font-medium">
+                  {article.plusPoint.insight}
+                </p>
+                <p className="text-xs text-[#5C3D2E] leading-relaxed">
+                  <strong>Action Tip:</strong> {article.plusPoint.actionTip}
+                </p>
+                {relatedTools[0] && (
+                  <div className="pt-2">
+                    <Link
+                      to={localePath(`/tools/${relatedTools[0].id}`)}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FFFDF8] text-xs font-semibold transition-colors"
+                    >
+                      <span>Open {relatedTools[0].name}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                )}
+              </aside>
+            )}
+
             {/* External Primary Sources */}
             {article.externalSources && article.externalSources.length > 0 && (
               <section className="pt-6 border-t border-[#EADEC9] space-y-3">

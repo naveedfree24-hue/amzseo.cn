@@ -701,6 +701,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['meta-robots-checker', 'redirect-checker', 'canonical-checker'],
     relatedBlogSlugs: [
+      'how-to-check-http-headers-x-robots-tag-and-hsts-for-google-eligibility',
       'check-whether-google-can-index-website',
       'how-to-spot-http-to-https-and-www-redirect-chains-cutting-crawl-speed',
       'how-to-find-technical-seo-errors',
@@ -732,6 +733,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['http-header-checker', 'canonical-checker', 'robots-txt-viewer'],
     relatedBlogSlugs: [
+      'how-to-audit-meta-robots-noindex-tags-for-seo-and-ai-crawlers',
       'check-whether-google-can-index-website',
       'technical-seo-checklist-for-beginners',
       'how-to-verify-self-referencing-canonical-tags-on-paginated-pages',
@@ -763,6 +765,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['hreflang-tag-generator', 'canonical-checker', 'meta-robots-checker'],
     relatedBlogSlugs: [
+      'how-to-audit-hreflang-tags-and-x-default-for-international-seo',
       'what-is-a-canonical-url',
       'prepare-website-for-seo-migration',
       'how-to-find-technical-seo-errors',
@@ -794,6 +797,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['h1-checker', 'content-outline-generator', 'readability-checker'],
     relatedBlogSlugs: [
+      'how-to-optimize-h1-h6-heading-hierarchy-for-google-and-llm-extraction',
       'how-to-structure-h1-h2-h3-headings',
       'how-to-build-an-seo-content-outline-using-h1-h2-h3-hierarchy',
       'how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages',
@@ -825,6 +829,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['broken-link-checker', 'redirect-checker', 'canonical-checker'],
     relatedBlogSlugs: [
+      'how-to-audit-internal-and-external-links-anchor-text-and-nofollow',
       'how-to-find-and-fix-broken-404-links-before-losing-rankings',
       'how-to-find-broken-links',
       'how-to-perform-complete-website-seo-audit',
@@ -856,6 +861,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['schema-validator', 'article-schema-generator', 'content-outline-generator'],
     relatedBlogSlugs: [
+      'how-to-create-valid-faqpage-json-ld-schema-for-google-and-geo',
       'how-to-debug-json-ld-faq-and-article-schema-syntax-offline',
       'how-to-validate-json-ld-schema-markup-syntax-errors-before-launch',
     ],
@@ -886,6 +892,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['schema-validator', 'faq-schema-generator', 'open-graph-generator'],
     relatedBlogSlugs: [
+      'how-to-build-article-and-blogposting-json-ld-for-eeat-and-google',
       'how-to-debug-json-ld-faq-and-article-schema-syntax-offline',
       'how-to-validate-json-ld-schema-markup-syntax-errors-before-launch',
       'how-to-write-seo-friendly-titles',
@@ -917,6 +924,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['hreflang-checker', 'xml-sitemap-generator', 'canonical-checker'],
     relatedBlogSlugs: [
+      'how-to-generate-clean-hreflang-html-tags-and-xml-sitemap-blocks',
       'how-to-create-a-valid-xml-sitemap-and-robots-txt-from-scratch',
       'what-is-an-xml-sitemap',
       'prepare-website-for-seo-migration',
@@ -948,6 +956,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['word-counter', 'keyword-density-checker', 'heading-hierarchy-checker'],
     relatedBlogSlugs: [
+      'how-to-improve-flesch-readability-score-for-seo-and-ai-overviews',
       'how-to-check-seo-word-count-and-track-keywords-with-csv',
       'how-to-structure-h1-h2-h3-headings',
       'how-to-check-keyword-density-without-over-optimizing-blog-articles',
@@ -979,6 +988,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['open-graph-checker', 'meta-description-checker', 'article-schema-generator'],
     relatedBlogSlugs: [
+      'how-to-create-open-graph-and-twitter-cards-for-social-and-ai-links',
       'how-to-fix-missing-open-graph-preview-images-on-linkedin-and-x',
       'how-to-fix-relative-og-image-urls-breaking-social-link-previews',
       'how-to-write-155-character-meta-descriptions-without-truncation',

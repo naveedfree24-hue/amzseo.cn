@@ -183,6 +183,7 @@ export interface SafeFetchOptions {
   method?: 'GET' | 'HEAD';
   timeoutMs?: number;
   maxBytes?: number;
+  truncateOnMaxBytes?: boolean;
   maxRedirects?: number;
   allowedContentTypes?: string[];
   acceptHeader?: string;
@@ -250,7 +251,8 @@ function executePinnedRequestOnce(
   maxBytes: number,
   acceptHeader: string,
   userAgent: string,
-  isBrowserRetry = false
+  isBrowserRetry = false,
+  truncateOnMaxBytes = false
 ): Promise<{ status: number; headers: Record<string, string>; buffer: Buffer }> {
   return new Promise((resolve, reject) => {
     const isHttps = dest.url.protocol === 'https:';
@@ -308,12 +310,27 @@ function executePinnedRequestOnce(
 
       const chunks: Buffer[] = [];
       let totalBytes = 0;
-      let abortedForSize = false;
+      let settled = false;
 
       res.on('data', (chunk: Buffer) => {
+        if (settled) return;
         totalBytes += chunk.length;
         if (totalBytes > maxBytes) {
-          abortedForSize = true;
+          settled = true;
+          if (truncateOnMaxBytes) {
+            const overflow = totalBytes - maxBytes;
+            const keep = chunk.length - overflow;
+            if (keep > 0) chunks.push(chunk.subarray(0, keep));
+            const rawBuf = Buffer.concat(chunks);
+            const decoded = decodeCompressedBuffer(rawBuf, normalizedHeaders['content-encoding']);
+            req.destroy();
+            resolve({
+              status,
+              headers: normalizedHeaders,
+              buffer: decoded,
+            });
+            return;
+          }
           req.destroy(new Error(`Response exceeded maximum allowed size of ${Math.round(maxBytes / 1024)} KB.`));
           return;
         }
@@ -321,7 +338,8 @@ function executePinnedRequestOnce(
       });
 
       res.on('end', () => {
-        if (!abortedForSize) {
+        if (!settled) {
+          settled = true;
           const rawBuf = Buffer.concat(chunks);
           const decoded = decodeCompressedBuffer(rawBuf, normalizedHeaders['content-encoding']);
           resolve({
@@ -333,7 +351,10 @@ function executePinnedRequestOnce(
       });
 
       res.on('error', (err) => {
-        reject(err);
+        if (!settled) {
+          settled = true;
+          reject(err);
+        }
       });
     });
 
@@ -354,7 +375,8 @@ async function executePinnedRequest(
   method: 'GET' | 'HEAD',
   timeoutMs: number,
   maxBytes: number,
-  acceptHeader: string
+  acceptHeader: string,
+  truncateOnMaxBytes = false
 ): Promise<{ status: number; headers: Record<string, string>; buffer: Buffer }> {
   const defaultUa = 'Mozilla/5.0 (compatible; naviseo.org-Inspector/1.0; +https://naviseo.org)';
   const browserUa =
@@ -373,9 +395,11 @@ async function executePinnedRequest(
         timeoutMs,
         maxBytes,
         acceptHeader,
-        defaultUa
+        defaultUa,
+        false,
+        truncateOnMaxBytes
       );
-      if (method === 'GET' && (res.status === 403 || res.status === 406)) {
+      if (res.status === 403 || res.status === 406 || res.status === 429 || res.status === 503) {
         try {
           return await executePinnedRequestOnce(
             dest,
@@ -385,7 +409,8 @@ async function executePinnedRequest(
             maxBytes,
             acceptHeader,
             browserUa,
-            true
+            true,
+            truncateOnMaxBytes
           );
         } catch {
           return res;
@@ -407,6 +432,7 @@ export async function safePublicFetch(
     method = 'GET',
     timeoutMs = 10000,
     maxBytes = 3 * 1024 * 1024,
+    truncateOnMaxBytes = false,
     maxRedirects = 5,
     allowedContentTypes,
     acceptHeader = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -418,7 +444,7 @@ export async function safePublicFetch(
 
   for (let hop = 0; hop <= maxRedirects; hop++) {
     const dest = await resolveAndValidateDestination(currentUrl);
-    const res = await executePinnedRequest(dest, method, timeoutMs, maxBytes, acceptHeader);
+    const res = await executePinnedRequest(dest, method, timeoutMs, maxBytes, acceptHeader, truncateOnMaxBytes);
 
     if (res.status >= 300 && res.status < 400 && res.headers.location) {
       if (hop === maxRedirects) {

@@ -34,6 +34,7 @@ import {
   SUPPORTED_LOCALE_CODES,
   ToolInspectHttpError,
 } from './src/lib/seo/toolInspector.ts';
+import { renderSeoHtmlShell } from './src/lib/seo/routeHtmlShell.ts';
 import type { AuditResult, UserProfile } from './src/types/seo.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -437,6 +438,23 @@ async function startServer() {
   });
 
   // Vite integration in dev vs static dist in production
+  const resolveOrigin = (req: Request) =>
+    (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+
+  const isHtmlPagePath = (reqPath: string) => {
+    if (
+      reqPath.startsWith('/api/') ||
+      reqPath.startsWith('/assets/') ||
+      reqPath.startsWith('/src/') ||
+      reqPath.startsWith('/node_modules/') ||
+      reqPath.startsWith('/@') ||
+      reqPath.startsWith('/__')
+    ) {
+      return false;
+    }
+    return !/\.[a-z0-9]{1,8}$/i.test(reqPath);
+  };
+
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
@@ -444,12 +462,31 @@ async function startServer() {
       server: { middlewareMode: true, allowedHosts: true },
       appType: 'spa',
     });
+
+    app.get('*', async (req: Request, res: Response, next: NextFunction) => {
+      if (!isHtmlPagePath(req.path)) {
+        next();
+        return;
+      }
+      try {
+        const templatePath = path.resolve(__dirname, 'index.html');
+        const template = fs.readFileSync(templatePath, 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, template);
+        const html = renderSeoHtmlShell(transformed, req.path, resolveOrigin(req));
+        res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+    const distTemplate = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
     app.use(express.static(distDir, { index: false }));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    app.get('*', (req: Request, res: Response) => {
+      const html = renderSeoHtmlShell(distTemplate, req.path, resolveOrigin(req));
+      res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
     });
   }
 

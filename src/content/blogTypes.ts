@@ -51,6 +51,7 @@ export interface BlogArticle {
   sections: BlogSection[];
   frIntro: string;
   externalSources?: BlogExternalSource[];
+  plusPoint?: { title: string; insight: string; actionTip: string };
   faqs: Array<{ question: string; answer: string }>;
   relatedToolIds: string[];
   relatedArticleSlugs: string[];

@@ -228,6 +228,13 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
+              <div className="mb-4">
+                <img
+                  src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
+                  alt="naviseo.org"
+                  className="h-12 sm:h-14 w-auto rounded-xl border border-[#6B442A]/35 shadow-sm object-contain"
+                />
+              </div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#92400E] mb-3">
                 {t.hero.badge}
               </p>

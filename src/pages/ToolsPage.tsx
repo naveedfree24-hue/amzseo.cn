@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Download, ExternalLink, Loader2, Search, X } from 'lucide-react';
 import { getToolById, SEO_TOOLS_CATALOG, type SeoToolDef } from '../content/toolsCatalog.ts';
@@ -51,8 +51,11 @@ function getDefaultToolUrl(toolId: string): string {
       return 'https://2qrcode.com/sitemap.xml';
     case 'schema-validator':
       return 'https://schema.org';
+    case 'broken-link-checker':
+    case 'internal-external-link-extractor':
+      return 'https://www.w3.org';
     case 'robots-txt-viewer':
-      return 'https://www.wikipedia.org';
+    case 'hreflang-checker':
     default:
       return 'https://www.wikipedia.org';
   }
@@ -60,10 +63,13 @@ function getDefaultToolUrl(toolId: string): string {
 
 function getToolQuickSamples(mode: ToolInspectMode, toolId: string): string[] {
   if (mode === 'redirects') {
-    return ['http://wikipedia.org', 'https://wikipedia.org', 'https://www.w3.org'];
+    return ['http://wikipedia.org', 'http://example.com', 'https://wikipedia.org'];
   }
   if (mode === 'sitemap') {
-    return ['https://2qrcode.com/sitemap.xml', 'https://schema.org/sitemap.xml', 'https://www.w3.org'];
+    return ['https://2qrcode.com/sitemap.xml', 'https://schema.org/sitemap.xml', 'https://www.sitemaps.org/sitemap.xml'];
+  }
+  if (mode === 'links' || mode === 'broken_links') {
+    return ['https://www.w3.org', 'https://schema.org', 'https://www.wikipedia.org'];
   }
   if (toolId === 'schema-validator') {
     return ['https://schema.org', 'https://www.wikipedia.org', 'https://www.w3.org'];
@@ -83,8 +89,11 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
   const [inspectResult, setInspectResult] = useState<Record<string, unknown> | null>(null);
   const [ogImgError, setOgImgError] = useState(false);
   const [serpDevice, setSerpDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const requestSeqRef = useRef(0);
 
   useEffect(() => {
+    requestSeqRef.current += 1;
+    setInspectLoading(false);
     setInspectError(null);
     setInspectResult(null);
     setOgImgError(false);
@@ -98,6 +107,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       return;
     }
     const target = /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
+    const seq = ++requestSeqRef.current;
     setInspectUrl(overrideUrl ? overrideUrl : target);
     setInspectLoading(true);
     setInspectError(null);
@@ -109,6 +119,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode, url: target }),
       });
+      if (seq !== requestSeqRef.current) return;
       const rawBody = await res.text();
       let data: Record<string, unknown> = {};
       try {
@@ -124,6 +135,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       if (!res.ok) {
         throw new Error(typeof data.error === 'string' && data.error ? data.error : 'Failed to inspect URL.');
       }
+      if (seq !== requestSeqRef.current) return;
       setInspectResult(data);
       if (mode === 'page_tags') {
         if (typeof data.title === 'string' && data.title.trim()) {
@@ -135,11 +147,22 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         if (typeof data.finalUrl === 'string') {
           setSerpUrl(data.finalUrl);
         }
+        if (Array.isArray(data.jsonLd) && typeof data.jsonLd[0] === 'string' && data.jsonLd[0].trim()) {
+          try {
+            setJsonLdInput(JSON.stringify(JSON.parse(data.jsonLd[0]), null, 2));
+          } catch {
+            setJsonLdInput(data.jsonLd[0]);
+          }
+        }
       }
     } catch (err) {
-      setInspectError(err instanceof Error ? err.message : 'Request failed.');
+      if (seq === requestSeqRef.current) {
+        setInspectError(err instanceof Error ? err.message : 'Request failed.');
+      }
     } finally {
-      setInspectLoading(false);
+      if (seq === requestSeqRef.current) {
+        setInspectLoading(false);
+      }
     }
   };
 
@@ -395,6 +418,11 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         {inspectError && (
           <div className="mt-3 p-3 rounded-lg bg-red-50 border border-red-300 text-xs text-red-900">
             {inspectError}
+          </div>
+        )}
+        {inspectResult?.botBlocked === true && (
+          <div className="mt-3 p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950">
+            Heads up: The target website responded with an automated bot firewall challenge (HTTP {String(inspectResult.status || 403)}), so its page HTML tags may be hidden from automated requests.
           </div>
         )}
       </div>
@@ -805,7 +833,35 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <label className="block text-sm font-semibold text-[#2A180D]">JSON-LD Markup</label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setJsonLdInput(
+                      JSON.stringify(
+                        {
+                          '@context': 'https://schema.org',
+                          '@type': 'FAQPage',
+                          mainEntity: [
+                            {
+                              '@type': 'Question',
+                              name: 'What does naviseo.org inspect?',
+                              acceptedAnswer: {
+                                '@type': 'Answer',
+                                text: 'naviseo.org audits live technical SEO, headings, canonicals, sitemaps, and structured data.',
+                              },
+                            },
+                          ],
+                        },
+                        null,
+                        2
+                      )
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-lg bg-[#FAF5EC] hover:bg-[#F3EAD9] border border-[#CBB89D] text-[#3D2516] text-xs font-semibold cursor-pointer"
+                >
+                  Load FAQ Sample
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -839,6 +895,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
 
       {activeTool.id === 'serp-snippet-preview' && (
         <div className="space-y-5">
+          {renderServerFetchBar('page_tags', 'Import Live Title & Meta')}
           <div className="grid grid-cols-1 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#3D2516] mb-1">

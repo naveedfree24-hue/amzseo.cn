@@ -1,16 +1,16 @@
 # naviseo.org
 > Technical SEO Audit Platform & 31 Dedicated Browser/Server SEO Tools
 > Author & Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
-> Baseline: 31 Dedicated Tools | 47 Technical Guides | 24 Languages | Updated: 2026-12-14
+> Baseline: 31 Dedicated Tools | 57 Technical Guides | 24 Languages | Updated: 2026-12-14
 > Pricing: First Checker Plan Free (€0 forever) | Pro Workspace €9.99/month | Human Audits From €99
 
 ## Core Platform Pages
 - [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with PDF export.
 - [31 Dedicated SEO Tools Directory](/en/tools): Individual tool pages with workspaces, Best Way to Use steps, and impact guides.
-- [47 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
+- [57 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
 - [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, and naviseo.org, 2QRCode, and FixPDF portfolio.
 - [Pricing & Plans](/en/pricing): €0 Free Basic Checker, €9.99/mo Pro Workspace Plan, and Human-Reviewed Audits.
-- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 31 tool URLs, 10 categories, and 47 blog articles.
+- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 31 tool URLs, 10 categories, and 57 blog articles.
 
 ## 31 Dedicated SEO Tool URLs
 - [Meta Title Checker](/en/tools/meta-title-checker)
@@ -45,7 +45,17 @@
 - [SEO Readability & Flesch Score Checker](/en/tools/readability-checker)
 - [Open Graph & Twitter Card Generator](/en/tools/open-graph-generator)
 
-## Latest 27 Technical SEO Workflow Guides
+## Latest 37 Technical SEO Workflow Guides
+- [How to Check HTTP Headers, X-Robots-Tag, and HSTS for Google & AI Crawler Eligibility](/en/blog/how-to-check-http-headers-x-robots-tag-and-hsts-for-google-eligibility)
+- [How to Audit Meta Robots & Indexability Signals for Google Search and AI Bots](/en/blog/how-to-audit-meta-robots-noindex-tags-for-seo-and-ai-crawlers)
+- [How to Audit Hreflang Tags & x-default Annotations for International SEO](/en/blog/how-to-audit-hreflang-tags-and-x-default-for-international-seo)
+- [How to Optimize H1–H6 Heading Hierarchy for Google Search & LLM Extraction](/en/blog/how-to-optimize-h1-h6-heading-hierarchy-for-google-and-llm-extraction)
+- [How to Audit Internal & External Links, Anchor Text, and rel="nofollow" Safely](/en/blog/how-to-audit-internal-and-external-links-anchor-text-and-nofollow)
+- [How to Create Valid FAQPage JSON-LD Schema for Google Eligibility & AI Answers](/en/blog/how-to-create-valid-faqpage-json-ld-schema-for-google-and-geo)
+- [How to Build Article & BlogPosting JSON-LD Schema for E-E-A-T & Google Search](/en/blog/how-to-build-article-and-blogposting-json-ld-for-eeat-and-google)
+- [How to Generate Clean Hreflang HTML Tags & XML Sitemap xhtml:link Blocks Offline](/en/blog/how-to-generate-clean-hreflang-html-tags-and-xml-sitemap-blocks)
+- [How to Improve Flesch Readability Score for Better SEO Engagement & AI Overviews](/en/blog/how-to-improve-flesch-readability-score-for-seo-and-ai-overviews)
+- [How to Create Open Graph & Twitter Cards for Social Feeds & Visual Link Previews](/en/blog/how-to-create-open-graph-and-twitter-cards-for-social-and-ai-links)
 - [How to Measure 2-Word and 3-Word Keyword Density in Real Time Without Stuffing](/en/blog/how-to-measure-2-word-and-3-word-keyword-density-for-seo)
 - [How to Preview Desktop and Mobile Google SERP Snippets Before Publishing a Page](/en/blog/how-to-preview-google-desktop-and-mobile-serp-snippets-before-publishing)
 - [How to Check HTML Title Tag Pixel Width and Prevent Ellipsis Cutoffs on Google](/en/blog/how-to-check-title-tag-pixel-width-for-high-ctr-search-snippets)

@@ -199,15 +199,19 @@ test('SQLite database enforces password hashing, session lookup, and user owners
   db.close();
 });
 
+import fs from 'node:fs';
+import path from 'node:path';
 import { SEO_TOOLS_CATALOG } from '../src/content/toolsCatalog.ts';
 import { BLOG_ARTICLES, BLOG_CATEGORIES } from '../src/content/blogData.ts';
 import { MASTER_BLOG_POSTS_BATCH_1 } from '../src/content/masterBlogPostsBatch1.ts';
 import { MASTER_BLOG_POSTS_BATCH_2 } from '../src/content/masterBlogPostsBatch2.ts';
 import { MASTER_BLOG_POSTS_BATCH_3 } from '../src/content/masterBlogPostsBatch3.ts';
+import { MASTER_BLOG_POSTS_BATCH_4 } from '../src/content/masterBlogPostsBatch4.ts';
 
 import { buildSitemapXml } from '../src/lib/seo/toolInspector.ts';
+import { renderSeoHtmlShell } from '../src/lib/seo/routeHtmlShell.ts';
 
-test('Catalog and blog integrity: 31 unique tools, 47 unique blog articles, zero broken links, and 27 AEO guides verified', () => {
+test('Catalog and blog integrity: 31 unique tools, 57 unique blog articles, zero broken links, and 37 AEO/GEO guides verified', () => {
   assert.equal(SEO_TOOLS_CATALOG.length, 31);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
   assert.equal(toolIds.size, 31);
@@ -247,9 +251,12 @@ test('Catalog and blog integrity: 31 unique tools, 47 unique blog articles, zero
   for (const newId of expectedNewTools) {
     assert.ok(sitemapXml.includes(`/en/tools/${newId}`), `Sitemap missing /en/tools/${newId}`);
   }
+  for (const post of MASTER_BLOG_POSTS_BATCH_4) {
+    assert.ok(sitemapXml.includes(`/en/blog/${post.slug}`), `Sitemap missing /en/blog/${post.slug}`);
+  }
 
-  assert.equal(BLOG_ARTICLES.length, 47);
-  assert.equal(blogSlugs.size, 47);
+  assert.equal(BLOG_ARTICLES.length, 57);
+  assert.equal(blogSlugs.size, 57);
 
   const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));
   for (const article of BLOG_ARTICLES) {
@@ -265,9 +272,15 @@ test('Catalog and blog integrity: 31 unique tools, 47 unique blog articles, zero
   assert.equal(MASTER_BLOG_POSTS_BATCH_1.length, 12);
   assert.equal(MASTER_BLOG_POSTS_BATCH_2.length, 5);
   assert.equal(MASTER_BLOG_POSTS_BATCH_3.length, 10);
-  const aeoGuides = [...MASTER_BLOG_POSTS_BATCH_1, ...MASTER_BLOG_POSTS_BATCH_2, ...MASTER_BLOG_POSTS_BATCH_3];
+  assert.equal(MASTER_BLOG_POSTS_BATCH_4.length, 10);
+  const aeoGuides = [
+    ...MASTER_BLOG_POSTS_BATCH_1,
+    ...MASTER_BLOG_POSTS_BATCH_2,
+    ...MASTER_BLOG_POSTS_BATCH_3,
+    ...MASTER_BLOG_POSTS_BATCH_4,
+  ];
   const primaryKeywords = new Set(aeoGuides.map((g) => g.primaryKeyword));
-  assert.equal(primaryKeywords.size, 27);
+  assert.equal(primaryKeywords.size, 37);
   for (const post of aeoGuides) {
     assert.equal(post.author.name, 'Naveed Afzal');
     assert.ok(post.sections.length >= 3);
@@ -278,6 +291,60 @@ test('Catalog and blog integrity: 31 unique tools, 47 unique blog articles, zero
       assert.ok(sec.directAnswer && sec.directAnswer.length > 20, `Missing directAnswer on ${post.slug}`);
     }
   }
+  for (const post of MASTER_BLOG_POSTS_BATCH_4) {
+    assert.ok(post.plusPoint && post.plusPoint.title.length > 5, `Missing plusPoint on ${post.slug}`);
+    assert.ok(post.plusPoint.insight.length > 20, `Missing plusPoint insight on ${post.slug}`);
+    assert.ok(post.plusPoint.actionTip.length > 10, `Missing plusPoint actionTip on ${post.slug}`);
+  }
+});
+
+test('naviseo.org root index.html and SSR route shells pass full SEO checks with score >= 95 and zero critical issues', () => {
+  const indexPath = path.resolve(process.cwd(), 'index.html');
+  const rawHtml = fs.readFileSync(indexPath, 'utf-8');
+  assert.ok(rawHtml.includes('g-Oq1WUEjzP6h2rEgmaaPjjXXfJW6vqGZO0DW1VN_Zg'), 'Missing Google Search Console verification tag');
+  assert.ok(rawHtml.includes('/favicon.png') && rawHtml.includes('/favicon.ico'), 'Missing favicon links');
+
+  const rootAudit = analyzeHtmlDocument({
+    requestedUrl: 'https://naviseo.org/',
+    finalUrl: 'https://naviseo.org/',
+    httpStatus: 200,
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+    contentType: 'text/html; charset=utf-8',
+    html: rawHtml,
+    byteLength: Buffer.byteLength(rawHtml),
+    responseTimeMs: 45,
+    redirects: [],
+    robotsTxt: { accessible: true, url: 'https://naviseo.org/robots.txt', sitemaps: ['https://naviseo.org/sitemap.xml'] },
+  });
+
+  assert.equal(rootAudit.summary.criticalCount, 0, `Root HTML critical errors: ${JSON.stringify(rootAudit.issues.filter((i) => i.severity === 'critical'))}`);
+  assert.ok(rootAudit.overallScore >= 95, `Expected root HTML score >= 95, got ${rootAudit.overallScore}`);
+  assert.equal(rootAudit.metrics.h1Count, 1);
+  assert.ok(rootAudit.metrics.wordCount >= 200, `Expected visible wordCount >= 200, got ${rootAudit.metrics.wordCount}`);
+  assert.equal(rootAudit.metrics.canonicals.length, 1);
+  assert.equal(rootAudit.metrics.canonicals[0], 'https://naviseo.org/');
+  assert.equal(rootAudit.metrics.openGraph.url, 'https://naviseo.org/');
+  assert.ok(rootAudit.metrics.structuredDataBlocks.length >= 1, 'Expected JSON-LD structured data on root HTML');
+  assert.ok(rootAudit.metrics.totalImages >= 1 && rootAudit.metrics.missingAltCount === 0);
+  assert.ok(rootAudit.metrics.internalLinksCount >= 10);
+
+  const toolHtml = renderSeoHtmlShell(rawHtml, '/en/tools/http-header-checker', 'https://naviseo.org');
+  const toolAudit = analyzeHtmlDocument({
+    requestedUrl: 'https://naviseo.org/en/tools/http-header-checker',
+    finalUrl: 'https://naviseo.org/en/tools/http-header-checker',
+    httpStatus: 200,
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+    contentType: 'text/html; charset=utf-8',
+    html: toolHtml,
+    byteLength: Buffer.byteLength(toolHtml),
+    responseTimeMs: 40,
+    redirects: [],
+    robotsTxt: { accessible: true, url: 'https://naviseo.org/robots.txt', sitemaps: ['https://naviseo.org/sitemap.xml'] },
+  });
+  assert.equal(toolAudit.metrics.canonicals[0], 'https://naviseo.org/en/tools/http-header-checker');
+  assert.equal(toolAudit.metrics.openGraph.url, 'https://naviseo.org/en/tools/http-header-checker');
+  assert.equal(toolAudit.metrics.h1Count, 1);
+  assert.ok(toolAudit.overallScore >= 95, `Expected tool HTML score >= 95, got ${toolAudit.overallScore}`);
 });
 import { SUPPORTED_LOCALES, getTranslations } from '../src/i18n/locales.ts';
 

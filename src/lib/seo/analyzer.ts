@@ -1058,6 +1058,7 @@ export async function runFullSeoAudit(targetUrl: string): Promise<AuditResult> {
     method: 'GET',
     timeoutMs: 9000,
     maxBytes: 3 * 1024 * 1024,
+    truncateOnMaxBytes: true,
     maxRedirects: 5,
     allowedContentTypes: ['text/html', 'application/xhtml+xml'],
   });

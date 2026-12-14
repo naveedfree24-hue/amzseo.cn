@@ -113,9 +113,13 @@ export function usePageSeoMeta({
       robotsEl.remove();
     }
 
-    // Canonical URL
+    // Canonical & Open Graph URL
     const origin = window.location.origin;
     const canonicalUrl = `${origin}${location.pathname}`;
+    setMeta('meta[property="og:url"]', 'content', canonicalUrl, { property: 'og:url' });
+    setMeta('meta[property="og:image"]', 'content', `${origin}/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png`, {
+      property: 'og:image',
+    });
     let canonicalLink = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonicalLink) {
       canonicalLink = document.createElement('link');

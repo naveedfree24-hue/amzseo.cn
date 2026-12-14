@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, Download, Plus, Trash2 } from 'lucide-react';
 
 export type ToolInspectMode =
@@ -143,6 +143,13 @@ export function ExtendedSeoToolsWorkspace({
   const [twitterCard, setTwitterCard] = useState<'summary_large_image' | 'summary'>('summary_large_image');
   const [twitterSite, setTwitterSite] = useState('@naviseoorg');
   const [ogPreviewImgFailed, setOgPreviewImgFailed] = useState(false);
+
+  useEffect(() => {
+    setHeaderFilter('');
+    setLinkScope('all');
+    setLinkSearch('');
+    setOgPreviewImgFailed(false);
+  }, [toolId]);
 
   // FAQ JSON-LD output
   const faqScriptOutput = useMemo(() => {
@@ -553,7 +560,11 @@ export function ExtendedSeoToolsWorkspace({
                   ))}
                 </div>
 
-                {skips.length > 0 ? (
+                {headings.length === 0 ? (
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-semibold">
+                    No &lt;h1&gt;–&lt;h6&gt; headings were detected in the raw HTML response. If this site renders content strictly on the client via JavaScript, consider server-side rendering (SSR).
+                  </div>
+                ) : skips.length > 0 ? (
                   <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-1">
                     <p className="font-bold">Skipped Heading Levels Detected ({skips.length}):</p>
                     <ul className="list-disc ps-5 space-y-0.5">
@@ -564,7 +575,8 @@ export function ExtendedSeoToolsWorkspace({
                   </div>
                 ) : (
                   <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 font-semibold">
-                    Sequential Heading Flow Passed: No skipped heading levels across {headings.length} headings.
+                    Sequential Heading Flow Passed: No skipped heading levels across {headings.length} headings
+                    {(counts['H1'] || 0) !== 1 ? ` (Note: found ${counts['H1'] || 0} H1 tags; recommended 1)` : '.'}
                   </div>
                 )}
 
@@ -684,6 +696,7 @@ export function ExtendedSeoToolsWorkspace({
                       placeholder="Filter anchor or URL..."
                       className="w-full px-3 py-1.5 text-xs bg-[#FFFDF8] border border-[#6B442A] rounded-lg"
                     />
+                    <LocalCopyButton text={csv} label="Copy CSV" />
                     <button
                       type="button"
                       onClick={() => downloadFile('extracted-links.csv', csv, 'text/csv;charset=utf-8')}
@@ -706,22 +719,30 @@ export function ExtendedSeoToolsWorkspace({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E7D8BE]">
-                      {filtered.map((item, idx) => (
-                        <tr key={`${item.url}-${idx}`}>
-                          <td className="py-2 px-3 whitespace-nowrap">
-                            <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                item.internal ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-[#F3EAD9] text-[#92400E] border border-[#CBB89D]'
-                              }`}
-                            >
-                              {item.internal ? 'Internal' : 'External'}
-                            </span>
+                      {filtered.length === 0 ? (
+                        <tr>
+                          <td colSpan={4} className="py-6 px-4 text-center font-sans text-[#6B442A]">
+                            No links matched the selected filter ({linkScope}). Try switching to &quot;all&quot; or clearing your search box.
                           </td>
-                          <td className="py-2 px-3 font-sans text-[#2A180D] max-w-[200px] truncate">{item.anchor}</td>
-                          <td className="py-2 px-3 whitespace-nowrap text-[#5C3D2E]">{item.rel || 'follow'}</td>
-                          <td className="py-2 px-3 break-all text-[#3D2516]">{item.url}</td>
                         </tr>
-                      ))}
+                      ) : (
+                        filtered.map((item, idx) => (
+                          <tr key={`${item.url}-${idx}`}>
+                            <td className="py-2 px-3 whitespace-nowrap">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  item.internal ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-[#F3EAD9] text-[#92400E] border border-[#CBB89D]'
+                                }`}
+                              >
+                                {item.internal ? 'Internal' : 'External'}
+                              </span>
+                            </td>
+                            <td className="py-2 px-3 font-sans text-[#2A180D] max-w-[200px] truncate">{item.anchor}</td>
+                            <td className="py-2 px-3 whitespace-nowrap text-[#5C3D2E]">{item.rel || 'follow'}</td>
+                            <td className="py-2 px-3 break-all text-[#3D2516]">{item.url}</td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
