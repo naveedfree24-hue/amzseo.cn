@@ -198,7 +198,7 @@ export function AboutPage() {
           <div className="lg:col-span-5">
             <div className="rounded-2xl overflow-hidden border-2 border-[#6B442A] bg-[#F3EAD9] shadow-md">
               <img
-                src="/assets/aistudio/Portfolio_professionnel_parisien_en_bureau_moderne_200a94c4.png"
+                src="/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png"
                 alt="Naveed Afzal — Full Stack Developer & Technical SEO Specialist in Issy-les-Moulineaux, Paris"
                 onError={(e) => {
                   e.currentTarget.src = MEDIA_ASSETS.authorLeadEngineer;
