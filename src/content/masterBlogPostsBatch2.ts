@@ -5,9 +5,9 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
     slug: 'how-to-find-and-fix-broken-404-links-before-losing-rankings',
     title: 'How to Find and Fix Broken 404 Links Before Losing Search Rankings',
     frTitle: 'Comment détecter et réparer les liens cassés 404 avant de perdre vos positions',
-    metaTitle: 'Find & Fix Broken 404 Links Free | amzseo.cn',
-    metaDescription: 'Scan up to 15 internal and external hyperlinks per URL, isolate confirmed HTTP 404/410 dead ends from 403 bot shields, free with zero APIs on amzseo.cn.',
-    frMetaDescription: 'Scannez les liens internes et externes de vos pages, isolez les erreurs 404/410 confirmées et réparez vos ancres gratuitement sur amzseo.cn.',
+    metaTitle: 'Find & Fix Broken 404 Links Free | naviseo.org',
+    metaDescription: 'Scan up to 15 internal and external hyperlinks per URL, isolate confirmed HTTP 404/410 dead ends from 403 bot shields, free with zero APIs on naviseo.org.',
+    frMetaDescription: 'Scannez les liens internes et externes de vos pages, isolez les erreurs 404/410 confirmées et réparez vos ancres gratuitement sur naviseo.org.',
     primaryKeyword: 'how to find and fix broken 404 links before losing search rankings',
     categorySlug: 'technical-seo',
     publishedAt: '2026-12-12',
@@ -37,7 +37,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
       },
       {
         heading: 'How can you scan page links safely without paying for external crawl credits?',
-        directAnswer: 'Paste any live article or landing page into the amzseo.cn Broken Link Checker to verify up to 15 unique internal and external hyperlinks via our SSRF-hardened server fetcher.',
+        directAnswer: 'Paste any live article or landing page into the naviseo.org Broken Link Checker to verify up to 15 unique internal and external hyperlinks via our SSRF-hardened server fetcher.',
         paragraphs: [
           'Our server inspects each destination cleanly while blocking private IP ranges and loopback addresses—requiring zero third-party crawling API tokens or accounts.',
         ],
@@ -67,7 +67,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
       },
       {
         question: 'Does scanning my website for broken links require paid crawler API keys?',
-        answer: 'No. Link sampling runs natively on amzseo.cn’s own SSRF-protected HTTP client with zero paid third-party services.',
+        answer: 'No. Link sampling runs natively on naviseo.org’s own SSRF-protected HTTP client with zero paid third-party services.',
       },
       {
         question: 'Can broken external links trigger a manual Google penalty?',
@@ -85,9 +85,9 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
     slug: 'how-to-fix-missing-image-alt-text-and-cls-dimensions-seo',
     title: 'How to Fix Missing Image Alt Text and CLS Width-Height Attributes Safely',
     frTitle: 'Comment corriger les attributs alt manquants et stabiliser le CLS des images',
-    metaTitle: 'Fix Image Alt Text & CLS Sizes Free | amzseo.cn',
-    metaDescription: 'Audit up to 50 live <img> tags per webpage for missing alt descriptions and explicit width/height attributes to stop layout shift free on amzseo.cn.',
-    frMetaDescription: 'Vérifiez jusqu’à 50 balises <img> par page pour corriger les attributs alt et dimensions manquantes gratuitement sur amzseo.cn.',
+    metaTitle: 'Fix Image Alt Text & CLS Sizes Free | naviseo.org',
+    metaDescription: 'Audit up to 50 live <img> tags per webpage for missing alt descriptions and explicit width/height attributes to stop layout shift free on naviseo.org.',
+    frMetaDescription: 'Vérifiez jusqu’à 50 balises <img> par page pour corriger les attributs alt et dimensions manquantes gratuitement sur naviseo.org.',
     primaryKeyword: 'how to fix missing image alt text and cls dimensions seo',
     categorySlug: 'website-optimization',
     publishedAt: '2026-12-12',
@@ -116,7 +116,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
       },
       {
         heading: 'How can you inspect every image tag on a live page in one pass?',
-        directAnswer: 'Enter any webpage URL into the amzseo.cn Image Alt Text Checker to parse up to 50 rendered <img> elements and flag missing alt or dimension attributes instantly.',
+        directAnswer: 'Enter any webpage URL into the naviseo.org Image Alt Text Checker to parse up to 50 rendered <img> elements and flag missing alt or dimension attributes instantly.',
         paragraphs: [
           'The inspector parses live HTML returned from the target origin with zero external paid APIs, listing every image src, alt state, and declared pixel dimension in a scannable table.',
         ],
@@ -165,9 +165,9 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
     slug: 'how-to-check-seo-word-count-and-track-keywords-with-csv',
     title: 'How to Check SEO Word Count and Track Keyword Targets Using Free CSV Templates',
     frTitle: 'Comment analyser le nombre de mots SEO et suivre vos mots-clés en CSV gratuit',
-    metaTitle: 'Word Count & Keyword CSV Tracker | amzseo.cn',
-    metaDescription: 'Measure words, 200-WPM reading time, and export RFC 4180 Search Console keyword CSV sheets 100% locally in browser memory free on amzseo.cn.',
-    frMetaDescription: 'Mesurez vos mots, le temps de lecture et exportez vos feuilles de suivi CSV Search Console 100% localement sur amzseo.cn.',
+    metaTitle: 'Word Count & Keyword CSV Tracker | naviseo.org',
+    metaDescription: 'Measure words, 200-WPM reading time, and export RFC 4180 Search Console keyword CSV sheets 100% locally in browser memory free on naviseo.org.',
+    frMetaDescription: 'Mesurez vos mots, le temps de lecture et exportez vos feuilles de suivi CSV Search Console 100% localement sur naviseo.org.',
     primaryKeyword: 'how to check seo word count and track keywords with csv',
     categorySlug: 'seo-tools',
     publishedAt: '2026-12-12',
@@ -196,7 +196,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
       },
       {
         heading: 'How can you count words and organize keyword CSVs 100% privately in your browser?',
-        directAnswer: 'Use the amzseo.cn Word Counter and Keyword Tracking Template Generator locally in browser memory—zero draft text or keyword lists are ever sent over the network.',
+        directAnswer: 'Use the naviseo.org Word Counter and Keyword Tracking Template Generator locally in browser memory—zero draft text or keyword lists are ever sent over the network.',
         paragraphs: [
           'Every character calculation, bigram count, and UTF-8 RFC 4180 CSV export executes inside client-side JavaScript so unreleased product campaigns stay strictly on your machine.',
         ],
@@ -221,7 +221,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
     ],
     faqs: [
       {
-        question: 'Are my unpublished drafts or keyword CSV rows stored on amzseo.cn servers?',
+        question: 'Are my unpublished drafts or keyword CSV rows stored on naviseo.org servers?',
         answer: 'Never. Both Word Counter and Keyword Tracking Template Generator execute 100% locally inside your browser tab.',
       },
       {
@@ -229,7 +229,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
         answer: 'Yes. Fields containing commas or quotes are properly RFC 4180 double-quoted in UTF-8 so spreadsheets parse columns cleanly.',
       },
       {
-        question: 'Why does amzseo.cn avoid paid third-party rank-tracker APIs?',
+        question: 'Why does naviseo.org avoid paid third-party rank-tracker APIs?',
         answer: 'Combining our free CSV mapping template with first-party Google Search Console exports gives exact verified impression and position metrics at €0 ongoing cost.',
       },
       {
@@ -244,9 +244,9 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
     slug: 'how-to-build-an-seo-content-outline-using-h1-h2-h3-hierarchy',
     title: 'How to Build an SEO Content Outline Using Semantic H1, H2, and H3 Hierarchy',
     frTitle: 'Comment structurer un plan d’article SEO avec une hiérarchie H1, H2 et H3',
-    metaTitle: 'Build Semantic SEO Outlines Free | amzseo.cn',
-    metaDescription: 'Generate sequential H1/H2/H3 outlines for how-to guides, checklists, and comparisons 100% offline with zero AI APIs or signup on amzseo.cn.',
-    frMetaDescription: 'Générez des plans sémantiques H1/H2/H3 pour guides pratiques, checklists et comparatifs 100% hors ligne sur amzseo.cn.',
+    metaTitle: 'Build Semantic SEO Outlines Free | naviseo.org',
+    metaDescription: 'Generate sequential H1/H2/H3 outlines for how-to guides, checklists, and comparisons 100% offline with zero AI APIs or signup on naviseo.org.',
+    frMetaDescription: 'Générez des plans sémantiques H1/H2/H3 pour guides pratiques, checklists et comparatifs 100% hors ligne sur naviseo.org.',
     primaryKeyword: 'how to build an seo content outline using h1 h2 h3 hierarchy',
     categorySlug: 'content-optimization',
     publishedAt: '2026-12-12',
@@ -275,7 +275,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
       },
       {
         heading: 'How can you generate clean article outlines offline without external LLM APIs?',
-        directAnswer: 'Select How-To Guide, Audit Checklist, or Comparison Guide inside the amzseo.cn SEO Content Outline Generator to build a complete semantic skeleton 100% locally in browser memory.',
+        directAnswer: 'Select How-To Guide, Audit Checklist, or Comparison Guide inside the naviseo.org SEO Content Outline Generator to build a complete semantic skeleton 100% locally in browser memory.',
         paragraphs: [
           'Because structure generation relies purely on deterministic client-side templates, confidential editorial calendars and unreleased product briefs stay strictly private.',
         ],
@@ -323,9 +323,9 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
     slug: 'how-to-create-a-valid-xml-sitemap-and-robots-txt-from-scratch',
     title: 'How to Create a Valid XML Sitemap and Robots.txt File From Scratch Offline',
     frTitle: 'Comment créer un sitemap XML valide et un robots.txt de zéro hors ligne',
-    metaTitle: 'Create Sitemap.xml & Robots.txt Free | amzseo.cn',
-    metaDescription: 'Build standards-compliant UTF-8 sitemap.xml and robots.txt launch files 100% offline in browser memory, validate URLs cleanly, and download free on amzseo.cn.',
-    frMetaDescription: 'Créez et téléchargez gratuitement un sitemap.xml UTF-8 valide et un robots.txt propre 100% hors ligne sur amzseo.cn.',
+    metaTitle: 'Create Sitemap.xml & Robots.txt Free | naviseo.org',
+    metaDescription: 'Build standards-compliant UTF-8 sitemap.xml and robots.txt launch files 100% offline in browser memory, validate URLs cleanly, and download free on naviseo.org.',
+    frMetaDescription: 'Créez et téléchargez gratuitement un sitemap.xml UTF-8 valide et un robots.txt propre 100% hors ligne sur naviseo.org.',
     primaryKeyword: 'how to create a valid xml sitemap and robots txt from scratch',
     categorySlug: 'technical-seo',
     publishedAt: '2026-12-12',
@@ -354,7 +354,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
       },
       {
         heading: 'How can you generate and download clean launch files locally without plugins?',
-        directAnswer: 'Paste canonical HTTPS URLs into the amzseo.cn XML Sitemap Generator, configure private Disallow paths in the Robots.txt Generator, and download both files 100% offline.',
+        directAnswer: 'Paste canonical HTTPS URLs into the naviseo.org XML Sitemap Generator, configure private Disallow paths in the Robots.txt Generator, and download both files 100% offline.',
         paragraphs: [
           'Our XML Sitemap Generator automatically encodes ampersands (&amp;) and brackets cleanly, while both downloadable artifacts contain zero watermarks or hidden telemetry.',
         ],

@@ -22,15 +22,15 @@ export function AboutPage() {
   const { t, localePath } = useI18n();
 
   usePageSeoMeta({
-    title: 'Naveed Afzal — Full Stack Developer & Technical SEO Portfolio | amzseo.cn',
+    title: 'Naveed Afzal — Full Stack Developer & Technical SEO Portfolio | naviseo.org',
     description:
-      'Explore the Paris executive portfolio of Naveed Afzal (amzseo.cn, 2QRCode, FixPDF): 10+ years in Full Stack Web Development, IBM & Codra experience, and Technical SEO consulting.',
+      'Explore the Paris executive portfolio of Naveed Afzal (naviseo.org, 2QRCode, FixPDF): 10+ years in Full Stack Web Development, IBM & Codra experience, and Technical SEO consulting.',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: 'Naveed Afzal',
       jobTitle: 'Full Stack Developer, Technical SEO Specialist & Freelance Consultant',
-      worksFor: { '@type': 'Organization', name: 'amzseo.cn' },
+      worksFor: { '@type': 'Organization', name: 'naviseo.org' },
       alumniOf: 'Wah Degree College, Pakistan',
       address: {
         '@type': 'PostalAddress',
@@ -64,13 +64,13 @@ export function AboutPage() {
 
   const flagshipPlatforms = [
     {
-      name: 'amzseo.cn',
-      tagline: 'Multilingual Technical SEO Audit & 21-Tool Diagnostic Suite',
+      name: 'naviseo.org',
+      tagline: 'Multilingual Technical SEO Audit & 31-Tool Diagnostic Suite',
       url: localePath('/tools'),
       external: false,
       label: t.hero.exploreTools,
       summary:
-        'Full-stack SSRF-hardened web inspection platform and 21 dedicated SEO tools running on native HTML parsing, Schema validation, and pdf-lib export without paid external APIs.',
+        'Full-stack SSRF-hardened web inspection platform and 31 dedicated SEO tools running on native HTML parsing, Schema validation, and pdf-lib export without paid external APIs.',
     },
     {
       name: '2QRCode',
@@ -139,7 +139,7 @@ export function AboutPage() {
                 {t.about.locationLabel}
               </span>
               <span aria-hidden="true">·</span>
-              <span>amzseo.cn</span>
+              <span>naviseo.org</span>
               <span aria-hidden="true">·</span>
               <span>{t.about.experienceHeading}</span>
             </div>
@@ -267,6 +267,13 @@ export function AboutPage() {
                 className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 flex flex-col justify-between shadow-sm"
               >
                 <div>
+                  {!platform.external && (
+                    <img
+                      src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
+                      alt="naviseo.org"
+                      className="h-9 w-auto rounded-lg border border-[#6B442A]/30 object-contain mb-3"
+                    />
+                  )}
                   <h3 className="text-xl font-bold text-[#2A1A10] font-display">{platform.name}</h3>
                   <p className="mt-1 text-xs font-semibold text-[#92400E]">{platform.tagline}</p>
                   <p className="mt-3 text-sm text-[#5C4332] leading-relaxed">{platform.summary}</p>
@@ -409,7 +416,7 @@ export function AboutPage() {
 export function ContactPage() {
   const { t } = useI18n();
   usePageSeoMeta({
-    title: `${t.contactUi.title} – amzseo.cn`,
+    title: `${t.contactUi.title} – naviseo.org`,
     description: t.contactUi.subtitle,
   });
 
@@ -433,7 +440,7 @@ export function ContactPage() {
               </p>
               <p className="text-[#5C4332]">
                 <strong className="text-[#2A1A10] block">{t.contactUi.supportLabel}</strong>
-                contact@amzseo.cn
+                contact@naviseo.org
               </p>
               <p className="text-[#5C4332]">
                 <strong className="text-[#2A1A10] block">{t.contactUi.responseLabel}</strong>
@@ -454,15 +461,15 @@ export function FaqPage() {
   const { t } = useI18n();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   usePageSeoMeta({
-    title: `${t.sections.faqTitle} | amzseo.cn`,
-    description: 'Answers to common questions about amzseo.cn technical SEO audits, scoring calculations, dedicated tool URLs, broken links, and privacy.',
+    title: `${t.sections.faqTitle} | naviseo.org`,
+    description: 'Answers to common questions about naviseo.org technical SEO audits, scoring calculations, dedicated tool URLs, broken links, and privacy.',
   });
 
   const faqs = [
     ...t.homeFaqs,
     {
-      q: 'Which languages are supported on amzseo.cn?',
-      a: `amzseo.cn supports ${SUPPORTED_LOCALES.length} languages with country flags and instant switching, including full right-to-left (RTL) layout rendering for Arabic and Urdu.`,
+      q: 'Which languages are supported on naviseo.org?',
+      a: `naviseo.org supports ${SUPPORTED_LOCALES.length} languages with country flags and instant switching, including full right-to-left (RTL) layout rendering for Arabic and Urdu.`,
     },
   ];
 

@@ -1,7 +1,7 @@
 import type { TranslationStrings } from './types.ts';
 
 export const enBase: TranslationStrings = {
-  brandName: 'amzseo.cn',
+  brandName: 'naviseo.org',
   tagline: 'Understand Your Website. Fix SEO Problems. Grow Your Rankings.',
   nav: {
     home: 'Home',
@@ -16,14 +16,14 @@ export const enBase: TranslationStrings = {
     faq: 'FAQ',
   },
   hero: {
-    badge: 'amzseo.cn · 21 Dedicated SEO Tools · 47 Technical Guides · Free Forever First Plan',
+    badge: 'naviseo.org · 31 Dedicated SEO Tools · 47 Technical Guides · Free Forever First Plan',
     headline: 'Find SEO Problems. Improve Your Website. Grow Organically.',
     subheadline:
       'Analyze your website with our free SEO checker. Discover technical SEO errors, missing metadata, broken links and optimization opportunities with practical recommendations.',
     urlPlaceholder: 'https://yourwebsite.com',
     runAudit: 'Run Free SEO Audit',
     runningAudit: 'Inspecting Page...',
-    exploreTools: 'Explore 21 SEO Tools',
+    exploreTools: 'Explore 31 SEO Tools',
     meetArchitect: 'Meet Architect Naveed Afzal (Paris)',
     quickTestLabel: 'Quick 1-click test:',
     trust1: 'Free basic audit (€0)',
@@ -35,7 +35,7 @@ export const enBase: TranslationStrings = {
     highlightedBadge: 'Highlighted Diagnostic Suite',
     featuresTitle: 'Complete On-Page & Technical Inspection',
     featuresSubtitle: 'Every audit parses live server-fetched HTML to report verifiable facts rather than guesswork.',
-    howItWorksTitle: 'How amzseo.cn Works',
+    howItWorksTitle: 'How naviseo.org Works',
     sampleTitle: 'Illustrative Sample Audit Report',
     sampleSubtitle: 'Inspect how weighted scoring, evidence cards, and element tabs work before running your own scan.',
     sampleLabel: 'Illustrative Example Only — Not a Live Website Scan',
@@ -47,7 +47,7 @@ export const enBase: TranslationStrings = {
     servicesBannerText: 'Start free (€0 forever), save unlimited projects at €9.99/month, or work directly with Paris-based Full Stack & SEO Architect Naveed Afzal.',
     servicesBannerCta: 'Request Consultation',
     faqTitle: 'Frequently Asked Questions',
-    viewAllTools: 'View All 21 SEO Tools',
+    viewAllTools: 'View All 31 SEO Tools',
     viewAllArticles: 'Browse All Guides',
     readMore: 'Read Guide',
     openTool: 'Open tool',
@@ -73,7 +73,7 @@ export const enBase: TranslationStrings = {
   ],
   homeFaqs: [
     {
-      q: 'What does amzseo.cn check during a free website audit?',
+      q: 'What does naviseo.org check during a free website audit?',
       a: 'Every live audit fetches the public HTML document, headers, and robots.txt via our server-side parser to inspect title tags, meta descriptions, heading hierarchy (H1–H3), canonical declarations, image alt text, sampled link statuses, JSON-LD structured data, Open Graph tags, HTTPS, and mobile viewport configuration.',
     },
     {
@@ -81,12 +81,12 @@ export const enBase: TranslationStrings = {
       a: 'No. Technical and on-page hygiene removes crawling barriers and clarifies page structure, but search rankings also depend on content relevance, search intent, competition, and domain authority.',
     },
     {
-      q: 'Why does amzseo.cn never require external paid SEO APIs?',
+      q: 'Why does naviseo.org never require external paid SEO APIs?',
       a: 'All HTML parsing, link verification, structured data inspection, and PDF report rendering run on open-source server and browser libraries—so you get transparent, verifiable facts rather than estimated traffic guesses.',
     },
     {
       q: 'Does every SEO tool have its own dedicated URL and usage guide?',
-      a: 'Yes. All 21 tools live on dedicated URLs under /<locale>/tools/<tool-slug> with interactive workspaces, step-by-step best usage guidelines, and explanations of how each fix strengthens your site.',
+      a: 'Yes. All 31 tools live on dedicated URLs under /<locale>/tools/<tool-slug> with interactive workspaces, step-by-step best usage guidelines, and explanations of how each fix strengthens your site.',
     },
     {
       q: 'How are broken links handled when external servers block bots?',
@@ -94,14 +94,14 @@ export const enBase: TranslationStrings = {
     },
     {
       q: 'What is included in the Free Plan vs the €9.99/month Pro Plan?',
-      a: 'Single-page live SEO audits, PDF export, and all 21 dedicated SEO tools remain completely free (€0) with no signup. Upgrading to the €9.99/month Workspace Plan adds persistent website projects and full historical audit storage.',
+      a: 'Single-page live SEO audits, PDF export, and all 31 dedicated SEO tools remain completely free (€0) with no signup. Upgrading to the €9.99/month Workspace Plan adds persistent website projects and full historical audit storage.',
     },
   ],
   toolsUi: {
-    directoryTitle: '21 Dedicated Free SEO Tools',
+    directoryTitle: '31 Dedicated Free SEO Tools',
     directorySubtitle: 'Every tool lives at its own bookmarkable URL with instant workspaces, clear best-practice steps, and guides explaining how each fix improves search performance.',
     searchPlaceholder: 'Filter tools (e.g. canonical, sitemap, title)...',
-    allCategories: 'All (21)',
+    allCategories: 'All (31)',
     catMetadata: 'Metadata',
     catTechnical: 'Technical',
     catContent: 'Content',
@@ -113,7 +113,7 @@ export const enBase: TranslationStrings = {
     specsTitle: 'Recommended Technical Thresholds',
     companionToolsTitle: 'Companion Tools',
     relatedGuidesTitle: 'Related Technical Guides',
-    backToDirectory: 'All 21 SEO Tools',
+    backToDirectory: 'All 31 SEO Tools',
     launchTool: 'Launch Tool',
     quickSampleLabel: 'Quick test URL:',
     prevTool: 'Previous Tool',
@@ -122,7 +122,7 @@ export const enBase: TranslationStrings = {
   },
   pricingUi: {
     title: 'Transparent Pricing',
-    subtitle: 'Keep using the first plan completely free (€0) with all 21 SEO tools included, upgrade to the €9.99/month workspace plan for saved projects and audit history, or book a hands-on technical audit.',
+    subtitle: 'Keep using the first plan completely free (€0) with all 31 SEO tools included, upgrade to the €9.99/month workspace plan for saved projects and audit history, or book a hands-on technical audit.',
     freeName: 'Free Basic Checker',
     freeAudience: 'For website owners & bloggers',
     freeCadence: 'Free forever · No registration required',
@@ -137,7 +137,7 @@ export const enBase: TranslationStrings = {
     auditCta: 'View Service Packages',
     featuresFree: [
       'Live single-page HTML & technical audit',
-      'Access to all 21 dedicated SEO tools',
+      'Access to all 31 dedicated SEO tools',
       'Downloadable PDF audit reports',
       'Local browser audit history',
     ],
@@ -182,7 +182,7 @@ export const enBase: TranslationStrings = {
     allFilter: 'All',
   },
   about: {
-    title: 'About amzseo.cn',
+    title: 'About naviseo.org',
     subtitle: 'Transparent technical SEO diagnostics built on verifiable web standards.',
     locationLabel: 'Issy-les-Moulineaux, Paris, France',
     heroHeadline: 'Naveed Afzal — Turning Ideas into Digital Success',
@@ -195,11 +195,11 @@ export const enBase: TranslationStrings = {
     skillsHeading: 'Technical Skills & Core Stack',
     languagesHeading: 'Languages Spoken',
     platformsHeading: 'Flagship Platforms & Software Products',
-    missionTitle: 'How amzseo.cn Approaches Diagnostics',
+    missionTitle: 'How naviseo.org Approaches Diagnostics',
     portfolioTitle: 'Technical SEO & Architecture Portfolio',
     portfolioSubtitle: 'Selected real-world audit engagements delivered across e-commerce, multilingual SaaS, healthcare, and migrations.',
     ctaTitle: "Let's Build Something Great Together",
-    ctaSubtitle: 'Run a free live audit on amzseo.cn or work directly with Naveed Afzal on your website architecture and SEO growth.',
+    ctaSubtitle: 'Run a free live audit on naviseo.org or work directly with Naveed Afzal on your website architecture and SEO growth.',
     hireCta: 'Hire Naveed for an Audit',
   },
   contactUi: {
@@ -264,7 +264,7 @@ export const enBase: TranslationStrings = {
   footer: {
     platform: 'Platform',
     resources: 'Resources',
-    rights: 'amzseo.cn · Naveed Afzal. Built on open web standards.',
+    rights: 'naviseo.org · Naveed Afzal. Built on open web standards.',
     legal: 'Legal',
     privacy: 'Privacy Policy',
     terms: 'Terms & Conditions',

@@ -37,7 +37,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   const switchLocale = (nextLocale: LocaleCode) => {
     try {
-      window.localStorage.setItem('amzseo_preferred_locale', nextLocale);
+      window.localStorage.setItem('naviseo_preferred_locale', nextLocale);
     } catch {
       // ignore storage quota errors
     }
@@ -79,7 +79,7 @@ export function usePageSeoMeta({
   const location = useLocation();
 
   useEffect(() => {
-    const fullTitle = title.includes('amzseo.cn') ? title : `${title} | amzseo.cn`;
+    const fullTitle = title.includes('naviseo.org') ? title : `${title} | naviseo.org`;
     document.title = fullTitle;
 
     const setMeta = (selector: string, attr: string, value: string, createAttrs?: Record<string, string>) => {

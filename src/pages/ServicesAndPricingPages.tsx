@@ -7,7 +7,7 @@ export function PricingPage() {
   const { t, localePath } = useI18n();
 
   usePageSeoMeta({
-    title: `${t.pricingUi.title} – €0 & €9.99/mo | amzseo.cn`,
+    title: `${t.pricingUi.title} – €0 & €9.99/mo | naviseo.org`,
     description: t.pricingUi.subtitle,
   });
 
@@ -126,7 +126,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
       try {
         data = JSON.parse(raw);
       } catch {
-        throw new Error(`Enquiry service returned HTTP ${res.status}. Please try again or email support@amzseo.cn.`);
+        throw new Error(`Enquiry service returned HTTP ${res.status}. Please try again or email support@naviseo.org.`);
       }
       if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not submit enquiry.');
       setReferenceId(typeof data.referenceId === 'number' ? data.referenceId : 1);
@@ -147,7 +147,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
       <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-2">
         <h3 className="text-lg font-bold font-display">Enquiry Received</h3>
         <p className="text-sm">
-          Thank you. Your request (Reference #{referenceId}) has been recorded on amzseo.cn. Naveed Afzal reviews enquiries manually and responds by email with scope confirmation and quotation details.
+          Thank you. Your request (Reference #{referenceId}) has been recorded on naviseo.org. Naveed Afzal reviews enquiries manually and responds by email with scope confirmation and quotation details.
         </p>
         <button
           type="button"
@@ -245,7 +245,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
           onChange={(e) => setConsent(e.target.checked)}
           className="mt-0.5"
         />
-        <span>I consent to amzseo.cn storing my enquiry details solely to respond with a consultation quotation.</span>
+        <span>I consent to naviseo.org storing my enquiry details solely to respond with a consultation quotation.</span>
       </label>
 
       {error && (
@@ -268,7 +268,7 @@ export function ServicesPage() {
   const [selectedService, setSelectedService] = useState('Technical SEO Audit (€199)');
 
   usePageSeoMeta({
-    title: 'Professional SEO Services & Technical Audits | amzseo.cn',
+    title: 'Professional SEO Services & Technical Audits | naviseo.org',
     description: t.servicesPage.subtitle,
   });
 
@@ -365,7 +365,7 @@ export function ServicesPage() {
               {t.servicesPage.directNotes}
             </p>
             <p className="text-xs text-[#7D6352] leading-relaxed">
-              Note: amzseo.cn provides honest, verifiable technical SEO improvements and never promises guaranteed Google search rankings.
+              Note: naviseo.org provides honest, verifiable technical SEO improvements and never promises guaranteed Google search rankings.
             </p>
           </div>
           <div className="lg:col-span-7">

@@ -205,12 +205,12 @@ export function HomePage() {
   const sampleAudit = useMemo(() => buildIllustrativeSampleAudit(), []);
 
   usePageSeoMeta({
-    title: 'amzseo.cn – Free Technical SEO Audit & 21 Dedicated SEO Tools',
+    title: 'naviseo.org – Free Technical SEO Audit & 31 Dedicated SEO Tools',
     description: t.hero.subheadline,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: 'amzseo.cn',
+      name: 'naviseo.org',
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'All',
       description: t.hero.subheadline,

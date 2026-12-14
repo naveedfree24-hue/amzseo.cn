@@ -5,9 +5,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-measure-2-word-and-3-word-keyword-density-for-seo',
     title: 'How to Measure 2-Word and 3-Word Keyword Density in Real Time Without Stuffing',
     frTitle: 'Comment mesurer la densité des expressions de 2 et 3 mots en temps réel sans suroptimisation',
-    metaTitle: 'Real-Time N-Gram Keyword Density Guide | amzseo.cn',
-    metaDescription: 'Analyze 1-word, 2-word, and 3-word phrase density locally in your browser, filter stop words, and export CSV reports free on amzseo.cn with zero text uploads.',
-    frMetaDescription: 'Analysez en temps réel la densité des mots et expressions de 2 et 3 mots localement dans votre navigateur sur amzseo.cn sans envoi serveur.',
+    metaTitle: 'Real-Time N-Gram Keyword Density Guide | naviseo.org',
+    metaDescription: 'Analyze 1-word, 2-word, and 3-word phrase density locally in your browser, filter stop words, and export CSV reports free on naviseo.org with zero text uploads.',
+    frMetaDescription: 'Analysez en temps réel la densité des mots et expressions de 2 et 3 mots localement dans votre navigateur sur naviseo.org sans envoi serveur.',
     primaryKeyword: 'how to measure 2 word and 3 word keyword density for seo',
     categorySlug: 'content-optimization',
     publishedAt: '2026-12-13',
@@ -38,7 +38,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you run real-time phrase density checks on private drafts with zero server uploads?',
-        directAnswer: 'Open the amzseo.cn Keyword Density Checker to tokenize pasted copy across 1-word, 2-word, and 3-word tabs inside browser memory with zero network transmissions or paid APIs.',
+        directAnswer: 'Open the naviseo.org Keyword Density Checker to tokenize pasted copy across 1-word, 2-word, and 3-word tabs inside browser memory with zero network transmissions or paid APIs.',
         paragraphs: [
           'Because every calculation happens directly in client-side JavaScript on each keystroke, embargoed product launches, legal client briefs, and unpublished agency drafts never touch remote databases.',
         ],
@@ -89,9 +89,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-preview-google-desktop-and-mobile-serp-snippets-before-publishing',
     title: 'How to Preview Desktop and Mobile Google SERP Snippets Before Publishing a Page',
     frTitle: 'Comment prévisualiser les extraits Google desktop et mobile avant publication',
-    metaTitle: 'Desktop vs Mobile SERP Snippet Guide | amzseo.cn',
-    metaDescription: 'Simulate desktop 160-character and mobile 120-character Google SERP snippets locally before deployment to eliminate ellipsis cutoffs free on amzseo.cn.',
-    frMetaDescription: 'Simulez gratuitement l’affichage Google sur ordinateur (160 car.) et mobile (120 car.) avant de publier vos pages sur amzseo.cn.',
+    metaTitle: 'Desktop vs Mobile SERP Snippet Guide | naviseo.org',
+    metaDescription: 'Simulate desktop 160-character and mobile 120-character Google SERP snippets locally before deployment to eliminate ellipsis cutoffs free on naviseo.org.',
+    frMetaDescription: 'Simulez gratuitement l’affichage Google sur ordinateur (160 car.) et mobile (120 car.) avant de publier vos pages sur naviseo.org.',
     primaryKeyword: 'how to preview google desktop and mobile serp snippets before publishing',
     categorySlug: 'on-page-seo',
     publishedAt: '2026-12-13',
@@ -120,7 +120,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you test snippet variations locally and export clean HTML tags in one step?',
-        directAnswer: 'Enter your draft title, URL breadcrumb, and meta description inside the amzseo.cn SERP Snippet Preview tool, toggle between Desktop and Mobile cards, and copy the escaped HTML snippet.',
+        directAnswer: 'Enter your draft title, URL breadcrumb, and meta description inside the naviseo.org SERP Snippet Preview tool, toggle between Desktop and Mobile cards, and copy the escaped HTML snippet.',
         paragraphs: [
           'You can also fetch live tags first via Meta Title Checker or Meta Description Checker, which automatically sync extracted values into the SERP Snippet Preview workspace.',
         ],
@@ -171,9 +171,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-check-title-tag-pixel-width-for-high-ctr-search-snippets',
     title: 'How to Check HTML Title Tag Pixel Width and Prevent Ellipsis Cutoffs on Google',
     frTitle: 'Comment vérifier la largeur en pixels des balises title pour éviter les coupures sur Google',
-    metaTitle: 'Check HTML Title Tag Pixel Width Free | amzseo.cn',
-    metaDescription: 'Audit live <title> HTML elements, estimate pixel width against Google’s 580px SERP ceiling, and rewrite truncated headlines cleanly free on amzseo.cn.',
-    frMetaDescription: 'Vérifiez vos balises <title> en direct, estimez la largeur en pixels face au seuil de 580 px de Google et améliorez vos taux de clic sur amzseo.cn.',
+    metaTitle: 'Check HTML Title Tag Pixel Width Free | naviseo.org',
+    metaDescription: 'Audit live <title> HTML elements, estimate pixel width against Google’s 580px SERP ceiling, and rewrite truncated headlines cleanly free on naviseo.org.',
+    frMetaDescription: 'Vérifiez vos balises <title> en direct, estimez la largeur en pixels face au seuil de 580 px de Google et améliorez vos taux de clic sur naviseo.org.',
     primaryKeyword: 'how to check title tag pixel width for high ctr search snippets',
     categorySlug: 'on-page-seo',
     publishedAt: '2026-12-13',
@@ -202,7 +202,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you extract a live page title and test shorter rewrites simultaneously?',
-        directAnswer: 'Fetch any public URL inside the amzseo.cn Meta Title Checker to view live HTTP status, character length, status classification, and pixel estimates above a live rewrite editor.',
+        directAnswer: 'Fetch any public URL inside the naviseo.org Meta Title Checker to view live HTTP status, character length, status classification, and pixel estimates above a live rewrite editor.',
         paragraphs: [
           'Clicking Fetch Live Page Title loads the real <head><title> string directly into your test input so you can trim filler words and copy clean HTML without editing files blindly.',
         ],
@@ -253,9 +253,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-audit-and-fix-meta-descriptions-rewritten-by-google',
     title: 'How to Audit and Fix Missing or Rewritten Meta Descriptions Across Landing Pages',
     frTitle: 'Comment auditer et corriger les méta-descriptions absentes ou réécrites par Google',
-    metaTitle: 'Fix Missing & Rewritten Meta Descriptions | amzseo.cn',
-    metaDescription: 'Extract live meta descriptions from any public URL, catch missing or duplicate summaries, and draft quote-escaped HTML tags cleanly free on amzseo.cn.',
-    frMetaDescription: 'Extrayez la méta-description de vos URLs, repérez les balises absentes ou trop courtes et générez un code HTML valide sur amzseo.cn.',
+    metaTitle: 'Fix Missing & Rewritten Meta Descriptions | naviseo.org',
+    metaDescription: 'Extract live meta descriptions from any public URL, catch missing or duplicate summaries, and draft quote-escaped HTML tags cleanly free on naviseo.org.',
+    frMetaDescription: 'Extrayez la méta-description de vos URLs, repérez les balises absentes ou trop courtes et générez un code HTML valide sur naviseo.org.',
     primaryKeyword: 'how to audit and fix meta descriptions rewritten by google',
     categorySlug: 'on-page-seo',
     publishedAt: '2026-12-13',
@@ -284,7 +284,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you inspect live description tags and auto-escape HTML quotes cleanly?',
-        directAnswer: 'Paste any webpage URL into the amzseo.cn Meta Description Checker to check live length thresholds and copy automatically escaped <meta name="description"> HTML ready for production.',
+        directAnswer: 'Paste any webpage URL into the naviseo.org Meta Description Checker to check live length thresholds and copy automatically escaped <meta name="description"> HTML ready for production.',
         paragraphs: [
           'Every time you copy from the built-in Copy Tag button, inner double quotes are encoded safely into &quot; entities so template builds never break.',
         ],
@@ -335,9 +335,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-verify-self-referencing-canonical-tags-on-paginated-pages',
     title: 'How to Verify Self-Referencing Canonical Tags on Paginated and Filtered Pages',
     frTitle: 'Comment vérifier les balises canoniques auto-référencées sur les pages paginées et filtrées',
-    metaTitle: 'Verify Paginated Canonical URLs Free | amzseo.cn',
-    metaDescription: 'Check whether ?page=2 and filter URLs resolve to clean canonical targets, spot relative path bugs, and preserve crawl signals free on amzseo.cn.',
-    frMetaDescription: 'Vérifiez si vos pages ?page=2 et URLs filtrées utilisent la bonne balise canonique absolue et protégez votre indexation sur amzseo.cn.',
+    metaTitle: 'Verify Paginated Canonical URLs Free | naviseo.org',
+    metaDescription: 'Check whether ?page=2 and filter URLs resolve to clean canonical targets, spot relative path bugs, and preserve crawl signals free on naviseo.org.',
+    frMetaDescription: 'Vérifiez si vos pages ?page=2 et URLs filtrées utilisent la bonne balise canonique absolue et protégez votre indexation sur naviseo.org.',
     primaryKeyword: 'how to verify self referencing canonical tags on paginated pages',
     categorySlug: 'technical-seo',
     publishedAt: '2026-12-13',
@@ -366,7 +366,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you spot relative canonical paths or cross-domain leaks automatically?',
-        directAnswer: 'Run any filtered, paginated, or parameterized URL inside the amzseo.cn Canonical URL Checker to inspect both raw HTML href strings and resolved absolute destinations against the final fetched URL.',
+        directAnswer: 'Run any filtered, paginated, or parameterized URL inside the naviseo.org Canonical URL Checker to inspect both raw HTML href strings and resolved absolute destinations against the final fetched URL.',
         paragraphs: [
           'Our inspector immediately flags whether a page returns Self-Referencing Match, Points to Different URL, or Missing Canonical Tag alongside HTTP redirect resolution.',
         ],
@@ -417,9 +417,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-debug-json-ld-faq-and-article-schema-syntax-offline',
     title: 'How to Extract Live JSON-LD Schema and Fix RFC 8259 Syntax Errors Before Launch',
     frTitle: 'Comment extraire les schémas JSON-LD et corriger les erreurs de syntaxe RFC 8259 avant mise en ligne',
-    metaTitle: 'Debug JSON-LD Schema Syntax Errors Free | amzseo.cn',
-    metaDescription: 'Extract live JSON-LD script blocks from any webpage, load multiple @graph nodes into an offline formatter, and fix syntax errors free on amzseo.cn.',
-    frMetaDescription: 'Extrayez les scripts JSON-LD d’une page, formatez vos objets @graph localement et corrigez toute erreur JSON avant mise en production sur amzseo.cn.',
+    metaTitle: 'Debug JSON-LD Schema Syntax Errors Free | naviseo.org',
+    metaDescription: 'Extract live JSON-LD script blocks from any webpage, load multiple @graph nodes into an offline formatter, and fix syntax errors free on naviseo.org.',
+    frMetaDescription: 'Extrayez les scripts JSON-LD d’une page, formatez vos objets @graph localement et corrigez toute erreur JSON avant mise en production sur naviseo.org.',
     primaryKeyword: 'how to debug json ld faq and article schema syntax offline',
     categorySlug: 'technical-seo',
     publishedAt: '2026-12-13',
@@ -440,7 +440,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
           caption: 'Frequent JSON-LD Parse Failures & Exact Remedies',
           headers: ['Syntax Defect', 'Broken Pattern', 'Valid RFC 8259 Fix', 'Impact When Unfixed'],
           rows: [
-            ['Trailing comma', '"name": "amzseo.cn", }', '"name": "amzseo.cn" }', 'Entire schema block discarded'],
+            ['Trailing comma', '"name": "naviseo.org", }', '"name": "naviseo.org" }', 'Entire schema block discarded'],
             ['Unescaped double quote', '"headline": "Use "SEO" Fast"', '"headline": "Use \\"SEO\\" Fast"', 'JSON parse exception at char position'],
             ['Missing @context', '{"@type": "FAQPage"}', '{"@context": "https://schema.org", ...}', 'Crawler cannot map Schema.org vocabulary'],
           ],
@@ -448,7 +448,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you extract every JSON-LD block from a live page and pretty-print it cleanly?',
-        directAnswer: 'Paste any live URL into the amzseo.cn Schema Markup Validator to detect all JSON-LD blocks, load any block button into the editor, format indentation cleanly, and validate detected @type definitions.',
+        directAnswer: 'Paste any live URL into the naviseo.org Schema Markup Validator to detect all JSON-LD blocks, load any block button into the editor, format indentation cleanly, and validate detected @type definitions.',
         paragraphs: [
           'Even without entering a URL, pasting raw draft JSON into the editor highlights exact character parse errors and walks nested @graph arrays locally inside browser memory.',
         ],
@@ -499,9 +499,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-fix-relative-og-image-urls-breaking-social-link-previews',
     title: 'How to Fix Relative og:image URLs Breaking Link Preview Thumbnails on Social Feeds',
     frTitle: 'Comment corriger les URLs relatives og:image qui cassent l’aperçu sur les réseaux sociaux',
-    metaTitle: 'Fix Broken og:image Social Previews Free | amzseo.cn',
-    metaDescription: 'Inspect live Open Graph tags and Twitter fallbacks, test preview image loading, and verify absolute 1200×630 HTTPS URLs free on amzseo.cn.',
-    frMetaDescription: 'Inspectez vos balises Open Graph et Twitter, testez le chargement réel de l’image d’aperçu et corrigez les chemins relatifs sur amzseo.cn.',
+    metaTitle: 'Fix Broken og:image Social Previews Free | naviseo.org',
+    metaDescription: 'Inspect live Open Graph tags and Twitter fallbacks, test preview image loading, and verify absolute 1200×630 HTTPS URLs free on naviseo.org.',
+    frMetaDescription: 'Inspectez vos balises Open Graph et Twitter, testez le chargement réel de l’image d’aperçu et corrigez les chemins relatifs sur naviseo.org.',
     primaryKeyword: 'how to fix relative og image urls breaking social link previews',
     categorySlug: 'website-optimization',
     publishedAt: '2026-12-13',
@@ -531,7 +531,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you preview live Open Graph metadata and fallback Twitter tags together?',
-        directAnswer: 'Enter any public webpage inside the amzseo.cn Open Graph Checker to inspect every extracted og:* tag, resolve absolute og:image URLs, and preview the visual social card live.',
+        directAnswer: 'Enter any public webpage inside the naviseo.org Open Graph Checker to inspect every extracted og:* tag, resolve absolute og:image URLs, and preview the visual social card live.',
         paragraphs: [
           'If a page uses twitter:image or twitter:title without explicit Open Graph equivalents, our inspector reveals those fallbacks automatically while flagging missing fields clearly.',
         ],
@@ -546,7 +546,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
         heading: 'Why do cached social cards sometimes show old thumbnails after you fix og:image?',
         directAnswer: 'Social networks cache unfurled link previews aggressively for days; appending a harmless version query or refreshing the platform’s own share debugger forces an immediate fetch.',
         paragraphs: [
-          'Always verify the clean live HTML first on amzseo.cn so you know production serves the corrected absolute URL before clearing external social caches.',
+          'Always verify the clean live HTML first on naviseo.org so you know production serves the corrected absolute URL before clearing external social caches.',
         ],
       },
     ],
@@ -557,7 +557,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     faqs: [
       {
         question: 'Does Open Graph Checker require social platform API keys?',
-        answer: 'No. amzseo.cn parses live public HTML meta properties directly with zero external social network tokens.',
+        answer: 'No. naviseo.org parses live public HTML meta properties directly with zero external social network tokens.',
       },
       {
         question: 'Can SVG files be used safely as og:image thumbnails?',
@@ -582,9 +582,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-standardize-lowercase-utm-parameters-without-hurting-seo',
     title: 'How to Standardize Lowercase UTM Campaign Parameters Without Hurting Canonical SEO',
     frTitle: 'Comment standardiser les paramètres UTM en minuscules sans nuire aux balises canoniques SEO',
-    metaTitle: 'Standardize Lowercase UTM URLs Free | amzseo.cn',
-    metaDescription: 'Build normalized lowercase_snake_case UTM URLs including source, medium, campaign, term, and content offline—and verify canonical consolidation free on amzseo.cn.',
-    frMetaDescription: 'Créez des liens UTM standardisés en minuscules avec source, medium, campaign, term et content hors ligne sur amzseo.cn et vérifiez le canonique.',
+    metaTitle: 'Standardize Lowercase UTM URLs Free | naviseo.org',
+    metaDescription: 'Build normalized lowercase_snake_case UTM URLs including source, medium, campaign, term, and content offline—and verify canonical consolidation free on naviseo.org.',
+    frMetaDescription: 'Créez des liens UTM standardisés en minuscules avec source, medium, campaign, term et content hors ligne sur naviseo.org et vérifiez le canonique.',
     primaryKeyword: 'how to standardize lowercase utm parameters without hurting seo',
     categorySlug: 'seo-tools',
     publishedAt: '2026-12-13',
@@ -614,7 +614,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you generate all five UTM parameters normalized automatically offline?',
-        directAnswer: 'Use the amzseo.cn UTM URL Builder to normalize spaces and uppercase letters into lowercase_snake_case across source, medium, campaign, term, and content inside your browser.',
+        directAnswer: 'Use the naviseo.org UTM URL Builder to normalize spaces and uppercase letters into lowercase_snake_case across source, medium, campaign, term, and content inside your browser.',
         paragraphs: [
           'Right after copying your campaign link, paste that tagged URL into Canonical URL Checker to prove the destination page ignores tracking noise in its <link rel="canonical"> tag.',
         ],
@@ -639,7 +639,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     ],
     faqs: [
       {
-        question: 'Can I paste a bare domain like amzseo.cn/tools into UTM URL Builder without https://?',
+        question: 'Can I paste a bare domain like naviseo.org/tools into UTM URL Builder without https://?',
         answer: 'Yes. The builder automatically supplies https:// cleanly before serializing properly encoded query parameters.',
       },
       {
@@ -665,9 +665,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-clean-accented-characters-from-seo-url-slugs-for-wordpress',
     title: 'How to Clean Accented Characters and Stop Words From WordPress and React URL Slugs',
     frTitle: 'Comment nettoyer les accents et mots vides des slugs URL sous WordPress et React',
-    metaTitle: 'Clean SEO URL Slugs From Accents Free | amzseo.cn',
-    metaDescription: 'Normalize accented Unicode characters, strip English stop words, and build crisp lowercase hyphenated URL slugs 100% locally in your browser on amzseo.cn.',
-    frMetaDescription: 'Supprimez les accents encodés en %C3%A9, retirez les mots vides et créez des slugs URL propres en minuscules localement sur amzseo.cn.',
+    metaTitle: 'Clean SEO URL Slugs From Accents Free | naviseo.org',
+    metaDescription: 'Normalize accented Unicode characters, strip English stop words, and build crisp lowercase hyphenated URL slugs 100% locally in your browser on naviseo.org.',
+    frMetaDescription: 'Supprimez les accents encodés en %C3%A9, retirez les mots vides et créez des slugs URL propres en minuscules localement sur naviseo.org.',
     primaryKeyword: 'how to clean accented characters from seo url slugs for wordpress',
     categorySlug: 'wordpress-seo',
     publishedAt: '2026-12-13',
@@ -695,7 +695,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you generate clean ASCII slugs and preview full URL length offline?',
-        directAnswer: 'Paste any draft headline into the amzseo.cn Slug Generator to inspect normalized ASCII hyphenated output, live word and character counts, and toggle English stop-word removal instantly.',
+        directAnswer: 'Paste any draft headline into the naviseo.org Slug Generator to inspect normalized ASCII hyphenated output, live word and character counts, and toggle English stop-word removal instantly.',
         paragraphs: [
           'Because changing a published URL later forces permanent 301 redirects, generating clean permalinks right at draft stage avoids unnecessary technical debt.',
         ],
@@ -746,9 +746,9 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     slug: 'how-to-spot-http-to-https-and-www-redirect-chains-cutting-crawl-speed',
     title: 'How to Trace HTTP-to-HTTPS and www Redirect Chains Cutting Crawl Speed and TTFB',
     frTitle: 'Comment tracer les chaînes de redirection HTTP vers HTTPS et www qui ralentissent le crawl',
-    metaTitle: 'Trace HTTP Redirect Chains & TTFB Free | amzseo.cn',
-    metaDescription: 'Trace up to 8 live HTTP 301/302/308 redirect hops, inspect response latency in milliseconds, and flatten slow chains to 1 hop free on amzseo.cn.',
-    frMetaDescription: 'Tracez jusqu’à 8 sauts HTTP 301/302/308 en direct, mesurez la latence en millisecondes et réduisez vos chaînes à un seul saut sur amzseo.cn.',
+    metaTitle: 'Trace HTTP Redirect Chains & TTFB Free | naviseo.org',
+    metaDescription: 'Trace up to 8 live HTTP 301/302/308 redirect hops, inspect response latency in milliseconds, and flatten slow chains to 1 hop free on naviseo.org.',
+    frMetaDescription: 'Tracez jusqu’à 8 sauts HTTP 301/302/308 en direct, mesurez la latence en millisecondes et réduisez vos chaînes à un seul saut sur naviseo.org.',
     primaryKeyword: 'how to spot http to https and www redirect chains cutting crawl speed',
     categorySlug: 'website-optimization',
     publishedAt: '2026-12-13',
@@ -777,7 +777,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
       },
       {
         heading: 'How can you inspect every hop, status code, and millisecond latency safely?',
-        directAnswer: 'Enter any HTTP or non-canonical URL into the amzseo.cn Redirect Checker to trace up to 8 live hops with exact HTTP status codes and end-to-end millisecond response time.',
+        directAnswer: 'Enter any HTTP or non-canonical URL into the naviseo.org Redirect Checker to trace up to 8 live hops with exact HTTP status codes and end-to-end millisecond response time.',
         paragraphs: [
           'Remember to test legacy http:// variants explicitly as well as trailing-slash permutations so hidden two-hop edge loops appear clearly.',
         ],

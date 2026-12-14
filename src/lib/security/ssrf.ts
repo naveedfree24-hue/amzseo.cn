@@ -356,7 +356,7 @@ async function executePinnedRequest(
   maxBytes: number,
   acceptHeader: string
 ): Promise<{ status: number; headers: Record<string, string>; buffer: Buffer }> {
-  const defaultUa = 'Mozilla/5.0 (compatible; amzseo.cn-Inspector/1.0; +https://amzseo.cn)';
+  const defaultUa = 'Mozilla/5.0 (compatible; naviseo.org-Inspector/1.0; +https://naviseo.org)';
   const browserUa =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 

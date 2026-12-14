@@ -205,24 +205,50 @@ import { MASTER_BLOG_POSTS_BATCH_1 } from '../src/content/masterBlogPostsBatch1.
 import { MASTER_BLOG_POSTS_BATCH_2 } from '../src/content/masterBlogPostsBatch2.ts';
 import { MASTER_BLOG_POSTS_BATCH_3 } from '../src/content/masterBlogPostsBatch3.ts';
 
-test('Catalog and blog integrity: 21 unique tools, 47 unique blog articles, zero broken links, and 27 AEO guides verified', () => {
-  assert.equal(SEO_TOOLS_CATALOG.length, 21);
+import { buildSitemapXml } from '../src/lib/seo/toolInspector.ts';
+
+test('Catalog and blog integrity: 31 unique tools, 47 unique blog articles, zero broken links, and 27 AEO guides verified', () => {
+  assert.equal(SEO_TOOLS_CATALOG.length, 31);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
-  assert.equal(toolIds.size, 21);
+  assert.equal(toolIds.size, 31);
   const densityChecker = SEO_TOOLS_CATALOG.find((t) => t.id === 'keyword-density-checker');
   assert.ok(densityChecker, 'Missing keyword-density-checker catalog entry');
   assert.equal(densityChecker.usesServerFetch, false);
 
+  const expectedNewTools = [
+    'http-header-checker',
+    'meta-robots-checker',
+    'hreflang-checker',
+    'heading-hierarchy-checker',
+    'internal-external-link-extractor',
+    'faq-schema-generator',
+    'article-schema-generator',
+    'hreflang-tag-generator',
+    'readability-checker',
+    'open-graph-generator',
+  ];
+  for (const newId of expectedNewTools) {
+    assert.ok(toolIds.has(newId), `Missing expected new tool ${newId}`);
+  }
+
+  const blogSlugs = new Set(BLOG_ARTICLES.map((a) => a.slug));
   for (const tool of SEO_TOOLS_CATALOG) {
     assert.ok(tool.bestWayToUse.length >= 3);
     assert.ok(tool.howItImprovesSite.length >= 3);
     for (const cid of tool.companionToolIds) {
       assert.ok(toolIds.has(cid), `Unknown companion tool ${cid} on ${tool.id}`);
     }
+    for (const rslug of tool.relatedBlogSlugs) {
+      assert.ok(blogSlugs.has(rslug), `Unknown related blog slug ${rslug} on ${tool.id}`);
+    }
+  }
+
+  const sitemapXml = buildSitemapXml('https://naviseo.org');
+  for (const newId of expectedNewTools) {
+    assert.ok(sitemapXml.includes(`/en/tools/${newId}`), `Sitemap missing /en/tools/${newId}`);
   }
 
   assert.equal(BLOG_ARTICLES.length, 47);
-  const blogSlugs = new Set(BLOG_ARTICLES.map((a) => a.slug));
   assert.equal(blogSlugs.size, 47);
 
   const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));

@@ -179,7 +179,42 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
       };
     }
 
-    if (mode === 'page_tags' || mode === 'broken_links') {
+    if (mode === 'headers') {
+      let fetched;
+      try {
+        fetched = await safePublicFetch(parsedUrl.toString(), {
+          method: 'HEAD',
+          timeoutMs: 7000,
+          maxBytes: 64 * 1024,
+          maxRedirects: 6,
+        });
+        if (fetched.status === 403 || fetched.status === 405 || fetched.status === 501) {
+          fetched = await safePublicFetch(parsedUrl.toString(), {
+            method: 'GET',
+            timeoutMs: 8000,
+            maxBytes: 1536 * 1024,
+            maxRedirects: 6,
+          });
+        }
+      } catch {
+        fetched = await safePublicFetch(parsedUrl.toString(), {
+          method: 'GET',
+          timeoutMs: 8000,
+          maxBytes: 1536 * 1024,
+          maxRedirects: 6,
+        });
+      }
+      return {
+        requestedUrl: parsedUrl.toString(),
+        finalUrl: fetched.finalUrl,
+        status: fetched.status,
+        responseTimeMs: fetched.responseTimeMs,
+        hops: fetched.redirects,
+        headers: fetched.headers,
+      };
+    }
+
+    if (mode === 'page_tags' || mode === 'broken_links' || mode === 'links') {
       const fetched = await safePublicFetch(parsedUrl.toString(), {
         method: 'GET',
         timeoutMs: 9000,
@@ -202,6 +237,21 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
           }
         }
         const h1s = $('h1').map((_, el) => $(el).text().replace(/\s+/g, ' ').trim()).get();
+        const headings = $('h1, h2, h3, h4, h5, h6')
+          .map((_, el) => ({
+            level: el.tagName.toUpperCase(),
+            text: $(el).text().replace(/\s+/g, ' ').trim(),
+          }))
+          .get()
+          .filter((h) => h.text.length > 0)
+          .slice(0, 120);
+        const hreflangs = $('link[rel="alternate" i][hreflang]')
+          .map((_, el) => ({
+            hreflang: $(el).attr('hreflang')?.trim() || '',
+            href: $(el).attr('href')?.trim() || '',
+          }))
+          .get()
+          .slice(0, 80);
         const ogImageRaw =
           $('meta[property="og:image" i]').first().attr('content')?.trim() ||
           $('meta[name="twitter:image" i]').first().attr('content')?.trim() ||
@@ -248,11 +298,82 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
           description,
           canonical,
           resolvedCanonical,
+          robotsMeta: $('meta[name="robots" i]').first().attr('content')?.trim() || '',
+          googlebotMeta: $('meta[name="googlebot" i]').first().attr('content')?.trim() || '',
+          xRobotsTag: fetched.headers['x-robots-tag'] || '',
+          viewport: $('meta[name="viewport" i]').first().attr('content')?.trim() || '',
+          htmlLang: $('html').attr('lang')?.trim() || '',
+          charset: $('meta[charset]').attr('charset')?.trim() || '',
           h1s,
+          headings,
+          hreflangs,
           og,
           resolvedOgImage,
           images,
           jsonLd,
+        };
+      }
+
+      if (mode === 'links') {
+        const links: Array<{
+          url: string;
+          anchor: string;
+          internal: boolean;
+          rel: string;
+          isNofollow: boolean;
+          targetBlank: boolean;
+        }> = [];
+        const seen = new Set<string>();
+        const originHost = new URL(fetched.finalUrl).hostname;
+        let internalCount = 0;
+        let externalCount = 0;
+        let nofollowCount = 0;
+
+        $('a[href]').each((_, el) => {
+          const href = $(el).attr('href')?.trim();
+          if (
+            !href ||
+            href.startsWith('#') ||
+            href.startsWith('mailto:') ||
+            href.startsWith('tel:') ||
+            href.toLowerCase().startsWith('javascript:')
+          ) {
+            return;
+          }
+          try {
+            const abs = new URL(href, fetched.finalUrl);
+            if ((abs.protocol === 'http:' || abs.protocol === 'https:') && !seen.has(abs.toString())) {
+              seen.add(abs.toString());
+              const isInternal = abs.hostname === originHost;
+              const rel = ($(el).attr('rel') || '').trim();
+              const isNofollow = /\bnofollow\b/i.test(rel);
+              if (isInternal) internalCount++;
+              else externalCount++;
+              if (isNofollow) nofollowCount++;
+              if (links.length < 80) {
+                links.push({
+                  url: abs.toString(),
+                  anchor: $(el).text().replace(/\s+/g, ' ').trim().slice(0, 80) || '(no anchor text)',
+                  internal: isInternal,
+                  rel,
+                  isNofollow,
+                  targetBlank: ($(el).attr('target') || '').toLowerCase() === '_blank',
+                });
+              }
+            }
+          } catch {
+            // skip malformed href
+          }
+        });
+
+        return {
+          finalUrl: fetched.finalUrl,
+          status: fetched.status,
+          totalUniqueLinks: seen.size,
+          internalCount,
+          externalCount,
+          nofollowCount,
+          links,
         };
       }
 

@@ -10,7 +10,7 @@ export function CheckerPage() {
   const { activeAudit, anonymousHistory, setActiveAudit } = useAppContext();
 
   usePageSeoMeta({
-    title: `${t.checkerUi.title} – amzseo.cn`,
+    title: `${t.checkerUi.title} – naviseo.org`,
     description: t.checkerUi.subtitle,
   });
 
@@ -77,7 +77,7 @@ export function AuditResultsPage() {
 
   // Never index user-submitted audit result pages
   usePageSeoMeta({
-    title: activeAudit ? `Audit Report: ${activeAudit.finalUrl} | amzseo.cn` : 'SEO Audit Results | amzseo.cn',
+    title: activeAudit ? `Audit Report: ${activeAudit.finalUrl} | naviseo.org` : 'SEO Audit Results | naviseo.org',
     description: 'Detailed technical and on-page SEO audit report.',
     noindex: true,
   });

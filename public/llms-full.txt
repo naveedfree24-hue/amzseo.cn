@@ -1,13 +1,13 @@
-# amzseo.cn — Complete Technical Architecture & Editorial Reference
-Updated: 2026-12-13 | Principal Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
+# naviseo.org — Complete Technical Architecture & Editorial Reference
+Updated: 2026-12-14 | Principal Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
 
 ## Architecture & Privacy Model
-amzseo.cn delivers verifiable technical SEO auditing and 21 standalone diagnostic tools without paid third-party SEO APIs.
-- Browser-local tools (Word Counter, Keyword Density Calculator, Keyword Density Checker, SERP Snippet Preview, UTM URL Builder, Slug Generator, XML Sitemap Generator, Robots.txt Generator, Keyword Tracking Template Generator, Content Outline Generator) execute 100% locally in browser JavaScript with zero server uploads.
-- Live URL inspection tools (Checker, Meta Title/Description/H1/Canonical/Open Graph/Image Alt Checkers, Schema Extractor, Robots.txt Viewer, XML Sitemap Viewer, Redirect Checker, Broken Link Checker) fetch only public URLs via our SSRF-hardened server fetcher with DNS pinning and private IP blocking.
+naviseo.org delivers verifiable technical SEO auditing and 31 standalone diagnostic tools without paid third-party SEO APIs.
+- Browser-local tools (Word Counter, Keyword Density Calculator, Keyword Density Checker, SERP Snippet Preview, UTM URL Builder, Slug Generator, XML Sitemap Generator, Robots.txt Generator, Keyword Tracking Template Generator, Content Outline Generator, FAQ Schema Generator, Article Schema Generator, Hreflang Tag Generator, Readability Checker, Open Graph Generator) execute 100% locally in browser JavaScript with zero server uploads.
+- Live URL inspection tools (Checker, Meta Title/Description/H1/Canonical/Open Graph/Image Alt/Meta Robots/Hreflang/Heading Hierarchy Checkers, HTTP Header Checker, Link Extractor, Schema Extractor, Robots.txt Viewer, XML Sitemap Viewer, Redirect Checker, Broken Link Checker) fetch only public URLs via our SSRF-hardened server fetcher with DNS pinning and private IP blocking.
 
 ## Pricing
-- Free Basic Checker (€0 forever): Live single-page audits, PDF reports, and all 21 SEO tools with zero signup.
+- Free Basic Checker (€0 forever): Live single-page audits, PDF reports, and all 31 SEO tools with zero signup.
 - Pro Workspace Plan (€9.99/month): Saved website projects, persistent SQLite audit history, and report management.
 - Human-Reviewed Audits (From €99): Direct technical review and custom optimization by Naveed Afzal.
 
@@ -18,7 +18,7 @@ amzseo.cn delivers verifiable technical SEO auditing and 21 standalone diagnosti
 - Education: Bachelor's Degree, Wah Degree College, Pakistan
 - Stack: JavaScript (JS), Python, CSS/HTML, React/Next.js, WordPress, SEO & Digital Marketing, Analytics & Data, Project Management, UI/UX Design
 - Spoken Languages: French, English, Italian, Urdu, Punjabi, Turkish
-- Flagship Platforms: amzseo.cn, 2QRCode (https://2qrcode.com), FixPDF (https://fixpdf.org/make)
+- Flagship Platforms: naviseo.org, 2QRCode (https://2qrcode.com), FixPDF (https://fixpdf.org/make)
 
 ## Dedicated Tool Catalog & Direct Impact
 1. /en/tools/meta-title-checker — Verify live <title> length (30–60 chars) to prevent desktop/mobile truncation.
@@ -42,3 +42,13 @@ amzseo.cn delivers verifiable technical SEO auditing and 21 standalone diagnosti
 19. /en/tools/keyword-tracking-template — Export RFC 4180 CSV tracking sheets for Search Console workflows.
 20. /en/tools/content-outline-generator — Generate sequential H1/H2/H3 article structures offline without AI APIs.
 21. /en/tools/keyword-density-checker — Real-time 1-, 2-, and 3-word phrase keyword density analyzer with target keyword tracking and CSV export in browser memory.
+22. /en/tools/http-header-checker — Inspect live HTTP status codes, X-Robots-Tag, Cache-Control, HSTS, and Content-Encoding headers.
+23. /en/tools/meta-robots-checker — Audit meta robots, googlebot tags, HTTP X-Robots-Tag headers, viewport, and html lang declarations.
+24. /en/tools/hreflang-checker — Extract live hreflang alternate links, check x-default fallback, and validate ISO language-region codes.
+25. /en/tools/heading-hierarchy-checker — Extract complete H1–H6 outlines, detect skipped heading levels, and export Markdown.
+26. /en/tools/internal-external-link-extractor — Extract all internal, external, and nofollow links with anchor text and CSV download.
+27. /en/tools/faq-schema-generator — Build escaped FAQPage JSON-LD script blocks locally in browser memory.
+28. /en/tools/article-schema-generator — Generate Article and BlogPosting JSON-LD structured data with author and ISO dates offline.
+29. /en/tools/hreflang-tag-generator — Output HTML <link rel="alternate"> tags or XML <xhtml:link> sitemap blocks offline.
+30. /en/tools/readability-checker — Measure Flesch Reading Ease, Grade Level, syllables, and long sentences 100% locally.
+31. /en/tools/open-graph-generator — Create escaped og:* and twitter:card meta tags with a live social share card preview offline.

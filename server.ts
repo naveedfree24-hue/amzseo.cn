@@ -112,7 +112,7 @@ async function startServer() {
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       status: 'ok',
-      service: 'amzseo.cn',
+      service: 'naviseo.org',
       toolsCount: SEO_TOOLS_CATALOG.length,
       blogGuidesCount: BLOG_ARTICLES.length,
       timestamp: new Date().toISOString(),
@@ -256,7 +256,7 @@ async function startServer() {
       const pdfBytes = await generateAuditPdfBytes(auditData);
       const safeHostname = new URL(auditData.finalUrl).hostname.replace(/[^a-zA-Z0-9.-]/g, '_');
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="amzseo-cn-${safeHostname}.pdf"`);
+      res.setHeader('Content-Disposition', `attachment; filename="naviseo-org-${safeHostname}.pdf"`);
       res.send(Buffer.from(pdfBytes));
     } catch {
       res.status(500).json({ error: 'Unable to generate PDF report.' });
@@ -454,7 +454,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`amzseo.cn running on http://0.0.0.0:${PORT}`);
+    console.log(`naviseo.org running on http://0.0.0.0:${PORT}`);
   });
 }
 

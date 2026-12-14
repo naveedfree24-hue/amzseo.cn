@@ -210,7 +210,7 @@ export function KeywordDensityWorkspace() {
       .map((r) => `${r.phrase}: ${r.count} (${r.densityPct}%)`)
       .join('\n');
     const summary = [
-      `Keyword Density Report — amzseo.cn`,
+      `Keyword Density Report — naviseo.org`,
       `Words: ${analysis.totalWords} | Unique: ${analysis.uniqueWords} (${analysis.lexicalDiversityPct}%) | Read Time: ${analysis.readingMins} min`,
       '',
       'Top 1-Word Terms:',

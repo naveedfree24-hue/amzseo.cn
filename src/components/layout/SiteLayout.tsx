@@ -47,12 +47,17 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
       {/* Sticky Top Navigation Bar following strict 3-zone contract */}
       <header className="sticky top-0 z-40 bg-[#FFFDF8]/95 backdrop-blur-sm border-b-2 border-[#6B442A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Brand Logo */}
           <Link
             to={localePath('/')}
-            className="text-lg font-extrabold tracking-tight text-[#3D2516] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B442A] rounded"
+            aria-label="naviseo.org"
+            className="inline-flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B442A] rounded-lg"
           >
-            amzseo.cn
+            <img
+              src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
+              alt="naviseo.org"
+              className="h-10 w-auto rounded-lg border border-[#6B442A]/30 object-contain"
+            />
           </Link>
 
           {/* Zone 2: 5 concise single-line text navigation links */}
@@ -249,7 +254,17 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
             <div>
-              <p className="text-lg font-extrabold text-[#FFFDF8] font-display">amzseo.cn</p>
+              <Link
+                to={localePath('/')}
+                aria-label="naviseo.org"
+                className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6C7B2] rounded-lg"
+              >
+                <img
+                  src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
+                  alt="naviseo.org"
+                  className="h-11 w-auto rounded-lg border border-[#6B442A]/70 object-contain"
+                />
+              </Link>
               <p className="mt-3 text-sm text-[#D6C7B2] leading-relaxed max-w-xs">
                 {t.tagline}
               </p>

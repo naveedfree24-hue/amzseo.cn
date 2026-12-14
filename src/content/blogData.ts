@@ -114,7 +114,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
     faqs: [
       {
         question: 'Why do some tools require registration before showing results?',
-        answer: 'Many platforms gate basic checks for lead generation. amzseo.cn lets you run single-page inspections immediately with zero registration.',
+        answer: 'Many platforms gate basic checks for lead generation. naviseo.org lets you run single-page inspections immediately with zero registration.',
       },
     ],
     relatedToolIds: ['serp-snippet-preview', 'robots-txt-viewer', 'xml-sitemap-viewer'],
@@ -182,7 +182,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
         paragraphs: [
           'Aim for 30 to 60 characters so desktop and mobile search results display the core promise without mid-word truncation. Place the primary topic near the beginning and keep brand suffixes concise.',
         ],
-        codeExample: `<!-- Weak: repetitive and vague -->\n<title>SEO Tools, Best SEO Tools, Free SEO Tools Online</title>\n\n<!-- Strong: specific and natural -->\n<title>Free XML Sitemap Viewer & Validator | amzseo.cn</title>`,
+        codeExample: `<!-- Weak: repetitive and vague -->\n<title>SEO Tools, Best SEO Tools, Free SEO Tools Online</title>\n\n<!-- Strong: specific and natural -->\n<title>Free XML Sitemap Viewer & Validator | naviseo.org</title>`,
       },
     ],
     faqs: [

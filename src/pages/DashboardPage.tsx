@@ -21,8 +21,8 @@ export function DashboardPage() {
 
   // Never index private user dashboard
   usePageSeoMeta({
-    title: 'User Dashboard | amzseo.cn',
-    description: 'Manage saved website projects, audit history, PDF reports, and subscription settings on amzseo.cn.',
+    title: 'User Dashboard | naviseo.org',
+    description: 'Manage saved website projects, audit history, PDF reports, and subscription settings on naviseo.org.',
     noindex: true,
   });
 
@@ -75,7 +75,7 @@ export function DashboardPage() {
       try {
         data = JSON.parse(raw);
       } catch {
-        throw new Error(`Authentication service returned HTTP ${res.status}. Anonymous checker and all 21 SEO tools remain available without signing in.`);
+        throw new Error(`Authentication service returned HTTP ${res.status}. Anonymous checker and all 31 SEO tools remain available without signing in.`);
       }
       if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Authentication failed.');
       setAuthSession(data.token as string, data.user as never);
@@ -150,7 +150,7 @@ export function DashboardPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `amzseo-cn-${auditId.slice(0, 8)}.pdf`;
+    a.download = `naviseo-org-${auditId.slice(0, 8)}.pdf`;
     document.body.appendChild(a);
     a.click();
     a.remove();

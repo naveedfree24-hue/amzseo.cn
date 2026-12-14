@@ -47,8 +47,8 @@ export function BlogHomePage() {
   const totalGuides = BLOG_ARTICLES.length;
 
   usePageSeoMeta({
-    title: 'SEO Blog & Technical Guides | amzseo.cn',
-    description: `${totalGuides} practical technical SEO tutorials covering metadata limits, sitemaps, canonical URLs, Open Graph previews, WordPress, and migrations on amzseo.cn.`,
+    title: 'SEO Blog & Technical Guides | naviseo.org',
+    description: `${totalGuides} practical technical SEO tutorials covering metadata limits, sitemaps, canonical URLs, Open Graph previews, WordPress, and migrations on naviseo.org.`,
   });
 
   const featured = BLOG_ARTICLES.find((a) => a.featured) ?? BLOG_ARTICLES[0];
@@ -342,8 +342,8 @@ export function BlogCategoryPage() {
   const articles = BLOG_ARTICLES.filter((a) => a.categorySlug === categorySlug);
 
   usePageSeoMeta({
-    title: category ? `${category.name} Guides | amzseo.cn` : 'Blog Category | amzseo.cn',
-    description: category?.description || 'Browse amzseo.cn technical SEO guides by category.',
+    title: category ? `${category.name} Guides | naviseo.org` : 'Blog Category | naviseo.org',
+    description: category?.description || 'Browse naviseo.org technical SEO guides by category.',
   });
 
   if (!category) {
@@ -439,7 +439,7 @@ export function BlogArticlePage() {
               datePublished: article.publishedAt,
               dateModified: article.updatedAt,
               author: { '@type': 'Person', name: article.author.name },
-              publisher: { '@type': 'Organization', name: 'amzseo.cn' },
+              publisher: { '@type': 'Organization', name: 'naviseo.org' },
             },
             {
               '@type': 'BreadcrumbList',

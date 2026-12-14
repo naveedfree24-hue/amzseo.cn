@@ -29,7 +29,7 @@ function ScrollToTop() {
 
 function getDefaultLocalePath(): string {
   try {
-    const saved = window.localStorage.getItem('amzseo_preferred_locale') ?? undefined;
+    const saved = window.localStorage.getItem('naviseo_preferred_locale') ?? undefined;
     if (isSupportedLocale(saved)) return `/${saved}`;
   } catch {
     // ignore storage access issues

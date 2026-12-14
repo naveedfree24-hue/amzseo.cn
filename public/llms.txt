@@ -1,18 +1,18 @@
-# amzseo.cn
-> Technical SEO Audit Platform & 21 Dedicated Browser/Server SEO Tools
+# naviseo.org
+> Technical SEO Audit Platform & 31 Dedicated Browser/Server SEO Tools
 > Author & Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
-> Baseline: 21 Dedicated Tools | 47 Technical Guides | 24 Languages | Updated: 2026-12-13
+> Baseline: 31 Dedicated Tools | 47 Technical Guides | 24 Languages | Updated: 2026-12-14
 > Pricing: First Checker Plan Free (€0 forever) | Pro Workspace €9.99/month | Human Audits From €99
 
 ## Core Platform Pages
 - [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with PDF export.
-- [21 Dedicated SEO Tools Directory](/en/tools): Individual tool pages with workspaces, Best Way to Use steps, and impact guides.
+- [31 Dedicated SEO Tools Directory](/en/tools): Individual tool pages with workspaces, Best Way to Use steps, and impact guides.
 - [47 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
-- [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, and amzseo.cn, 2QRCode, and FixPDF portfolio.
+- [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, and naviseo.org, 2QRCode, and FixPDF portfolio.
 - [Pricing & Plans](/en/pricing): €0 Free Basic Checker, €9.99/mo Pro Workspace Plan, and Human-Reviewed Audits.
-- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 21 tool URLs, 10 categories, and 47 blog articles.
+- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 31 tool URLs, 10 categories, and 47 blog articles.
 
-## 21 Dedicated SEO Tool URLs
+## 31 Dedicated SEO Tool URLs
 - [Meta Title Checker](/en/tools/meta-title-checker)
 - [Meta Description Checker](/en/tools/meta-description-checker)
 - [H1 Checker](/en/tools/h1-checker)
@@ -34,6 +34,16 @@
 - [Robots.txt Generator](/en/tools/robots-txt-generator)
 - [Keyword Tracking Template Generator](/en/tools/keyword-tracking-template)
 - [SEO Content Outline Generator](/en/tools/content-outline-generator)
+- [HTTP Header & Indexability Checker](/en/tools/http-header-checker)
+- [Meta Robots & Indexability Checker](/en/tools/meta-robots-checker)
+- [Hreflang & International SEO Checker](/en/tools/hreflang-checker)
+- [Heading Hierarchy (H1–H6) Analyzer](/en/tools/heading-hierarchy-checker)
+- [Internal & External Link Extractor](/en/tools/internal-external-link-extractor)
+- [FAQ Schema (JSON-LD) Generator](/en/tools/faq-schema-generator)
+- [Article & BlogPosting Schema Generator](/en/tools/article-schema-generator)
+- [Hreflang Tag & Sitemap Generator](/en/tools/hreflang-tag-generator)
+- [SEO Readability & Flesch Score Checker](/en/tools/readability-checker)
+- [Open Graph & Twitter Card Generator](/en/tools/open-graph-generator)
 
 ## Latest 27 Technical SEO Workflow Guides
 - [How to Measure 2-Word and 3-Word Keyword Density in Real Time Without Stuffing](/en/blog/how-to-measure-2-word-and-3-word-keyword-density-for-seo)

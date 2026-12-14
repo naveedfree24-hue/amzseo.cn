@@ -32,8 +32,8 @@ function wrapLines(text: string, maxChars: number): string[] {
 
 export async function generateAuditPdfBytes(audit: AuditResult): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();
-  pdfDoc.setTitle(`amzseo.cn Audit Report - ${sanitizeWinAnsi(audit.finalUrl)}`);
-  pdfDoc.setAuthor('Naveed Afzal - amzseo.cn');
+  pdfDoc.setTitle(`naviseo.org Audit Report - ${sanitizeWinAnsi(audit.finalUrl)}`);
+  pdfDoc.setAuthor('Naveed Afzal - naviseo.org');
 
   const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
@@ -71,7 +71,7 @@ export async function generateAuditPdfBytes(audit: AuditResult): Promise<Uint8Ar
     color: navy,
   });
 
-  page.drawText('AMZSEO.CN', {
+  page.drawText('NAVISEO.ORG', {
     x: margin,
     y: pageHeight - 38,
     size: 11,

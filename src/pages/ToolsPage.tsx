@@ -6,6 +6,7 @@ import { getArticleBySlug } from '../content/blogData.ts';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { translateToolCategory } from '../i18n/locales.ts';
 import { KeywordDensityWorkspace } from '../components/tools/KeywordDensityWorkspace.tsx';
+import { ExtendedSeoToolsWorkspace, type ToolInspectMode } from '../components/tools/ExtendedSeoToolsWorkspace.tsx';
 
 function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -57,10 +58,7 @@ function getDefaultToolUrl(toolId: string): string {
   }
 }
 
-function getToolQuickSamples(
-  mode: 'robots' | 'sitemap' | 'redirects' | 'page_tags' | 'broken_links',
-  toolId: string
-): string[] {
+function getToolQuickSamples(mode: ToolInspectMode, toolId: string): string[] {
   if (mode === 'redirects') {
     return ['http://wikipedia.org', 'https://wikipedia.org', 'https://www.w3.org'];
   }
@@ -93,10 +91,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
     setInspectUrl(getDefaultToolUrl(activeTool.id));
   }, [activeTool.id]);
 
-  const runServerInspect = async (
-    mode: 'robots' | 'sitemap' | 'redirects' | 'page_tags' | 'broken_links',
-    overrideUrl?: string
-  ) => {
+  const runServerInspect = async (mode: ToolInspectMode, overrideUrl?: string) => {
     const rawTarget = (overrideUrl ?? inspectUrl).trim();
     if (!rawTarget) {
       setInspectError('Please enter a public website URL to inspect (e.g. https://www.wikipedia.org).');
@@ -148,19 +143,19 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
     }
   };
 
-  const [titleInput, setTitleInput] = useState('Technical SEO Audit Guide & Free Checker | amzseo.cn');
+  const [titleInput, setTitleInput] = useState('Technical SEO Audit Guide & Free Checker | naviseo.org');
   const [descInput, setDescInput] = useState(
-    'Inspect live HTML metadata, headings, broken links, canonical tags, and structured data free on amzseo.cn with zero third-party APIs.'
+    'Inspect live HTML metadata, headings, broken links, canonical tags, and structured data free on naviseo.org with zero third-party APIs.'
   );
-  const [serpUrl, setSerpUrl] = useState('https://amzseo.cn/en/tools/serp-snippet-preview');
+  const [serpUrl, setSerpUrl] = useState('https://naviseo.org/en/tools/serp-snippet-preview');
   const [rawText, setRawText] = useState(
     'Search engine optimization starts with clean HTML structure, fast server responses, clear title tags, and accessible image alt attributes.'
   );
   const [jsonLdInput, setJsonLdInput] = useState(
-    '{\n  "@context": "https://schema.org",\n  "@type": "WebApplication",\n  "name": "amzseo.cn"\n}'
+    '{\n  "@context": "https://schema.org",\n  "@type": "WebApplication",\n  "name": "naviseo.org"\n}'
   );
 
-  const [utmBase, setUtmBase] = useState('https://amzseo.cn/en/tools');
+  const [utmBase, setUtmBase] = useState('https://naviseo.org/en/tools');
   const [utmSource, setUtmSource] = useState('newsletter');
   const [utmMedium, setUtmMedium] = useState('email');
   const [utmCampaign, setUtmCampaign] = useState('technical_audit_guide');
@@ -169,14 +164,14 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
   const [slugTitle, setSlugTitle] = useState('How to Fix Missing Image Alt Text in 2026!');
   const [stripStopWords, setStripStopWords] = useState(true);
   const [sitemapUrlsText, setSitemapUrlsText] = useState(
-    'https://amzseo.cn/en\nhttps://amzseo.cn/en/tools\nhttps://amzseo.cn/en/blog'
+    'https://naviseo.org/en\nhttps://naviseo.org/en/tools\nhttps://naviseo.org/en/blog'
   );
   const [sitemapFreq, setSitemapFreq] = useState('weekly');
   const [robotsAgent, setRobotsAgent] = useState('*');
   const [robotsDisallow, setRobotsDisallow] = useState('/dashboard/\n/api/');
-  const [robotsSitemap, setRobotsSitemap] = useState('https://amzseo.cn/sitemap.xml');
+  const [robotsSitemap, setRobotsSitemap] = useState('https://naviseo.org/sitemap.xml');
   const [kwListText, setKwListText] = useState(
-    'how to fix truncated meta title tags, https://amzseo.cn/en/tools/meta-title-checker, High\ncheck xml sitemap returning 404, https://amzseo.cn/en/tools/xml-sitemap-viewer, High\nvalidate json ld schema markup syntax, https://amzseo.cn/en/tools/schema-validator, Medium'
+    'how to fix truncated meta title tags, https://naviseo.org/en/tools/meta-title-checker, High\ncheck xml sitemap returning 404, https://naviseo.org/en/tools/xml-sitemap-viewer, High\nvalidate json ld schema markup syntax, https://naviseo.org/en/tools/schema-validator, Medium'
   );
   const [outlineTopic, setOutlineTopic] = useState('Technical SEO Audit for E-commerce Websites');
   const [outlineIntent, setOutlineIntent] = useState<'how-to' | 'checklist' | 'comparison'>('how-to');
@@ -202,7 +197,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
   const generatedUtmUrl = useMemo(() => {
     try {
       const cleanedBase = utmBase.trim();
-      if (!cleanedBase) return 'Enter a destination base URL (e.g. https://amzseo.cn/en/tools)';
+      if (!cleanedBase) return 'Enter a destination base URL (e.g. https://naviseo.org/en/tools)';
       const u = new URL(/^https?:\/\//i.test(cleanedBase) ? cleanedBase : `https://${cleanedBase}`);
       const norm = (val: string) => val.trim().toLowerCase().replace(/\s+/g, '_');
       if (utmSource.trim()) u.searchParams.set('utm_source', norm(utmSource));
@@ -212,7 +207,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       if (utmContent.trim()) u.searchParams.set('utm_content', norm(utmContent));
       return u.toString();
     } catch {
-      return 'Enter a valid base URL (e.g. https://amzseo.cn/en/tools)';
+      return 'Enter a valid base URL (e.g. https://naviseo.org/en/tools)';
     }
   }, [utmBase, utmSource, utmMedium, utmCampaign, utmTerm, utmContent]);
 
@@ -354,10 +349,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
     }
   }, [jsonLdInput]);
 
-  const renderServerFetchBar = (
-    mode: 'robots' | 'sitemap' | 'redirects' | 'page_tags' | 'broken_links',
-    buttonLabel: string
-  ) => {
+  const renderServerFetchBar = (mode: ToolInspectMode, buttonLabel: string) => {
     const samples = getToolQuickSamples(mode, activeTool.id);
     return (
       <div className="mb-6">
@@ -1144,7 +1136,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               <span className="font-mono text-sm font-semibold text-[#92400E] break-all">/{generatedSlug}</span>
               <CopyButton text={generatedSlug} />
             </div>
-            <p className="text-xs font-mono text-[#6B442A] break-all">https://amzseo.cn/blog/{generatedSlug}</p>
+            <p className="text-xs font-mono text-[#6B442A] break-all">https://naviseo.org/blog/{generatedSlug}</p>
           </div>
         </div>
       )}
@@ -1318,6 +1310,12 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           </div>
         </div>
       )}
+
+      <ExtendedSeoToolsWorkspace
+        toolId={activeTool.id}
+        renderServerFetchBar={renderServerFetchBar}
+        inspectResult={inspectResult}
+      />
     </div>
   );
 }
@@ -1457,12 +1455,12 @@ export function ToolDetailPage() {
 
   usePageSeoMeta({
     title: tool ? tool.metaTitle : 'SEO Tool Not Found',
-    description: tool ? tool.metaDescription : 'Explore 21 dedicated SEO tools on amzseo.cn.',
+    description: tool ? tool.metaDescription : 'Explore 31 dedicated SEO tools on naviseo.org.',
     jsonLd: tool
       ? {
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: `${tool.name} – amzseo.cn`,
+          name: `${tool.name} – naviseo.org`,
           url: `${window.location.origin}/${locale}/tools/${tool.id}`,
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'All',

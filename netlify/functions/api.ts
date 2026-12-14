@@ -58,7 +58,7 @@ export default async function handler(req: Request): Promise<Response> {
   if (path === '/api/health' && method === 'GET') {
     return jsonResponse({
       status: 'ok',
-      service: 'amzseo.cn',
+      service: 'naviseo.org',
       runtime: 'netlify-functions',
       toolsCount: SEO_TOOLS_CATALOG.length,
       blogGuidesCount: BLOG_ARTICLES.length,
@@ -137,7 +137,7 @@ export default async function handler(req: Request): Promise<Response> {
         status: 200,
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="amzseo-cn-${safeHostname}.pdf"`,
+          'Content-Disposition': `attachment; filename="naviseo-org-${safeHostname}.pdf"`,
         },
       });
     } catch {
@@ -182,7 +182,7 @@ export default async function handler(req: Request): Promise<Response> {
     return jsonResponse(
       {
         error:
-          'Cloud account storage requires the persistent Node/SQLite runtime. All anonymous SEO audits, PDF downloads, browser history, and all 21 tools work free without signing in.',
+          'Cloud account storage requires the persistent Node/SQLite runtime. All anonymous SEO audits, PDF downloads, browser history, and all 31 tools work free without signing in.',
       },
       501
     );

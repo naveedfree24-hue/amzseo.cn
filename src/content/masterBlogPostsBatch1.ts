@@ -5,9 +5,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-fix-truncated-meta-title-tags-in-google-search-results',
     title: 'How to Fix Truncated Meta Title Tags in Google Search Results Free',
     frTitle: 'Comment corriger les balises title tronquées dans les résultats Google',
-    metaTitle: 'Fix Truncated Meta Title Tags Free | amzseo.cn',
-    metaDescription: 'Check live title length, prevent 60-char Google SERP cutoff, and test pixel-safe headlines with zero third-party APIs or signup on amzseo.cn.',
-    frMetaDescription: 'Vérifiez la longueur exacte de vos balises title et évitez la coupure à 60 caractères dans Google gratuitement sur amzseo.cn.',
+    metaTitle: 'Fix Truncated Meta Title Tags Free | naviseo.org',
+    metaDescription: 'Check live title length, prevent 60-char Google SERP cutoff, and test pixel-safe headlines with zero third-party APIs or signup on naviseo.org.',
+    frMetaDescription: 'Vérifiez la longueur exacte de vos balises title et évitez la coupure à 60 caractères dans Google gratuitement sur naviseo.org.',
     primaryKeyword: 'how to fix truncated meta title tags in google search results',
     categorySlug: 'on-page-seo',
     publishedAt: '2026-12-08',
@@ -17,7 +17,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     popular: true,
     coverImage: '/src/assets/images/blog_serp_snippet_photo_1797088283179.jpg',
     author: EDITORIAL_AUTHOR,
-    frIntro: 'Les balises title dépassant environ 580 pixels ou 60 caractères sont coupées par Google sur ordinateur et mobile. Inspectez votre balise en direct sur amzseo.cn avant publication.',
+    frIntro: 'Les balises title dépassant environ 580 pixels ou 60 caractères sont coupées par Google sur ordinateur et mobile. Inspectez votre balise en direct sur naviseo.org avant publication.',
     sections: [
       {
         heading: 'Why does Google truncate meta title tags in search snippets?',
@@ -30,7 +30,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
           caption: 'Desktop vs Mobile SERP Title Display Budgets',
           headers: ['Device Viewport', 'Safe Character Budget', 'Approx. Pixel Width', 'Recommended Brand Suffix'],
           rows: [
-            ['Desktop Search', '50–60 characters', '580 px max', '| amzseo.cn (11 chars)'],
+            ['Desktop Search', '50–60 characters', '580 px max', '| naviseo.org (11 chars)'],
             ['Mobile Search', '45–55 characters', '520 px safe zone', 'Front-load core action'],
             ['Rewritten Risk Zone', '65+ characters', '> 600 px overflow', 'Trim filler & stop words'],
           ],
@@ -38,7 +38,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How can you test live title tags before publishing changes?',
-        directAnswer: 'Fetch your published <title> element using the amzseo.cn Meta Title Checker and adjust phrasing locally until the counter stays between 50 and 60 characters.',
+        directAnswer: 'Fetch your published <title> element using the naviseo.org Meta Title Checker and adjust phrasing locally until the counter stays between 50 and 60 characters.',
         paragraphs: [
           'Live URL fetching runs through our SSRF-hardened server parser to read the exact raw HTML returned to crawlers, while live character counting and SERP snippet drafting execute 100% locally in your browser without uploads or accounts.',
         ],
@@ -46,9 +46,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
           'Inspect current live markup via /en/tools/meta-title-checker',
           'Move the core action and outcome into the first 45 characters',
           'Preview truncation behavior inside /en/tools/serp-snippet-preview',
-          'Standardize a concise 11-character suffix (such as | amzseo.cn)',
+          'Standardize a concise 11-character suffix (such as | naviseo.org)',
         ],
-        codeExample: `<!-- Cut off at 76 chars -->\n<title>Complete Comprehensive Guide on Fixing Truncated Titles for Websites</title>\n\n<!-- Clean 50 chars -->\n<title>Fix Truncated Meta Title Tags Free | amzseo.cn</title>`,
+        codeExample: `<!-- Cut off at 76 chars -->\n<title>Complete Comprehensive Guide on Fixing Truncated Titles for Websites</title>\n\n<!-- Clean 50 chars -->\n<title>Fix Truncated Meta Title Tags Free | naviseo.org</title>`,
       },
       {
         heading: 'What should you fix if Google still rewrites your title tag?',
@@ -66,7 +66,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     faqs: [
       {
         question: 'Does Meta Title Checker send my unpublished draft headlines to external APIs?',
-        answer: 'No. Typing draft titles runs 100% locally in browser memory; only fetching an existing live URL uses amzseo.cn’s private-IP-blocked HTML parser.',
+        answer: 'No. Typing draft titles runs 100% locally in browser memory; only fetching an existing live URL uses naviseo.org’s private-IP-blocked HTML parser.',
       },
       {
         question: 'Why did my 56-character title still show "..." at the end?',
@@ -88,9 +88,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-write-155-character-meta-descriptions-without-truncation',
     title: 'How to Write 155-Character Meta Descriptions Without SERP Truncation',
     frTitle: 'Comment rédiger une méta-description de 155 caractères sans coupure SERP',
-    metaTitle: 'Write 155-Char Meta Descriptions Free | amzseo.cn',
-    metaDescription: 'Craft high-CTR 140–155 character meta descriptions locally in browser memory. Inspect live page tags free with zero third-party APIs on amzseo.cn.',
-    frMetaDescription: 'Rédigez des méta-descriptions de 140 à 155 caractères localement sans coupure SERP et vérifiez vos pages sur amzseo.cn.',
+    metaTitle: 'Write 155-Char Meta Descriptions Free | naviseo.org',
+    metaDescription: 'Craft high-CTR 140–155 character meta descriptions locally in browser memory. Inspect live page tags free with zero third-party APIs on naviseo.org.',
+    frMetaDescription: 'Rédigez des méta-descriptions de 140 à 155 caractères localement sans coupure SERP et vérifiez vos pages sur naviseo.org.',
     primaryKeyword: 'how to write 155 character meta descriptions without truncation',
     categorySlug: 'on-page-seo',
     publishedAt: '2026-12-08',
@@ -120,7 +120,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How can you inspect and fix existing descriptions locally?',
-        directAnswer: 'Load any live URL inside the amzseo.cn Meta Description Checker to reveal missing tags, then refine your summary locally in real time until the counter turns green.',
+        directAnswer: 'Load any live URL inside the naviseo.org Meta Description Checker to reveal missing tags, then refine your summary locally in real time until the counter turns green.',
         paragraphs: [
           'Live URL checks fetch public HTML through our server parser with zero third-party SEO API keys, while draft editing and character counting execute purely in browser memory.',
         ],
@@ -168,9 +168,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages',
     title: 'How to Fix Multiple H1 Headings on WordPress and React Pages Cleanly',
     frTitle: 'Comment corriger les balises H1 multiples sur WordPress et React',
-    metaTitle: 'Fix Multiple H1 Headings Safely | amzseo.cn',
-    metaDescription: 'Detect duplicate H1 elements on live URLs in seconds, preserve CSS styling with semantic <span> or <h2> tags, free with no signup on amzseo.cn.',
-    frMetaDescription: 'Détectez les H1 multiples sur vos pages en direct et corrigez votre hiérarchie HTML sur WordPress ou React avec amzseo.cn.',
+    metaTitle: 'Fix Multiple H1 Headings Safely | naviseo.org',
+    metaDescription: 'Detect duplicate H1 elements on live URLs in seconds, preserve CSS styling with semantic <span> or <h2> tags, free with no signup on naviseo.org.',
+    frMetaDescription: 'Détectez les H1 multiples sur vos pages en direct et corrigez votre hiérarchie HTML sur WordPress ou React avec naviseo.org.',
     primaryKeyword: 'how to fix multiple h1 headings on wordpress and react pages',
     categorySlug: 'wordpress-seo',
     publishedAt: '2026-12-08',
@@ -199,7 +199,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How do you inspect rendered H1 tags on any live URL without opening DevTools?',
-        directAnswer: 'Enter the full page address into the amzseo.cn H1 Checker to extract every H1 element in document order via our server HTML parser.',
+        directAnswer: 'Enter the full page address into the naviseo.org H1 Checker to extract every H1 element in document order via our server HTML parser.',
         paragraphs: [
           'Our tool inspects the actual markup delivered to search bots rather than waiting for late third-party scripts, making hidden template duplicates immediately visible.',
         ],
@@ -216,7 +216,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
         paragraphs: [
           'Visual scale belongs strictly in CSS (for instance Tailwind text-4xl font-bold), whereas semantic tag choice communicates outline level to screen readers and crawlers.',
         ],
-        codeExample: `<!-- Preserve identical design while restoring single-H1 hierarchy -->\n<span class="text-xl font-bold font-display">amzseo.cn</span>\n<h1 class="text-4xl font-extrabold font-display">Page Topic Headline</h1>`,
+        codeExample: `<!-- Preserve identical design while restoring single-H1 hierarchy -->\n<span class="text-xl font-bold font-display">naviseo.org</span>\n<h1 class="text-4xl font-extrabold font-display">Page Topic Headline</h1>`,
       },
     ],
     externalSources: [
@@ -248,9 +248,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-check-keyword-density-without-over-optimizing-blog-articles',
     title: 'How to Check Keyword Density Without Over-Optimizing Blog Articles',
     frTitle: 'Comment analyser la densité de mots-clés sans sur-optimiser vos articles',
-    metaTitle: 'Check Keyword Density Locally Free | amzseo.cn',
-    metaDescription: 'Analyze single words and 2-word phrases 100% locally in browser memory. Prevent keyword stuffing free with zero uploads or APIs on amzseo.cn.',
-    frMetaDescription: 'Mesurez la fréquence des mots et bigrammes 100% localement dans votre navigateur pour éviter la sur-optimisation sur amzseo.cn.',
+    metaTitle: 'Check Keyword Density Locally Free | naviseo.org',
+    metaDescription: 'Analyze single words and 2-word phrases 100% locally in browser memory. Prevent keyword stuffing free with zero uploads or APIs on naviseo.org.',
+    frMetaDescription: 'Mesurez la fréquence des mots et bigrammes 100% localement dans votre navigateur pour éviter la sur-optimisation sur naviseo.org.',
     primaryKeyword: 'how to check keyword density without over optimizing blog articles',
     categorySlug: 'content-optimization',
     publishedAt: '2026-12-09',
@@ -279,7 +279,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How can you audit draft articles privately before publishing them online?',
-        directAnswer: 'Paste unpublished drafts into the amzseo.cn Keyword Density Calculator and Word Counter, which tokenize text 100% locally inside browser memory.',
+        directAnswer: 'Paste unpublished drafts into the naviseo.org Keyword Density Calculator and Word Counter, which tokenize text 100% locally inside browser memory.',
         paragraphs: [
           'Zero characters are uploaded to any server or third-party language API, making browser-local density checks safe for confidential client briefs, product launches, and legal copy.',
         ],
@@ -327,9 +327,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl',
     title: 'How to Audit Robots.txt Disallow Rules Blocking Googlebot Crawl Access',
     frTitle: 'Comment auditer les règles Disallow du robots.txt bloquant Googlebot',
-    metaTitle: 'Audit Robots.txt Disallow Rules Free | amzseo.cn',
-    metaDescription: 'Fetch live /robots.txt directives, spot accidental Disallow: / blocks, and verify Sitemap declarations free without APIs on amzseo.cn.',
-    frMetaDescription: 'Inspectez vos directives robots.txt en direct pour repérer tout Disallow accidentel et vérifier votre Sitemap sur amzseo.cn.',
+    metaTitle: 'Audit Robots.txt Disallow Rules Free | naviseo.org',
+    metaDescription: 'Fetch live /robots.txt directives, spot accidental Disallow: / blocks, and verify Sitemap declarations free without APIs on naviseo.org.',
+    frMetaDescription: 'Inspectez vos directives robots.txt en direct pour repérer tout Disallow accidentel et vérifier votre Sitemap sur naviseo.org.',
     primaryKeyword: 'how to audit robots txt disallow rules blocking googlebot crawl',
     categorySlug: 'technical-seo',
     publishedAt: '2026-12-09',
@@ -359,7 +359,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How do you inspect and generate a safe robots.txt workflow?',
-        directAnswer: 'Fetch your root domain with the amzseo.cn Robots.txt Viewer to inspect HTTP status and rules, then build clean replacement directives locally with the Robots.txt Generator.',
+        directAnswer: 'Fetch your root domain with the naviseo.org Robots.txt Viewer to inspect HTTP status and rules, then build clean replacement directives locally with the Robots.txt Generator.',
         paragraphs: [
           'The viewer uses our SSRF-safe server fetcher to confirm your live HTTP 200 status and declared Sitemap entries, while the generator compiles and exports valid robots.txt text 100% locally in browser memory.',
         ],
@@ -407,9 +407,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-inspect-xml-sitemap-urls-returning-404-or-redirect-errors',
     title: 'How to Inspect XML Sitemap URLs Returning 404 or Redirect Errors',
     frTitle: 'Comment vérifier les URLs d’un sitemap XML renvoyant des erreurs 404 ou 301',
-    metaTitle: 'Inspect XML Sitemap URLs Free | amzseo.cn',
-    metaDescription: 'Parse live sitemap.xml and sitemapindex files free, verify HTTP 200 canonical <loc> entries, and export clean UTF-8 sitemaps locally on amzseo.cn.',
-    frMetaDescription: 'Analysez vos sitemaps XML en direct pour éliminer les URLs 404 ou redirigées et générez un sitemap propre sur amzseo.cn.',
+    metaTitle: 'Inspect XML Sitemap URLs Free | naviseo.org',
+    metaDescription: 'Parse live sitemap.xml and sitemapindex files free, verify HTTP 200 canonical <loc> entries, and export clean UTF-8 sitemaps locally on naviseo.org.',
+    frMetaDescription: 'Analysez vos sitemaps XML en direct pour éliminer les URLs 404 ou redirigées et générez un sitemap propre sur naviseo.org.',
     primaryKeyword: 'how to inspect xml sitemap urls returning 404 or redirect errors',
     categorySlug: 'technical-seo',
     publishedAt: '2026-12-09',
@@ -437,7 +437,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How can you parse and rebuild a clean sitemap.xml without paid crawlers?',
-        directAnswer: 'Use the amzseo.cn XML Sitemap Viewer to extract all live <loc> paths, verify redirect/broken targets, and build a validated UTF-8 sitemap.xml locally.',
+        directAnswer: 'Use the naviseo.org XML Sitemap Viewer to extract all live <loc> paths, verify redirect/broken targets, and build a validated UTF-8 sitemap.xml locally.',
         paragraphs: [
           'Our server-side XML viewer reads up to 1 MB cleanly with zero external SEO APIs, while the XML Sitemap Generator automatically XML-escapes ampersands (&amp;) and generates compliant output offline in your browser.',
         ],
@@ -485,9 +485,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-fix-duplicate-query-string-urls-using-self-referencing-canonicals',
     title: 'How to Fix Duplicate Query-String URLs Using Self-Referencing Canonicals',
     frTitle: 'Comment résoudre les doublons d’URL avec paramètres grâce aux balises canoniques',
-    metaTitle: 'Fix Duplicate Query URLs Canonical | amzseo.cn',
-    metaDescription: 'Inspect live <link rel="canonical"> tags on parameterized URLs free. Eliminate duplicate indexation cleanly with zero paid APIs on amzseo.cn.',
-    frMetaDescription: 'Vérifiez vos balises rel="canonical" sur des URLs avec paramètres pour consolider l’indexation gratuitement sur amzseo.cn.',
+    metaTitle: 'Fix Duplicate Query URLs Canonical | naviseo.org',
+    metaDescription: 'Inspect live <link rel="canonical"> tags on parameterized URLs free. Eliminate duplicate indexation cleanly with zero paid APIs on naviseo.org.',
+    frMetaDescription: 'Vérifiez vos balises rel="canonical" sur des URLs avec paramètres pour consolider l’indexation gratuitement sur naviseo.org.',
     primaryKeyword: 'how to fix duplicate query string urls using self referencing canonicals',
     categorySlug: 'ecommerce-seo',
     publishedAt: '2026-12-10',
@@ -507,15 +507,15 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
           caption: 'Canonical Tag Configuration Scenarios',
           headers: ['Requested Variant URL', 'Correct <link rel="canonical">', 'Why It Works'],
           rows: [
-            ['https://amzseo.cn/en/tools', 'https://amzseo.cn/en/tools', 'Clean self-referencing anchor'],
-            ['https://amzseo.cn/en/tools?utm_source=nl', 'https://amzseo.cn/en/tools', 'Drops campaign tracking noise'],
-            ['https://amzseo.cn/en/blog?sort=newest', 'https://amzseo.cn/en/blog', 'Consolidates filter clones cleanly'],
+            ['https://naviseo.org/en/tools', 'https://naviseo.org/en/tools', 'Clean self-referencing anchor'],
+            ['https://naviseo.org/en/tools?utm_source=nl', 'https://naviseo.org/en/tools', 'Drops campaign tracking noise'],
+            ['https://naviseo.org/en/blog?sort=newest', 'https://naviseo.org/en/blog', 'Consolidates filter clones cleanly'],
           ],
         },
       },
       {
         heading: 'How can you verify live canonical behavior on parameterized URLs?',
-        directAnswer: 'Append a dummy query string like ?test_param=1 to your page URL and inspect it inside the amzseo.cn Canonical URL Checker to confirm the returned canonical strips the query cleanly.',
+        directAnswer: 'Append a dummy query string like ?test_param=1 to your page URL and inspect it inside the naviseo.org Canonical URL Checker to confirm the returned canonical strips the query cleanly.',
         paragraphs: [
           'Testing with a live dummy parameter instantly exposes buggy CMS templates that accidentally echo back the unfiltered request URI inside <head>.',
         ],
@@ -525,7 +525,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
           'Verify only ONE rel="canonical" link tag exists in raw HTML',
           'Generate clean campaign links safely via /en/tools/utm-url-builder',
         ],
-        codeExample: `<!-- Always output an absolute, parameter-stripped canonical URL -->\n<link rel="canonical" href="https://amzseo.cn/en/tools/canonical-checker" />`,
+        codeExample: `<!-- Always output an absolute, parameter-stripped canonical URL -->\n<link rel="canonical" href="https://naviseo.org/en/tools/canonical-checker" />`,
       },
       {
         heading: 'When should you avoid pointing paginated pages back to Page 1?',
@@ -542,7 +542,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     faqs: [
       {
         question: 'Does Canonical URL Checker require Google Search Console credentials?',
-        answer: 'No. It fetches public HTML directly through amzseo.cn’s SSRF-protected server parser with zero external API tokens.',
+        answer: 'No. It fetches public HTML directly through naviseo.org’s SSRF-protected server parser with zero external API tokens.',
       },
       {
         question: 'Is a trailing slash difference considered a canonical mismatch?',
@@ -564,9 +564,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-fix-missing-open-graph-preview-images-on-linkedin-and-x',
     title: 'How to Fix Missing Open Graph Preview Images on LinkedIn and X',
     frTitle: 'Comment réparer les images d’aperçu Open Graph manquantes sur LinkedIn et X',
-    metaTitle: 'Fix Missing Open Graph Images Free | amzseo.cn',
-    metaDescription: 'Inspect og:title, og:description, og:image, and og:url tags on live URLs free. Fix blank social cards on LinkedIn and X with amzseo.cn.',
-    frMetaDescription: 'Vérifiez vos balises og:image, og:title et og:url en direct et corrigez les aperçus vides sur LinkedIn et X avec amzseo.cn.',
+    metaTitle: 'Fix Missing Open Graph Images Free | naviseo.org',
+    metaDescription: 'Inspect og:title, og:description, og:image, and og:url tags on live URLs free. Fix blank social cards on LinkedIn and X with naviseo.org.',
+    frMetaDescription: 'Vérifiez vos balises og:image, og:title et og:url en direct et corrigez les aperçus vides sur LinkedIn et X avec naviseo.org.',
     primaryKeyword: 'how to fix missing open graph preview images on linkedin and x',
     categorySlug: 'seo-tools',
     publishedAt: '2026-12-10',
@@ -595,7 +595,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How can you inspect live Open Graph tags and simulate share cards cleanly?',
-        directAnswer: 'Submit any public URL to the amzseo.cn Open Graph Checker to inspect all parsed OG metadata alongside a live social preview card.',
+        directAnswer: 'Submit any public URL to the naviseo.org Open Graph Checker to inspect all parsed OG metadata alongside a live social preview card.',
         paragraphs: [
           'Everything renders without logging into third-party social platforms or generating API keys, letting you spot missing tags immediately after every deploy.',
         ],
@@ -621,7 +621,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     faqs: [
       {
         question: 'Does Open Graph Checker require a LinkedIn or X developer account?',
-        answer: 'No. amzseo.cn reads your live HTML head metadata directly on our own parser with zero social OAuth or external APIs.',
+        answer: 'No. naviseo.org reads your live HTML head metadata directly on our own parser with zero social OAuth or external APIs.',
       },
       {
         question: 'Why did my old thumbnail still show after updating og:image?',
@@ -643,9 +643,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-validate-json-ld-schema-markup-syntax-errors-before-launch',
     title: 'How to Validate JSON-LD Schema Markup Syntax Errors Before Launch',
     frTitle: 'Comment valider la syntaxe JSON-LD Schema.org avant mise en ligne',
-    metaTitle: 'Validate JSON-LD Schema Syntax | amzseo.cn',
-    metaDescription: 'Extract live JSON-LD blocks or validate Schema.org JSON locally in browser memory. Catch trailing commas free with zero signup on amzseo.cn.',
-    frMetaDescription: 'Extrayez les blocs JSON-LD en direct ou validez votre syntaxe Schema.org localement avant lancement sur amzseo.cn.',
+    metaTitle: 'Validate JSON-LD Schema Syntax | naviseo.org',
+    metaDescription: 'Extract live JSON-LD blocks or validate Schema.org JSON locally in browser memory. Catch trailing commas free with zero signup on naviseo.org.',
+    frMetaDescription: 'Extrayez les blocs JSON-LD en direct ou validez votre syntaxe Schema.org localement avant lancement sur naviseo.org.',
     primaryKeyword: 'how to validate json ld schema markup syntax errors before launch',
     categorySlug: 'technical-seo',
     publishedAt: '2026-12-10',
@@ -673,7 +673,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How can you extract and validate live JSON-LD offline or on live URLs?',
-        directAnswer: 'Fetch live <script type="application/ld+json"> blocks in the amzseo.cn Schema Markup Validator or paste draft JSON locally to catch syntax errors and verify @type values.',
+        directAnswer: 'Fetch live <script type="application/ld+json"> blocks in the naviseo.org Schema Markup Validator or paste draft JSON locally to catch syntax errors and verify @type values.',
         paragraphs: [
           'Draft JSON validation runs 100% locally in browser memory via native strict RFC 8259 parsing—zero uploads or third-party validator logins required.',
         ],
@@ -683,7 +683,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
           'Confirm @type matches page intent (Article, WebApplication, FAQPage, Product)',
           'Double-check all URLs inside JSON-LD match /en/tools/canonical-checker',
         ],
-        codeExample: `{\n  "@context": "https://schema.org",\n  "@type": "WebApplication",\n  "name": "amzseo.cn",\n  "applicationCategory": "BusinessApplication",\n  "operatingSystem": "All"\n}`,
+        codeExample: `{\n  "@context": "https://schema.org",\n  "@type": "WebApplication",\n  "name": "naviseo.org",\n  "applicationCategory": "BusinessApplication",\n  "operatingSystem": "All"\n}`,
       },
       {
         heading: 'Which Schema.org types bring immediate structural clarity to technical guides and tools?',
@@ -722,9 +722,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-find-and-eliminate-301-redirect-chains-slowing-page-speed',
     title: 'How to Find and Eliminate 301 Redirect Chains Slowing Page Speed',
     frTitle: 'Comment détecter et supprimer les chaînes de redirection 301 ralentissant vos pages',
-    metaTitle: 'Find & Fix 301 Redirect Chains | amzseo.cn',
-    metaDescription: 'Trace multi-hop HTTP -> HTTPS -> www redirect chains and measure response times free with SSRF-safe inspection and zero APIs on amzseo.cn.',
-    frMetaDescription: 'Tracez vos chaînes de redirection HTTP et mesurez le temps de réponse gratuitement sans API tierce sur amzseo.cn.',
+    metaTitle: 'Find & Fix 301 Redirect Chains | naviseo.org',
+    metaDescription: 'Trace multi-hop HTTP -> HTTPS -> www redirect chains and measure response times free with SSRF-safe inspection and zero APIs on naviseo.org.',
+    frMetaDescription: 'Tracez vos chaînes de redirection HTTP et mesurez le temps de réponse gratuitement sans API tierce sur naviseo.org.',
     primaryKeyword: 'how to find and eliminate 301 redirect chains slowing page speed',
     categorySlug: 'website-optimization',
     publishedAt: '2026-12-11',
@@ -753,7 +753,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How do you trace every hop and response time cleanly?',
-        directAnswer: 'Paste legacy http://, www, or old slug URLs into the amzseo.cn Redirect Checker to inspect every status code, Location header, and final response latency.',
+        directAnswer: 'Paste legacy http://, www, or old slug URLs into the naviseo.org Redirect Checker to inspect every status code, Location header, and final response latency.',
         paragraphs: [
           'Our server tracer validates public DNS and IP targets at every hop (re-validating redirects safely against SSRF) and requires zero external paid crawling APIs.',
         ],
@@ -801,9 +801,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags',
     title: 'How to Build Clean UTM Tracking URLs Without Breaking Canonical Tags',
     frTitle: 'Comment créer des liens UTM propres sans perturber les balises canoniques',
-    metaTitle: 'Build Clean UTM URLs Locally Free | amzseo.cn',
-    metaDescription: 'Generate URL-encoded utm_source, utm_medium, and utm_campaign tracking links 100% locally in browser memory without breaking canonicals on amzseo.cn.',
-    frMetaDescription: 'Générez des liens UTM encodés 100% localement sans nuire à vos balises canoniques grâce aux outils amzseo.cn.',
+    metaTitle: 'Build Clean UTM URLs Locally Free | naviseo.org',
+    metaDescription: 'Generate URL-encoded utm_source, utm_medium, and utm_campaign tracking links 100% locally in browser memory without breaking canonicals on naviseo.org.',
+    frMetaDescription: 'Générez des liens UTM encodés 100% localement sans nuire à vos balises canoniques grâce aux outils naviseo.org.',
     primaryKeyword: 'how to build clean utm tracking urls without breaking canonical tags',
     categorySlug: 'seo-tools',
     publishedAt: '2026-12-11',
@@ -831,7 +831,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How can you assemble URL-encoded UTM links offline and verify canonical safety?',
-        directAnswer: 'Build properly encoded links 100% locally inside the amzseo.cn UTM URL Builder, then test the resulting URL in the Canonical URL Checker.',
+        directAnswer: 'Build properly encoded links 100% locally inside the naviseo.org UTM URL Builder, then test the resulting URL in the Canonical URL Checker.',
         paragraphs: [
           'The builder relies purely on native browser WHATWG URLSearchParams encoding—zero campaign plans or internal landing URLs leave your computer.',
         ],
@@ -856,7 +856,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     ],
     faqs: [
       {
-        question: 'Does UTM URL Builder upload my marketing campaign URLs to amzseo.cn servers?',
+        question: 'Does UTM URL Builder upload my marketing campaign URLs to naviseo.org servers?',
         answer: 'No. URL assembly and copying run 100% locally inside your browser tab using standard JavaScript.',
       },
       {
@@ -879,9 +879,9 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     slug: 'how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline',
     title: 'How to Generate SEO-Friendly URL Slugs and Robots.txt Files Offline',
     frTitle: 'Comment générer des slugs URL SEO et un fichier robots.txt hors ligne',
-    metaTitle: 'Generate URL Slugs & Robots.txt Free | amzseo.cn',
-    metaDescription: 'Normalize accented headlines into clean lowercase hyphenated URL slugs and build valid robots.txt files 100% locally in browser memory on amzseo.cn.',
-    frMetaDescription: 'Transformez vos titres en slugs URL propres et créez un fichier robots.txt valide 100% localement sur amzseo.cn.',
+    metaTitle: 'Generate URL Slugs & Robots.txt Free | naviseo.org',
+    metaDescription: 'Normalize accented headlines into clean lowercase hyphenated URL slugs and build valid robots.txt files 100% locally in browser memory on naviseo.org.',
+    frMetaDescription: 'Transformez vos titres en slugs URL propres et créez un fichier robots.txt valide 100% localement sur naviseo.org.',
     primaryKeyword: 'how to generate seo friendly url slugs and robots txt offline',
     categorySlug: 'seo-tools',
     publishedAt: '2026-12-12',
@@ -909,7 +909,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How can you generate clean slugs and launch files 100% offline in your browser?',
-        directAnswer: 'Use the amzseo.cn Slug Generator, Robots.txt Generator, and XML Sitemap Generator locally in browser memory to prepare launch assets with zero external uploads.',
+        directAnswer: 'Use the naviseo.org Slug Generator, Robots.txt Generator, and XML Sitemap Generator locally in browser memory to prepare launch assets with zero external uploads.',
         paragraphs: [
           'Every generator runs entirely client-side using Unicode NFKD accent normalization and instant file download, making pre-launch site prep private even for unannounced domains.',
         ],
