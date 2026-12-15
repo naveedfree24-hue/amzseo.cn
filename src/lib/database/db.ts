@@ -2,9 +2,61 @@ import { DatabaseSync } from 'node:sqlite';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AuditResult, SavedProject, StoredAuditSummary, UserProfile } from '../../types/seo.ts';
+import type {
+  AuditResult,
+  PlanSpec,
+  SavedProject,
+  StoredAuditSummary,
+  UserProfile,
+  WorkspacePlan,
+} from '../../types/seo.ts';
 
 let dbInstance: DatabaseSync | null = null;
+
+export const WORKSPACE_PLANS: Record<WorkspacePlan, PlanSpec> = {
+  free: { id: 'free', label: 'Free Plan', priceEurMonth: 0, maxProjects: 10 },
+  pro: { id: 'pro', label: 'Pro Plan', priceEurMonth: 9.99, maxProjects: 100 },
+  unlimited: { id: 'unlimited', label: 'Unlimited Plan', priceEurMonth: 29, maxProjects: null },
+};
+
+export const LIST_WORKSPACE_PLANS: PlanSpec[] = [
+  WORKSPACE_PLANS.free,
+  WORKSPACE_PLANS.pro,
+  WORKSPACE_PLANS.unlimited,
+];
+
+export function normalizePlan(raw: unknown): WorkspacePlan {
+  if (raw === 'pro' || raw === 'unlimited' || raw === 'free') {
+    return raw;
+  }
+  return 'free';
+}
+
+export function getPlanSpec(plan: unknown): PlanSpec {
+  return WORKSPACE_PLANS[normalizePlan(plan)];
+}
+
+export class PlanQuotaError extends Error {
+  code: 'PLAN_QUOTA_EXCEEDED' | 'DOWNGRADE_QUOTA_CONFLICT';
+  currentPlan: WorkspacePlan;
+  limit: number | null;
+  used: number;
+
+  constructor(
+    code: 'PLAN_QUOTA_EXCEEDED' | 'DOWNGRADE_QUOTA_CONFLICT',
+    currentPlan: WorkspacePlan,
+    limit: number | null,
+    used: number,
+    message: string
+  ) {
+    super(message);
+    this.name = 'PlanQuotaError';
+    this.code = code;
+    this.currentPlan = currentPlan;
+    this.limit = limit;
+    this.used = used;
+  }
+}
 
 export function getDb(dbFilePath?: string): DatabaseSync {
   if (dbInstance && !dbFilePath) {
@@ -163,7 +215,7 @@ export function authenticateUser(db: DatabaseSync, email: string, password: stri
     id: Number(row.id),
     name: String(row.name),
     email: String(row.email),
-    plan: String(row.plan),
+    plan: normalizePlan(row.plan),
     createdAt: String(row.created_at),
   };
 }
@@ -202,7 +254,7 @@ export function getUserBySessionToken(db: DatabaseSync, rawToken: string): UserP
     id: Number(row.id),
     name: String(row.name),
     email: String(row.email),
-    plan: String(row.plan),
+    plan: normalizePlan(row.plan),
     createdAt: String(row.created_at),
   };
 }
@@ -299,7 +351,71 @@ export function listUserProjects(db: DatabaseSync, userId: number): SavedProject
   }));
 }
 
+export function getUserProjectCount(db: DatabaseSync, userId: number): number {
+  const row = db.prepare('SELECT COUNT(*) AS cnt FROM projects WHERE user_id = ?').get(userId);
+  return row ? Number(row.cnt) : 0;
+}
+
+export function updateUserPlan(db: DatabaseSync, userId: number, nextPlan: WorkspacePlan): UserProfile {
+  const targetSpec = WORKSPACE_PLANS[nextPlan];
+  const used = getUserProjectCount(db, userId);
+
+  if (targetSpec.maxProjects !== null && used > targetSpec.maxProjects) {
+    throw new PlanQuotaError(
+      'DOWNGRADE_QUOTA_CONFLICT',
+      nextPlan,
+      targetSpec.maxProjects,
+      used,
+      `Cannot switch to ${targetSpec.label} (${targetSpec.maxProjects} websites max) while you have ${used} saved websites. Please remove ${used - targetSpec.maxProjects} website(s) first.`
+    );
+  }
+
+  const now = new Date().toISOString();
+  db.prepare('UPDATE users SET plan = ? WHERE id = ?').run(nextPlan, userId);
+  db.prepare('INSERT INTO subscriptions (user_id, plan, status, created_at) VALUES (?, ?, ?, ?)').run(
+    userId,
+    nextPlan,
+    'active',
+    now
+  );
+
+  const row = db.prepare('SELECT id, name, email, plan, created_at FROM users WHERE id = ?').get(userId);
+  if (!row) {
+    throw new Error('User account not found.');
+  }
+
+  return {
+    id: Number(row.id),
+    name: String(row.name),
+    email: String(row.email),
+    plan: normalizePlan(row.plan),
+    createdAt: String(row.created_at),
+  };
+}
+
 export function createUserProject(db: DatabaseSync, userId: number, website: string, name: string): SavedProject {
+  const userRow = db.prepare('SELECT plan FROM users WHERE id = ?').get(userId);
+  if (!userRow) {
+    throw new Error('User account not found.');
+  }
+  const currentPlan = normalizePlan(userRow.plan);
+  const planSpec = getPlanSpec(currentPlan);
+  const used = getUserProjectCount(db, userId);
+
+  if (planSpec.maxProjects !== null && used >= planSpec.maxProjects) {
+    const upgradeHint =
+      currentPlan === 'free'
+        ? 'Upgrade to Pro (€9.99/mo for 100 websites) or Unlimited (€29/mo).'
+        : 'Upgrade to Unlimited (€29/mo for unlimited websites).';
+    throw new PlanQuotaError(
+      'PLAN_QUOTA_EXCEEDED',
+      currentPlan,
+      planSpec.maxProjects,
+      used,
+      `Website limit reached for ${planSpec.label} (${planSpec.maxProjects} websites max). ${upgradeHint}`
+    );
+  }
+
   const createdAt = new Date().toISOString();
   const res = db
     .prepare('INSERT INTO projects (user_id, website, name, created_at) VALUES (?, ?, ?, ?)')

@@ -151,11 +151,25 @@ export interface AuditResult {
   disclaimer: string;
 }
 
+export type WorkspacePlan = 'free' | 'pro' | 'unlimited';
+
+export interface PlanSpec {
+  id: WorkspacePlan;
+  label: string;
+  priceEurMonth: number;
+  maxProjects: number | null;
+}
+
+export interface WorkspaceQuota {
+  used: number;
+  limit: number | null;
+}
+
 export interface UserProfile {
   id: number;
   name: string;
   email: string;
-  plan: string;
+  plan: WorkspacePlan;
   createdAt: string;
 }
 

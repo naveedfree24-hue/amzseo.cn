@@ -66,6 +66,16 @@ export default async function handler(req: Request): Promise<Response> {
     });
   }
 
+  if (path === '/api/plans' && method === 'GET') {
+    return jsonResponse({
+      plans: [
+        { id: 'free', label: 'Free Plan', priceEurMonth: 0, maxProjects: 10 },
+        { id: 'pro', label: 'Pro Plan', priceEurMonth: 9.99, maxProjects: 100 },
+        { id: 'unlimited', label: 'Unlimited Plan', priceEurMonth: 29, maxProjects: null },
+      ],
+    });
+  }
+
   let body: Record<string, unknown> = {};
   if (method === 'POST') {
     try {

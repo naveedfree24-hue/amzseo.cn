@@ -153,7 +153,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
   const routeMap: Record<string, { title: string; description: string; h1: string; body: string; noindex?: boolean }> = {
     '': {
       title: 'naviseo.org – Technical SEO Audit Platform & 31 Free SEO Tools',
-      description: 'Run free technical SEO audits on naviseo.org. Check 31 dedicated SEO tools, read 57 technical guides by Naveed Afzal, and export PDF reports.',
+      description: 'Run free technical SEO audits on naviseo.org. Check 31 dedicated SEO tools, read 69 technical guides by Naveed Afzal, and export PDF reports.',
       h1: t.hero.headline,
       body: t.hero.subheadline,
     },
@@ -223,9 +223,9 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
 
   const info = routeMap[topRoute] ?? {
     title: 'naviseo.org – Technical SEO Audit Platform & 31 Free SEO Tools',
-    description: 'Run free technical SEO audits on naviseo.org with 31 dedicated SEO tools and 57 technical guides by Naveed Afzal.',
+    description: 'Run free technical SEO audits on naviseo.org with 31 dedicated SEO tools and 69 technical guides by Naveed Afzal.',
     h1: 'naviseo.org — Technical SEO Audit Platform',
-    body: 'Free single-page technical SEO audits, 31 dedicated SEO tool workspaces, and 57 technical guides.',
+    body: 'Free single-page technical SEO audits, 31 dedicated SEO tool workspaces, and 69 technical guides.',
   };
 
   return {
@@ -360,7 +360,7 @@ export function renderSeoHtmlShell(baseHtml: string, pathname: string, origin: s
         ${sectionHtml}
         <p>
           Explore all <a href="/${payload.locale}/tools">31 dedicated SEO tools</a>,
-          read <a href="/${payload.locale}/blog">57 technical SEO guides by Naveed Afzal</a>,
+          read <a href="/${payload.locale}/blog">69 technical SEO guides by Naveed Afzal</a>,
           or run a <a href="/${payload.locale}/checker">live website SEO audit</a>.
         </p>
         <img src="/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png" alt="Naveed Afzal, Technical SEO Architect in Paris" width="600" height="340" class="mt-6 rounded-lg" />

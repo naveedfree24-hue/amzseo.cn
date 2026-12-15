@@ -158,12 +158,17 @@ export interface TranslationStrings {
     proAudience: string;
     proCadence: string;
     proCta: string;
+    unlimitedName: string;
+    unlimitedAudience: string;
+    unlimitedCadence: string;
+    unlimitedCta: string;
     auditName: string;
     auditAudience: string;
     auditCadence: string;
     auditCta: string;
     featuresFree: string[];
     featuresPro: string[];
+    featuresUnlimited: string[];
     featuresAudit: string[];
   };
   audit: {

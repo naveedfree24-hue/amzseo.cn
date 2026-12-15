@@ -1,10 +1,22 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Download, FolderPlus, LogOut, Plus, Trash2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext.tsx';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { generateAuditPdfBytes } from '../lib/reports/pdfGenerator.ts';
-import type { AuditResult, SavedProject, StoredAuditSummary } from '../types/seo.ts';
+import type { AuditResult, SavedProject, StoredAuditSummary, WorkspacePlan, WorkspaceQuota } from '../types/seo.ts';
+
+const PLAN_OPTIONS: Array<{
+  id: WorkspacePlan;
+  label: string;
+  priceLabel: string;
+  limitLabel: string;
+  limit: number | null;
+}> = [
+  { id: 'free', label: 'Free Plan', priceLabel: '€0 / forever', limitLabel: '10 websites', limit: 10 },
+  { id: 'pro', label: 'Pro Plan', priceLabel: '€9.99 / month', limitLabel: '100 websites', limit: 100 },
+  { id: 'unlimited', label: 'Unlimited Plan', priceLabel: '€29 / month', limitLabel: 'Unlimited websites', limit: null },
+];
 
 export function DashboardPage() {
   const { t, localePath } = useI18n();
@@ -18,6 +30,12 @@ export function DashboardPage() {
     setActiveAudit,
   } = useAppContext();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedPlanParam = searchParams.get('plan');
+  const requestedPlan: WorkspacePlan | null =
+    requestedPlanParam === 'free' || requestedPlanParam === 'pro' || requestedPlanParam === 'unlimited'
+      ? requestedPlanParam
+      : null;
 
   // Never index private user dashboard
   usePageSeoMeta({
@@ -35,9 +53,12 @@ export function DashboardPage() {
 
   const [projects, setProjects] = useState<SavedProject[]>([]);
   const [audits, setAudits] = useState<StoredAuditSummary[]>([]);
+  const [quota, setQuota] = useState<WorkspaceQuota>({ used: 0, limit: 10 });
   const [projectName, setProjectName] = useState('');
   const [projectUrl, setProjectUrl] = useState('');
   const [dashError, setDashError] = useState<string | null>(null);
+  const [planBusy, setPlanBusy] = useState(false);
+  const [planNotice, setPlanNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const loadDashboard = useCallback(async () => {
     if (!authToken) return;
@@ -49,10 +70,19 @@ export function DashboardPage() {
       const data = await res.json();
       setProjects(data.projects || []);
       setAudits(data.audits || []);
+      if (data.quota) {
+        setQuota(data.quota as WorkspaceQuota);
+      } else {
+        const activePlan = PLAN_OPTIONS.find((p) => p.id === (data.user?.plan || 'free')) ?? PLAN_OPTIONS[0];
+        setQuota({ used: (data.projects || []).length, limit: activePlan.limit });
+      }
+      if (data.user && authToken) {
+        setAuthSession(authToken, data.user);
+      }
     } catch {
       // ignore
     }
-  }, [authToken]);
+  }, [authToken, setAuthSession]);
 
   useEffect(() => {
     loadDashboard();
@@ -110,9 +140,60 @@ export function DashboardPage() {
       if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not add project.');
       setProjectName('');
       setProjectUrl('');
+      if (data.quota) {
+        setQuota(data.quota as WorkspaceQuota);
+      }
       loadDashboard();
     } catch (err) {
       setDashError(err instanceof Error ? err.message : 'Error creating project.');
+    }
+  };
+
+  const handlePlanChange = async (nextPlan: WorkspacePlan) => {
+    if (!authToken || !user || user.plan === nextPlan) return;
+    setPlanBusy(true);
+    setPlanNotice(null);
+    setDashError(null);
+    try {
+      const res = await fetch('/api/dashboard/plan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ plan: nextPlan }),
+      });
+      const raw = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Plan service returned HTTP ${res.status}.`);
+      }
+      if (!res.ok) {
+        throw new Error(typeof data.error === 'string' ? data.error : 'Unable to switch plan.');
+      }
+      if (data.user) {
+        setAuthSession(authToken, data.user as never);
+      }
+      if (data.quota) {
+        setQuota(data.quota as WorkspaceQuota);
+      }
+      if (requestedPlan) {
+        setSearchParams({}, { replace: true });
+      }
+      const chosen = PLAN_OPTIONS.find((p) => p.id === nextPlan) ?? PLAN_OPTIONS[0];
+      setPlanNotice({
+        type: 'success',
+        text: `Active workspace plan updated to ${chosen.label} (${chosen.priceLabel} · ${chosen.limitLabel}).`,
+      });
+    } catch (err) {
+      setPlanNotice({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Unable to update workspace plan.',
+      });
+    } finally {
+      setPlanBusy(false);
     }
   };
 
@@ -322,29 +403,124 @@ export function DashboardPage() {
                 <p className="mt-1 text-lg font-bold text-[#2A1A10] font-display">{user.name}</p>
                 <p className="text-xs text-[#5C4332]">{user.email}</p>
               </div>
-              <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
+              <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6 tabular-nums">
                 <p className="text-xs text-[#7D6352]">{t.dashboardUi.workspaceTier}</p>
-                <p className="mt-1 text-lg font-bold text-[#92400E] font-display capitalize">
-                  {user.plan === 'free' ? 'Free Tier (€0) · Pro €9.99/mo' : `${user.plan} Workspace (€9.99/mo)`}
-                </p>
-                <Link to={localePath('/pricing')} className="text-xs text-[#6B442A] hover:text-[#3D2516] underline">
-                  {t.nav.pricing} (€0 / €9.99)
-                </Link>
+                {(() => {
+                  const activePlan = PLAN_OPTIONS.find((p) => p.id === user.plan) ?? PLAN_OPTIONS[0];
+                  const usedCount = quota.used || projects.length;
+                  const pct = activePlan.limit ? Math.min(100, Math.round((usedCount / activePlan.limit) * 100)) : 100;
+                  return (
+                    <>
+                      <p className="mt-1 text-lg font-bold text-[#92400E] font-display">
+                        {activePlan.label} ({activePlan.priceLabel})
+                      </p>
+                      <p className="mt-1 text-xs font-semibold text-[#3D2516]">
+                        {activePlan.limit === null
+                          ? `${usedCount} websites saved · Unlimited capacity`
+                          : `${usedCount} / ${activePlan.limit} websites used`}
+                      </p>
+                      {activePlan.limit !== null && (
+                        <div className="mt-2 h-1.5 w-full rounded-full bg-[#EADEC9] overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${pct >= 90 ? 'bg-red-600' : 'bg-[#6B442A]'}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
               <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6 tabular-nums">
                 <p className="text-xs text-[#7D6352]">{t.dashboardUi.savedRecords}</p>
                 <p className="mt-1 text-lg font-bold text-[#2A1A10] font-display">
-                  {projects.length} projects · {audits.length} audits
+                  {projects.length} websites · {audits.length} audits
                 </p>
+                <Link to={localePath('/pricing')} className="mt-1 inline-block text-xs text-[#6B442A] hover:text-[#3D2516] underline">
+                  {t.nav.pricing} (€0 / €9.99 / €29)
+                </Link>
               </div>
+            </div>
+
+            {/* Workspace Plan Selector */}
+            <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold text-[#2A1A10] font-display">Workspace Website Plan</h2>
+                  <p className="text-xs text-[#5C4332]">
+                    Switch between 10 websites free (€0), 100 websites (€9.99/mo), and Unlimited websites (€29/mo).
+                  </p>
+                </div>
+                {requestedPlan && requestedPlan !== user.plan && (
+                  <button
+                    type="button"
+                    disabled={planBusy}
+                    onClick={() => handlePlanChange(requestedPlan)}
+                    className="px-4 py-2 rounded-lg bg-[#92400E] hover:bg-[#B45309] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Activate Selected {PLAN_OPTIONS.find((p) => p.id === requestedPlan)?.label}
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {PLAN_OPTIONS.map((option) => {
+                  const isActive = user.plan === option.id;
+                  return (
+                    <div
+                      key={option.id}
+                      className={`rounded-xl p-4 border flex flex-col justify-between gap-3 ${
+                        isActive ? 'border-2 border-[#3D2516] bg-[#FAF5EC]' : 'border-[#CBB89D] bg-white'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-sm font-bold text-[#2A1A10] font-display">{option.label}</span>
+                          <span className="text-sm font-extrabold text-[#92400E] tabular-nums">{option.priceLabel}</span>
+                        </div>
+                        <p className="mt-1 text-xs font-medium text-[#5C4332] tabular-nums">{option.limitLabel}</p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isActive || planBusy}
+                        onClick={() => handlePlanChange(option.id)}
+                        className={`w-full py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
+                          isActive
+                            ? 'bg-[#3D2516] text-[#FAF5EC] cursor-default'
+                            : 'bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#6B442A] text-[#2A1A10] cursor-pointer'
+                        }`}
+                      >
+                        {isActive ? 'Current Plan' : planBusy ? 'Updating...' : `Switch to ${option.label}`}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {planNotice && (
+                <div
+                  className={`p-3 rounded-lg text-xs border ${
+                    planNotice.type === 'success'
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                      : 'bg-red-50 border-red-200 text-red-800'
+                  }`}
+                >
+                  {planNotice.text}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Saved Projects */}
               <div className="lg:col-span-5 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-5">
-                <div className="flex items-center gap-2">
-                  <FolderPlus className="w-5 h-5 text-[#92400E]" />
-                  <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.dashboardUi.savedProjectsTitle}</h2>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <FolderPlus className="w-5 h-5 text-[#92400E]" />
+                    <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.dashboardUi.savedProjectsTitle}</h2>
+                  </div>
+                  <span className="text-xs font-semibold text-[#5C4332] tabular-nums">
+                    {quota.limit === null ? `${projects.length} / Unlimited` : `${projects.length} / ${quota.limit}`}
+                  </span>
                 </div>
                 <form onSubmit={handleAddProject} className="space-y-3">
                   <input
@@ -363,7 +539,33 @@ export function DashboardPage() {
                     placeholder="https://example.com"
                     className="w-full px-3.5 py-2 text-sm bg-white border border-[#CBB89D] rounded-lg"
                   />
-                  {dashError && <p className="text-xs text-red-700">{dashError}</p>}
+                  {dashError && (
+                    <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800 space-y-2">
+                      <p>{dashError}</p>
+                      {user.plan !== 'unlimited' && (
+                        <div className="flex flex-wrap gap-2">
+                          {user.plan === 'free' && (
+                            <button
+                              type="button"
+                              disabled={planBusy}
+                              onClick={() => handlePlanChange('pro')}
+                              className="px-2.5 py-1 rounded bg-[#3D2516] text-[#FAF5EC] font-semibold cursor-pointer"
+                            >
+                              Upgrade to Pro (100 websites · €9.99/mo)
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={planBusy}
+                            onClick={() => handlePlanChange('unlimited')}
+                            className="px-2.5 py-1 rounded bg-[#92400E] text-white font-semibold cursor-pointer"
+                          >
+                            Upgrade to Unlimited (€29/mo)
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <button
                     type="submit"
                     className="w-full py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"

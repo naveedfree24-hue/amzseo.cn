@@ -539,7 +539,7 @@ export function HomePage() {
               to={localePath('/pricing')}
               className="px-6 py-3.5 rounded-lg border border-[#CBB89D] hover:bg-[#6B442A] text-[#FAF5EC] text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
-              {t.nav.pricing} (€0 / €9.99)
+              {t.nav.pricing} (€0 · €9.99 · €29)
             </Link>
           </div>
         </div>

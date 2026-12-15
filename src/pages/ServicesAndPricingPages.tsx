@@ -7,39 +7,45 @@ export function PricingPage() {
   const { t, localePath } = useI18n();
 
   usePageSeoMeta({
-    title: `${t.pricingUi.title} – €0 & €9.99/mo | naviseo.org`,
+    title: `${t.pricingUi.title} – €0 (10 Sites), €9.99/mo (100 Sites) & €29/mo Unlimited | naviseo.org`,
     description: t.pricingUi.subtitle,
   });
 
   const plans = [
     {
+      id: 'free',
       name: t.pricingUi.freeName,
       audience: t.pricingUi.freeAudience,
       price: '€0',
       cadence: t.pricingUi.freeCadence,
+      limitLabel: 'Up to 10 saved websites',
       features: t.pricingUi.featuresFree,
       cta: t.pricingUi.freeCta,
-      to: localePath('/checker'),
+      to: localePath('/dashboard?plan=free'),
       highlighted: false,
     },
     {
+      id: 'pro',
       name: t.pricingUi.proName,
       audience: t.pricingUi.proAudience,
       price: '€9.99',
       cadence: t.pricingUi.proCadence,
+      limitLabel: 'Up to 100 saved websites',
       features: t.pricingUi.featuresPro,
       cta: t.pricingUi.proCta,
-      to: localePath('/dashboard'),
+      to: localePath('/dashboard?plan=pro'),
       highlighted: true,
     },
     {
-      name: t.pricingUi.auditName,
-      audience: t.pricingUi.auditAudience,
-      price: 'From €99',
-      cadence: t.pricingUi.auditCadence,
-      features: t.pricingUi.featuresAudit,
-      cta: t.pricingUi.auditCta,
-      to: localePath('/services'),
+      id: 'unlimited',
+      name: t.pricingUi.unlimitedName,
+      audience: t.pricingUi.unlimitedAudience,
+      price: '€29',
+      cadence: t.pricingUi.unlimitedCadence,
+      limitLabel: 'Unlimited saved websites',
+      features: t.pricingUi.featuresUnlimited,
+      cta: t.pricingUi.unlimitedCta,
+      to: localePath('/dashboard?plan=unlimited'),
       highlighted: false,
     },
   ];
@@ -47,8 +53,8 @@ export function PricingPage() {
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight">
+        <div className="max-w-3xl">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
             {t.pricingUi.title}
           </h1>
           <p className="mt-3 text-base text-[#5C4332]">
@@ -59,7 +65,7 @@ export function PricingPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
           {plans.map((plan) => (
             <div
-              key={plan.name}
+              key={plan.id}
               className={`rounded-2xl p-7 flex flex-col justify-between bg-[#FFFDF8] shadow-sm ${
                 plan.highlighted ? 'border-2 border-[#3D2516] ring-2 ring-[#CBB89D]' : 'border-2 border-[#6B442A]'
               }`}
@@ -71,7 +77,10 @@ export function PricingPage() {
                   <span className="text-3xl font-extrabold text-[#2A1A10] tabular-nums font-display">{plan.price}</span>
                   <span className="text-xs font-medium text-[#7D6352]">{plan.cadence}</span>
                 </div>
-                <ul className="mt-6 space-y-3 text-sm text-[#3D2516]">
+                <p className="mt-2 text-xs font-bold text-[#3D2516] tabular-nums border-b border-[#EADEC9] pb-3">
+                  {plan.limitLabel}
+                </p>
+                <ul className="mt-5 space-y-3 text-sm text-[#3D2516]">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
@@ -82,7 +91,7 @@ export function PricingPage() {
               </div>
               <Link
                 to={plan.to}
-                className={`mt-8 block text-center py-3 px-4 rounded-xl text-sm font-semibold transition-colors ${
+                className={`mt-8 block text-center py-3 px-4 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap ${
                   plan.highlighted
                     ? 'bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC]'
                     : 'bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#6B442A] text-[#2A1A10]'
@@ -92,6 +101,70 @@ export function PricingPage() {
               </Link>
             </div>
           ))}
+        </div>
+
+        {/* Plan Comparison Table */}
+        <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl overflow-hidden shadow-sm">
+          <div className="px-6 py-4 border-b border-[#EADEC9]">
+            <h2 className="text-lg font-bold text-[#2A1A10] font-display">Workspace Limits &amp; Plan Comparison</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className="bg-[#F3EAD9]/70 text-xs font-semibold text-[#5C4332]">
+                <tr>
+                  <th className="px-6 py-3.5">Capability</th>
+                  <th className="px-6 py-3.5">Free (€0)</th>
+                  <th className="px-6 py-3.5">Pro (€9.99/mo)</th>
+                  <th className="px-6 py-3.5">Unlimited (€29/mo)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EADEC9] text-[#2A1A10]">
+                <tr>
+                  <td className="px-6 py-3.5 font-medium">Saved Website Projects</td>
+                  <td className="px-6 py-3.5 font-semibold">Up to 10 websites</td>
+                  <td className="px-6 py-3.5 font-semibold">Up to 100 websites</td>
+                  <td className="px-6 py-3.5 font-semibold text-emerald-800">Unlimited websites</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-medium">Live Single-Page SEO Audits</td>
+                  <td className="px-6 py-3.5">Included</td>
+                  <td className="px-6 py-3.5">Included</td>
+                  <td className="px-6 py-3.5">Included</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-medium">All 31 Dedicated SEO Tools</td>
+                  <td className="px-6 py-3.5">Included</td>
+                  <td className="px-6 py-3.5">Included</td>
+                  <td className="px-6 py-3.5">Included</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3.5 font-medium">Persistent Audit History &amp; PDF Archive</td>
+                  <td className="px-6 py-3.5">Included (10 sites)</td>
+                  <td className="px-6 py-3.5">Included (100 sites)</td>
+                  <td className="px-6 py-3.5">Included (Unlimited)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Human-Reviewed Audits Banner */}
+        <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-xs font-semibold text-[#92400E]">{t.pricingUi.auditAudience}</p>
+            <h2 className="text-xl font-bold text-[#2A1A10] font-display">
+              {t.pricingUi.auditName} · <span className="text-[#92400E] tabular-nums">From €99</span>
+            </h2>
+            <p className="text-sm text-[#5C4332]">
+              {t.pricingUi.featuresAudit.join(' · ')}
+            </p>
+          </div>
+          <Link
+            to={localePath('/services')}
+            className="px-5 py-3 rounded-xl bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-sm font-semibold transition-colors whitespace-nowrap shrink-0 text-center"
+          >
+            {t.pricingUi.auditCta}
+          </Link>
         </div>
       </div>
     </div>
@@ -216,7 +289,8 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
             onChange={(e) => setService(e.target.value)}
             className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBB89D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#92400E]"
           >
-            <option value="Pro Workspace Plan (€9.99/mo)">Pro Workspace Plan (€9.99/mo)</option>
+            <option value="Pro Plan — 100 Websites (€9.99/mo)">Pro Plan — 100 Websites (€9.99/mo)</option>
+            <option value="Unlimited Plan (€29/mo)">Unlimited Plan (€29/mo)</option>
             <option value="Basic SEO Website Review (€99)">Basic SEO Website Review (€99)</option>
             <option value="Technical SEO Audit (€199)">Technical SEO Audit (€199)</option>
             <option value="SEO Optimization Package (€299+)">SEO Optimization Package (€299+)</option>

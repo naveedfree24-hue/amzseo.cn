@@ -40,6 +40,9 @@ export interface BlogArticle {
   metaDescription: string;
   frMetaDescription: string;
   primaryKeyword?: string;
+  shortTailKeywords?: string[];
+  longTailKeywords?: string[];
+  backlinkAnchorText?: string;
   categorySlug: string;
   publishedAt: string;
   updatedAt: string;

@@ -1,5 +1,5 @@
 # naviseo.org — Complete Technical Architecture & Editorial Reference
-Updated: 2026-12-14 | Principal Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
+Updated: 2026-12-15 | Principal Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
 
 ## Architecture & Privacy Model
 naviseo.org delivers verifiable technical SEO auditing and 31 standalone diagnostic tools without paid third-party SEO APIs.
@@ -7,8 +7,9 @@ naviseo.org delivers verifiable technical SEO auditing and 31 standalone diagnos
 - Live URL inspection tools (Checker, Meta Title/Description/H1/Canonical/Open Graph/Image Alt/Meta Robots/Hreflang/Heading Hierarchy Checkers, HTTP Header Checker, Link Extractor, Schema Extractor, Robots.txt Viewer, XML Sitemap Viewer, Redirect Checker, Broken Link Checker) fetch only public URLs via our SSRF-hardened server fetcher with DNS pinning and private IP blocking.
 
 ## Pricing
-- Free Basic Checker (€0 forever): Live single-page audits, PDF reports, and all 31 SEO tools with zero signup.
-- Pro Workspace Plan (€9.99/month): Saved website projects, persistent SQLite audit history, and report management.
+- Free Plan (€0 forever): Up to 10 saved website projects, live single-page audits, PDF reports, and all 31 SEO tools with zero signup required.
+- Pro Plan (€9.99/month): Up to 100 saved website projects, persistent SQLite audit history, and report management.
+- Unlimited Plan (€29/month): Unlimited saved website projects, full historical SQLite audit archive, and priority audit workflow.
 - Human-Reviewed Audits (From €99): Direct technical review and custom optimization by Naveed Afzal.
 
 ## Founder & Architect Portfolio

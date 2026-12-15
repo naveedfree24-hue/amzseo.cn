@@ -1,16 +1,16 @@
 # naviseo.org
 > Technical SEO Audit Platform & 31 Dedicated Browser/Server SEO Tools
 > Author & Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
-> Baseline: 31 Dedicated Tools | 57 Technical Guides | 24 Languages | Updated: 2026-12-14
-> Pricing: First Checker Plan Free (€0 forever) | Pro Workspace €9.99/month | Human Audits From €99
+> Baseline: 31 Dedicated Tools | 69 Technical Guides | 24 Languages | Updated: 2026-12-15
+> Pricing: Free Plan 10 Websites (€0 forever) | Pro 100 Websites €9.99/month | Unlimited €29/month | Human Audits From €99
 
 ## Core Platform Pages
 - [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with PDF export.
 - [31 Dedicated SEO Tools Directory](/en/tools): Individual tool pages with workspaces, Best Way to Use steps, and impact guides.
-- [57 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
+- [69 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
 - [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, and naviseo.org, 2QRCode, and FixPDF portfolio.
-- [Pricing & Plans](/en/pricing): €0 Free Basic Checker, €9.99/mo Pro Workspace Plan, and Human-Reviewed Audits.
-- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 31 tool URLs, 10 categories, and 57 blog articles.
+- [Pricing & Plans](/en/pricing): €0 Free Plan (10 websites), €9.99/mo Pro Plan (100 websites), €29/mo Unlimited Plan, and Human-Reviewed Audits.
+- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 31 tool URLs, 10 categories, and 69 blog articles.
 
 ## 31 Dedicated SEO Tool URLs
 - [Meta Title Checker](/en/tools/meta-title-checker)
@@ -45,7 +45,19 @@
 - [SEO Readability & Flesch Score Checker](/en/tools/readability-checker)
 - [Open Graph & Twitter Card Generator](/en/tools/open-graph-generator)
 
-## Latest 37 Technical SEO Workflow Guides
+## Latest 49 Technical SEO Workflow Guides
+- [How to Use a Meta Title Checker to Balance Short-Tail & Long-Tail Keywords](/en/blog/how-to-use-meta-title-checker-short-and-long-tail-keywords)
+- [How to Optimize Meta Descriptions for Higher CTR With Natural Long-Tail Keywords](/en/blog/how-to-optimize-meta-descriptions-for-higher-ctr-with-keywords)
+- [How to Audit H1 Headings for Clean Single-Topic SEO & AI Search Parsing](/en/blog/how-to-audit-h1-headings-for-single-topic-seo-and-ai-parsing)
+- [How to Balance SEO Word Count & Topic Depth Without Padding Fluff](/en/blog/how-to-balance-seo-word-count-and-content-depth-without-fluff)
+- [How to Place Short-Tail & Long-Tail Keywords Naturally Without Stuffing](/en/blog/how-to-place-short-tail-and-long-tail-keywords-without-stuffing)
+- [How to Verify Robots.txt Disallow & Sitemap Rules for Googlebot & AI Bots](/en/blog/how-to-verify-robots-txt-rules-for-googlebot-and-ai-crawlers)
+- [How to Audit XML Sitemaps for Clean Indexation & Zero Wasted Crawl Budget](/en/blog/how-to-audit-xml-sitemaps-for-clean-indexation-and-zero-404s)
+- [How to Fix Duplicate URL Canonical Conflicts & Query-Parameter Bloat](/en/blog/how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat)
+- [How to Test Open Graph Tags So Every LinkedIn, X & Slack Share Converts](/en/blog/how-to-test-open-graph-tags-so-every-shared-link-converts)
+- [How to Validate Schema.org JSON-LD for Google Rich Results & AI Search](/en/blog/how-to-validate-schema-org-json-ld-for-rich-results-and-geo)
+- [How to Fix 301 & 302 Redirect Chains Without Losing Link Equity or TTFB](/en/blog/how-to-fix-301-302-redirect-chains-without-losing-link-equity)
+- [How to Reclaim Lost Authority & UX Trust by Fixing Broken 404 Links](/en/blog/how-to-reclaim-lost-authority-by-fixing-broken-404-links)
 - [How to Check HTTP Headers, X-Robots-Tag, and HSTS for Google & AI Crawler Eligibility](/en/blog/how-to-check-http-headers-x-robots-tag-and-hsts-for-google-eligibility)
 - [How to Audit Meta Robots & Indexability Signals for Google Search and AI Bots](/en/blog/how-to-audit-meta-robots-noindex-tags-for-seo-and-ai-crawlers)
 - [How to Audit Hreflang Tags & x-default Annotations for International SEO](/en/blog/how-to-audit-hreflang-tags-and-x-default-for-international-seo)

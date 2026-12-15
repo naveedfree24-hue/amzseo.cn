@@ -13,13 +13,18 @@ import {
   deleteUserAudit,
   deleteUserProject,
   getDb,
+  getPlanSpec,
   getUserAuditById,
   getUserBySessionToken,
+  getUserProjectCount,
+  LIST_WORKSPACE_PLANS,
   listUserAudits,
   listUserProjects,
+  PlanQuotaError,
   saveAuditRecord,
   saveLeadEnquiry,
   saveNewsletterSubscriber,
+  updateUserPlan,
 } from './src/lib/database/db.ts';
 import { runFullSeoAudit } from './src/lib/seo/analyzer.ts';
 import { generateAuditPdfBytes } from './src/lib/reports/pdfGenerator.ts';
@@ -118,6 +123,10 @@ async function startServer() {
       blogGuidesCount: BLOG_ARTICLES.length,
       timestamp: new Date().toISOString(),
     });
+  });
+
+  app.get('/api/plans', (_req: Request, res: Response) => {
+    res.json({ plans: LIST_WORKSPACE_PLANS });
   });
 
   // Auth routes
@@ -293,7 +302,44 @@ async function startServer() {
     const userId = req.user!.id;
     const projects = listUserProjects(db, userId);
     const audits = listUserAudits(db, userId);
-    res.json({ user: req.user, projects, audits });
+    const planSpec = getPlanSpec(req.user!.plan);
+    res.json({
+      user: req.user,
+      planSpec,
+      quota: { used: projects.length, limit: planSpec.maxProjects },
+      projects,
+      audits,
+    });
+  });
+
+  app.post('/api/dashboard/plan', requireAuth, (req: AuthedRequest, res: Response) => {
+    const requestedPlan = req.body?.plan;
+    if (requestedPlan !== 'free' && requestedPlan !== 'pro' && requestedPlan !== 'unlimited') {
+      res.status(400).json({ error: 'Invalid plan selected. Choose free, pro, or unlimited.' });
+      return;
+    }
+
+    try {
+      const updatedUser = updateUserPlan(db, req.user!.id, requestedPlan);
+      const planSpec = getPlanSpec(updatedUser.plan);
+      const used = getUserProjectCount(db, updatedUser.id);
+      res.json({
+        user: updatedUser,
+        planSpec,
+        quota: { used, limit: planSpec.maxProjects },
+      });
+    } catch (err) {
+      if (err instanceof PlanQuotaError) {
+        res.status(400).json({
+          error: err.message,
+          code: err.code,
+          limit: err.limit,
+          used: err.used,
+        });
+        return;
+      }
+      res.status(500).json({ error: 'Unable to update workspace plan.' });
+    }
   });
 
   app.post('/api/dashboard/projects', requireAuth, (req: AuthedRequest, res: Response) => {
@@ -306,8 +352,23 @@ async function startServer() {
     try {
       const parsed = validatePublicUrlSyntax(websiteRaw);
       const project = createUserProject(db, req.user!.id, parsed.origin, name);
-      res.status(201).json({ project });
+      const planSpec = getPlanSpec(req.user!.plan);
+      const used = getUserProjectCount(db, req.user!.id);
+      res.status(201).json({
+        project,
+        quota: { used, limit: planSpec.maxProjects },
+      });
     } catch (err) {
+      if (err instanceof PlanQuotaError) {
+        res.status(403).json({
+          error: err.message,
+          code: err.code,
+          currentPlan: err.currentPlan,
+          limit: err.limit,
+          used: err.used,
+        });
+        return;
+      }
       res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid project website URL.' });
     }
   });

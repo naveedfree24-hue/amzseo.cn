@@ -33,14 +33,14 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   const { t } = useI18n();
-  usePageSeoMeta({ title: `${t.footer.terms} | naviseo.org`, description: 'Terms of use for naviseo.org tools, audit reports, €9.99/month workspace plan, and consulting enquiries.' });
+  usePageSeoMeta({ title: `${t.footer.terms} | naviseo.org`, description: 'Terms of use for naviseo.org tools, audit reports, Free (10 websites), Pro (€9.99/mo), and Unlimited (€29/mo) workspace plans.' });
   return (
-    <LegalShell title={t.footer.terms} updated="2026-12-12">
+    <LegalShell title={t.footer.terms} updated="2026-12-15">
       <p>By using naviseo.org, you agree to submit only public website URLs that you own or are authorized to inspect for legitimate diagnostic purposes.</p>
       <h2 className="text-base font-bold text-[#2A1A10] pt-2">1. Acceptable Use</h2>
       <p>Automated abuse, denial-of-service attempts, or probing internal/restricted network endpoints is strictly prohibited and blocked by server-side validation and rate limits.</p>
       <h2 className="text-base font-bold text-[#2A1A10] pt-2">2. Plans &amp; Consulting Services</h2>
-      <p>The first checker tier remains €0 forever. Paid Pro Workspace subscriptions (€9.99/month) and custom audit packages (from €99) are governed by clear written scope confirmation.</p>
+      <p>The Free plan includes up to 10 saved websites at €0 forever, the Pro plan expands capacity to 100 websites at €9.99/month, and the Unlimited plan (€29/month) supports unlimited saved websites. Custom human-reviewed audit packages (from €99) are governed by written scope confirmation.</p>
     </LegalShell>
   );
 }

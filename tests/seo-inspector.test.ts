@@ -11,9 +11,12 @@ import {
   createUserProject,
   deleteUserAudit,
   getDb,
+  getPlanSpec,
   getUserAuditById,
   getUserBySessionToken,
+  PlanQuotaError,
   saveAuditRecord,
+  updateUserPlan,
 } from '../src/lib/database/db.ts';
 
 test('SSRF protection blocks localhost, private ranges, metadata IP, non-HTTP schemes, and invalid ports', () => {
@@ -199,6 +202,52 @@ test('SQLite database enforces password hashing, session lookup, and user owners
   db.close();
 });
 
+test('SQLite workspace plans enforce 10 websites Free (€0), 100 Pro (€9.99/mo), and Unlimited (€29/mo)', () => {
+  const db = getDb(':memory:');
+  const user = createUser(db, 'Quota Tester', 'quota@naviseo.org', 'StrongPass123!');
+  assert.equal(user.plan, 'free');
+  assert.equal(getPlanSpec(user.plan).maxProjects, 10);
+  assert.equal(getPlanSpec('pro').priceEurMonth, 9.99);
+  assert.equal(getPlanSpec('pro').maxProjects, 100);
+  assert.equal(getPlanSpec('unlimited').priceEurMonth, 29);
+  assert.equal(getPlanSpec('unlimited').maxProjects, null);
+
+  // Free plan allows 10 websites
+  for (let i = 1; i <= 10; i++) {
+    createUserProject(db, user.id, `https://site-${i}.example.com`, `Site ${i}`);
+  }
+  assert.throws(
+    () => createUserProject(db, user.id, 'https://site-11.example.com', 'Site 11'),
+    (err: unknown) => err instanceof PlanQuotaError && err.code === 'PLAN_QUOTA_EXCEEDED' && err.limit === 10
+  );
+
+  // Upgrade to Pro (€9.99/mo for 100 websites)
+  const proUser = updateUserPlan(db, user.id, 'pro');
+  assert.equal(proUser.plan, 'pro');
+  for (let i = 11; i <= 100; i++) {
+    createUserProject(db, user.id, `https://site-${i}.example.com`, `Site ${i}`);
+  }
+  assert.throws(
+    () => createUserProject(db, user.id, 'https://site-101.example.com', 'Site 101'),
+    (err: unknown) => err instanceof PlanQuotaError && err.code === 'PLAN_QUOTA_EXCEEDED' && err.limit === 100
+  );
+
+  // Cannot downgrade back to Free while holding 100 websites
+  assert.throws(
+    () => updateUserPlan(db, user.id, 'free'),
+    (err: unknown) => err instanceof PlanQuotaError && err.code === 'DOWNGRADE_QUOTA_CONFLICT'
+  );
+
+  // Upgrade to Unlimited (€29/mo) unlocks 101+
+  const unlimitedUser = updateUserPlan(db, user.id, 'unlimited');
+  assert.equal(unlimitedUser.plan, 'unlimited');
+  const p101 = createUserProject(db, user.id, 'https://site-101.example.com', 'Site 101');
+  const p102 = createUserProject(db, user.id, 'https://site-102.example.com', 'Site 102');
+  assert.equal(p101.name, 'Site 101');
+  assert.equal(p102.name, 'Site 102');
+  db.close();
+});
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { SEO_TOOLS_CATALOG } from '../src/content/toolsCatalog.ts';
@@ -207,11 +256,12 @@ import { MASTER_BLOG_POSTS_BATCH_1 } from '../src/content/masterBlogPostsBatch1.
 import { MASTER_BLOG_POSTS_BATCH_2 } from '../src/content/masterBlogPostsBatch2.ts';
 import { MASTER_BLOG_POSTS_BATCH_3 } from '../src/content/masterBlogPostsBatch3.ts';
 import { MASTER_BLOG_POSTS_BATCH_4 } from '../src/content/masterBlogPostsBatch4.ts';
+import { MASTER_BLOG_POSTS_BATCH_5 } from '../src/content/masterBlogPostsBatch5.ts';
 
 import { buildSitemapXml } from '../src/lib/seo/toolInspector.ts';
 import { renderSeoHtmlShell } from '../src/lib/seo/routeHtmlShell.ts';
 
-test('Catalog and blog integrity: 31 unique tools, 57 unique blog articles, zero broken links, and 37 AEO/GEO guides verified', () => {
+test('Catalog and blog integrity: 31 unique tools, 69 unique blog articles, zero broken links, and 49 AEO/GEO guides verified', () => {
   assert.equal(SEO_TOOLS_CATALOG.length, 31);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
   assert.equal(toolIds.size, 31);
@@ -251,12 +301,12 @@ test('Catalog and blog integrity: 31 unique tools, 57 unique blog articles, zero
   for (const newId of expectedNewTools) {
     assert.ok(sitemapXml.includes(`/en/tools/${newId}`), `Sitemap missing /en/tools/${newId}`);
   }
-  for (const post of MASTER_BLOG_POSTS_BATCH_4) {
+  for (const post of [...MASTER_BLOG_POSTS_BATCH_4, ...MASTER_BLOG_POSTS_BATCH_5]) {
     assert.ok(sitemapXml.includes(`/en/blog/${post.slug}`), `Sitemap missing /en/blog/${post.slug}`);
   }
 
-  assert.equal(BLOG_ARTICLES.length, 57);
-  assert.equal(blogSlugs.size, 57);
+  assert.equal(BLOG_ARTICLES.length, 69);
+  assert.equal(blogSlugs.size, 69);
 
   const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));
   for (const article of BLOG_ARTICLES) {
@@ -273,14 +323,16 @@ test('Catalog and blog integrity: 31 unique tools, 57 unique blog articles, zero
   assert.equal(MASTER_BLOG_POSTS_BATCH_2.length, 5);
   assert.equal(MASTER_BLOG_POSTS_BATCH_3.length, 10);
   assert.equal(MASTER_BLOG_POSTS_BATCH_4.length, 10);
+  assert.equal(MASTER_BLOG_POSTS_BATCH_5.length, 12);
   const aeoGuides = [
     ...MASTER_BLOG_POSTS_BATCH_1,
     ...MASTER_BLOG_POSTS_BATCH_2,
     ...MASTER_BLOG_POSTS_BATCH_3,
     ...MASTER_BLOG_POSTS_BATCH_4,
+    ...MASTER_BLOG_POSTS_BATCH_5,
   ];
   const primaryKeywords = new Set(aeoGuides.map((g) => g.primaryKeyword));
-  assert.equal(primaryKeywords.size, 37);
+  assert.equal(primaryKeywords.size, 49);
   for (const post of aeoGuides) {
     assert.equal(post.author.name, 'Naveed Afzal');
     assert.ok(post.sections.length >= 3);
@@ -295,6 +347,14 @@ test('Catalog and blog integrity: 31 unique tools, 57 unique blog articles, zero
     assert.ok(post.plusPoint && post.plusPoint.title.length > 5, `Missing plusPoint on ${post.slug}`);
     assert.ok(post.plusPoint.insight.length > 20, `Missing plusPoint insight on ${post.slug}`);
     assert.ok(post.plusPoint.actionTip.length > 10, `Missing plusPoint actionTip on ${post.slug}`);
+  }
+  for (const post of MASTER_BLOG_POSTS_BATCH_5) {
+    assert.ok(Array.isArray(post.shortTailKeywords) && post.shortTailKeywords.length >= 2, `Missing shortTailKeywords on ${post.slug}`);
+    assert.ok(Array.isArray(post.longTailKeywords) && post.longTailKeywords.length >= 2, `Missing longTailKeywords on ${post.slug}`);
+    assert.ok(post.backlinkAnchorText && post.backlinkAnchorText.length >= 5, `Missing backlinkAnchorText on ${post.slug}`);
+    const primaryTool = SEO_TOOLS_CATALOG.find((t) => t.id === post.relatedToolIds[0]);
+    assert.ok(primaryTool, `Missing primary tool for ${post.slug}`);
+    assert.ok(primaryTool.relatedBlogSlugs.includes(post.slug), `Missing reciprocal backlink on tool ${primaryTool.id} for ${post.slug}`);
   }
 });
 

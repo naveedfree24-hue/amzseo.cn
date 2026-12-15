@@ -49,6 +49,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['meta-description-checker', 'serp-snippet-preview', 'h1-checker'],
     relatedBlogSlugs: [
+      'how-to-use-meta-title-checker-short-and-long-tail-keywords',
       'how-to-fix-truncated-meta-title-tags-in-google-search-results',
       'how-to-write-seo-friendly-titles',
       'how-to-fix-duplicate-title-tags',
@@ -81,6 +82,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['meta-title-checker', 'serp-snippet-preview', 'open-graph-checker'],
     relatedBlogSlugs: [
+      'how-to-optimize-meta-descriptions-for-higher-ctr-with-keywords',
       'how-to-write-155-character-meta-descriptions-without-truncation',
       'how-to-write-effective-meta-descriptions',
     ],
@@ -112,6 +114,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['content-outline-generator', 'meta-title-checker', 'word-counter'],
     relatedBlogSlugs: [
+      'how-to-audit-h1-headings-for-single-topic-seo-and-ai-parsing',
       'how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages',
       'how-to-structure-h1-h2-h3-headings',
     ],
@@ -142,6 +145,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['keyword-density-checker', 'keyword-density', 'content-outline-generator', 'h1-checker'],
     relatedBlogSlugs: [
+      'how-to-balance-seo-word-count-and-content-depth-without-fluff',
       'how-to-check-seo-word-count-and-track-keywords-with-csv',
       'how-to-check-keyword-density-without-over-optimizing-blog-articles',
       'how-to-structure-h1-h2-h3-headings',
@@ -206,6 +210,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['word-counter', 'keyword-density', 'keyword-tracking-template'],
     relatedBlogSlugs: [
+      'how-to-place-short-tail-and-long-tail-keywords-without-stuffing',
       'how-to-check-keyword-density-without-over-optimizing-blog-articles',
       'how-to-check-seo-word-count-and-track-keywords-with-csv',
       'how-to-perform-complete-website-seo-audit',
@@ -237,6 +242,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['robots-txt-generator', 'xml-sitemap-viewer', 'canonical-checker'],
     relatedBlogSlugs: [
+      'how-to-verify-robots-txt-rules-for-googlebot-and-ai-crawlers',
       'how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl',
       'how-to-fix-common-robots-txt-problems',
       'check-whether-google-can-index-website',
@@ -268,6 +274,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['xml-sitemap-generator', 'robots-txt-viewer', 'redirect-checker'],
     relatedBlogSlugs: [
+      'how-to-audit-xml-sitemaps-for-clean-indexation-and-zero-404s',
       'how-to-inspect-xml-sitemap-urls-returning-404-or-redirect-errors',
       'what-is-an-xml-sitemap',
       'prepare-website-for-seo-migration',
@@ -299,6 +306,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['utm-url-builder', 'redirect-checker', 'meta-title-checker'],
     relatedBlogSlugs: [
+      'how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat',
       'how-to-fix-duplicate-query-string-urls-using-self-referencing-canonicals',
       'what-is-a-canonical-url',
       'technical-seo-for-online-stores',
@@ -330,6 +338,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['meta-description-checker', 'image-alt-checker', 'schema-validator'],
     relatedBlogSlugs: [
+      'how-to-test-open-graph-tags-so-every-shared-link-converts',
       'how-to-fix-missing-open-graph-preview-images-on-linkedin-and-x',
       'wordpress-technical-seo-checklist',
     ],
@@ -360,6 +369,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['open-graph-checker', 'canonical-checker', 'meta-title-checker'],
     relatedBlogSlugs: [
+      'how-to-validate-schema-org-json-ld-for-rich-results-and-geo',
       'how-to-validate-json-ld-schema-markup-syntax-errors-before-launch',
       'local-seo-guide-for-small-businesses',
       'how-to-find-technical-seo-errors',
@@ -422,6 +432,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['broken-link-checker', 'canonical-checker', 'xml-sitemap-viewer'],
     relatedBlogSlugs: [
+      'how-to-fix-301-302-redirect-chains-without-losing-link-equity',
       'how-to-find-and-eliminate-301-redirect-chains-slowing-page-speed',
       'prepare-website-for-seo-migration',
       'improve-website-loading-performance',
@@ -453,6 +464,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['redirect-checker', 'xml-sitemap-viewer', 'canonical-checker'],
     relatedBlogSlugs: [
+      'how-to-reclaim-lost-authority-by-fixing-broken-404-links',
       'how-to-find-and-fix-broken-404-links-before-losing-rankings',
       'how-to-find-broken-links',
       'how-to-perform-complete-website-seo-audit',

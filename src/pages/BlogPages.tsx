@@ -63,6 +63,8 @@ export function BlogHomePage() {
         a.frTitle.toLowerCase().includes(q) ||
         a.metaDescription.toLowerCase().includes(q) ||
         (a.primaryKeyword?.toLowerCase().includes(q) ?? false) ||
+        (a.shortTailKeywords?.some((k) => k.toLowerCase().includes(q)) ?? false) ||
+        (a.longTailKeywords?.some((k) => k.toLowerCase().includes(q)) ?? false) ||
         a.categorySlug.toLowerCase().includes(q)
     );
   }, [query]);
@@ -103,7 +105,7 @@ export function BlogHomePage() {
         <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-sm">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#6B442A]">
-              {totalGuides} Technical Guides · Author: Naveed Afzal · Updated 2026-12-12
+              {totalGuides} Technical Guides · Author: Naveed Afzal · Updated 2026-12-15
             </p>
             <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
               {t.sections.blogTitle}
@@ -628,6 +630,56 @@ export function BlogArticlePage() {
                 </section>
               ))}
             </div>
+
+            {(article.shortTailKeywords?.length || article.longTailKeywords?.length) && relatedTools[0] && (
+              <aside className="p-6 rounded-2xl bg-[#FFFDF8] border-2 border-[#6B442A] space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EADEC9] pb-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#92400E]">
+                      Short-Tail &amp; Long-Tail Keyword Blueprint
+                    </p>
+                    <h2 className="text-base font-bold text-[#2A1A10] font-display mt-0.5">
+                      Direct Backlink to {relatedTools[0].name}
+                    </h2>
+                  </div>
+                  <Link
+                    to={localePath(`/tools/${relatedTools[0].id}`)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FFFDF8] text-xs font-semibold transition-colors"
+                  >
+                    <span>{article.backlinkAnchorText || relatedTools[0].name}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  {article.shortTailKeywords && article.shortTailKeywords.length > 0 && (
+                    <div className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                      <p className="font-bold text-[#2A1A10] mb-2">Short-Tail Focus Keywords</p>
+                      <ul className="space-y-1 text-[#5C3D2E] list-disc list-inside">
+                        {article.shortTailKeywords.map((kw) => (
+                          <li key={kw}>{kw}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {article.longTailKeywords && article.longTailKeywords.length > 0 && (
+                    <div className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                      <p className="font-bold text-[#2A1A10] mb-2">Long-Tail Search Queries</p>
+                      <ul className="space-y-1 text-[#5C3D2E] list-disc list-inside">
+                        {article.longTailKeywords.map((kw) => (
+                          <li key={kw}>{kw}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+                <div className="text-xs text-[#5C4332]">
+                  <p className="font-semibold text-[#2A1A10] mb-1">Recommended HTML Tool Backlink:</p>
+                  <pre className="p-3 rounded-lg bg-[#2A1A10] text-[#FAF5EC] font-mono overflow-x-auto">
+                    {`<a href="https://naviseo.org/${locale}/tools/${relatedTools[0].id}">${article.backlinkAnchorText || relatedTools[0].name}</a>`}
+                  </pre>
+                </div>
+              </aside>
+            )}
 
             {article.plusPoint && (
               <aside className="p-6 rounded-2xl bg-[#F3EAD9] border-2 border-[#6B442A] space-y-2.5">
