@@ -1,13 +1,13 @@
 # naviseo.org — Complete Technical Architecture & Editorial Reference
-Updated: 2026-12-15 | Principal Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
+Updated: 2026-12-16 | Principal Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
 
 ## Architecture & Privacy Model
-naviseo.org delivers verifiable technical SEO auditing and 31 standalone diagnostic tools without paid third-party SEO APIs.
+naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) plus 31 standalone diagnostic tools (32 free tools total) without paid third-party SEO APIs.
 - Browser-local tools (Word Counter, Keyword Density Calculator, Keyword Density Checker, SERP Snippet Preview, UTM URL Builder, Slug Generator, XML Sitemap Generator, Robots.txt Generator, Keyword Tracking Template Generator, Content Outline Generator, FAQ Schema Generator, Article Schema Generator, Hreflang Tag Generator, Readability Checker, Open Graph Generator) execute 100% locally in browser JavaScript with zero server uploads.
 - Live URL inspection tools (Checker, Meta Title/Description/H1/Canonical/Open Graph/Image Alt/Meta Robots/Hreflang/Heading Hierarchy Checkers, HTTP Header Checker, Link Extractor, Schema Extractor, Robots.txt Viewer, XML Sitemap Viewer, Redirect Checker, Broken Link Checker) fetch only public URLs via our SSRF-hardened server fetcher with DNS pinning and private IP blocking.
 
 ## Pricing
-- Free Plan (€0 forever): Up to 10 saved website projects, live single-page audits, PDF reports, and all 31 SEO tools with zero signup required.
+- Free Plan (€0 forever): Up to 10 saved website projects, live single-page audits, PDF reports, and all 32 SEO tools (Checker + 31 dedicated) with zero signup required.
 - Pro Plan (€9.99/month): Up to 100 saved website projects, persistent SQLite audit history, and report management.
 - Unlimited Plan (€29/month): Unlimited saved website projects, full historical SQLite audit archive, and priority audit workflow.
 - Human-Reviewed Audits (From €99): Direct technical review and custom optimization by Naveed Afzal.
@@ -54,7 +54,17 @@ naviseo.org delivers verifiable technical SEO auditing and 31 standalone diagnos
 30. /en/tools/readability-checker — Measure Flesch Reading Ease, Grade Level, syllables, and long sentences 100% locally.
 31. /en/tools/open-graph-generator — Create escaped og:* and twitter:card meta tags with a live social share card preview offline.
 
-## Complete Published Guide Collection (69 Technical SEO, AEO & GEO Guides)
+## Complete Published Guide Collection (79 Technical SEO, AEO & GEO Guides)
+- [Free SEO Checker: How to Run a Complete Page Audit in Under 2 Minutes](/en/blog/free-seo-checker-complete-page-audit-guide)
+- [How to Interpret an SEO Audit Report and Prioritize High-Impact Fixes First](/en/blog/how-to-interpret-an-seo-audit-report-and-prioritize-fixes)
+- [Pre-Publish SEO Website Check: 14 Items to Verify Before Going Live](/en/blog/seo-website-check-before-publishing-any-new-page)
+- [How to Check Meta Tags on Any Live Website Without Browser Plugins](/en/blog/how-to-check-meta-tags-on-a-live-website-without-plugins)
+- [Browser-Local vs. Server-Side SEO Tools: When to Use Which](/en/blog/technical-seo-tools-comparison-browser-local-vs-server-checks)
+- [How to Combine Schema JSON-LD Validation and Open Graph Checks for Higher CTR](/en/blog/how-to-use-schema-and-open-graph-checkers-together)
+- [How to Do an SEO Audit for a Small Business Website on a €0 Budget](/en/blog/how-to-do-an-seo-audit-for-a-small-business-website)
+- [Practical SEO Checklist for Small Businesses, Agencies & Local Service Websites](/en/blog/seo-checklist-for-small-businesses-and-service-websites)
+- [How to Check If Your JavaScript or React Website Renders Indexable HTML for Googlebot](/en/blog/how-to-check-if-a-react-or-spa-website-is-indexable-by-google)
+- [Small Business Website Redesign: How to Keep Your Search Traffic During Launch](/en/blog/small-business-website-redesign-seo-protection-checklist)
 - [How to Use a Meta Title Checker to Balance Short-Tail & Long-Tail Keywords](/en/blog/how-to-use-meta-title-checker-short-and-long-tail-keywords)
 - [How to Optimize Meta Descriptions for Higher CTR With Natural Long-Tail Keywords](/en/blog/how-to-optimize-meta-descriptions-for-higher-ctr-with-keywords)
 - [How to Audit H1 Headings for Clean Single-Topic SEO & AI Search Parsing](/en/blog/how-to-audit-h1-headings-for-single-topic-seo-and-ai-parsing)

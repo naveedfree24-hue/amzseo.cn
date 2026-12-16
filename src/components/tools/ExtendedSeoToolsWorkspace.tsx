@@ -132,7 +132,7 @@ export function ExtendedSeoToolsWorkspace({
   const [readabilityText, setReadabilityText] = useState(SAMPLE_READABILITY_TEXT);
 
   // 7. Open Graph Generator state
-  const [ogTitle, setOgTitle] = useState('31 Free Technical SEO Tools & Live Auditor | naviseo.org');
+  const [ogTitle, setOgTitle] = useState('32 Free Technical SEO Tools & Live Auditor | naviseo.org');
   const [ogDescription, setOgDescription] = useState(
     'Inspect live HTTP headers, meta robots, hreflang tags, schema markup, and keyword density free with zero API dependencies.'
   );

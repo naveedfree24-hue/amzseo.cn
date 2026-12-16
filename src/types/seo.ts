@@ -25,6 +25,10 @@ export interface AuditIssueItem {
   evidence: string;
   whyItMatters: string;
   howToFix: string;
+  priorityLabel?: 'High Priority' | 'Medium Priority' | 'Low Priority';
+  estimatedEffort?: string;
+  affectedUrl?: string;
+  correctExample?: string;
 }
 
 export interface CategoryScore {

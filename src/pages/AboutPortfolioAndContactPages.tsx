@@ -17,6 +17,8 @@ import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcr
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { SUPPORTED_LOCALES } from '../i18n/locales.ts';
 import { MEDIA_ASSETS } from '../lib/mediaAssets.ts';
+import { BLOG_ARTICLES } from '../content/blogData.ts';
+import { SEO_TOOLS_CATALOG } from '../content/toolsCatalog.ts';
 import { LeadEnquiryForm } from './ServicesAndPricingPages.tsx';
 
 export function AboutPage() {
@@ -83,12 +85,12 @@ export function AboutPage() {
   const flagshipPlatforms = [
     {
       name: 'naviseo.org',
-      tagline: 'Multilingual Technical SEO Audit & 31-Tool Diagnostic Suite',
+      tagline: `Multilingual Technical SEO Audit & ${SEO_TOOLS_CATALOG.length + 1}-Tool Diagnostic Suite`,
       url: localePath('/tools'),
       external: false,
       label: t.hero.exploreTools,
       summary:
-        'Full-stack SSRF-hardened web inspection platform and 31 dedicated SEO tools running on native HTML parsing, Schema validation, and pdf-lib export without paid external APIs.',
+        `Full-stack SSRF-hardened web inspection platform (SEO Checker + ${SEO_TOOLS_CATALOG.length} dedicated SEO tools) running on native HTML parsing, Schema validation, and pdf-lib export without paid external APIs.`,
     },
     {
       name: '2QRCode',
@@ -387,7 +389,7 @@ export function AboutPage() {
             </div>
             <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
               <h3 className="font-bold text-[#2A1A10] mb-1.5">4. Editorial Cadence &amp; Privacy</h3>
-              <p>All 69 technical guides are written and reviewed by Naveed Afzal against Google Search Central documentation, with raw target HTML never stored on disk.</p>
+              <p>All {BLOG_ARTICLES.length} technical guides are written and reviewed by Naveed Afzal against Google Search Central documentation, with raw target HTML never stored on disk.</p>
             </div>
           </div>
         </div>

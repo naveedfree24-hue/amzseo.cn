@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Loader2, RefreshCw, Search, X } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext.tsx';
 import { useAppContext } from '../../context/AppContext.tsx';
+import { trackAnalyticsEvent } from '../../lib/analytics/tracker.ts';
 import type { AuditResult } from '../../types/seo.ts';
 
 export function AuditInputBar({
@@ -15,7 +16,7 @@ export function AuditInputBar({
   compact?: boolean;
 }) {
   const { t, localePath } = useI18n();
-  const { authToken, saveAnonymousAudit } = useAppContext();
+  const { authToken, anonymousHistory, saveAnonymousAudit } = useAppContext();
   const navigate = useNavigate();
 
   const [url, setUrl] = useState(initialUrl);
@@ -33,6 +34,12 @@ export function AuditInputBar({
     if (overrideUrl) {
       setUrl(overrideUrl);
     }
+
+    trackAnalyticsEvent('analyze_click');
+    if (anonymousHistory.length > 0) {
+      trackAnalyticsEvent('return_audit');
+    }
+    trackAnalyticsEvent('audit_started');
 
     setError(null);
     setLoading(true);
@@ -82,6 +89,7 @@ export function AuditInputBar({
       }
 
       const audit = data.audit as AuditResult;
+      trackAnalyticsEvent('audit_completed');
       saveAnonymousAudit(audit);
       if (onAuditComplete) {
         onAuditComplete(audit);

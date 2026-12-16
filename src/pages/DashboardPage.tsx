@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Download, FolderPlus, LogOut, Plus, Trash2 } from 'lucide-react';
+import { BarChart3, Download, FolderPlus, LogOut, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext.tsx';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
+import { getLocalFunnelMetrics, resetLocalFunnelMetrics, trackAnalyticsEvent, type FunnelMetricsSnapshot } from '../lib/analytics/tracker.ts';
 import { generateAuditPdfBytes } from '../lib/reports/pdfGenerator.ts';
 import type { AuditResult, SavedProject, StoredAuditSummary, WorkspacePlan, WorkspaceQuota } from '../types/seo.ts';
 
@@ -59,6 +60,11 @@ export function DashboardPage() {
   const [dashError, setDashError] = useState<string | null>(null);
   const [planBusy, setPlanBusy] = useState(false);
   const [planNotice, setPlanNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [funnelMetrics, setFunnelMetrics] = useState<FunnelMetricsSnapshot>(() => getLocalFunnelMetrics());
+
+  useEffect(() => {
+    setFunnelMetrics(getLocalFunnelMetrics());
+  }, [audits.length, anonymousHistory.length, user]);
 
   const loadDashboard = useCallback(async () => {
     if (!authToken) return;
@@ -105,9 +111,13 @@ export function DashboardPage() {
       try {
         data = JSON.parse(raw);
       } catch {
-        throw new Error(`Authentication service returned HTTP ${res.status}. Anonymous checker and all 31 SEO tools remain available without signing in.`);
+        throw new Error(`Authentication service returned HTTP ${res.status}. Anonymous checker and all 32 SEO tools (Checker + 31 tools) remain available without signing in.`);
       }
       if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Authentication failed.');
+      if (authMode === 'register') {
+        trackAnalyticsEvent('signup');
+        setFunnelMetrics(getLocalFunnelMetrics());
+      }
       setAuthSession(data.token as string, data.user as never);
       setPassword('');
     } catch (err) {
@@ -654,6 +664,53 @@ export function DashboardPage() {
             </div>
           </div>
         )}
+
+        {/* Privacy-Safe Local Audit Funnel Metrics (Zero PII / Zero Raw URLs Stored) */}
+        <section className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7D8BE] pb-4">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#92400E]">
+                <BarChart3 className="w-4 h-4" aria-hidden="true" />
+                <span>Browser-Local Funnel Counters · Zero PII</span>
+              </div>
+              <h2 className="mt-1 text-lg font-bold text-[#2A1A10] font-display">
+                Local Audit Funnel &amp; Usage Events
+              </h2>
+              <p className="text-xs text-[#5C4332] mt-1">
+                Counts anonymous interaction events locally inside your browser (no target URLs or personal data saved). Configure GA4 &amp; Google Search Console externally for domain-wide traffic reports.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                resetLocalFunnelMetrics();
+                setFunnelMetrics(getLocalFunnelMetrics());
+              }}
+              className="px-3.5 py-2 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] hover:border-[#6B442A] text-xs font-semibold text-[#3D2516] inline-flex items-center gap-1.5 self-start cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Reset Counters</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 tabular-nums">
+            {[
+              { label: 'Page Views', value: funnelMetrics.counts.page_view },
+              { label: 'Analyze Clicks', value: funnelMetrics.counts.analyze_click },
+              { label: 'Audits Completed', value: funnelMetrics.counts.audit_completed },
+              { label: 'PDF Downloads', value: funnelMetrics.counts.report_download },
+              { label: 'Reports Shared', value: funnelMetrics.counts.report_shared },
+              { label: 'Returning Audits', value: funnelMetrics.counts.return_audit },
+              { label: 'Workspace Signups', value: funnelMetrics.counts.signup },
+              { label: 'Audits Started', value: funnelMetrics.counts.audit_started },
+            ].map((stat) => (
+              <div key={stat.label} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                <p className="text-xs text-[#7D6352]">{stat.label}</p>
+                <p className="mt-1 text-2xl font-extrabold text-[#2A1A10] font-display">{stat.value}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
+  BookmarkCheck,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -10,11 +12,56 @@ import {
   ExternalLink,
   HelpCircle,
   Info,
+  ListChecks,
   RotateCcw,
+  Share2,
 } from 'lucide-react';
 import type { AuditCategoryId, AuditIssueItem, AuditResult } from '../../types/seo.ts';
 import { useI18n } from '../../i18n/I18nContext.tsx';
+import { trackAnalyticsEvent } from '../../lib/analytics/tracker.ts';
 import { ScoreRing } from './ScoreRing.tsx';
+
+function getToolRouteForIssue(issueCode: string): { slug: string; label: string } | null {
+  if (issueCode.startsWith('TITLE_')) return { slug: 'meta-title-checker', label: 'Open Meta Title Checker' };
+  if (issueCode.startsWith('META_DESC_')) return { slug: 'meta-description-checker', label: 'Open Meta Description Checker' };
+  if (issueCode.startsWith('H1_') || issueCode === 'HEADING_HIERARCHY') {
+    return { slug: 'heading-hierarchy-checker', label: 'Open Heading Hierarchy Analyzer' };
+  }
+  if (issueCode.startsWith('CANONICAL_')) return { slug: 'canonical-checker', label: 'Open Canonical URL Checker' };
+  if (issueCode.startsWith('ROBOTS_NOINDEX') || issueCode === 'VIEWPORT_MISSING') {
+    return { slug: 'meta-robots-checker', label: 'Open Meta Robots & Indexability Checker' };
+  }
+  if (issueCode.startsWith('ROBOTS_TXT') || issueCode === 'ROBOTS_SITEMAP_MISSING') {
+    return { slug: 'robots-txt-viewer', label: 'Open Robots.txt Viewer' };
+  }
+  if (issueCode === 'REDIRECT_CHAIN' || issueCode === 'HTTP_STATUS_ERROR' || issueCode === 'HTTPS_MISSING') {
+    return { slug: 'redirect-checker', label: 'Open Redirect Checker' };
+  }
+  if (issueCode === 'IMAGES_MISSING_ALT') return { slug: 'image-alt-checker', label: 'Open Image Alt Checker' };
+  if (issueCode === 'BROKEN_LINKS_DETECTED' || issueCode === 'MALFORMED_LINKS' || issueCode === 'LINKS_NONE') {
+    return { slug: 'broken-link-checker', label: 'Open Broken Link Checker' };
+  }
+  if (issueCode.startsWith('JSONLD_')) return { slug: 'schema-validator', label: 'Open Schema Markup Validator' };
+  if (issueCode.startsWith('OG_')) return { slug: 'open-graph-checker', label: 'Open Open Graph Checker' };
+  if (issueCode === 'CONTENT_THIN') return { slug: 'word-counter', label: 'Open Word Counter' };
+  return null;
+}
+
+function getPriorityRank(issue: AuditIssueItem): number {
+  const label =
+    issue.priorityLabel ??
+    (issue.severity === 'critical' ? 'High Priority' : issue.severity === 'warning' ? 'Medium Priority' : 'Low Priority');
+  if (label === 'High Priority') return 0;
+  if (label === 'Medium Priority') return 1;
+  return 2;
+}
+
+function getPriorityLabel(issue: AuditIssueItem): 'High Priority' | 'Medium Priority' | 'Low Priority' {
+  if (issue.priorityLabel) return issue.priorityLabel;
+  if (issue.severity === 'critical') return 'High Priority';
+  if (issue.severity === 'warning') return 'Medium Priority';
+  return 'Low Priority';
+}
 
 function SeverityIcon({ issue }: { issue: AuditIssueItem }) {
   if (issue.status === 'pass') {
@@ -35,7 +82,7 @@ function SeverityIcon({ issue }: { issue: AuditIssueItem }) {
 function statusBadgeLabel(issue: AuditIssueItem, t: ReturnType<typeof useI18n>['t']): string {
   if (issue.status === 'pass') return t.audit.passed;
   if (issue.status === 'unable_to_verify') return t.audit.unverified;
-  if (issue.status === 'not_applicable') return 'Not Applicable';
+  if (issue.status === 'not_applicable') return 'Optional Notice';
   if (issue.severity === 'critical') return t.audit.critical;
   if (issue.severity === 'warning') return t.audit.warnings;
   return 'Info';
@@ -58,6 +105,35 @@ export function AuditReportView({
   >('headings');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const [completedPlanCodes, setCompletedPlanCodes] = useState<Record<string, boolean>>({});
+
+  const planStorageKey = `naviseo_plan_done_v1:${audit.finalUrl}`;
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(planStorageKey);
+      if (raw) {
+        setCompletedPlanCodes(JSON.parse(raw) as Record<string, boolean>);
+      } else {
+        setCompletedPlanCodes({});
+      }
+    } catch {
+      setCompletedPlanCodes({});
+    }
+  }, [planStorageKey]);
+
+  const togglePlanTask = (issueCode: string) => {
+    setCompletedPlanCodes((prev) => {
+      const next = { ...prev, [issueCode]: !prev[issueCode] };
+      try {
+        window.localStorage.setItem(planStorageKey, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  };
 
   const toggleIssue = (code: string) => {
     setExpandedCodes((prev) => ({ ...prev, [code]: !prev[code] }));
@@ -79,12 +155,42 @@ export function AuditReportView({
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+      trackAnalyticsEvent('report_download');
     } catch (err) {
       setPdfError(err instanceof Error ? err.message : 'Unable to generate PDF report in this browser.');
     } finally {
       setDownloadingPdf(false);
     }
   };
+
+  const handleShareReport = async () => {
+    const topIssues = audit.issues
+      .filter((i) => i.status !== 'pass' && i.status !== 'not_applicable')
+      .slice(0, 5)
+      .map((i) => `- [${getPriorityLabel(i)}] ${i.title}: ${i.howToFix}`)
+      .join('\n');
+    const summaryText = [
+      `SEO Audit Report for ${audit.finalUrl}`,
+      `Overall Technical Health Score: ${audit.overallScore}/100 (${audit.summary.passedCount} passed, ${audit.summary.criticalCount} critical, ${audit.summary.warningCount} warnings)`,
+      topIssues ? `Top Priority Fixes:\n${topIssues}` : 'All verifiable checks passed.',
+      `Generated with naviseo.org Free SEO Checker`,
+    ].join('\n\n');
+
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopiedShare(true);
+      trackAnalyticsEvent('report_shared');
+      window.setTimeout(() => setCopiedShare(false), 2500);
+    } catch {
+      // Clipboard fallback ignored cleanly
+    }
+  };
+
+  const actionPlanItems = audit.issues
+    .filter((item) => item.status !== 'pass' && item.status !== 'unable_to_verify' && item.issueCode !== 'IMAGES_NONE')
+    .sort((a, b) => getPriorityRank(a) - getPriorityRank(b));
+
+  const completedPlanCount = actionPlanItems.filter((item) => completedPlanCodes[item.issueCode]).length;
 
   const filteredIssues = audit.issues.filter((item) => {
     if (filter === 'all') return true;
@@ -149,7 +255,7 @@ export function AuditReportView({
           </div>
 
           {!isSample && (
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={handleDownloadPdf}
@@ -159,6 +265,21 @@ export function AuditReportView({
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>{downloadingPdf ? '...' : t.audit.downloadPdf}</span>
               </button>
+              <button
+                type="button"
+                onClick={handleShareReport}
+                className="px-4 py-2.5 rounded-lg bg-[#FAF5EC] border border-[#6B442A] hover:bg-[#F3EAD9] text-[#3D2516] text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {copiedShare ? <Check className="w-4 h-4 text-emerald-700" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
+                <span>{copiedShare ? 'Summary Copied' : 'Share Report'}</span>
+              </button>
+              <Link
+                to={localePath('/dashboard')}
+                className="px-4 py-2.5 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] hover:border-[#6B442A] text-[#3D2516] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              >
+                <BookmarkCheck className="w-4 h-4 text-[#92400E]" aria-hidden="true" />
+                <span>Save Report</span>
+              </Link>
               {onRunAnother && (
                 <button
                   type="button"
@@ -227,10 +348,131 @@ export function AuditReportView({
                 );
               })}
             </div>
-            <p className="text-xs text-[#6B442A] leading-relaxed">{audit.scoringFormulaExplanation}</p>
+            <p className="text-xs text-[#6B442A] leading-relaxed">
+              {audit.scoringFormulaExplanation} Scores reflect observable HTML and HTTP hygiene only and do not predict or guarantee Google search rankings.
+            </p>
           </div>
         </div>
       </div>
+
+      {/* Signature Feature: Your Website Improvement Plan (Prioritized Checklist) */}
+      <section className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7D8BE] pb-5">
+          <div>
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#92400E]">
+              <ListChecks className="w-4 h-4" aria-hidden="true" />
+              <span>Prioritized Action Plan · Saved Per URL</span>
+            </div>
+            <h3 className="mt-1 text-xl font-bold text-[#2A180D] font-display">Your Website Improvement Plan</h3>
+            <p className="mt-1 text-xs text-[#5C3D2E]">
+              Work through High Priority crawl and metadata fixes first. Effort durations are estimates for typical CMS/code updates.
+            </p>
+          </div>
+
+          {actionPlanItems.length > 0 && (
+            <div className="bg-[#FAF5EC] border border-[#CBB89D] rounded-xl px-4 py-3 min-w-[200px]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#2A180D] tabular-nums">
+                <span>Checklist Progress</span>
+                <span>{completedPlanCount} / {actionPlanItems.length}</span>
+              </div>
+              <div className="mt-2 h-2 rounded-full bg-[#EADEC9] overflow-hidden">
+                <div
+                  className="h-full bg-emerald-600 rounded-full transition-all"
+                  style={{ width: `${Math.round((completedPlanCount / actionPlanItems.length) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {actionPlanItems.length === 0 ? (
+          <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" />
+            <span>
+              All verifiable technical, on-page, indexability, and link checks passed on this page. Re-run after future updates to keep standards clean.
+            </span>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {actionPlanItems.map((item) => {
+              const priority = getPriorityLabel(item);
+              const done = Boolean(completedPlanCodes[item.issueCode]);
+              const toolHelper = getToolRouteForIssue(item.issueCode);
+              const badgeColor =
+                priority === 'High Priority'
+                  ? 'bg-red-50 text-red-800 border-red-200'
+                  : priority === 'Medium Priority'
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200';
+              return (
+                <div
+                  key={`plan-${item.issueCode}`}
+                  className={`p-4 sm:p-5 rounded-xl border transition-colors ${
+                    done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-[#FAF5EC] border-[#CBB89D]'
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <label className="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={done}
+                        onChange={() => togglePlanTask(item.issueCode)}
+                        className="mt-1 w-4 h-4 accent-[#3D2516] rounded cursor-pointer shrink-0"
+                      />
+                      <div>
+                        <p className={`text-sm font-bold ${done ? 'line-through text-[#6B442A]' : 'text-[#2A180D]'}`}>
+                          {item.title}
+                        </p>
+                        <p className="text-xs text-[#5C3D2E] mt-1">{item.whyItMatters}</p>
+                      </div>
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <span className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold ${badgeColor}`}>
+                        {priority}
+                      </span>
+                      {item.estimatedEffort && (
+                        <span className="px-2.5 py-1 rounded-md bg-[#FFFDF8] border border-[#CBB89D] text-[11px] font-medium text-[#5C3D2E]">
+                          {item.estimatedEffort}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 ms-7 space-y-2.5 text-xs text-[#3D2516]">
+                    <p>
+                      <strong className="text-[#2A180D]">Affected URL: </strong>
+                      <span className="font-mono break-all text-[#5C3D2E]">{item.affectedUrl || audit.finalUrl}</span>
+                    </p>
+                    <p>
+                      <strong className="text-[#2A180D]">How to Fix: </strong>
+                      <span>{item.howToFix}</span>
+                    </p>
+                    {item.correctExample && (
+                      <div className="p-3 rounded-lg bg-[#FFFDF8] border border-[#CBB89D]">
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-[#92400E] mb-1">
+                          Example of Correct Implementation
+                        </p>
+                        <pre className="font-mono text-[11px] text-[#2A180D] whitespace-pre-wrap break-all">
+                          {item.correctExample}
+                        </pre>
+                      </div>
+                    )}
+                    {toolHelper && (
+                      <Link
+                        to={localePath(`/tools/${toolHelper.slug}`)}
+                        className="inline-flex items-center gap-1.5 font-semibold text-[#92400E] hover:text-[#3D2516] underline"
+                      >
+                        <span>{toolHelper.label}</span>
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Detailed Findings with Expandable Recommendations */}
       <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8">
@@ -297,6 +539,22 @@ export function AuditReportView({
 
                 {open && (
                   <div className="mt-3 ms-8 p-4 rounded-xl bg-[#FAF5EC] border border-[#6B442A]/50 space-y-2.5 text-xs text-[#3D2516]">
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#5C3D2E]">
+                      <span>
+                        <strong className="text-[#2A180D]">Priority: </strong>
+                        {getPriorityLabel(issue)}
+                      </span>
+                      {issue.estimatedEffort && (
+                        <span>
+                          <strong className="text-[#2A180D]">Effort: </strong>
+                          {issue.estimatedEffort}
+                        </span>
+                      )}
+                      <span>
+                        <strong className="text-[#2A180D]">Affected URL: </strong>
+                        <span className="font-mono break-all">{issue.affectedUrl || audit.finalUrl}</span>
+                      </span>
+                    </div>
                     <div>
                       <span className="font-semibold text-[#2A180D]">{t.audit.evidence}: </span>
                       <span className="font-mono break-all text-[#5C3D2E]">{issue.evidence}</span>
@@ -309,6 +567,14 @@ export function AuditReportView({
                       <span className="font-semibold text-[#2A180D]">{t.audit.howToFix}: </span>
                       <span>{issue.howToFix}</span>
                     </div>
+                    {issue.correctExample && (
+                      <div className="p-3 rounded-lg bg-[#FFFDF8] border border-[#CBB89D]">
+                        <span className="font-semibold text-[#92400E] block mb-1">Example of Correct Implementation:</span>
+                        <pre className="font-mono text-[11px] text-[#2A180D] whitespace-pre-wrap break-all">
+                          {issue.correctExample}
+                        </pre>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

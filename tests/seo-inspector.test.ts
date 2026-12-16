@@ -112,6 +112,28 @@ test('HTML analyzer detects title, meta description, headings, canonical, images
   assert.equal(result.metrics.confirmedBrokenLinksCount, 1);
   assert.equal(result.metrics.structuredDataBlocks[0]?.types[0], 'Article');
   assert.ok(result.overallScore > 50 && result.overallScore < 100);
+
+  const missingAltIssue = result.issues.find((i) => i.issueCode === 'IMAGES_MISSING_ALT');
+  assert.ok(missingAltIssue?.priorityLabel, 'Expected priorityLabel on audit issue');
+  assert.ok(missingAltIssue?.estimatedEffort, 'Expected estimatedEffort on audit issue');
+  assert.ok(missingAltIssue?.correctExample, 'Expected correctExample on audit issue');
+  assert.equal(missingAltIssue?.affectedUrl, 'https://example.com/guide');
+
+  // Optional JSON-LD absence must NOT penalize score
+  const noSchemaAudit = analyzeHtmlDocument({
+    requestedUrl: 'https://example.com/plain',
+    finalUrl: 'https://example.com/plain',
+    httpStatus: 200,
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+    contentType: 'text/html; charset=utf-8',
+    html: `<!doctype html><html lang="en"><head><title>Plain Technical Utility Page Title Here</title><meta name="description" content="A clean informational description explaining what this page covers in full detail within recommended snippet lengths." /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://example.com/plain" /><meta property="og:title" content="Plain Page" /><meta property="og:description" content="Desc" /><meta property="og:image" content="https://example.com/og.png" /><meta property="og:url" content="https://example.com/plain" /></head><body><h1>Plain Utility Page</h1><p>${'Helpful plain semantic HTML copy without optional structured data blocks. '.repeat(20)}</p><a href="https://example.com/">Home</a></body></html>`,
+    byteLength: 1024,
+    responseTimeMs: 50,
+    redirects: [],
+    robotsTxt: { accessible: true, url: 'https://example.com/robots.txt', sitemaps: ['https://example.com/sitemap.xml'] },
+    verifiedLinksMap: new Map([['https://example.com/', { status: 'verified_ok', httpStatus: 200 }]]),
+  });
+  assert.equal(noSchemaAudit.overallScore, 100, 'Missing optional JSON-LD must not penalize score');
 });
 
 test('Scoring engine excludes unverified checks from category denominator', () => {
@@ -257,12 +279,13 @@ import { MASTER_BLOG_POSTS_BATCH_2 } from '../src/content/masterBlogPostsBatch2.
 import { MASTER_BLOG_POSTS_BATCH_3 } from '../src/content/masterBlogPostsBatch3.ts';
 import { MASTER_BLOG_POSTS_BATCH_4 } from '../src/content/masterBlogPostsBatch4.ts';
 import { MASTER_BLOG_POSTS_BATCH_5 } from '../src/content/masterBlogPostsBatch5.ts';
+import { MASTER_BLOG_POSTS_BATCH_6 } from '../src/content/masterBlogPostsBatch6.ts';
 
 import { buildRobotsTxt, buildSitemapXml } from '../src/lib/seo/toolInspector.ts';
 import { renderSeoHtmlShell, resolveRouteSeoResult } from '../src/lib/seo/routeHtmlShell.ts';
 import { getToolGuideDetails } from '../src/content/toolDetailsGuide.ts';
 
-test('Catalog and blog integrity: 31 unique tools, 69 unique blog articles, zero broken links, and 49 AEO/GEO guides verified', () => {
+test('Catalog and blog integrity: 31 unique tools, 79 unique blog articles, zero broken links, and 59 AEO/GEO guides verified', () => {
   assert.equal(SEO_TOOLS_CATALOG.length, 31);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
   assert.equal(toolIds.size, 31);
@@ -302,12 +325,12 @@ test('Catalog and blog integrity: 31 unique tools, 69 unique blog articles, zero
   for (const newId of expectedNewTools) {
     assert.ok(sitemapXml.includes(`/en/tools/${newId}`), `Sitemap missing /en/tools/${newId}`);
   }
-  for (const post of [...MASTER_BLOG_POSTS_BATCH_4, ...MASTER_BLOG_POSTS_BATCH_5]) {
+  for (const post of [...MASTER_BLOG_POSTS_BATCH_4, ...MASTER_BLOG_POSTS_BATCH_5, ...MASTER_BLOG_POSTS_BATCH_6]) {
     assert.ok(sitemapXml.includes(`/en/blog/${post.slug}`), `Sitemap missing /en/blog/${post.slug}`);
   }
 
-  assert.equal(BLOG_ARTICLES.length, 69);
-  assert.equal(blogSlugs.size, 69);
+  assert.equal(BLOG_ARTICLES.length, 79);
+  assert.equal(blogSlugs.size, 79);
 
   const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));
   for (const article of BLOG_ARTICLES) {
@@ -325,15 +348,17 @@ test('Catalog and blog integrity: 31 unique tools, 69 unique blog articles, zero
   assert.equal(MASTER_BLOG_POSTS_BATCH_3.length, 10);
   assert.equal(MASTER_BLOG_POSTS_BATCH_4.length, 10);
   assert.equal(MASTER_BLOG_POSTS_BATCH_5.length, 12);
+  assert.equal(MASTER_BLOG_POSTS_BATCH_6.length, 10);
   const aeoGuides = [
     ...MASTER_BLOG_POSTS_BATCH_1,
     ...MASTER_BLOG_POSTS_BATCH_2,
     ...MASTER_BLOG_POSTS_BATCH_3,
     ...MASTER_BLOG_POSTS_BATCH_4,
     ...MASTER_BLOG_POSTS_BATCH_5,
+    ...MASTER_BLOG_POSTS_BATCH_6,
   ];
   const primaryKeywords = new Set(aeoGuides.map((g) => g.primaryKeyword));
-  assert.equal(primaryKeywords.size, 49);
+  assert.equal(primaryKeywords.size, 59);
   for (const post of aeoGuides) {
     assert.equal(post.author.name, 'Naveed Afzal');
     assert.ok(post.sections.length >= 3);
@@ -349,7 +374,7 @@ test('Catalog and blog integrity: 31 unique tools, 69 unique blog articles, zero
     assert.ok(post.plusPoint.insight.length > 20, `Missing plusPoint insight on ${post.slug}`);
     assert.ok(post.plusPoint.actionTip.length > 10, `Missing plusPoint actionTip on ${post.slug}`);
   }
-  for (const post of MASTER_BLOG_POSTS_BATCH_5) {
+  for (const post of [...MASTER_BLOG_POSTS_BATCH_5, ...MASTER_BLOG_POSTS_BATCH_6]) {
     assert.ok(Array.isArray(post.shortTailKeywords) && post.shortTailKeywords.length >= 2, `Missing shortTailKeywords on ${post.slug}`);
     assert.ok(Array.isArray(post.longTailKeywords) && post.longTailKeywords.length >= 2, `Missing longTailKeywords on ${post.slug}`);
     assert.ok(post.backlinkAnchorText && post.backlinkAnchorText.length >= 5, `Missing backlinkAnchorText on ${post.slug}`);

@@ -897,13 +897,13 @@ export function analyzeHtmlDocument(input: AnalyzeHtmlInput): AuditResult {
       issueCode: 'JSONLD_MISSING',
       category: 'structured_social',
       severity: 'info',
-      status: 'partial',
-      weight: 50,
-      title: 'No JSON-LD structured data detected',
-      description: 'No Schema.org JSON-LD markup was found in the initial HTML.',
+      status: 'not_applicable',
+      weight: 0,
+      title: 'No JSON-LD structured data detected (Optional)',
+      description: 'No Schema.org JSON-LD markup was found in the initial HTML. Structured data is optional and not penalized in your score.',
       evidence: '0 JSON-LD blocks',
-      whyItMatters: 'Structured data helps search engines understand entities (Article, Product, Organization, FAQPage).',
-      howToFix: 'Add relevant Schema.org JSON-LD markup matching the primary content of this page.',
+      whyItMatters: 'Structured data helps search engines understand entities (Article, Product, Organization, FAQPage) when relevant to your page content.',
+      howToFix: 'If this page represents an article, product, local business, or FAQ, optionally add matching Schema.org JSON-LD markup.',
     });
   } else {
     const allTypes = Array.from(new Set(structuredDataBlocks.flatMap((b) => b.types)));
@@ -974,6 +974,67 @@ export function analyzeHtmlDocument(input: AnalyzeHtmlInput): AuditResult {
       whyItMatters: 'Provides rich, consistent link previews across social networks and chat apps.',
       howToFix: 'No action needed.',
     });
+  }
+
+  const correctExampleMap: Record<string, string> = {
+    TITLE_MISSING: `<title>Primary Service or Topic Name | Brand Name</title>`,
+    TITLE_LENGTH: `<title>Clear 30–60 Character Page Title | Brand</title>`,
+    META_DESC_MISSING: `<meta name="description" content="Concise 120–160 character summary explaining what visitors will find on this page and why it helps." />`,
+    META_DESC_LENGTH: `<meta name="description" content="Keep summaries clear, accurate, and within 120–160 characters so Google displays the full message cleanly." />`,
+    H1_MISSING: `<h1>Clear Main Topic Heading Matching Your Page</h1>`,
+    H1_MULTIPLE: `<!-- Use one primary <h1> and demote secondary section headers to <h2> -->\n<h1>Primary Page Topic</h1>\n<h2>Secondary Section</h2>`,
+    HEADING_HIERARCHY: `<h1>Main Topic</h1>\n<h2>Section Heading</h2>\n<h3>Subsection Detail</h3>`,
+    CONTENT_THIN: `<main>\n  <h1>Main Service or Guide Heading</h1>\n  <p>Render helpful, descriptive primary copy directly in server HTML rather than empty JS containers.</p>\n</main>`,
+    HTML_LANG_MISSING: `<html lang="en">`,
+    CANONICAL_MISSING: `<link rel="canonical" href="${input.finalUrl}" />`,
+    CANONICAL_MULTIPLE: `<!-- Keep exactly one canonical tag inside <head> -->\n<link rel="canonical" href="${input.finalUrl}" />`,
+    CANONICAL_MALFORMED: `<link rel="canonical" href="${input.finalUrl}" />`,
+    CANONICAL_CROSS_DOMAIN: `<link rel="canonical" href="${input.finalUrl}" />`,
+    ROBOTS_NOINDEX: `<meta name="robots" content="index, follow" />`,
+    ROBOTS_TXT_MISSING: `User-agent: *\nAllow: /\nSitemap: ${finalUrlObj.origin}/sitemap.xml`,
+    ROBOTS_SITEMAP_MISSING: `Sitemap: ${finalUrlObj.origin}/sitemap.xml`,
+    HTTP_STATUS_ERROR: `HTTP/1.1 200 OK`,
+    HTTPS_MISSING: `# Redirect http:// requests permanently (301) to:\nhttps://${finalUrlObj.hostname}${finalUrlObj.pathname}`,
+    VIEWPORT_MISSING: `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
+    REDIRECT_CHAIN: `# Point legacy URL directly in 1 hop:\n301 -> ${input.finalUrl}`,
+    RESPONSE_SLOW_OR_LARGE: `Content-Encoding: br\nCache-Control: public, max-age=3600`,
+    IMAGES_MISSING_ALT: `<img src="/product-photo.jpg" alt="Descriptive summary of the image" width="800" height="600" loading="lazy" />`,
+    BROKEN_LINKS_DETECTED: `<a href="/working-destination-page">Descriptive Anchor Text</a>`,
+    MALFORMED_LINKS: `<button type="button" onClick={handleAction}>Interactive Action</button>\n<!-- Or standard link: -->\n<a href="/target-page">Target Page</a>`,
+    LINKS_NONE: `<nav><a href="${finalUrlObj.origin}/">Home</a> <a href="${finalUrlObj.origin}/contact">Contact</a></nav>`,
+    JSONLD_MALFORMED: `<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "WebPage",\n  "name": "Page Title"\n}\n</script>`,
+    JSONLD_MISSING: `<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "Organization",\n  "name": "Your Brand",\n  "url": "${finalUrlObj.origin}/"\n}\n</script>`,
+    OG_MISSING: `<meta property="og:title" content="Page Title" />\n<meta property="og:description" content="Concise social preview summary." />\n<meta property="og:image" content="${finalUrlObj.origin}/social-preview.jpg" />\n<meta property="og:url" content="${input.finalUrl}" />`,
+    OG_PARTIAL: `<meta property="og:image" content="${finalUrlObj.origin}/social-preview.jpg" />\n<meta property="og:url" content="${input.finalUrl}" />`,
+  };
+
+  for (const item of issues) {
+    item.affectedUrl = item.issueCode.startsWith('ROBOTS_TXT') || item.issueCode === 'ROBOTS_SITEMAP_MISSING'
+      ? `${finalUrlObj.origin}/robots.txt`
+      : input.finalUrl;
+
+    if (!item.priorityLabel) {
+      if (item.severity === 'critical' || item.issueCode === 'CANONICAL_MISSING' || item.issueCode === 'TITLE_LENGTH') {
+        item.priorityLabel = 'High Priority';
+      } else if (item.severity === 'warning') {
+        item.priorityLabel = 'Medium Priority';
+      } else {
+        item.priorityLabel = 'Low Priority';
+      }
+    }
+
+    if (!item.estimatedEffort && item.status !== 'pass') {
+      item.estimatedEffort =
+        item.priorityLabel === 'High Priority'
+          ? 'Estimated: 15–30 min'
+          : item.priorityLabel === 'Medium Priority'
+            ? 'Estimated: 10–20 min'
+            : 'Estimated: 5–15 min';
+    }
+
+    if (!item.correctExample && correctExampleMap[item.issueCode]) {
+      item.correctExample = correctExampleMap[item.issueCode];
+    }
   }
 
   const scoring = calculateSeoScores(issues);

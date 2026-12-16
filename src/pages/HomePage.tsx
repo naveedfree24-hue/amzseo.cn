@@ -252,7 +252,7 @@ export function HomePage() {
   );
 
   usePageSeoMeta({
-    title: 'naviseo.org – Free Technical SEO Audit & 31 Dedicated SEO Tools',
+    title: 'naviseo.org – Free SEO Checker & 32 Free Technical SEO Tools',
     description: t.hero.subheadline,
     jsonLd: homeJsonLd,
   });
@@ -273,6 +273,8 @@ export function HomePage() {
                   alt="naviseo.org"
                   width={600}
                   height={220}
+                  loading="eager"
+                  fetchPriority="high"
                   className="h-12 sm:h-14 w-auto rounded-xl border border-[#6B442A]/35 shadow-sm object-contain"
                 />
               </div>

@@ -49,13 +49,14 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
   // Root URL `/`
   if (segments.length === 0) {
     const t = getTranslations('en');
+    const totalToolCount = SEO_TOOLS_CATALOG.length + 1;
     return {
       status: 200,
       locale: 'en',
       dir: 'ltr',
-      title: 'naviseo.org – Technical SEO Audit Platform & 31 Free SEO Tools',
+      title: `naviseo.org – Free SEO Checker & ${totalToolCount} Free Technical SEO Tools`,
       description:
-        'Run free technical SEO audits on naviseo.org. Check 31 dedicated SEO tools, read 69 technical guides by Naveed Afzal, and export PDF reports.',
+        `Free SEO Checker to find and fix website SEO problems. Inspect live HTML across ${SEO_TOOLS_CATALOG.length} dedicated tools (${totalToolCount} total), read ${BLOG_ARTICLES.length} technical guides by Naveed Afzal, and export PDF reports.`,
       canonicalUrl: `${cleanOrigin}/`,
       subPath: '',
       noindex: false,
@@ -102,7 +103,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
           },
         ],
       },
-      h1: 'naviseo.org — Technical SEO Audit Platform & 31 Dedicated SEO Tools',
+      h1: `naviseo.org — Free SEO Checker & ${totalToolCount} Technical SEO Tools`,
       lead: t.hero.subheadline,
       breadcrumbs: [{ label: t.nav.home }],
       sections: [
@@ -147,12 +148,12 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       sections: [
         {
           heading: 'Where to Go Next',
-          body: 'Use the links below to launch our free technical SEO checker, browse 31 dedicated SEO tools, or read 69 technical SEO guides.',
+          body: `Use the links below to launch our free technical SEO checker, browse ${SEO_TOOLS_CATALOG.length} dedicated SEO tools (${SEO_TOOLS_CATALOG.length + 1} total), or read ${BLOG_ARTICLES.length} technical SEO guides.`,
           links: [
             { label: 'Homepage (naviseo.org/en)', href: '/en' },
             { label: 'Free SEO Checker', href: '/en/checker' },
-            { label: '31 Dedicated SEO Tools', href: '/en/tools' },
-            { label: '69 Technical SEO Guides', href: '/en/blog' },
+            { label: `${SEO_TOOLS_CATALOG.length} Dedicated SEO Tools`, href: '/en/tools' },
+            { label: `${BLOG_ARTICLES.length} Technical SEO Guides`, href: '/en/blog' },
           ],
         },
       ],
@@ -415,11 +416,11 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       dir: localeMeta.dir,
       title:
         locale === 'en'
-          ? 'NAVISEO – Free Technical SEO Checker & 31 Dedicated SEO Tools'
+          ? `NAVISEO – Free SEO Checker & ${SEO_TOOLS_CATALOG.length + 1} Free SEO Tools`
           : `${localeMeta.nativeName}: ${t.hero.headline} | naviseo.org`,
       description:
         locale === 'en'
-          ? 'Inspect live webpage HTML, canonicals, Core Web Vitals signals, structured data, and export weighted PDF SEO reports with 31 free tools.'
+          ? `Free SEO Checker to find and fix website SEO problems. Inspect live HTML, canonicals, structured data, and use ${SEO_TOOLS_CATALOG.length} dedicated tools plus ${BLOG_ARTICLES.length} guides.`
           : t.hero.subheadline,
       canonicalUrl,
       subPath: '',

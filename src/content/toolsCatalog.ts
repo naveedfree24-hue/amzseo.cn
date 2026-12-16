@@ -53,6 +53,9 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'how-to-fix-truncated-meta-title-tags-in-google-search-results',
       'how-to-write-seo-friendly-titles',
       'how-to-fix-duplicate-title-tags',
+      'free-seo-checker-complete-page-audit-guide',
+      'how-to-check-meta-tags-on-a-live-website-without-plugins',
+      'how-to-do-an-seo-audit-for-a-small-business-website',
     ],
   },
   {
@@ -278,6 +281,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'how-to-inspect-xml-sitemap-urls-returning-404-or-redirect-errors',
       'what-is-an-xml-sitemap',
       'prepare-website-for-seo-migration',
+      'how-to-do-an-seo-audit-for-a-small-business-website',
     ],
   },
   {
@@ -310,6 +314,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'how-to-fix-duplicate-query-string-urls-using-self-referencing-canonicals',
       'what-is-a-canonical-url',
       'technical-seo-for-online-stores',
+      'free-seo-checker-complete-page-audit-guide',
+      'how-to-check-if-a-react-or-spa-website-is-indexable-by-google',
     ],
   },
   {
@@ -341,6 +347,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'how-to-test-open-graph-tags-so-every-shared-link-converts',
       'how-to-fix-missing-open-graph-preview-images-on-linkedin-and-x',
       'wordpress-technical-seo-checklist',
+      'how-to-use-schema-and-open-graph-checkers-together',
     ],
   },
   {
@@ -373,6 +380,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'how-to-validate-json-ld-schema-markup-syntax-errors-before-launch',
       'local-seo-guide-for-small-businesses',
       'how-to-find-technical-seo-errors',
+      'how-to-use-schema-and-open-graph-checkers-together',
     ],
   },
   {
@@ -404,6 +412,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'how-to-fix-truncated-meta-title-tags-in-google-search-results',
       'how-to-write-155-character-meta-descriptions-without-truncation',
       'how-to-check-website-seo-for-free',
+      'seo-website-check-before-publishing-any-new-page',
     ],
   },
   {
@@ -436,6 +445,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'how-to-find-and-eliminate-301-redirect-chains-slowing-page-speed',
       'prepare-website-for-seo-migration',
       'improve-website-loading-performance',
+      'seo-checklist-for-small-businesses-and-service-websites',
+      'small-business-website-redesign-seo-protection-checklist',
     ],
   },
   {
@@ -469,6 +480,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'how-to-find-broken-links',
       'how-to-perform-complete-website-seo-audit',
       'prepare-website-for-seo-migration',
+      'free-seo-checker-complete-page-audit-guide',
+      'how-to-do-an-seo-audit-for-a-small-business-website',
     ],
   },
   {
@@ -717,6 +730,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'check-whether-google-can-index-website',
       'how-to-spot-http-to-https-and-www-redirect-chains-cutting-crawl-speed',
       'how-to-find-technical-seo-errors',
+      'technical-seo-tools-comparison-browser-local-vs-server-checks',
+      'how-to-check-if-a-react-or-spa-website-is-indexable-by-google',
     ],
   },
   {
@@ -749,6 +764,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
       'check-whether-google-can-index-website',
       'technical-seo-checklist-for-beginners',
       'how-to-verify-self-referencing-canonical-tags-on-paginated-pages',
+      'how-to-interpret-an-seo-audit-report-and-prioritize-fixes',
+      'how-to-check-meta-tags-on-a-live-website-without-plugins',
     ],
   },
   {

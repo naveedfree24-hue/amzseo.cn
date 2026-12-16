@@ -9,6 +9,7 @@ import {
   type LocaleMeta,
   type TranslationStrings,
 } from './locales.ts';
+import { trackAnalyticsEvent } from '../lib/analytics/tracker.ts';
 
 interface I18nContextValue {
   locale: LocaleCode;
@@ -34,6 +35,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = locale;
     document.documentElement.dir = localeMeta.dir;
   }, [locale, localeMeta.dir]);
+
+  useEffect(() => {
+    trackAnalyticsEvent('page_view');
+  }, [location.pathname]);
 
   const switchLocale = (nextLocale: LocaleCode) => {
     try {
