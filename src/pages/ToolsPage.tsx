@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Download, ExternalLink, Loader2, Search, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Download, ExternalLink, HelpCircle, Info, Loader2, Search, X } from 'lucide-react';
 import { getToolById, SEO_TOOLS_CATALOG, type SeoToolDef } from '../content/toolsCatalog.ts';
+import { getToolGuideDetails } from '../content/toolDetailsGuide.ts';
 import { getArticleBySlug } from '../content/blogData.ts';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { translateToolCategory } from '../i18n/locales.ts';
+import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
 import { KeywordDensityWorkspace } from '../components/tools/KeywordDensityWorkspace.tsx';
 import { ExtendedSeoToolsWorkspace, type ToolInspectMode } from '../components/tools/ExtendedSeoToolsWorkspace.tsx';
 
@@ -1378,7 +1380,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
 }
 
 export function ToolsPage() {
-  const { t, localePath } = useI18n();
+  const { locale, t, localePath } = useI18n();
   const [searchParams] = useSearchParams();
   const [categoryFilter, setCategoryFilter] = useState<'All' | 'Metadata' | 'Technical' | 'Content' | 'Generators'>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -1388,9 +1390,30 @@ export function ToolsPage() {
     return <Navigate to={localePath(`/tools/${queryTool}`)} replace />;
   }
 
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+  const toolsJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: t.toolsUi.directoryTitle,
+          description: t.toolsUi.directorySubtitle,
+          url: `${origin}/${locale}/tools`,
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: t.nav.tools, path: `/${locale}/tools` },
+        ]),
+      ],
+    }),
+    [locale, origin, t.nav.home, t.nav.tools, t.toolsUi.directorySubtitle, t.toolsUi.directoryTitle]
+  );
+
   usePageSeoMeta({
     title: t.toolsUi.directoryTitle,
     description: t.toolsUi.directorySubtitle,
+    jsonLd: toolsJsonLd,
   });
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -1408,6 +1431,7 @@ export function ToolsPage() {
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.tools }]} />
         <div className="max-w-3xl">
           <h1 className="text-3xl sm:text-4xl font-bold text-[#2A180D] font-display tracking-tight">
             {t.toolsUi.directoryTitle}
@@ -1509,25 +1533,50 @@ export function ToolDetailPage() {
   const { toolSlug } = useParams();
   const { locale, t, localePath } = useI18n();
   const tool = getToolById(toolSlug);
+  const guideDetails = useMemo(() => (tool ? getToolGuideDetails(tool) : null), [tool]);
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+
+  const toolDetailJsonLd = useMemo(() => {
+    if (!tool || !guideDetails) return undefined;
+    const toolUrl = `${origin}/${locale}/tools/${tool.id}`;
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'SoftwareApplication',
+          name: `${tool.name} – naviseo.org`,
+          url: toolUrl,
+          applicationCategory: 'SEOApplication',
+          operatingSystem: 'Web',
+          description: tool.metaDescription,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+          author: { '@type': 'Person', name: 'Naveed Afzal', url: `${origin}/${locale}/about` },
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: t.nav.tools, path: `/${locale}/tools` },
+          { name: tool.name, path: `/${locale}/tools/${tool.id}` },
+        ]),
+        {
+          '@type': 'FAQPage',
+          mainEntity: guideDetails.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.q,
+            acceptedAnswer: { '@type': 'Answer', text: faq.a },
+          })),
+        },
+      ],
+    };
+  }, [guideDetails, locale, origin, t.nav.home, t.nav.tools, tool]);
 
   usePageSeoMeta({
     title: tool ? tool.metaTitle : 'SEO Tool Not Found',
     description: tool ? tool.metaDescription : 'Explore 31 dedicated SEO tools on naviseo.org.',
-    jsonLd: tool
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'WebApplication',
-          name: `${tool.name} – naviseo.org`,
-          url: `${window.location.origin}/${locale}/tools/${tool.id}`,
-          applicationCategory: 'BusinessApplication',
-          operatingSystem: 'All',
-          description: tool.metaDescription,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-        }
-      : undefined,
+    noindex: !tool,
+    jsonLd: toolDetailJsonLd,
   });
 
-  if (!tool) {
+  if (!tool || !guideDetails) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16">
         <h1 className="text-2xl font-bold text-[#2A180D] font-display">SEO Tool Not Found</h1>
@@ -1554,13 +1603,13 @@ export function ToolDetailPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <nav aria-label="Breadcrumb" className="text-xs text-[#6B442A] flex flex-wrap items-center gap-2">
-            <Link to={localePath('/')} className="hover:text-[#2A180D]">{t.nav.home}</Link>
-            <span>/</span>
-            <Link to={localePath('/tools')} className="hover:text-[#2A180D]">{t.nav.tools}</Link>
-            <span>/</span>
-            <span className="text-[#2A180D] font-semibold">{tool.name}</span>
-          </nav>
+          <Breadcrumbs
+            items={[
+              { label: t.nav.home, to: localePath('/') },
+              { label: t.nav.tools, to: localePath('/tools') },
+              { label: tool.name },
+            ]}
+          />
           <Link
             to={localePath('/tools')}
             className="text-xs font-semibold text-[#92400E] hover:text-[#2A180D] inline-flex items-center gap-1"
@@ -1619,6 +1668,50 @@ export function ToolDetailPage() {
           </section>
         </div>
 
+        {/* Example Input, Common Problems, Solutions & Limitations */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <section className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-4">
+            <h2 className="text-xl font-bold text-[#2A180D] font-display">Worked Example &amp; Output Interpretation</h2>
+            <div className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-[#92400E]">Example Input</p>
+              <p className="mt-1 font-mono text-xs text-[#2A180D] whitespace-pre-wrap break-words">{guideDetails.exampleInput}</p>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[#2A180D]">What the Output Shows</p>
+              <p className="mt-1 text-sm text-[#3D2516] leading-relaxed">{guideDetails.exampleOutputExplanation}</p>
+            </div>
+            <div className="pt-3 border-t border-[#EADEC9]">
+              <h3 className="text-sm font-bold text-[#2A180D] flex items-center gap-1.5">
+                <Info className="w-4 h-4 text-[#92400E]" />
+                <span>Scope &amp; Technical Limitations</span>
+              </h3>
+              <ul className="mt-2 space-y-1.5 text-xs text-[#5C3D2E] list-disc list-inside">
+                {guideDetails.limitations.map((lim, i) => (
+                  <li key={i}>{lim}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-4">
+            <h2 className="text-xl font-bold text-[#2A180D] font-display">Common Problems &amp; Practical Fixes</h2>
+            <div className="space-y-4">
+              {guideDetails.commonProblems.map((item, idx) => (
+                <div key={idx} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-1.5">
+                  <p className="text-xs font-bold text-[#92400E] flex items-start gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                    <span>{item.problem}</span>
+                  </p>
+                  <p className="text-xs text-[#3D2516] leading-relaxed">
+                    <strong className="text-emerald-800">Fix: </strong>
+                    {item.solution}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
         {/* Technical Specifications Reference Table */}
         <section className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8">
           <h2 className="text-xl font-bold text-[#2A180D] font-display mb-4">{t.toolsUi.specsTitle}</h2>
@@ -1641,6 +1734,22 @@ export function ToolDetailPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </section>
+
+        {/* Tool-Specific Frequently Asked Questions (matching FAQPage JSON-LD) */}
+        <section className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-4">
+          <h2 className="text-xl font-bold text-[#2A180D] font-display flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-[#92400E]" />
+            <span>{tool.name} — Frequently Asked Questions</span>
+          </h2>
+          <div className="space-y-3">
+            {guideDetails.faqs.map((faq, idx) => (
+              <div key={idx} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                <h3 className="text-sm font-bold text-[#2A1A10]">{faq.q}</h3>
+                <p className="mt-1.5 text-sm text-[#5C3D2E] leading-relaxed">{faq.a}</p>
+              </div>
+            ))}
           </div>
         </section>
 

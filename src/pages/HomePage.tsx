@@ -204,18 +204,57 @@ export function HomePage() {
 
   const sampleAudit = useMemo(() => buildIllustrativeSampleAudit(), []);
 
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+  const homeJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': `${origin}/#organization`,
+          name: 'naviseo.org',
+          url: `${origin}/`,
+          logo: `${origin}/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png`,
+          founder: {
+            '@type': 'Person',
+            name: 'Naveed Afzal',
+            url: `${origin}/${locale}/about`,
+          },
+        },
+        {
+          '@type': 'WebSite',
+          '@id': `${origin}/#website`,
+          name: 'naviseo.org',
+          url: `${origin}/`,
+          inLanguage: locale,
+          publisher: { '@id': `${origin}/#organization` },
+        },
+        {
+          '@type': 'SoftwareApplication',
+          name: 'naviseo.org SEO Audit Platform',
+          applicationCategory: 'SEOApplication',
+          operatingSystem: 'Web',
+          url: `${origin}/${locale}/checker`,
+          description: t.hero.subheadline,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: t.homeFaqs.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a },
+          })),
+        },
+      ],
+    }),
+    [locale, origin, t.hero.subheadline, t.homeFaqs]
+  );
+
   usePageSeoMeta({
     title: 'naviseo.org – Free Technical SEO Audit & 31 Dedicated SEO Tools',
     description: t.hero.subheadline,
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: 'naviseo.org',
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'All',
-      description: t.hero.subheadline,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-    },
+    jsonLd: homeJsonLd,
   });
 
   const featuredPosts = BLOG_ARTICLES.slice(0, 3);
@@ -232,6 +271,8 @@ export function HomePage() {
                 <img
                   src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
                   alt="naviseo.org"
+                  width={600}
+                  height={220}
                   className="h-12 sm:h-14 w-auto rounded-xl border border-[#6B442A]/35 shadow-sm object-contain"
                 />
               </div>
@@ -486,6 +527,8 @@ export function HomePage() {
                     <img
                       src={resolveMediaUrl(post.coverImage, post.slug)}
                       alt={displayTitle}
+                      width={800}
+                      height={450}
                       loading="lazy"
                       className="w-full h-full object-cover"
                     />

@@ -56,6 +56,8 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
             <img
               src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
               alt="naviseo.org"
+              width={600}
+              height={220}
               className="h-10 w-auto rounded-lg border border-[#6B442A]/30 object-contain"
             />
           </Link>
@@ -262,6 +264,8 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 <img
                   src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
                   alt="naviseo.org"
+                  width={600}
+                  height={220}
                   className="h-11 w-auto rounded-lg border border-[#6B442A]/70 object-contain"
                 />
               </Link>

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { AuditResult, UserProfile } from '../types/seo.ts';
 
 interface AnonymousHistoryEntry {
@@ -51,12 +51,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setAuthSession = (token: string | null, nextUser: UserProfile | null) => {
+  const setAuthSession = useCallback((token: string | null, nextUser: UserProfile | null) => {
     setAuthToken(token);
     setUser(nextUser);
-  };
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     if (authToken) {
       try {
         await fetch('/api/auth/logout', {
@@ -69,9 +69,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     setAuthToken(null);
     setUser(null);
-  };
+  }, [authToken]);
 
-  const saveAnonymousAudit = (audit: AuditResult) => {
+  const saveAnonymousAudit = useCallback((audit: AuditResult) => {
     setActiveAudit(audit);
     setAnonymousHistory((prev) => {
       const entry: AnonymousHistoryEntry = {
@@ -90,9 +90,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       return next;
     });
-  };
+  }, []);
 
-  const deleteAnonymousAudit = (id: string) => {
+  const deleteAnonymousAudit = useCallback((id: string) => {
     setAnonymousHistory((prev) => {
       const next = prev.filter((item) => item.id !== id);
       try {
@@ -102,7 +102,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       return next;
     });
-  };
+  }, []);
 
   return (
     <AppContext.Provider

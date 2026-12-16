@@ -495,32 +495,67 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
 
 export function buildRobotsTxt(origin: string): string {
   const cleanOrigin = origin.replace(/\/$/, '');
-  const lines = [
-    'User-agent: *',
-    'Allow: /',
+  const privatePaths = [
     ...SUPPORTED_LOCALE_CODES.flatMap((loc) => [`Disallow: /${loc}/dashboard`, `Disallow: /${loc}/audit`]),
     'Disallow: /api/',
+  ];
+  const makeAgentBlock = (agent: string) => [
+    `User-agent: ${agent}`,
+    'Allow: /',
+    ...privatePaths,
+  ];
+
+  const lines = [
+    '# naviseo.org crawler access rules',
+    '# Static JS, CSS, image, and font assets remain open for full rendering.',
+    '',
+    ...makeAgentBlock('Googlebot'),
+    '',
+    ...makeAgentBlock('Bingbot'),
+    '',
+    ...makeAgentBlock('OAI-SearchBot'),
+    '',
+    ...makeAgentBlock('ChatGPT-User'),
+    '',
+    ...makeAgentBlock('PerplexityBot'),
+    '',
+    '# AI training crawler policy (explicitly separated from search discovery)',
+    ...makeAgentBlock('GPTBot'),
+    '',
+    ...makeAgentBlock('*'),
+    '',
     `Sitemap: ${cleanOrigin}/sitemap.xml`,
   ];
   return lines.join('\n');
 }
 
+function escapeXml(val: string): string {
+  return val
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 export function buildSitemapXml(origin: string): string {
   const cleanOrigin = origin.replace(/\/$/, '');
-  const staticEntries: Array<{ path: string; lastmod: string; freq: string }> = [
+
+  // Core UI pages are translated across all 24 locale dictionaries
+  const multilingualCorePaths: Array<{ path: string; lastmod: string; freq: string }> = [
     { path: '', lastmod: '2026-12-15', freq: 'weekly' },
     { path: '/checker', lastmod: '2026-12-15', freq: 'weekly' },
     { path: '/tools', lastmod: '2026-12-15', freq: 'weekly' },
     { path: '/pricing', lastmod: '2026-12-15', freq: 'monthly' },
     { path: '/services', lastmod: '2026-12-15', freq: 'monthly' },
-    { path: '/blog', lastmod: '2026-12-15', freq: 'weekly' },
     { path: '/about', lastmod: '2026-12-15', freq: 'monthly' },
     { path: '/contact', lastmod: '2026-12-15', freq: 'monthly' },
     { path: '/faq', lastmod: '2026-12-15', freq: 'monthly' },
-    { path: '/privacy', lastmod: '2026-12-15', freq: 'yearly' },
-    { path: '/terms', lastmod: '2026-12-15', freq: 'yearly' },
-    { path: '/cookies', lastmod: '2026-12-15', freq: 'yearly' },
-    { path: '/disclaimer', lastmod: '2026-12-15', freq: 'yearly' },
+  ];
+
+  // English & French editorial pages (dedicated EN/FR titles & descriptions)
+  const bilingualPaths: Array<{ path: string; lastmod: string; freq: string }> = [
+    { path: '/blog', lastmod: '2026-12-15', freq: 'weekly' },
     ...SEO_TOOLS_CATALOG.map((tool) => ({
       path: `/tools/${tool.id}`,
       lastmod: '2026-12-15',
@@ -538,12 +573,57 @@ export function buildSitemapXml(origin: string): string {
     })),
   ];
 
-  const urlEntries = SUPPORTED_LOCALE_CODES.flatMap((loc) =>
-    staticEntries.map((entry) => {
-      const full = `${cleanOrigin}/${loc}${entry.path}`;
-      return `  <url>\n    <loc>${full}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>${entry.freq}</changefreq>\n  </url>`;
-    })
-  );
+  // Canonical legal/trust pages
+  const englishOnlyPaths: Array<{ path: string; lastmod: string; freq: string }> = [
+    { path: '/privacy', lastmod: '2026-12-15', freq: 'yearly' },
+    { path: '/terms', lastmod: '2026-12-15', freq: 'yearly' },
+    { path: '/cookies', lastmod: '2026-12-15', freq: 'yearly' },
+    { path: '/disclaimer', lastmod: '2026-12-15', freq: 'yearly' },
+  ];
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries.join('\n')}\n</urlset>`;
+  const urlBlocks: string[] = [];
+
+  // 1. All 24 locales for core translated pages with xhtml:link hreflang alternates
+  for (const entry of multilingualCorePaths) {
+    const alternates = [
+      ...SUPPORTED_LOCALE_CODES.map(
+        (altLoc) =>
+          `    <xhtml:link rel="alternate" hreflang="${altLoc}" href="${escapeXml(`${cleanOrigin}/${altLoc}${entry.path}`)}" />`
+      ),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${cleanOrigin}/en${entry.path}`)}" />`,
+    ].join('\n');
+
+    for (const loc of SUPPORTED_LOCALE_CODES) {
+      const full = `${cleanOrigin}/${loc}${entry.path}`;
+      urlBlocks.push(
+        `  <url>\n    <loc>${escapeXml(full)}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>${entry.freq}</changefreq>\n${alternates}\n  </url>`
+      );
+    }
+  }
+
+  // 2. Bilingual (en + fr) entries for Tools, Blog Index, Categories & 69 Guides
+  for (const entry of bilingualPaths) {
+    const alternates = [
+      `    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(`${cleanOrigin}/en${entry.path}`)}" />`,
+      `    <xhtml:link rel="alternate" hreflang="fr" href="${escapeXml(`${cleanOrigin}/fr${entry.path}`)}" />`,
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${cleanOrigin}/en${entry.path}`)}" />`,
+    ].join('\n');
+
+    for (const loc of ['en', 'fr'] as const) {
+      const full = `${cleanOrigin}/${loc}${entry.path}`;
+      urlBlocks.push(
+        `  <url>\n    <loc>${escapeXml(full)}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>${entry.freq}</changefreq>\n${alternates}\n  </url>`
+      );
+    }
+  }
+
+  // 3. English canonical legal pages
+  for (const entry of englishOnlyPaths) {
+    const full = `${cleanOrigin}/en${entry.path}`;
+    urlBlocks.push(
+      `  <url>\n    <loc>${escapeXml(full)}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>${entry.freq}</changefreq>\n  </url>`
+    );
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urlBlocks.join('\n')}\n</urlset>`;
 }

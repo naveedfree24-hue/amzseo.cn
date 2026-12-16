@@ -258,8 +258,9 @@ import { MASTER_BLOG_POSTS_BATCH_3 } from '../src/content/masterBlogPostsBatch3.
 import { MASTER_BLOG_POSTS_BATCH_4 } from '../src/content/masterBlogPostsBatch4.ts';
 import { MASTER_BLOG_POSTS_BATCH_5 } from '../src/content/masterBlogPostsBatch5.ts';
 
-import { buildSitemapXml } from '../src/lib/seo/toolInspector.ts';
-import { renderSeoHtmlShell } from '../src/lib/seo/routeHtmlShell.ts';
+import { buildRobotsTxt, buildSitemapXml } from '../src/lib/seo/toolInspector.ts';
+import { renderSeoHtmlShell, resolveRouteSeoResult } from '../src/lib/seo/routeHtmlShell.ts';
+import { getToolGuideDetails } from '../src/content/toolDetailsGuide.ts';
 
 test('Catalog and blog integrity: 31 unique tools, 69 unique blog articles, zero broken links, and 49 AEO/GEO guides verified', () => {
   assert.equal(SEO_TOOLS_CATALOG.length, 31);
@@ -427,4 +428,165 @@ test('Internationalization: 24 languages with country flags, RTL codes, and full
 
   assert.equal(SUPPORTED_LOCALES.find((l) => l.code === 'ar')?.dir, 'rtl');
   assert.equal(SUPPORTED_LOCALES.find((l) => l.code === 'ur')?.dir, 'rtl');
+});
+
+test('SEO Repair Verification: unique route metadata, trailing slash canonicals, real 404s, noindex privacy, robots/sitemap/llms parity, and tool guides', () => {
+  const indexPath = path.resolve(process.cwd(), 'index.html');
+  const rawHtml = fs.readFileSync(indexPath, 'utf-8');
+  const origin = 'https://naviseo.org';
+
+  // 1. Core public routes + 5 tools + 5 guides must return 200, indexable=true, unique titles, unique descriptions, exact canonical, and distinct H1
+  const sampleToolIds = SEO_TOOLS_CATALOG.slice(0, 5).map((t) => `/en/tools/${t.id}`);
+  const sampleGuidePaths = BLOG_ARTICLES.slice(0, 5).map((a) => `/en/blog/${a.slug}`);
+  const publicRoutes = [
+    '/',
+    '/en/',
+    '/en/tools',
+    '/en/pricing',
+    '/en/about',
+    '/en/checker',
+    ...sampleToolIds,
+    ...sampleGuidePaths,
+  ];
+
+  const titles = new Map<string, string>();
+  const descriptions = new Map<string, string>();
+  const h1s = new Map<string, string>();
+
+  for (const route of publicRoutes) {
+    const res = resolveRouteSeoResult(rawHtml, route, origin);
+    assert.equal(res.status, 200, `Expected HTTP 200 for ${route}`);
+    assert.equal(res.indexable, true, `Expected indexable=true for ${route}`);
+
+    const titleMatch = res.html.match(/<title>([\s\S]*?)<\/title>/i);
+    const descMatch = res.html.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
+    const canonMatch = res.html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/i);
+    const h1Match = res.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+    const robotsMatch = res.html.match(/<meta\s+name="robots"\s+content="([^"]*)"/i);
+
+    assert.ok(titleMatch?.[1], `Missing <title> on ${route}`);
+    assert.ok(descMatch?.[1], `Missing meta description on ${route}`);
+    assert.ok(canonMatch?.[1], `Missing canonical on ${route}`);
+    assert.ok(h1Match?.[1], `Missing H1 on ${route}`);
+    assert.equal(robotsMatch?.[1], 'index, follow', `Expected index, follow on ${route}`);
+
+    // Normalized non-root canonical must have no trailing slash
+    if (route === '/en/') {
+      assert.equal(canonMatch[1], 'https://naviseo.org/en');
+    } else if (route === '/') {
+      assert.equal(canonMatch[1], 'https://naviseo.org/');
+    } else {
+      assert.equal(canonMatch[1], `https://naviseo.org${route}`);
+    }
+
+    assert.equal(titles.has(titleMatch[1]), false, `Duplicate title "${titleMatch[1]}" between ${titles.get(titleMatch[1])} and ${route}`);
+    titles.set(titleMatch[1], route);
+
+    assert.equal(descriptions.has(descMatch[1]), false, `Duplicate description between ${descriptions.get(descMatch[1])} and ${route}`);
+    descriptions.set(descMatch[1], route);
+
+    assert.equal(h1s.has(h1Match[1]), false, `Duplicate H1 "${h1Match[1]}" between ${h1s.get(h1Match[1])} and ${route}`);
+    h1s.set(h1Match[1], route);
+  }
+
+  // 2. Unknown routes must return true 404 status, noindex/nofollow, zero canonicals, and zero hreflang links
+  const missingRoutes = [
+    '/en/does-not-exist-404-test',
+    '/unknown-404-page',
+    '/en/tools/nonexistent-tool-xyz',
+    '/en/blog/nonexistent-article-xyz',
+    '/xx/tools',
+  ];
+  for (const missing of missingRoutes) {
+    const res = resolveRouteSeoResult(rawHtml, missing, origin);
+    assert.equal(res.status, 404, `Expected HTTP 404 for ${missing}`);
+    assert.equal(res.indexable, false, `Expected indexable=false for ${missing}`);
+    assert.ok(res.html.includes('<meta name="robots" content="noindex, nofollow"'), `Missing noindex on ${missing}`);
+    assert.equal(/<link\s+rel="canonical"/i.test(res.html), false, `404 page ${missing} must NOT emit canonical`);
+    assert.equal(/rel="alternate"\s+hreflang=/i.test(res.html), false, `404 page ${missing} must NOT emit hreflang`);
+  }
+
+  // 3. Private/utility workspace routes must emit noindex, nofollow
+  for (const privateRoute of ['/en/dashboard', '/en/audit']) {
+    const res = resolveRouteSeoResult(rawHtml, privateRoute, origin);
+    assert.equal(res.indexable, false, `Expected non-indexable for ${privateRoute}`);
+    assert.ok(res.html.includes('<meta name="robots" content="noindex, nofollow"'), `Missing noindex on ${privateRoute}`);
+  }
+
+  // 4. Sitemap must exclude private routes & duplicate non-EN/FR articles, and emit hreflang xhtml:link tags
+  const sitemapXml = buildSitemapXml(origin);
+  assert.ok(sitemapXml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
+  assert.ok(sitemapXml.includes('xhtml:link rel="alternate" hreflang="x-default"'));
+  assert.ok(sitemapXml.includes('<loc>https://naviseo.org/en/tools</loc>'));
+  assert.equal(sitemapXml.includes('/dashboard'), false, 'Sitemap must exclude /dashboard');
+  assert.equal(sitemapXml.includes('/audit'), false, 'Sitemap must exclude /audit');
+  assert.equal(sitemapXml.includes('/api/'), false, 'Sitemap must exclude /api/');
+  assert.equal(sitemapXml.includes('/de/blog/'), false, 'Sitemap must not emit duplicate English blog articles under /de/blog/');
+
+  // 5. robots.txt crawler declarations & sitemap directive
+  const robots = buildRobotsTxt(origin);
+  for (const ua of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'GPTBot']) {
+    assert.ok(robots.includes(`User-agent: ${ua}`), `Missing ${ua} in robots.txt`);
+  }
+  assert.ok(robots.includes('Disallow: /api/'));
+  assert.ok(robots.includes('Sitemap: https://naviseo.org/sitemap.xml'));
+
+  // 6. llms.txt & llms-full.txt completeness: must list all 31 tool URLs and all 69 blog guide URLs without stale Latest 49 copy
+  const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public', 'llms.txt'), 'utf-8');
+  const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public', 'llms-full.txt'), 'utf-8');
+  assert.equal(llmsTxt.includes('Latest 49'), false, 'llms.txt still contains stale Latest 49 count');
+  assert.equal(llmsFullTxt.includes('Latest 49'), false, 'llms-full.txt contains stale Latest 49 count');
+  for (const tool of SEO_TOOLS_CATALOG) {
+    assert.ok(llmsTxt.includes(`/en/tools/${tool.id}`), `llms.txt missing tool ${tool.id}`);
+    assert.ok(llmsFullTxt.includes(`/en/tools/${tool.id}`), `llms-full.txt missing tool ${tool.id}`);
+  }
+  for (const article of BLOG_ARTICLES) {
+    assert.ok(llmsTxt.includes(`/en/blog/${article.slug}`), `llms.txt missing blog article ${article.slug}`);
+    assert.ok(llmsFullTxt.includes(`/en/blog/${article.slug}`), `llms-full.txt missing blog article ${article.slug}`);
+  }
+
+  // 7. Exhaustive check: every one of the 31 tool pages and 69 blog articles produces unique title, description, H1, and canonical
+  const allToolTitles = new Set<string>();
+  const allToolDescs = new Set<string>();
+  const allToolH1s = new Set<string>();
+  for (const tool of SEO_TOOLS_CATALOG) {
+    const res = resolveRouteSeoResult(rawHtml, `/en/tools/${tool.id}`, origin);
+    assert.equal(res.status, 200);
+    const t = res.html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
+    const d = res.html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || '';
+    const h = res.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '';
+    assert.equal(allToolTitles.has(t), false, `Duplicate tool title on ${tool.id}`);
+    assert.equal(allToolDescs.has(d), false, `Duplicate tool description on ${tool.id}`);
+    assert.equal(allToolH1s.has(h), false, `Duplicate tool H1 on ${tool.id}`);
+    allToolTitles.add(t);
+    allToolDescs.add(d);
+    allToolH1s.add(h);
+  }
+
+  const allBlogTitles = new Set<string>();
+  const allBlogDescs = new Set<string>();
+  const allBlogH1s = new Set<string>();
+  for (const article of BLOG_ARTICLES) {
+    const res = resolveRouteSeoResult(rawHtml, `/en/blog/${article.slug}`, origin);
+    assert.equal(res.status, 200);
+    const t = res.html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '';
+    const d = res.html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || '';
+    const h = res.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '';
+    assert.equal(allBlogTitles.has(t), false, `Duplicate blog title on ${article.slug}`);
+    assert.equal(allBlogDescs.has(d), false, `Duplicate blog description on ${article.slug}`);
+    assert.equal(allBlogH1s.has(h), false, `Duplicate blog H1 on ${article.slug}`);
+    allBlogTitles.add(t);
+    allBlogDescs.add(d);
+    allBlogH1s.add(h);
+  }
+
+  // 8. All 31 tools must have complete worked guide details & 3 FAQs
+  for (const tool of SEO_TOOLS_CATALOG) {
+    const details = getToolGuideDetails(tool);
+    assert.ok(details.exampleInput.length > 10, `Missing exampleInput for ${tool.id}`);
+    assert.ok(details.exampleOutputExplanation.length > 20, `Missing exampleOutputExplanation for ${tool.id}`);
+    assert.ok(details.commonProblems.length >= 1, `Missing commonProblems for ${tool.id}`);
+    assert.ok(details.limitations.length >= 1 && details.limitations[0].length > 20, `Missing limitations for ${tool.id}`);
+    assert.equal(details.faqs.length, 3, `Expected 3 FAQs for ${tool.id}`);
+  }
 });

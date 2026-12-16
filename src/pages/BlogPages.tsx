@@ -8,6 +8,7 @@ import {
   getCategoryBySlug,
 } from '../content/blogData.ts';
 import { getToolById, SEO_TOOLS_CATALOG } from '../content/toolsCatalog.ts';
+import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { MEDIA_ASSETS, resolveMediaUrl } from '../lib/mediaAssets.ts';
 
@@ -46,9 +47,30 @@ export function BlogHomePage() {
   const pageSize = 8;
   const totalGuides = BLOG_ARTICLES.length;
 
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+  const blogHomeJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: `${t.sections.blogTitle} | naviseo.org`,
+          description: `${totalGuides} practical technical SEO tutorials covering metadata limits, sitemaps, canonical URLs, Open Graph previews, WordPress, and migrations on naviseo.org.`,
+          url: `${origin}/${locale}/blog`,
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: t.nav.blog, path: `/${locale}/blog` },
+        ]),
+      ],
+    }),
+    [locale, origin, t.nav.blog, t.nav.home, t.sections.blogTitle, totalGuides]
+  );
+
   usePageSeoMeta({
     title: 'SEO Blog & Technical Guides | naviseo.org',
     description: `${totalGuides} practical technical SEO tutorials covering metadata limits, sitemaps, canonical URLs, Open Graph previews, WordPress, and migrations on naviseo.org.`,
+    jsonLd: blogHomeJsonLd,
   });
 
   const featured = BLOG_ARTICLES.find((a) => a.featured) ?? BLOG_ARTICLES[0];
@@ -100,7 +122,8 @@ export function BlogHomePage() {
 
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.blog }]} />
         {/* Blog Hero + Search */}
         <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-sm">
           <div className="max-w-2xl">
@@ -208,6 +231,8 @@ export function BlogHomePage() {
                         <img
                           src={getArticleCover(post.slug, post.coverImage)}
                           alt={title}
+                          width={800}
+                          height={450}
                           loading="lazy"
                           className="w-full h-full object-cover"
                         />
@@ -342,10 +367,36 @@ export function BlogCategoryPage() {
   const { locale, t, localePath } = useI18n();
   const category = getCategoryBySlug(categorySlug);
   const articles = BLOG_ARTICLES.filter((a) => a.categorySlug === categorySlug);
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+
+  const catJsonLd = useMemo(
+    () =>
+      category
+        ? {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'CollectionPage',
+                name: locale === 'fr' ? category.frName : category.name,
+                description: category.description,
+                url: `${origin}/${locale}/blog/category/${category.slug}`,
+              },
+              buildBreadcrumbJsonLd(origin, [
+                { name: t.nav.home, path: `/${locale}` },
+                { name: t.nav.blog, path: `/${locale}/blog` },
+                { name: locale === 'fr' ? category.frName : category.name, path: `/${locale}/blog/category/${category.slug}` },
+              ]),
+            ],
+          }
+        : undefined,
+    [category, locale, origin, t.nav.blog, t.nav.home]
+  );
 
   usePageSeoMeta({
     title: category ? `${category.name} Guides | naviseo.org` : 'Blog Category | naviseo.org',
     description: category?.description || 'Browse naviseo.org technical SEO guides by category.',
+    noindex: !category,
+    jsonLd: catJsonLd,
   });
 
   if (!category) {
@@ -364,13 +415,13 @@ export function BlogCategoryPage() {
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <nav aria-label="Breadcrumb" className="text-xs text-[#7D6352] flex items-center gap-2">
-          <Link to={localePath('/')} className="hover:text-[#2A1A10]">{t.nav.home}</Link>
-          <span>/</span>
-          <Link to={localePath('/blog')} className="hover:text-[#2A1A10]">{t.nav.blog}</Link>
-          <span>/</span>
-          <span className="text-[#2A1A10] font-medium">{locale === 'fr' ? category.frName : category.name}</span>
-        </nav>
+        <Breadcrumbs
+          items={[
+            { label: t.nav.home, to: localePath('/') },
+            { label: t.nav.blog, to: localePath('/blog') },
+            { label: locale === 'fr' ? category.frName : category.name },
+          ]}
+        />
 
         <div>
           <h1 className="text-3xl font-bold text-[#2A1A10] font-display">
@@ -427,48 +478,58 @@ export function BlogArticlePage() {
   const displayDesc = article ? (locale === 'fr' ? article.frMetaDescription : article.metaDescription) : '';
   const seoTitle = article ? (locale === 'fr' ? article.frTitle : article.metaTitle || article.title) : 'Article Not Found';
 
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+  const articleJsonLd = useMemo(() => {
+    if (!article) return undefined;
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Article',
+          headline: displayTitle,
+          description: displayDesc,
+          datePublished: article.publishedAt,
+          dateModified: article.updatedAt,
+          mainEntityOfPage: `${origin}/${locale}/blog/${article.slug}`,
+          author: { '@type': 'Person', name: article.author.name, url: `${origin}/${locale}/about` },
+          publisher: {
+            '@type': 'Organization',
+            name: 'naviseo.org',
+            logo: {
+              '@type': 'ImageObject',
+              url: `${origin}/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png`,
+            },
+          },
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: t.nav.blog, path: `/${locale}/blog` },
+          { name: displayTitle, path: `/${locale}/blog/${article.slug}` },
+        ]),
+        ...(article.faqs.length > 0
+          ? [
+              {
+                '@type': 'FAQPage',
+                mainEntity: article.faqs.map((faq) => ({
+                  '@type': 'Question',
+                  name: faq.question,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: faq.answer,
+                  },
+                })),
+              },
+            ]
+          : []),
+      ],
+    };
+  }, [article, displayDesc, displayTitle, locale, origin, t.nav.blog, t.nav.home]);
+
   usePageSeoMeta({
     title: seoTitle,
     description: displayDesc,
-    jsonLd: article
-      ? {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'Article',
-              headline: displayTitle,
-              description: displayDesc,
-              datePublished: article.publishedAt,
-              dateModified: article.updatedAt,
-              author: { '@type': 'Person', name: article.author.name },
-              publisher: { '@type': 'Organization', name: 'naviseo.org' },
-            },
-            {
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: `${window.location.origin}/${locale}` },
-                { '@type': 'ListItem', position: 2, name: 'Blog', item: `${window.location.origin}/${locale}/blog` },
-                { '@type': 'ListItem', position: 3, name: displayTitle },
-              ],
-            },
-            ...(article.faqs.length > 0
-              ? [
-                  {
-                    '@type': 'FAQPage',
-                    mainEntity: article.faqs.map((faq) => ({
-                      '@type': 'Question',
-                      name: faq.question,
-                      acceptedAnswer: {
-                        '@type': 'Answer',
-                        text: faq.answer,
-                      },
-                    })),
-                  },
-                ]
-              : []),
-          ],
-        }
-      : undefined,
+    noindex: !article,
+    jsonLd: articleJsonLd,
   });
 
   if (!article) {

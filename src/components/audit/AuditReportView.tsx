@@ -15,7 +15,6 @@ import {
 import type { AuditCategoryId, AuditIssueItem, AuditResult } from '../../types/seo.ts';
 import { useI18n } from '../../i18n/I18nContext.tsx';
 import { ScoreRing } from './ScoreRing.tsx';
-import { generateAuditPdfBytes } from '../../lib/reports/pdfGenerator.ts';
 
 function SeverityIcon({ issue }: { issue: AuditIssueItem }) {
   if (issue.status === 'pass') {
@@ -36,7 +35,7 @@ function SeverityIcon({ issue }: { issue: AuditIssueItem }) {
 function statusBadgeLabel(issue: AuditIssueItem, t: ReturnType<typeof useI18n>['t']): string {
   if (issue.status === 'pass') return t.audit.passed;
   if (issue.status === 'unable_to_verify') return t.audit.unverified;
-  if (issue.status === 'not_applicable') return 'N/A';
+  if (issue.status === 'not_applicable') return 'Not Applicable';
   if (issue.severity === 'critical') return t.audit.critical;
   if (issue.severity === 'warning') return t.audit.warnings;
   return 'Info';
@@ -68,13 +67,14 @@ export function AuditReportView({
     setDownloadingPdf(true);
     setPdfError(null);
     try {
+      const { generateAuditPdfBytes } = await import('../../lib/reports/pdfGenerator.ts');
       const pdfBytes = await generateAuditPdfBytes(audit);
       const blob = new Blob([pdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       const host = new URL(audit.finalUrl).hostname.replace(/[^a-zA-Z0-9.-]/g, '_');
       a.href = url;
-      a.download = `seo-inspector-${host}.pdf`;
+      a.download = `naviseo-org-${host}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -243,7 +243,10 @@ export function AuditReportView({
           <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F3EAD9] rounded-lg border border-[#CBB89D]">
             {[
               { id: 'all', label: `${t.audit.allFilter} (${audit.issues.length})` },
-              { id: 'issues', label: `${t.audit.warnings} (${audit.summary.failedCount + audit.summary.partialCount})` },
+              {
+                id: 'issues',
+                label: `Issues & Notices (${audit.summary.failedCount + audit.summary.partialCount + audit.summary.unverifiedCount})`,
+              },
               { id: 'passed', label: `${t.audit.passed} (${audit.summary.passedCount})` },
               { id: 'technical', label: t.audit.technical },
               { id: 'onpage', label: t.audit.onpage },

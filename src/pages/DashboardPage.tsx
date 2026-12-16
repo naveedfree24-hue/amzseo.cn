@@ -76,17 +76,17 @@ export function DashboardPage() {
         const activePlan = PLAN_OPTIONS.find((p) => p.id === (data.user?.plan || 'free')) ?? PLAN_OPTIONS[0];
         setQuota({ used: (data.projects || []).length, limit: activePlan.limit });
       }
-      if (data.user && authToken) {
+      if (data.user && authToken && (!user || user.plan !== data.user.plan)) {
         setAuthSession(authToken, data.user);
       }
     } catch {
       // ignore
     }
-  }, [authToken, setAuthSession]);
+  }, [authToken, setAuthSession, user]);
 
   useEffect(() => {
     loadDashboard();
-  }, [loadDashboard]);
+  }, [authToken]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

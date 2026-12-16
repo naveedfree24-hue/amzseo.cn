@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -13,32 +13,50 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
+import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { SUPPORTED_LOCALES } from '../i18n/locales.ts';
 import { MEDIA_ASSETS } from '../lib/mediaAssets.ts';
 import { LeadEnquiryForm } from './ServicesAndPricingPages.tsx';
 
 export function AboutPage() {
-  const { t, localePath } = useI18n();
+  const { locale, t, localePath } = useI18n();
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+
+  const aboutJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'ProfilePage',
+          mainEntity: {
+            '@type': 'Person',
+            name: 'Naveed Afzal',
+            jobTitle: 'Full Stack Developer, Technical SEO Specialist & Freelance Consultant',
+            worksFor: { '@type': 'Organization', name: 'naviseo.org', url: `${origin}/` },
+            alumniOf: 'Wah Degree College, Pakistan',
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: 'Issy-les-Moulineaux, Paris',
+              addressCountry: 'FR',
+            },
+            knowsLanguage: ['French', 'English', 'Italian', 'Urdu', 'Punjabi', 'Turkish'],
+          },
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: t.nav.about, path: `/${locale}/about` },
+        ]),
+      ],
+    }),
+    [locale, origin, t.nav.about, t.nav.home]
+  );
 
   usePageSeoMeta({
     title: 'Naveed Afzal — Full Stack Developer & Technical SEO Portfolio | naviseo.org',
     description:
       'Explore the Paris executive portfolio of Naveed Afzal (naviseo.org, 2QRCode, FixPDF): 10+ years in Full Stack Web Development, IBM & Codra experience, and Technical SEO consulting.',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'Person',
-      name: 'Naveed Afzal',
-      jobTitle: 'Full Stack Developer, Technical SEO Specialist & Freelance Consultant',
-      worksFor: { '@type': 'Organization', name: 'naviseo.org' },
-      alumniOf: 'Wah Degree College, Pakistan',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Issy-les-Moulineaux, Paris',
-        addressCountry: 'FR',
-      },
-      knowsLanguage: ['French', 'English', 'Italian', 'Urdu', 'Punjabi', 'Turkish'],
-    },
+    jsonLd: aboutJsonLd,
   });
 
   const technicalSkills = [
@@ -131,7 +149,9 @@ export function AboutPage() {
     <div className="bg-[#FAF5EC] min-h-screen">
       {/* Executive Profile Hero */}
       <section className="py-12 sm:py-16 border-b-2 border-[#6B442A] bg-[#FFFDF8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.about }]} />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#92400E]">
               <span className="inline-flex items-center gap-1.5">
@@ -200,12 +220,15 @@ export function AboutPage() {
               <img
                 src="/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png"
                 alt="Naveed Afzal — Full Stack Developer & Technical SEO Specialist in Issy-les-Moulineaux, Paris"
+                width={1200}
+                height={680}
                 onError={(e) => {
                   e.currentTarget.src = MEDIA_ASSETS.authorLeadEngineer;
                 }}
                 className="w-full h-auto object-cover"
               />
             </div>
+          </div>
           </div>
         </div>
       </section>
@@ -271,6 +294,8 @@ export function AboutPage() {
                     <img
                       src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
                       alt="naviseo.org"
+                      width={600}
+                      height={220}
                       className="h-9 w-auto rounded-lg border border-[#6B442A]/30 object-contain mb-3"
                     />
                   )}
@@ -336,6 +361,38 @@ export function AboutPage() {
         </div>
       </section>
 
+      {/* Audit Methodology, Limitations & Editorial Governance */}
+      <section className="py-12 sm:py-16 border-b border-[#CBB89D] bg-[#FFFDF8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="max-w-3xl">
+            <h2 className="text-2xl font-bold text-[#2A1A10] font-display">
+              Audit Methodology, Limitations &amp; Data Handling
+            </h2>
+            <p className="mt-2 text-sm text-[#5C4332] leading-relaxed">
+              Every diagnostic and editorial guide on naviseo.org follows transparent, reproducible web standards:
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 text-xs text-[#3D2516] leading-relaxed">
+            <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+              <h3 className="font-bold text-[#2A1A10] mb-1.5">1. Deterministic Scoring</h3>
+              <p>Audits score live URLs across 5 weighted categories (Technical 20%, On-Page 25%, Indexability 20%, Images &amp; Links 20%, Structured Data &amp; Social 15%).</p>
+            </div>
+            <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+              <h3 className="font-bold text-[#2A1A10] mb-1.5">2. Honest Unverified States</h3>
+              <p>If an external host blocks automated fetches or times out, naviseo.org records Unverified and excludes it from penalties rather than guessing.</p>
+            </div>
+            <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+              <h3 className="font-bold text-[#2A1A10] mb-1.5">3. HTML vs. JS-SPA Scope</h3>
+              <p>Live URL tools evaluate initial HTTP server HTML—revealing whether crawlers immediately see titles, H1s, canonicals, and schema prior to JS hydration.</p>
+            </div>
+            <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+              <h3 className="font-bold text-[#2A1A10] mb-1.5">4. Editorial Cadence &amp; Privacy</h3>
+              <p>All 69 technical guides are written and reviewed by Naveed Afzal against Google Search Central documentation, with raw target HTML never stored on disk.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* LAST SECTION OF ABOUT US: TECHNICAL PORTFOLIO CASE STUDIES */}
       <section id="portfolio" className="py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -364,6 +421,8 @@ export function AboutPage() {
                   <img
                     src={proj.image}
                     alt={proj.title}
+                    width={800}
+                    height={500}
                     loading="lazy"
                     className="w-full h-full object-cover"
                   />
@@ -414,16 +473,39 @@ export function AboutPage() {
 }
 
 export function ContactPage() {
-  const { t } = useI18n();
+  const { locale, t, localePath } = useI18n();
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+
+  const contactJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'ContactPage',
+          name: `${t.contactUi.title} | naviseo.org`,
+          description: t.contactUi.subtitle,
+          url: `${origin}/${locale}/contact`,
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: t.nav.contact, path: `/${locale}/contact` },
+        ]),
+      ],
+    }),
+    [locale, origin, t.contactUi.subtitle, t.contactUi.title, t.nav.contact, t.nav.home]
+  );
+
   usePageSeoMeta({
     title: `${t.contactUi.title} – naviseo.org`,
     description: t.contactUi.subtitle,
+    jsonLd: contactJsonLd,
   });
 
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div>
+          <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.contact }]} />
           <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight">{t.contactUi.title}</h1>
           <p className="mt-3 text-base text-[#5C4332]">
             {t.contactUi.subtitle}
@@ -458,24 +540,52 @@ export function ContactPage() {
 }
 
 export function FaqPage() {
-  const { t } = useI18n();
+  const { locale, t, localePath } = useI18n();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+
+  const faqs = useMemo(
+    () => [
+      ...t.homeFaqs,
+      {
+        q: 'Which languages are supported on naviseo.org?',
+        a: `naviseo.org supports ${SUPPORTED_LOCALES.length} languages with country flags and instant switching, including full right-to-left (RTL) layout rendering for Arabic and Urdu.`,
+      },
+    ],
+    [t.homeFaqs]
+  );
+
+  const faqJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a },
+          })),
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: t.nav.faq, path: `/${locale}/faq` },
+        ]),
+      ],
+    }),
+    [faqs, locale, origin, t.nav.faq, t.nav.home]
+  );
+
   usePageSeoMeta({
     title: `${t.sections.faqTitle} | naviseo.org`,
     description: 'Answers to common questions about naviseo.org technical SEO audits, scoring calculations, dedicated tool URLs, broken links, and privacy.',
+    jsonLd: faqJsonLd,
   });
-
-  const faqs = [
-    ...t.homeFaqs,
-    {
-      q: 'Which languages are supported on naviseo.org?',
-      a: `naviseo.org supports ${SUPPORTED_LOCALES.length} languages with country flags and instant switching, including full right-to-left (RTL) layout rendering for Arabic and Urdu.`,
-    },
-  ];
 
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.faq }]} />
         <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10">
           <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight">{t.sections.faqTitle}</h1>
           <p className="mt-3 text-base text-[#5C4332]">

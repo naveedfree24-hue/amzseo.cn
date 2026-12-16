@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import pathNode from 'node:path';
 import { URL } from 'node:url';
 import { runFullSeoAudit } from '../../src/lib/seo/analyzer.ts';
 import {
@@ -7,12 +9,51 @@ import {
   SUPPORTED_LOCALE_CODES,
   ToolInspectHttpError,
 } from '../../src/lib/seo/toolInspector.ts';
+import { resolveRouteSeoResult } from '../../src/lib/seo/routeHtmlShell.ts';
 import { generateAuditPdfBytes } from '../../src/lib/reports/pdfGenerator.ts';
 import { checkRateLimit, isValidEmail, sanitizePlainText } from '../../src/lib/security/rateLimit.ts';
 import { validatePublicUrlSyntax } from '../../src/lib/security/ssrf.ts';
 import { SEO_TOOLS_CATALOG } from '../../src/content/toolsCatalog.ts';
 import { BLOG_ARTICLES } from '../../src/content/blogData.ts';
 import type { AuditResult } from '../../src/types/seo.ts';
+
+const FALLBACK_HTML_SHELL = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>naviseo.org</title>
+    <meta name="description" content="naviseo.org Technical SEO Platform" />
+    <link rel="canonical" href="https://naviseo.org/" />
+    <meta property="og:title" content="naviseo.org" />
+    <meta property="og:description" content="naviseo.org Technical SEO Platform" />
+    <meta property="og:url" content="https://naviseo.org/" />
+    <meta property="og:image" content="https://naviseo.org/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png" />
+    <meta name="twitter:title" content="naviseo.org" />
+    <meta name="twitter:description" content="naviseo.org Technical SEO Platform" />
+    <meta name="twitter:image" content="https://naviseo.org/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png" />
+  </head>
+  <body class="bg-[#FAF5EC] text-[#2A180D]">
+    <div id="root"></div>
+  </body>
+</html>`;
+
+let cachedHtmlTemplate: string | null = null;
+function loadBaseHtmlTemplate(): string {
+  if (cachedHtmlTemplate) return cachedHtmlTemplate;
+  const candidates = [
+    pathNode.resolve(process.cwd(), 'dist', 'index.html'),
+    pathNode.resolve(import.meta.dirname, '..', '..', 'dist', 'index.html'),
+    pathNode.resolve(process.cwd(), 'index.html'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      cachedHtmlTemplate = fs.readFileSync(candidate, 'utf-8');
+      return cachedHtmlTemplate;
+    }
+  }
+  return FALLBACK_HTML_SHELL;
+}
 
 function jsonResponse(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {
@@ -30,6 +71,28 @@ function getRequestClientIp(req: Request): string {
   return 'unknown';
 }
 
+function resolveNetlifyOrigin(reqUrl: URL): string {
+  if (reqUrl.hostname === 'naviseo.org' || reqUrl.hostname.endsWith('.naviseo.org')) {
+    return 'https://naviseo.org';
+  }
+  return (process.env.URL || process.env.APP_URL || reqUrl.origin).replace(/\/$/, '');
+}
+
+function readPublicTextFile(filename: string): string | null {
+  const candidates = [
+    pathNode.resolve(process.cwd(), 'dist', filename),
+    pathNode.resolve(import.meta.dirname, '..', '..', 'dist', filename),
+    pathNode.resolve(process.cwd(), 'public', filename),
+    pathNode.resolve(import.meta.dirname, '..', '..', 'public', filename),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return fs.readFileSync(candidate, 'utf-8');
+    }
+  }
+  return null;
+}
+
 export default async function handler(req: Request): Promise<Response> {
   const reqUrl = new URL(req.url);
   const path = reqUrl.pathname.replace(/^\/\.netlify\/functions\/api/, '') || '/';
@@ -40,16 +103,25 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   if (path === '/robots.txt' && method === 'GET') {
-    const origin = process.env.URL || process.env.APP_URL || reqUrl.origin;
-    return new Response(buildRobotsTxt(origin), {
+    return new Response(buildRobotsTxt(resolveNetlifyOrigin(reqUrl)), {
       status: 200,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     });
   }
 
+  if ((path === '/llms.txt' || path === '/llms-full.txt') && method === 'GET') {
+    const content = readPublicTextFile(path.slice(1));
+    if (content !== null) {
+      return new Response(content, {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      });
+    }
+    return new Response(`${path.slice(1)} not found`, { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
+
   if (path === '/sitemap.xml' && method === 'GET') {
-    const origin = process.env.URL || process.env.APP_URL || reqUrl.origin;
-    return new Response(buildSitemapXml(origin), {
+    return new Response(buildSitemapXml(resolveNetlifyOrigin(reqUrl)), {
       status: 200,
       headers: { 'Content-Type': 'application/xml; charset=utf-8' },
     });
@@ -198,5 +270,27 @@ export default async function handler(req: Request): Promise<Response> {
     );
   }
 
-  return jsonResponse({ error: `API endpoint not found: ${path}` }, 404);
+  if (path.startsWith('/api/')) {
+    return jsonResponse({ error: `API endpoint not found: ${path}` }, 404);
+  }
+
+  if (method === 'GET' || method === 'HEAD') {
+    if (/\.[a-z0-9]{1,8}$/i.test(path) && !path.endsWith('.html')) {
+      return new Response('Not Found', {
+        status: 404,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
+      });
+    }
+    const origin = resolveNetlifyOrigin(reqUrl);
+    const seo = resolveRouteSeoResult(loadBaseHtmlTemplate(), path, origin);
+    return new Response(method === 'HEAD' ? null : seo.html, {
+      status: seo.status,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
+  return jsonResponse({ error: `Endpoint not found: ${path}` }, 404);
 }

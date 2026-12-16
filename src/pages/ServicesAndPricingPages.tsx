@@ -1,14 +1,36 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
+import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 
 export function PricingPage() {
-  const { t, localePath } = useI18n();
+  const { locale, t, localePath } = useI18n();
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+
+  const pricingJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          name: `${t.pricingUi.title} | naviseo.org`,
+          description: t.pricingUi.subtitle,
+          url: `${origin}/${locale}/pricing`,
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: t.nav.pricing, path: `/${locale}/pricing` },
+        ]),
+      ],
+    }),
+    [locale, origin, t.nav.home, t.nav.pricing, t.pricingUi.subtitle, t.pricingUi.title]
+  );
 
   usePageSeoMeta({
     title: `${t.pricingUi.title} – €0 (10 Sites), €9.99/mo (100 Sites) & €29/mo Unlimited | naviseo.org`,
     description: t.pricingUi.subtitle,
+    jsonLd: pricingJsonLd,
   });
 
   const plans = [
@@ -53,13 +75,16 @@ export function PricingPage() {
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="max-w-3xl">
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
-            {t.pricingUi.title}
-          </h1>
+        <div>
+          <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.pricing }]} />
+          <div className="max-w-3xl">
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
+              {t.pricingUi.title}
+            </h1>
           <p className="mt-3 text-base text-[#5C4332]">
             {t.pricingUi.subtitle}
           </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
@@ -199,7 +224,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
       try {
         data = JSON.parse(raw);
       } catch {
-        throw new Error(`Enquiry service returned HTTP ${res.status}. Please try again or email support@naviseo.org.`);
+        throw new Error(`Enquiry service returned HTTP ${res.status}. Please try again or email contact@naviseo.org.`);
       }
       if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not submit enquiry.');
       setReferenceId(typeof data.referenceId === 'number' ? data.referenceId : 1);
@@ -338,12 +363,38 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
 }
 
 export function ServicesPage() {
-  const { t } = useI18n();
+  const { locale, t, localePath } = useI18n();
   const [selectedService, setSelectedService] = useState('Technical SEO Audit (€199)');
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+
+  const servicesJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Service',
+          name: 'Technical SEO Audit & Consulting Services – naviseo.org',
+          provider: {
+            '@type': 'Person',
+            name: 'Naveed Afzal',
+            url: `${origin}/${locale}/about`,
+          },
+          areaServed: 'Worldwide',
+          description: t.servicesPage.subtitle,
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: t.nav.services, path: `/${locale}/services` },
+        ]),
+      ],
+    }),
+    [locale, origin, t.nav.home, t.nav.services, t.servicesPage.subtitle]
+  );
 
   usePageSeoMeta({
     title: 'Professional SEO Services & Technical Audits | naviseo.org',
     description: t.servicesPage.subtitle,
+    jsonLd: servicesJsonLd,
   });
 
   const packages = [
@@ -396,11 +447,14 @@ export function ServicesPage() {
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        <div className="max-w-3xl">
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
-            {t.servicesPage.headline}
-          </h1>
-          <p className="mt-4 text-base text-[#5C4332] leading-relaxed">{t.servicesPage.subtitle}</p>
+        <div>
+          <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.services }]} />
+          <div className="max-w-3xl">
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
+              {t.servicesPage.headline}
+            </h1>
+            <p className="mt-4 text-base text-[#5C4332] leading-relaxed">{t.servicesPage.subtitle}</p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

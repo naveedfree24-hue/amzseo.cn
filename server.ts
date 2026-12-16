@@ -39,7 +39,7 @@ import {
   SUPPORTED_LOCALE_CODES,
   ToolInspectHttpError,
 } from './src/lib/seo/toolInspector.ts';
-import { renderSeoHtmlShell } from './src/lib/seo/routeHtmlShell.ts';
+import { resolveRouteSeoResult } from './src/lib/seo/routeHtmlShell.ts';
 import type { AuditResult, UserProfile } from './src/types/seo.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -533,8 +533,8 @@ async function startServer() {
         const templatePath = path.resolve(__dirname, 'index.html');
         const template = fs.readFileSync(templatePath, 'utf-8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, template);
-        const html = renderSeoHtmlShell(transformed, req.path, resolveOrigin(req));
-        res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
+        const seo = resolveRouteSeoResult(transformed, req.path, resolveOrigin(req));
+        res.status(seo.status).setHeader('Content-Type', 'text/html; charset=utf-8').send(seo.html);
       } catch (err) {
         next(err);
       }
@@ -544,10 +544,14 @@ async function startServer() {
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     const distTemplate = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
-    app.use(express.static(distDir, { index: false }));
+    app.use(express.static(distDir, { index: false, redirect: false }));
     app.get('*', (req: Request, res: Response) => {
-      const html = renderSeoHtmlShell(distTemplate, req.path, resolveOrigin(req));
-      res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
+      if (!isHtmlPagePath(req.path)) {
+        res.status(404).type('text/plain').send('Not Found');
+        return;
+      }
+      const seo = resolveRouteSeoResult(distTemplate, req.path, resolveOrigin(req));
+      res.status(seo.status).setHeader('Content-Type', 'text/html; charset=utf-8').send(seo.html);
     });
   }
 

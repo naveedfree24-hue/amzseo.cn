@@ -1,28 +1,73 @@
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 
-function LegalShell({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
+function LegalShell({
+  title,
+  updated,
+  path,
+  children,
+}: {
+  title: string;
+  updated: string;
+  path: string;
+  children: React.ReactNode;
+}) {
+  const { locale, t, localePath } = useI18n();
+  void locale;
+  void path;
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-7 sm:p-10 space-y-5 shadow-sm">
-        <header className="border-b border-[#EADEC9] pb-5">
-          <h1 className="text-3xl font-bold text-[#2A1A10] font-display">{title}</h1>
-          <p className="mt-1.5 text-xs text-[#7D6352]">Last updated: {updated}</p>
-        </header>
-        <div className="space-y-4 text-sm text-[#3D2516] leading-relaxed">{children}</div>
-      </article>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: title }]} />
+        <article className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-7 sm:p-10 space-y-5 shadow-sm">
+          <header className="border-b border-[#EADEC9] pb-5">
+            <h1 className="text-3xl font-bold text-[#2A1A10] font-display">{title}</h1>
+            <p className="mt-1.5 text-xs text-[#7D6352]">Last updated: {updated}</p>
+          </header>
+          <div className="space-y-4 text-sm text-[#3D2516] leading-relaxed">{children}</div>
+        </article>
+      </div>
     </div>
+  );
+}
+
+function useLegalBreadcrumbLd(title: string, slug: string) {
+  const { locale, t } = useI18n();
+  const origin = typeof window !== 'undefined' ? window.location.origin.replace(/\/$/, '') : 'https://naviseo.org';
+  return useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          name: `${title} | naviseo.org`,
+          url: `${origin}/${locale}/${slug}`,
+        },
+        buildBreadcrumbJsonLd(origin, [
+          { name: t.nav.home, path: `/${locale}` },
+          { name: title, path: `/${locale}/${slug}` },
+        ]),
+      ],
+    }),
+    [locale, origin, slug, t.nav.home, title]
   );
 }
 
 export function PrivacyPage() {
   const { t } = useI18n();
-  usePageSeoMeta({ title: `${t.footer.privacy} | naviseo.org`, description: 'How naviseo.org collects, processes, and protects personal and technical audit data.' });
+  const jsonLd = useLegalBreadcrumbLd(t.footer.privacy, 'privacy');
+  usePageSeoMeta({
+    title: `${t.footer.privacy} | naviseo.org`,
+    description: 'How naviseo.org collects, processes, and protects personal and technical audit data.',
+    jsonLd,
+  });
   return (
-    <LegalShell title={t.footer.privacy} updated="2026-12-12">
+    <LegalShell title={t.footer.privacy} updated="2026-12-15" path="/privacy">
       <p>naviseo.org respects visitor privacy. Basic anonymous website audits (€0 plan) and standalone browser-local SEO tools do not require account registration.</p>
-      <h2 className="text-base font-bold text-[#2A1A10] pt-2">1. Data Collected</h2>
-      <p>When you submit a public URL for live inspection, our server fetches only that public webpage and does not store raw page HTML. Client-side utilities run strictly inside your browser memory without uploading text or files. If you create an account or submit a consultation enquiry, we store your name, email address, and project/enquiry metadata in our SQLite database.</p>
+      <h2 className="text-base font-bold text-[#2A1A10] pt-2">1. Data Collected &amp; Retention</h2>
+      <p>When you submit a public URL for live inspection, our server fetches only that public webpage and does not store raw target HTML. Client-side utilities run strictly inside your browser memory without uploading text or files. If you create an account or submit a consultation enquiry, we store your name, email address, and project/enquiry metadata in our SQLite database until you delete your projects or request removal via contact@naviseo.org.</p>
       <h2 className="text-base font-bold text-[#2A1A10] pt-2">2. Passwords &amp; Security</h2>
       <p>Account passwords are salted and hashed with cryptographic scrypt before storage. We never store plaintext passwords or sell personal information to third parties.</p>
       <h2 className="text-base font-bold text-[#2A1A10] pt-2">3. Advertising Readiness</h2>
@@ -33,9 +78,14 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   const { t } = useI18n();
-  usePageSeoMeta({ title: `${t.footer.terms} | naviseo.org`, description: 'Terms of use for naviseo.org tools, audit reports, Free (10 websites), Pro (€9.99/mo), and Unlimited (€29/mo) workspace plans.' });
+  const jsonLd = useLegalBreadcrumbLd(t.footer.terms, 'terms');
+  usePageSeoMeta({
+    title: `${t.footer.terms} | naviseo.org`,
+    description: 'Terms of use for naviseo.org tools, audit reports, Free (10 websites), Pro (€9.99/mo), and Unlimited (€29/mo) workspace plans.',
+    jsonLd,
+  });
   return (
-    <LegalShell title={t.footer.terms} updated="2026-12-15">
+    <LegalShell title={t.footer.terms} updated="2026-12-15" path="/terms">
       <p>By using naviseo.org, you agree to submit only public website URLs that you own or are authorized to inspect for legitimate diagnostic purposes.</p>
       <h2 className="text-base font-bold text-[#2A1A10] pt-2">1. Acceptable Use</h2>
       <p>Automated abuse, denial-of-service attempts, or probing internal/restricted network endpoints is strictly prohibited and blocked by server-side validation and rate limits.</p>
@@ -47,9 +97,14 @@ export function TermsPage() {
 
 export function CookiePolicyPage() {
   const { t } = useI18n();
-  usePageSeoMeta({ title: `${t.footer.cookies} | naviseo.org`, description: 'Information about browser storage and cookie usage on naviseo.org.' });
+  const jsonLd = useLegalBreadcrumbLd(t.footer.cookies, 'cookies');
+  usePageSeoMeta({
+    title: `${t.footer.cookies} | naviseo.org`,
+    description: 'Information about browser storage and cookie usage on naviseo.org.',
+    jsonLd,
+  });
   return (
-    <LegalShell title={t.footer.cookies} updated="2026-12-12">
+    <LegalShell title={t.footer.cookies} updated="2026-12-15" path="/cookies">
       <p>naviseo.org operates without invasive tracking cookies. Anonymous audit history may be saved locally inside your browser’s localStorage for your convenience and can be cleared at any time.</p>
       <p>Advertising cookies are not active unless and until third-party advertising is approved and explicitly consented to by the visitor.</p>
     </LegalShell>
@@ -58,9 +113,14 @@ export function CookiePolicyPage() {
 
 export function DisclaimerPage() {
   const { t } = useI18n();
-  usePageSeoMeta({ title: `${t.footer.disclaimer} | naviseo.org`, description: 'Important scope limitations and SEO ranking disclaimers for naviseo.org.' });
+  const jsonLd = useLegalBreadcrumbLd(t.footer.disclaimer, 'disclaimer');
+  usePageSeoMeta({
+    title: `${t.footer.disclaimer} | naviseo.org`,
+    description: 'Important scope limitations and SEO ranking disclaimers for naviseo.org.',
+    jsonLd,
+  });
   return (
-    <LegalShell title={t.footer.disclaimer} updated="2026-12-12">
+    <LegalShell title={t.footer.disclaimer} updated="2026-12-15" path="/disclaimer">
       <p>naviseo.org provides technical and on-page HTML diagnostics based on live webpage responses. Technical audit scores reflect adherence to structural web standards and do not guarantee search engine rankings, organic traffic volume, or revenue outcomes.</p>
       <p>naviseo.org operates without external paid SEO API dependencies; if affiliate links are introduced in editorial guides in the future, they will be clearly disclosed.</p>
     </LegalShell>

@@ -6,11 +6,11 @@
 
 ## Core Platform Pages
 - [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with PDF export.
-- [31 Dedicated SEO Tools Directory](/en/tools): Individual tool pages with workspaces, Best Way to Use steps, and impact guides.
-- [69 Technical SEO Guides](/en/blog): Q&A-structured articles authored by Naveed Afzal.
-- [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, and naviseo.org, 2QRCode, and FixPDF portfolio.
+- [31 Dedicated SEO Tools Directory](/en/tools): Individual tool pages with workspaces, worked examples, limitations, FAQs, and Best Way to Use steps.
+- [69 Technical SEO Guides](/en/blog): Q&A-structured articles and foundational tutorials authored by Naveed Afzal.
+- [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, methodology, and naviseo.org, 2QRCode, and FixPDF portfolio.
 - [Pricing & Plans](/en/pricing): €0 Free Plan (10 websites), €9.99/mo Pro Plan (100 websites), €29/mo Unlimited Plan, and Human-Reviewed Audits.
-- [XML Sitemap](/sitemap.xml): Localized XML sitemap covering all 24 languages, 31 tool URLs, 10 categories, and 69 blog articles.
+- [XML Sitemap](/sitemap.xml): Canonical XML sitemap with hreflang alternates covering all 24 translated core pages, 31 tool URLs, 10 categories, and 69 technical guides.
 
 ## 31 Dedicated SEO Tool URLs
 - [Meta Title Checker](/en/tools/meta-title-checker)
@@ -45,7 +45,7 @@
 - [SEO Readability & Flesch Score Checker](/en/tools/readability-checker)
 - [Open Graph & Twitter Card Generator](/en/tools/open-graph-generator)
 
-## Latest 49 Technical SEO Workflow Guides
+## Part 1: 49 Q&A Technical SEO, AEO & Tool Workflow Guides (Guides 1–49 of 69)
 - [How to Use a Meta Title Checker to Balance Short-Tail & Long-Tail Keywords](/en/blog/how-to-use-meta-title-checker-short-and-long-tail-keywords)
 - [How to Optimize Meta Descriptions for Higher CTR With Natural Long-Tail Keywords](/en/blog/how-to-optimize-meta-descriptions-for-higher-ctr-with-keywords)
 - [How to Audit H1 Headings for Clean Single-Topic SEO & AI Search Parsing](/en/blog/how-to-audit-h1-headings-for-single-topic-seo-and-ai-parsing)
@@ -95,3 +95,25 @@
 - [How to Find and Eliminate 301 Redirect Chains Slowing Page Speed](/en/blog/how-to-find-and-eliminate-301-redirect-chains-slowing-page-speed)
 - [How to Build Clean UTM Tracking URLs Without Breaking Canonical Tags](/en/blog/how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags)
 - [How to Generate SEO-Friendly URL Slugs and Robots.txt Files Offline](/en/blog/how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline)
+
+## Part 2: 20 Foundational Technical SEO Guides (Guides 50–69 of 69)
+- [How to Perform a Complete Website SEO Audit](/en/blog/how-to-perform-complete-website-seo-audit)
+- [How to Check Website SEO for Free](/en/blog/how-to-check-website-seo-for-free)
+- [Technical SEO Checklist for Beginners](/en/blog/technical-seo-checklist-for-beginners)
+- [How to Write SEO-Friendly Titles](/en/blog/how-to-write-seo-friendly-titles)
+- [How to Write Effective Meta Descriptions](/en/blog/how-to-write-effective-meta-descriptions)
+- [What Is a Canonical URL?](/en/blog/what-is-a-canonical-url)
+- [How to Find Broken Links](/en/blog/how-to-find-broken-links)
+- [How to Fix Missing Image Alt Text](/en/blog/how-to-fix-missing-image-alt-text)
+- [How to Fix Duplicate Title Tags](/en/blog/how-to-fix-duplicate-title-tags)
+- [How to Check Whether Google Can Index Your Website](/en/blog/check-whether-google-can-index-website)
+- [What Is an XML Sitemap?](/en/blog/what-is-an-xml-sitemap)
+- [How to Fix Common Robots.txt Problems](/en/blog/how-to-fix-common-robots-txt-problems)
+- [How to Improve Website Loading Performance](/en/blog/improve-website-loading-performance)
+- [How to Structure H1, H2 and H3 Headings](/en/blog/how-to-structure-h1-h2-h3-headings)
+- [How to Find Technical SEO Errors](/en/blog/how-to-find-technical-seo-errors)
+- [WordPress Technical SEO Checklist](/en/blog/wordpress-technical-seo-checklist)
+- [Technical SEO for Online Stores](/en/blog/technical-seo-for-online-stores)
+- [Local SEO Guide for Small Businesses](/en/blog/local-seo-guide-for-small-businesses)
+- [How to Audit a Website Before Buying It](/en/blog/how-to-audit-website-before-buying)
+- [How to Prepare a Website for an SEO Migration](/en/blog/prepare-website-for-seo-migration)
