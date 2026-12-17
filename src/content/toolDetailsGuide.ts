@@ -22,33 +22,33 @@ const TOOL_SPECIFIC_GUIDES: Record<string, ToolRichGuide> = {
   'meta-title-checker': {
     exampleInput: 'https://www.wikipedia.org  (or draft: "Technical SEO Audit Guide & Free Checker | naviseo.org")',
     exampleOutputExplanation:
-      'Returns the exact <title> string from raw HTML alongside its character count and estimated desktop pixel width (~580px budget). Titles in 30–60 characters display "Optimal Length"; longer strings show "May Truncate".',
+      'Returns the exact <title> string from raw HTML alongside its character count and estimated display width (~580px editorial desktop reference). There is no fixed Google character limit; these estimates help keep descriptive, unique titles legible on narrower screens.',
     commonProblems: [
       {
-        problem: 'Important topic words appear after character 55 and get cut off with "..." on mobile search snippets.',
-        solution: 'Front-load the primary keyword and user benefit in the first 45 characters and keep brand names brief at the end.',
+        problem: 'Important topic words appear near the end of a long title and get clipped with "..." on narrower search displays.',
+        solution: 'Keep the title descriptive and unique, and place important words naturally and early so core meaning remains visible even if Google truncates by display width.',
       },
       {
         problem: 'Title shows "Missing" or boilerplate name on a JavaScript SPA.',
-        solution: 'Ensure your server or prerendering layer injects a unique <title> inside the initial HTML response before hydration.',
+        solution: 'Ensure your server or prerendering layer injects a unique, descriptive <title> inside the initial HTML response before hydration.',
       },
     ],
     limitations: [
       'Inspects the raw HTTP HTML <title> tag, not post-JavaScript client mutations.',
-      'Pixel width is an approximation (~8.6px average per character) because Google uses variable-width fonts and may rewrite titles dynamically.',
+      'Character counts and pixel width (~8.6px average per character) are editorial guidance only — Google truncates titles by available display width, has no fixed character limit, and does not treat 30–60 or 50–60 characters as ranking requirements.',
     ],
     faqs: [
       {
-        q: 'What is the ideal HTML title tag length for Google Search?',
-        a: 'Aim for 30 to 60 characters (roughly under 580 pixels on desktop) so core keywords remain legible without truncation.',
+        q: 'Does Google enforce a strict 30–60 or 50–60 character limit on title tags?',
+        a: 'No. Google has no fixed title character limit or mandatory length rule for rankings. Google truncates titles according to available display width, so keeping important words early and editorial length concise simply prevents visual clipping.',
+      },
+      {
+        q: 'How should I write effective HTML title tags without chasing arbitrary character rules?',
+        a: 'Write descriptive, unique titles for every URL, place important topic words naturally and early, and treat our character and pixel numbers strictly as editorial guidance.',
       },
       {
         q: 'Why can Google show a different title than my <title> tag?',
-        a: 'Google may substitute or shorten titles that look repetitive, boilerplate, or mismatched with the visible H1 and anchor text.',
-      },
-      {
-        q: 'Does changing my title affect client-side React routes?',
-        a: 'Yes. Search crawlers read the initial HTTP HTML <title> immediately, so every public route must serve its own unique <title> at HTTP fetch time.',
+        a: 'Google may adjust or shorten titles that look repetitive, boilerplate, truncated by display width, or mismatched with the visible H1 and anchor text.',
       },
     ],
   },
@@ -383,15 +383,15 @@ const TOOL_SPECIFIC_GUIDES: Record<string, ToolRichGuide> = {
   'serp-snippet-preview': {
     exampleInput: 'Fetch https://www.wikipedia.org or edit the Title, Display URL, and Meta Description fields live.',
     exampleOutputExplanation:
-      'Simulates how desktop (~580px) and mobile (~120 chars) Google search results display your breadcrumb URL, headline link, and snippet description.',
+      'Simulates how desktop and mobile Google search cards may display your breadcrumb URL, headline link, and snippet description. Estimates use typical display widths as editorial guidance — Google has no fixed character limit.',
     commonProblems: [
       {
-        problem: 'Desktop looks fine at 62 chars, but mobile preview clips key differentiators.',
-        solution: 'Toggle between Desktop and Mobile views and tighten phrasing until both previews read as complete thoughts.',
+        problem: 'Important words at the end of a title or description get clipped on narrower mobile containers.',
+        solution: 'Toggle between Desktop and Mobile views and place important words naturally and early so both previews stay clear.',
       },
     ],
     limitations: [
-      'Google dynamically adjusts snippet widths, adds dates, or rewrites titles depending on query context—this preview models standard organic snippet constraints.',
+      'Google truncates titles according to available display width and may rewrite snippets based on query context — character/pixel counts are editorial guidance, not ranking rules.',
     ],
     faqs: [
       {

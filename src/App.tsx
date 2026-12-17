@@ -83,16 +83,6 @@ function ScrollToTop() {
   return null;
 }
 
-function getDefaultLocalePath(): string {
-  try {
-    const saved = window.localStorage.getItem('naviseo_preferred_locale') ?? undefined;
-    if (isSupportedLocale(saved)) return `/${saved}`;
-  } catch {
-    // ignore storage access issues
-  }
-  return '/en';
-}
-
 function LocaleRoutes() {
   return (
     <SiteLayout>
@@ -132,7 +122,16 @@ export default function App() {
       <AppProvider>
         <I18nProvider>
           <Routes>
-            <Route path="/" element={<Navigate to={getDefaultLocalePath()} replace />} />
+            <Route
+              path="/"
+              element={
+                <SiteLayout>
+                  <HomePage />
+                </SiteLayout>
+              }
+            />
+            <Route path="/en" element={<Navigate to="/" replace />} />
+            <Route path="/en/" element={<Navigate to="/" replace />} />
             <Route path="/:locale/*" element={<LocaleRoutes />} />
             <Route
               path="*"

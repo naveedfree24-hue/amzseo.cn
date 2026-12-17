@@ -516,6 +516,24 @@ async function startServer() {
     return !/\.[a-z0-9]{1,8}$/i.test(reqPath);
   };
 
+  const normalizeHtmlRedirects = (req: Request, res: Response, next: NextFunction) => {
+    if ((req.method === 'GET' || req.method === 'HEAD') && isHtmlPagePath(req.path)) {
+      if (req.path === '/en' || req.path === '/en/') {
+        const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+        res.redirect(301, `/${qs}`);
+        return;
+      }
+      if (req.path.length > 1 && req.path.endsWith('/')) {
+        const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+        res.redirect(301, `${req.path.replace(/\/+$/, '')}${qs}`);
+        return;
+      }
+    }
+    next();
+  };
+
+  app.use(normalizeHtmlRedirects);
+
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');

@@ -84,7 +84,8 @@ export function analyzeHtmlDocument(input: AnalyzeHtmlInput): AuditResult {
       description: 'The HTML document does not contain a populated <title> element in the <head>.',
       evidence: titleExists ? '<title></title> (0 characters)' : 'No <title> element found',
       whyItMatters: 'Search engines use the title tag as the primary headline in search snippets and to understand page topic.',
-      howToFix: 'Add a unique, descriptive <title> tag between 30 and 60 characters inside the <head> section.',
+      howToFix:
+        'Add a unique, descriptive <title> tag inside <head> with important words early (concise editorial length around 30–60 chars fits typical display widths, though Google has no fixed limit).',
     });
   } else if (titleLength < 25 || titleLength > 65) {
     issues.push({
@@ -93,11 +94,13 @@ export function analyzeHtmlDocument(input: AnalyzeHtmlInput): AuditResult {
       severity: 'warning',
       status: 'partial',
       weight: 25,
-      title: titleLength < 25 ? 'Page title is too short' : 'Page title may be truncated in search results',
-      description: `Title length is ${titleLength} characters; recommended range is 30 to 60 characters.`,
+      title: titleLength < 25 ? 'Page title is very brief' : 'Page title may truncate on narrower displays',
+      description: `Title length is ${titleLength} characters. Editorial guidance often targets concise phrasing (~30–60 chars) because Google truncates by available display width, though there is no fixed character limit or ranking length rule.`,
       evidence: `"${rawTitle}" (${titleLength} chars)`,
-      whyItMatters: 'Very short titles miss descriptive context, while overly long titles are often truncated in search results.',
-      howToFix: 'Refine the title to clearly state the page subject within 30 to 60 characters.',
+      whyItMatters:
+        'Google truncates titles based on available display width rather than a fixed character limit. Descriptive, unique titles with important words early improve readability.',
+      howToFix:
+        'Ensure the title is descriptive and unique with important words placed naturally and early; character/pixel figures are editorial guidance, not Google ranking rules.',
     });
   } else {
     issues.push({
@@ -978,7 +981,7 @@ export function analyzeHtmlDocument(input: AnalyzeHtmlInput): AuditResult {
 
   const correctExampleMap: Record<string, string> = {
     TITLE_MISSING: `<title>Primary Service or Topic Name | Brand Name</title>`,
-    TITLE_LENGTH: `<title>Clear 30–60 Character Page Title | Brand</title>`,
+    TITLE_LENGTH: `<title>Descriptive Primary Topic With Early Key Terms | Brand</title>`,
     META_DESC_MISSING: `<meta name="description" content="Concise 120–160 character summary explaining what visitors will find on this page and why it helps." />`,
     META_DESC_LENGTH: `<meta name="description" content="Keep summaries clear, accurate, and within 120–160 characters so Google displays the full message cleanly." />`,
     H1_MISSING: `<h1>Clear Main Topic Heading Matching Your Page</h1>`,

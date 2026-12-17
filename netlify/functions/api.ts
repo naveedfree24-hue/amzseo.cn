@@ -282,6 +282,18 @@ export default async function handler(req: Request): Promise<Response> {
       });
     }
     const origin = resolveNetlifyOrigin(reqUrl);
+    if (path === '/en' || path === '/en/') {
+      return new Response(null, {
+        status: 301,
+        headers: { Location: `${origin}/${reqUrl.search}` },
+      });
+    }
+    if (path.length > 1 && path.endsWith('/')) {
+      return new Response(null, {
+        status: 301,
+        headers: { Location: `${origin}${path.replace(/\/+$/, '')}${reqUrl.search}` },
+      });
+    }
     const seo = resolveRouteSeoResult(loadBaseHtmlTemplate(), path, origin);
     return new Response(method === 'HEAD' ? null : seo.html, {
       status: seo.status,

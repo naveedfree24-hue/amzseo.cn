@@ -52,7 +52,8 @@ function buildIllustrativeSampleAudit(): AuditResult {
       description: 'Illustrative example: 68 characters may truncate on mobile snippets.',
       evidence: '"Cloud Workflow Software for Small Operations Teams | Example Business"',
       whyItMatters: 'Concise titles ensure the main proposition stays visible in search results.',
-      howToFix: 'Trim the title to 50–60 characters while keeping the primary topic first.',
+      howToFix:
+        'Keep the title descriptive, unique, and front-loaded with important words early. Trimming toward ~50–60 characters is editorial guidance for display width, not a fixed Google ranking rule.',
     },
     {
       issueCode: 'SAMPLE_DESC',
@@ -252,7 +253,7 @@ export function HomePage() {
   );
 
   usePageSeoMeta({
-    title: 'naviseo.org – Free SEO Checker & 32 Free Technical SEO Tools',
+    title: 'Free SEO Checker & 31 SEO Tools | Naviseo',
     description: t.hero.subheadline,
     jsonLd: homeJsonLd,
   });

@@ -54,7 +54,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       {
         heading: '2. Audit Titles, Meta Descriptions, and Heading Outline',
         paragraphs: [
-          'Every indexable page needs a unique <title> tag describing the page topic within roughly 30 to 60 characters, paired with a meta description between 120 and 160 characters.',
+          'Every indexable page needs a unique, descriptive <title> tag with important words appearing naturally and early (concise editorial targets like ~30–60 characters help fit typical display widths, though Google has no fixed character limit), paired with a clear meta description around 120 to 160 characters.',
           'Review your document outline from H1 to H3. Use one primary H1 matching the visible page headline, followed by sequential H2 and H3 subheadings.',
         ],
         codeExample: `<title>Technical SEO Audit Checklist | Your Brand</title>\n<meta name="description" content="Inspect HTTP status, canonical tags, headings, and broken links with our practical technical SEO checklist." />\n<link rel="canonical" href="https://example.com/seo-audit-checklist" />`,
@@ -171,19 +171,19 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
     slug: 'how-to-write-seo-friendly-titles',
     title: 'How to Write SEO-Friendly Titles',
     frTitle: 'Comment rédiger des balises title optimisées pour le SEO',
-    metaDescription: 'Practical principles for writing clear, unique HTML <title> tags between 30 and 60 characters without keyword stuffing.',
-    frMetaDescription: 'Principes pratiques pour rédiger des balises <title> uniques et claires entre 30 et 60 caractères sans bourrage de mots-clés.',
+    metaDescription: 'Practical principles for writing descriptive, unique HTML <title> tags aligned with Google display-width truncation without keyword stuffing.',
+    frMetaDescription: 'Principes pratiques pour rédiger des balises <title> descriptives et uniques, adaptées à la largeur d’affichage Google sans bourrage de mots-clés.',
     categorySlug: 'on-page-seo',
     publishedAt: '2026-10-22',
-    updatedAt: '2026-11-15',
+    updatedAt: '2026-12-16',
     readingTimeMinutes: 5,
     author: EDITORIAL_AUTHOR,
-    frIntro: 'La balise title est souvent le premier élément lu par un utilisateur dans les résultats de recherche. La clarté prime toujours sur la répétition.',
+    frIntro: 'La balise title est souvent le premier élément lu par un utilisateur dans les résultats de recherche. Google tronque selon la largeur d’affichage disponible, sans limite fixe de caractères.',
     sections: [
       {
-        heading: 'Clarity, Specificity, and Length Discipline',
+        heading: 'Clarity, Specificity, and Display-Width Guidance',
         paragraphs: [
-          'Aim for 30 to 60 characters so desktop and mobile search results display the core promise without mid-word truncation. Place the primary topic near the beginning and keep brand suffixes concise.',
+          'Google truncates title tags according to available display width rather than a fixed character limit. Write descriptive, unique titles with important words placed naturally and early—keeping them around ~30 to 60 characters is helpful editorial guidance rather than a Google ranking rule.',
         ],
         codeExample: `<!-- Weak: repetitive and vague -->\n<title>SEO Tools, Best SEO Tools, Free SEO Tools Online</title>\n\n<!-- Strong: specific and natural -->\n<title>Free XML Sitemap Viewer & Validator | naviseo.org</title>`,
       },

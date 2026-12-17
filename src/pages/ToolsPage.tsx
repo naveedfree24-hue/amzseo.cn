@@ -452,14 +452,16 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                   {inspectResult.title.length === 0
                     ? 'Missing'
                     : inspectResult.title.length >= 30 && inspectResult.title.length <= 60
-                      ? 'Optimal Length'
+                      ? 'Fits Typical Width'
                       : inspectResult.title.length > 60
                         ? 'May Truncate'
-                        : 'Short Title'}
+                        : 'Brief Title'}
                 </span>
               </div>
               <p className="font-semibold text-[#2A180D]">{inspectResult.title || '(No <title> element found)'}</p>
-              <p className="text-xs tabular-nums text-[#5C3D2E]">{inspectResult.title.length} characters</p>
+              <p className="text-xs tabular-nums text-[#5C3D2E]">
+                {inspectResult.title.length} characters · ~{Math.round(inspectResult.title.length * 8.6)}px estimated display width
+              </p>
             </div>
           )}
           <div>
@@ -472,10 +474,19 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
               <span className={titleInput.length >= 30 && titleInput.length <= 60 ? 'text-emerald-700 font-semibold' : 'text-[#92400E] font-semibold'}>
-                {titleInput.length} / 60 characters · ~{Math.round(titleInput.length * 8.6)}px ({titleInput.length < 30 ? 'Too short' : titleInput.length > 60 ? 'May truncate' : 'Ideal range'})
+                {titleInput.length} characters · ~{Math.round(titleInput.length * 8.6)}px est. ({titleInput.length === 0 ? 'Empty' : titleInput.length < 30 ? 'Brief — ensure it is descriptive' : titleInput.length > 60 ? 'May truncate on narrower displays' : 'Typically fits without ellipsis'})
               </span>
               <CopyButton text={`<title>${titleInput}</title>`} label="Copy HTML" />
             </div>
+          </div>
+          <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-xs text-[#3D2516] space-y-1.5">
+            <p className="font-bold text-[#2A180D]">How Google Evaluates Title Length (Editorial Guidance)</p>
+            <ul className="list-disc ps-5 space-y-1 text-[#5C3D2E]">
+              <li>Google has <strong>no fixed title character limit</strong> and no mandatory 30–60 or 50–60 character ranking rule.</li>
+              <li>Search results truncate titles based on <strong>available container display width</strong> (pixels) on the user&apos;s screen.</li>
+              <li>Place <strong>important words naturally and early</strong> so your topic stays clear even on narrower mobile cards.</li>
+              <li>Write <strong>descriptive, unique titles</strong> for every page; the character and pixel estimates above are practical editorial guidance, not Google ranking requirements.</li>
+            </ul>
           </div>
         </div>
       )}
@@ -901,7 +912,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           <div className="grid grid-cols-1 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#3D2516] mb-1">
-                Page Title ({titleInput.length} / 60 chars)
+                Page Title ({titleInput.length} chars · ~{Math.round(titleInput.length * 8.6)}px est. editorial guide)
               </label>
               <input type="text" value={titleInput} onChange={(e) => setTitleInput(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
@@ -949,6 +960,9 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                 const limit = serpDevice === 'mobile' ? 120 : 160;
                 return descInput.length > limit ? descInput.slice(0, limit - 3) + '...' : descInput;
               })()}
+            </p>
+            <p className="mt-2 text-[11px] text-[#6B442A]">
+              Editorial display estimate only: Google truncates titles based on available container width and has no fixed character limit.
             </p>
           </div>
         </div>
@@ -1168,8 +1182,8 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               <input type="text" value={utmContent} onChange={(e) => setUtmContent(e.target.value)} placeholder="header_cta" className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
           </div>
-          <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] flex items-center justify-between gap-4">
-            <span className="font-mono text-xs text-[#2A180D] break-all">{generatedUtmUrl}</span>
+          <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] flex flex-wrap items-center justify-between gap-4">
+            <span className="font-mono text-xs text-[#2A180D] break-all min-w-0 flex-1">{generatedUtmUrl}</span>
             <CopyButton text={generatedUtmUrl} />
           </div>
         </div>
@@ -1191,8 +1205,8 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             </span>
           </div>
           <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2">
-            <div className="flex items-center justify-between gap-4">
-              <span className="font-mono text-sm font-semibold text-[#92400E] break-all">/{generatedSlug}</span>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <span className="font-mono text-sm font-semibold text-[#92400E] break-all min-w-0 flex-1">/{generatedSlug}</span>
               <CopyButton text={generatedSlug} />
             </div>
             <p className="text-xs font-mono text-[#6B442A] break-all">https://naviseo.org/blog/{generatedSlug}</p>
@@ -1283,7 +1297,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               <textarea rows={3} value={robotsDisallow} onChange={(e) => setRobotsDisallow(e.target.value)} className="w-full px-3.5 py-2 text-xs font-mono bg-[#FFFDF8] border border-[#6B442A] rounded-lg" />
             </div>
           </div>
-          <pre className="p-4 rounded-xl bg-[#26160C] text-[#FAF5EC] text-xs font-mono">{generatedRobotsTxt}</pre>
+          <pre className="p-4 rounded-xl bg-[#26160C] text-[#FAF5EC] text-xs font-mono overflow-x-auto">{generatedRobotsTxt}</pre>
           <div className="flex flex-wrap items-center gap-3">
             <CopyButton text={generatedRobotsTxt} label="Copy robots.txt" />
             <button

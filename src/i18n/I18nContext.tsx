@@ -47,12 +47,16 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       // ignore storage quota errors
     }
     const rest = isSupportedLocale(firstSeg) ? segments.slice(1) : segments;
-    const nextPath = `/${nextLocale}${rest.length > 0 ? '/' + rest.join('/') : ''}${location.search}`;
+    const nextPath =
+      nextLocale === 'en' && rest.length === 0
+        ? `/${location.search}`
+        : `/${nextLocale}${rest.length > 0 ? '/' + rest.join('/') : ''}${location.search}`;
     navigate(nextPath);
   };
 
   const localePath = (subPath: string) => {
     const clean = subPath.startsWith('/') ? subPath : `/${subPath}`;
+    if (clean === '/' && locale === 'en') return '/';
     return clean === '/' ? `/${locale}` : `/${locale}${clean}`;
   };
 
@@ -84,7 +88,15 @@ export function usePageSeoMeta({
   const location = useLocation();
 
   useEffect(() => {
-    const fullTitle = title.includes('naviseo.org') ? title : `${title} | naviseo.org`;
+    const isFallbackLocale = locale !== 'en';
+    const effectiveNoindex = noindex || isFallbackLocale;
+    const robotsContent = noindex
+      ? 'noindex, nofollow'
+      : isFallbackLocale
+        ? 'noindex, follow'
+        : 'index, follow';
+
+    const fullTitle = title.includes('naviseo.org') || /\|\s*Naviseo\b/i.test(title) ? title : `${title} | naviseo.org`;
     document.title = fullTitle;
 
     const setMeta = (selector: string, attr: string, value: string, createAttrs?: Record<string, string>) => {
@@ -105,19 +117,21 @@ export function usePageSeoMeta({
     setMeta('meta[name="twitter:title"]', 'content', fullTitle, { name: 'twitter:title' });
     setMeta('meta[name="twitter:description"]', 'content', description, { name: 'twitter:description' });
 
-    // Explicit robots directive (index, follow for public pages vs noindex, nofollow for private/404 pages)
+    // Explicit robots directive (index, follow for canonical English pages; noindex, follow for fallback locales; noindex, nofollow for private/404)
     let robotsEl = document.head.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
     if (!robotsEl) {
       robotsEl = document.createElement('meta');
       robotsEl.setAttribute('name', 'robots');
       document.head.appendChild(robotsEl);
     }
-    robotsEl.setAttribute('content', noindex ? 'noindex, nofollow' : 'index, follow');
+    robotsEl.setAttribute('content', robotsContent);
 
     // Canonical & Open Graph URL (normalize trailing slash on non-root paths)
     const origin = window.location.origin.replace(/\/$/, '');
     const normalizedPathname =
-      location.pathname === '/' ? '/' : location.pathname.replace(/\/+$/, '');
+      location.pathname === '/' || location.pathname === '/en' || location.pathname === '/en/'
+        ? '/'
+        : location.pathname.replace(/\/+$/, '');
     const canonicalUrl = `${origin}${normalizedPathname}`;
     setMeta('meta[property="og:url"]', 'content', canonicalUrl, { property: 'og:url' });
     setMeta(
@@ -127,7 +141,7 @@ export function usePageSeoMeta({
       { property: 'og:image' }
     );
     let canonicalLink = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    if (noindex) {
+    if (effectiveNoindex) {
       if (canonicalLink) canonicalLink.remove();
     } else {
       if (!canonicalLink) {
@@ -138,45 +152,16 @@ export function usePageSeoMeta({
       canonicalLink.setAttribute('href', canonicalUrl);
     }
 
-    // Reciprocal hreflang alternate links (suppressed on noindex/404 routes)
+    // Reciprocal hreflang alternate links (clean canonical English self + x-default only)
     document.head.querySelectorAll('link[rel="alternate"][data-seo-inspector="true"]').forEach((n) => n.remove());
-    if (!noindex) {
-      const segs = normalizedPathname.split('/').filter(Boolean);
-      const subPath = isSupportedLocale(segs[0]) ? segs.slice(1).join('/') : segs.join('/');
-      const isBilingualOnly =
-        subPath === 'blog' ||
-        subPath.startsWith('blog/') ||
-        subPath.startsWith('tools/') ||
-        subPath === 'privacy' ||
-        subPath === 'terms' ||
-        subPath === 'cookies' ||
-        subPath === 'disclaimer';
-
-      if (subPath === 'privacy' || subPath === 'terms' || subPath === 'cookies' || subPath === 'disclaimer') {
-        const enLink = document.createElement('link');
-        enLink.setAttribute('rel', 'alternate');
-        enLink.setAttribute('hreflang', 'en');
-        enLink.setAttribute('data-seo-inspector', 'true');
-        enLink.setAttribute('href', `${origin}/en/${subPath}`);
-        document.head.appendChild(enLink);
-      } else {
-        const targetLocales = isBilingualOnly
-          ? SUPPORTED_LOCALES.filter((l) => l.code === 'en' || l.code === 'fr')
-          : SUPPORTED_LOCALES;
-        for (const loc of targetLocales) {
-          const link = document.createElement('link');
-          link.setAttribute('rel', 'alternate');
-          link.setAttribute('hreflang', loc.code);
-          link.setAttribute('data-seo-inspector', 'true');
-          link.setAttribute('href', `${origin}/${loc.code}${subPath ? '/' + subPath : ''}`);
-          document.head.appendChild(link);
-        }
-        const xDef = document.createElement('link');
-        xDef.setAttribute('rel', 'alternate');
-        xDef.setAttribute('hreflang', 'x-default');
-        xDef.setAttribute('data-seo-inspector', 'true');
-        xDef.setAttribute('href', `${origin}/en${subPath ? '/' + subPath : ''}`);
-        document.head.appendChild(xDef);
+    if (!effectiveNoindex) {
+      for (const hreflang of ['en', 'x-default']) {
+        const link = document.createElement('link');
+        link.setAttribute('rel', 'alternate');
+        link.setAttribute('hreflang', hreflang);
+        link.setAttribute('data-seo-inspector', 'true');
+        link.setAttribute('href', canonicalUrl);
+        document.head.appendChild(link);
       }
     }
 

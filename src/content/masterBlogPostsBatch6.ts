@@ -155,7 +155,7 @@ export const MASTER_BLOG_POSTS_BATCH_6: BlogArticle[] = [
         ],
         checklist: [
           'Clear every Critical/High issue blocking indexation or returning 404/5xx codes',
-          'Ensure every indexable landing page has one unique Title (30–60 chars) and one H1',
+          'Ensure every indexable landing page has one descriptive, unique Title (key words early) and one H1',
           'Add descriptive alt text to meaningful product and editorial images',
           'Re-run the URL in /en/checker after deployment to verify status changes to Passed',
         ],
@@ -228,7 +228,7 @@ export const MASTER_BLOG_POSTS_BATCH_6: BlogArticle[] = [
       {
         heading: 'What metadata and URL checks should happen before hitting publish?',
         directAnswer:
-          'Verify a clean lowercase URL slug without stop words, a unique 30–60 character title tag, a compelling 120–160 character meta description, one clear H1 heading, and a self-referencing canonical URL.',
+          'Verify a clean lowercase URL slug without stop words, a descriptive, unique title tag (key words early; ~30–60 chars editorial guide), a compelling 120–160 character meta description, one clear H1 heading, and a self-referencing canonical URL.',
         paragraphs: [
           'Pre-publish QA stops subtle regressions before search crawlers index flawed metadata or awkward parameter URLs. Testing snippets locally takes under a minute with dedicated browser tools.',
         ],
@@ -237,7 +237,7 @@ export const MASTER_BLOG_POSTS_BATCH_6: BlogArticle[] = [
           headers: ['Pre-Publish Check', 'Acceptance Target', 'naviseo.org Tool'],
           rows: [
             ['Clean URL Slug', 'Lowercase, hyphen-separated, no accents', '/en/tools/slug-generator'],
-            ['Meta Title & Snippet', '50–60 chars, <= 580px width', '/en/tools/serp-snippet-preview'],
+            ['Meta Title & Snippet', 'Descriptive, unique (~580px editorial width guide)', '/en/tools/serp-snippet-preview'],
             ['Heading Outline', '1 H1, logical H2/H3 subsections', '/en/tools/heading-hierarchy-checker'],
             ['Social Share Card', 'Absolute HTTPS og:image (1200x630)', '/en/tools/open-graph-generator'],
           ],
@@ -337,7 +337,7 @@ export const MASTER_BLOG_POSTS_BATCH_6: BlogArticle[] = [
           caption: 'Dedicated Meta Inspection Tools Without Extensions',
           headers: ['Metadata Tag to Check', 'Recommended Tool URL', 'What It Confirms'],
           rows: [
-            ['<title>', '/en/tools/meta-title-checker', 'Presence, whitespace, 30–60 char length'],
+            ['<title>', '/en/tools/meta-title-checker', 'Presence, uniqueness, display-width editorial guide'],
             ['<meta name="description">', '/en/tools/meta-description-checker', 'Length, clarity, truncation risk'],
             ['<meta name="robots"> & X-Robots-Tag', '/en/tools/meta-robots-checker', 'No unexpected noindex or nofollow'],
             ['<link rel="canonical">', '/en/tools/canonical-checker', 'Single self-referencing or valid canonical URL'],
@@ -722,7 +722,7 @@ export const MASTER_BLOG_POSTS_BATCH_6: BlogArticle[] = [
           headers: ['Checklist Category', 'Key Action Items', 'Check Frequency', 'Diagnostic Tool'],
           rows: [
             ['Domain & Redirects', 'Verify single hop HTTP -> HTTPS redirect', 'Quarterly / migrations', '/en/tools/redirect-checker'],
-            ['Service Metadata', 'Unique 50–60 char title & clear H1 per service', 'On page launch', '/en/tools/meta-title-checker'],
+            ['Service Metadata', 'Descriptive, unique title & clear H1 per service', 'On page launch', '/en/tools/meta-title-checker'],
             ['Trust & Media', 'Descriptive alt text on team & work photos', 'When uploading', '/en/tools/image-alt-checker'],
             ['Crawl Integrity', 'Confirm 0 broken 404 navigation/footer links', 'Monthly', '/en/tools/broken-link-checker'],
           ],

@@ -97,7 +97,7 @@ export function ExtendedSeoToolsWorkspace({
   const [faqRows, setFaqRows] = useState<Array<{ question: string; answer: string }>>([
     {
       question: 'How long should an SEO title tag be?',
-      answer: 'Keep primary title tags between 50 and 60 characters so desktop and mobile search results display cleanly without truncation.',
+      answer: 'Google has no fixed character limit and truncates titles by available display width. Keep titles descriptive, unique, and place important words early—targeting roughly 50–60 characters is helpful editorial guidance to avoid cutoffs.',
     },
     {
       question: 'Does FAQPage JSON-LD need to match visible page text?',

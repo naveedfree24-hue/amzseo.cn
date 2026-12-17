@@ -22,7 +22,7 @@ naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) pl
 - Flagship Platforms: naviseo.org, 2QRCode (https://2qrcode.com), FixPDF (https://fixpdf.org/make)
 
 ## Dedicated Tool Catalog & Direct Impact
-1. /en/tools/meta-title-checker — Verify live <title> length (30–60 chars) to prevent desktop/mobile truncation.
+1. /en/tools/meta-title-checker — Verify live <title> uniqueness, early key terms, and editorial display-width estimates (no fixed Google character limit).
 2. /en/tools/meta-description-checker — Audit meta descriptions (120–160 chars) to prevent incomplete snippets.
 3. /en/tools/h1-checker — Ensure a single clear <h1> per URL for accessibility and DOM clarity.
 4. /en/tools/word-counter — Count words, characters, sentences, and 200-WPM reading time locally.

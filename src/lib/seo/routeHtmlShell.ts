@@ -25,6 +25,16 @@ export interface RouteSeoResult {
   html: string;
 }
 
+interface RouteSection {
+  heading: string;
+  body: string;
+  paragraphs?: string[];
+  items?: string[];
+  codeExample?: string;
+  tableData?: { caption?: string; headers: string[]; rows: string[][] };
+  links?: Array<{ label: string; href: string }>;
+}
+
 interface RouteSeoPayload {
   status: 200 | 404;
   locale: LocaleCode;
@@ -34,33 +44,35 @@ interface RouteSeoPayload {
   canonicalUrl: string | null;
   subPath: string;
   noindex: boolean;
-  hreflangMode: 'all' | 'bilingual' | 'en-only' | 'none';
+  robotsDirective: 'index, follow' | 'noindex, follow' | 'noindex, nofollow';
+  hreflangMode: 'en-only' | 'none';
   jsonLd: Record<string, unknown> | null;
   h1: string;
   lead: string;
+  heroImage?: { src: string; alt: string };
   breadcrumbs: Array<{ label: string; href?: string }>;
-  sections: Array<{ heading: string; body: string; items?: string[]; links?: Array<{ label: string; href: string }> }>;
+  sections: RouteSection[];
 }
 
 function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload {
   const cleanOrigin = origin.replace(/\/$/, '');
   const segments = pathname.split('/').filter(Boolean);
 
-  // Root URL `/`
+  // Root URL `/` — single canonical English homepage
   if (segments.length === 0) {
     const t = getTranslations('en');
-    const totalToolCount = SEO_TOOLS_CATALOG.length + 1;
+    const featuredGuides = BLOG_ARTICLES.filter((a) => a.popular || a.featured).slice(0, 12);
     return {
       status: 200,
       locale: 'en',
       dir: 'ltr',
-      title: `naviseo.org – Free SEO Checker & ${totalToolCount} Free Technical SEO Tools`,
-      description:
-        `Free SEO Checker to find and fix website SEO problems. Inspect live HTML across ${SEO_TOOLS_CATALOG.length} dedicated tools (${totalToolCount} total), read ${BLOG_ARTICLES.length} technical guides by Naveed Afzal, and export PDF reports.`,
+      title: 'Free SEO Checker & 31 SEO Tools | Naviseo',
+      description: t.hero.subheadline,
       canonicalUrl: `${cleanOrigin}/`,
       subPath: '',
       noindex: false,
-      hreflangMode: 'all',
+      robotsDirective: 'index, follow',
+      hreflangMode: 'en-only',
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -103,22 +115,39 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
           },
         ],
       },
-      h1: `naviseo.org — Free SEO Checker & ${totalToolCount} Technical SEO Tools`,
+      h1: t.hero.headline,
       lead: t.hero.subheadline,
+      heroImage: {
+        src: '/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png',
+        alt: 'Naveed Afzal, Paris-based Full Stack Developer and Technical SEO Architect',
+      },
       breadcrumbs: [{ label: t.nav.home }],
       sections: [
         {
           heading: t.sections.toolsTitle,
           body: t.sections.toolsSubtitle,
-          links: SEO_TOOLS_CATALOG.slice(0, 12).map((item) => ({
-            label: item.name,
+          links: SEO_TOOLS_CATALOG.map((item) => ({
+            label: `${item.name} — ${item.summary}`,
             href: `/en/tools/${item.id}`,
           })),
         },
         {
           heading: t.sections.featuresTitle,
           body: t.sections.featuresSubtitle,
-          items: t.homeFeatures.slice(0, 6).map((f) => `${f.title}: ${f.desc}`),
+          items: t.homeFeatures.map((f) => `${f.title}: ${f.desc}`),
+        },
+        {
+          heading: t.sections.howItWorksTitle,
+          body: 'Five transparent diagnostic steps built on server-fetched HTML, W3C validation, and Schema.org standards.',
+          items: t.homeSteps.map((s) => `${s.title}: ${s.desc}`),
+        },
+        {
+          heading: t.sections.blogTitle,
+          body: t.sections.blogSubtitle,
+          links: featuredGuides.map((g) => ({
+            label: g.title,
+            href: `/en/blog/${g.slug}`,
+          })),
         },
         {
           heading: t.sections.faqTitle,
@@ -140,17 +169,18 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       canonicalUrl: null,
       subPath: '',
       noindex: true,
+      robotsDirective: 'noindex, nofollow',
       hreflangMode: 'none',
       jsonLd: null,
       h1: '404 — Page Not Found',
       lead: 'The URL you requested does not match an active page on naviseo.org.',
-      breadcrumbs: [{ label: 'Home', href: '/en' }, { label: '404 Not Found' }],
+      breadcrumbs: [{ label: 'Home', href: '/' }, { label: '404 Not Found' }],
       sections: [
         {
           heading: 'Where to Go Next',
           body: `Use the links below to launch our free technical SEO checker, browse ${SEO_TOOLS_CATALOG.length} dedicated SEO tools (${SEO_TOOLS_CATALOG.length + 1} total), or read ${BLOG_ARTICLES.length} technical SEO guides.`,
           links: [
-            { label: 'Homepage (naviseo.org/en)', href: '/en' },
+            { label: 'Homepage (naviseo.org)', href: '/' },
             { label: 'Free SEO Checker', href: '/en/checker' },
             { label: `${SEO_TOOLS_CATALOG.length} Dedicated SEO Tools`, href: '/en/tools' },
             { label: `${BLOG_ARTICLES.length} Technical SEO Guides`, href: '/en/blog' },
@@ -165,7 +195,16 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
   const subPath = rest.join('/');
   const localeMeta = getLocaleMeta(locale);
   const t = getTranslations(locale);
-  const canonicalUrl = `${cleanOrigin}/${locale}${subPath ? `/${subPath}` : ''}`;
+  const homeHref = locale === 'en' ? '/' : `/${locale}`;
+  const isFallbackLocale = locale !== 'en';
+  const canonicalUrl = isFallbackLocale
+    ? null
+    : rest.length === 0
+      ? `${cleanOrigin}/`
+      : `${cleanOrigin}/en/${subPath}`;
+  const publicRobots: RouteSeoPayload['robotsDirective'] = isFallbackLocale
+    ? 'noindex, follow'
+    : 'index, follow';
 
   const breadcrumbLd = (items: Array<{ name: string; path?: string }>) => ({
     '@type': 'BreadcrumbList',
@@ -197,40 +236,43 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: tool.metaDescription,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'bilingual',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'SoftwareApplication',
-              name: `${tool.name} – naviseo.org`,
-              description: tool.metaDescription,
-              url: canonicalUrl,
-              applicationCategory: 'SEOApplication',
-              operatingSystem: 'Web',
-              offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-              author: { '@type': 'Person', name: 'Naveed Afzal', url: `${cleanOrigin}/${locale}/about` },
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'SoftwareApplication',
+                  name: `${tool.name} – naviseo.org`,
+                  description: tool.metaDescription,
+                  url: canonicalUrl,
+                  applicationCategory: 'SEOApplication',
+                  operatingSystem: 'Web',
+                  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+                  author: { '@type': 'Person', name: 'Naveed Afzal', url: `${cleanOrigin}/en/about` },
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.tools, path: '/en/tools' },
+                  { name: tool.name, path: `/en/tools/${tool.id}` },
+                ]),
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: richGuide.faqs.map((faq) => ({
+                    '@type': 'Question',
+                    name: faq.q,
+                    acceptedAnswer: { '@type': 'Answer', text: faq.a },
+                  })),
+                },
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.tools, path: `/${locale}/tools` },
-              { name: tool.name, path: `/${locale}/tools/${tool.id}` },
-            ]),
-            {
-              '@type': 'FAQPage',
-              mainEntity: richGuide.faqs.map((faq) => ({
-                '@type': 'Question',
-                name: faq.q,
-                acceptedAnswer: { '@type': 'Answer', text: faq.a },
-              })),
-            },
-          ],
-        },
         h1: tool.name,
         lead: `${tool.summary} ${tool.executionNote}`,
         breadcrumbs: [
-          { label: t.nav.home, href: `/${locale}` },
+          { label: t.nav.home, href: homeHref },
           { label: t.nav.tools, href: `/${locale}/tools` },
           { label: tool.name },
         ],
@@ -239,6 +281,15 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
             heading: `${t.toolsUi.bestWayToUseTitle}: ${tool.name}`,
             body: tool.metaDescription,
             items: tool.bestWayToUse,
+          },
+          {
+            heading: t.toolsUi.specsTitle,
+            body: `Verified technical benchmarks and editorial thresholds for ${tool.name}.`,
+            tableData: {
+              caption: `${tool.name} Specifications`,
+              headers: ['Metric', 'Target / Spec', 'Engineering Notes'],
+              rows: tool.specsTable.map((row) => [row.metric, row.target, row.notes]),
+            },
           },
           {
             heading: 'Worked Example & Scope Limitations',
@@ -258,10 +309,10 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
             body: 'Direct answers covering tool accuracy, limits, and execution scope.',
             items: richGuide.faqs.map((f) => `${f.q}: ${f.a}`),
             links: [
-              ...companions.map((c) => ({ label: c.name, href: `/${locale}/tools/${c.id}` })),
+              ...companions.map((c) => ({ label: c.name, href: `/en/tools/${c.id}` })),
               ...guides.map((g) => ({
-                label: locale === 'fr' ? g.frTitle : g.title,
-                href: `/${locale}/blog/${g.slug}`,
+                label: g.title,
+                href: `/en/blog/${g.slug}`,
               })),
             ],
           },
@@ -276,6 +327,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
     if (category) {
       const catArticles = BLOG_ARTICLES.filter((a) => a.categorySlug === category.slug);
       const catName = locale === 'fr' ? category.frName : category.name;
+      const otherCats = BLOG_CATEGORIES.filter((c) => c.slug !== category.slug).slice(0, 6);
       return {
         status: 200,
         locale,
@@ -284,28 +336,31 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: category.description,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'bilingual',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'CollectionPage',
-              name: catName,
-              description: category.description,
-              url: canonicalUrl,
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'CollectionPage',
+                  name: category.name,
+                  description: category.description,
+                  url: canonicalUrl,
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.blog, path: '/en/blog' },
+                  { name: category.name, path: `/en/blog/category/${category.slug}` },
+                ]),
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.blog, path: `/${locale}/blog` },
-              { name: catName, path: `/${locale}/blog/category/${category.slug}` },
-            ]),
-          ],
-        },
         h1: `${catName} — Technical SEO Guides`,
         lead: category.description,
         breadcrumbs: [
-          { label: t.nav.home, href: `/${locale}` },
+          { label: t.nav.home, href: homeHref },
           { label: t.nav.blog, href: `/${locale}/blog` },
           { label: catName },
         ],
@@ -315,8 +370,17 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
             body: `Browse practical workflows, checklists, and verifiable tool references inside ${catName}.`,
             links: catArticles.map((a) => ({
               label: locale === 'fr' ? a.frTitle : a.title,
-              href: `/${locale}/blog/${a.slug}`,
+              href: `/en/blog/${a.slug}`,
             })),
+          },
+          {
+            heading: 'Explore Other SEO Guide Categories & Free Tools',
+            body: 'Continue exploring related technical SEO topics or test your pages with our live diagnostic suite.',
+            links: [
+              ...otherCats.map((c) => ({ label: `${c.name} Guides`, href: `/en/blog/category/${c.slug}` })),
+              { label: 'Free SEO Checker', href: '/en/checker' },
+              { label: 'All 31 Dedicated SEO Tools', href: '/en/tools' },
+            ],
           },
         ],
       };
@@ -331,6 +395,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       const descText = locale === 'fr' ? article.frMetaDescription : article.metaDescription;
       const rawMetaTitle = locale === 'fr' ? article.frTitle : article.metaTitle || titleText;
       const relatedTools = SEO_TOOLS_CATALOG.filter((tool) => article.relatedToolIds.includes(tool.id));
+      const relatedArticles = BLOG_ARTICLES.filter((a) => article.relatedArticleSlugs.includes(a.slug));
 
       return {
         status: 200,
@@ -340,145 +405,170 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: descText,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'bilingual',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'Article',
-              headline: titleText,
-              description: descText,
-              datePublished: article.publishedAt,
-              dateModified: article.updatedAt,
-              mainEntityOfPage: canonicalUrl,
-              author: { '@type': 'Person', name: article.author.name, url: `${cleanOrigin}/${locale}/about` },
-              publisher: {
-                '@type': 'Organization',
-                name: 'naviseo.org',
-                logo: {
-                  '@type': 'ImageObject',
-                  url: `${cleanOrigin}/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png`,
-                },
-              },
-            },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.blog, path: `/${locale}/blog` },
-              { name: titleText, path: `/${locale}/blog/${article.slug}` },
-            ]),
-            ...(article.faqs.length > 0
-              ? [
-                  {
-                    '@type': 'FAQPage',
-                    mainEntity: article.faqs.map((faq) => ({
-                      '@type': 'Question',
-                      name: faq.question,
-                      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-                    })),
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'Article',
+                  headline: article.title,
+                  description: article.metaDescription,
+                  datePublished: article.publishedAt,
+                  dateModified: article.updatedAt,
+                  mainEntityOfPage: canonicalUrl,
+                  author: { '@type': 'Person', name: article.author.name, url: `${cleanOrigin}/en/about` },
+                  publisher: {
+                    '@type': 'Organization',
+                    name: 'naviseo.org',
+                    logo: {
+                      '@type': 'ImageObject',
+                      url: `${cleanOrigin}/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png`,
+                    },
                   },
-                ]
-              : []),
-          ],
-        },
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.blog, path: '/en/blog' },
+                  { name: article.title, path: `/en/blog/${article.slug}` },
+                ]),
+                ...(article.faqs.length > 0
+                  ? [
+                      {
+                        '@type': 'FAQPage',
+                        mainEntity: article.faqs.map((faq) => ({
+                          '@type': 'Question',
+                          name: faq.question,
+                          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+                        })),
+                      },
+                    ]
+                  : []),
+              ],
+            },
         h1: titleText,
-        lead: `${descText} Authored by ${article.author.name} · Updated ${article.updatedAt}.`,
+        lead: `${descText} Authored by ${article.author.name} · Updated ${article.updatedAt} · ${article.readingTimeMinutes} min read.`,
+        heroImage: article.coverImage
+          ? { src: article.coverImage, alt: article.title }
+          : undefined,
         breadcrumbs: [
-          { label: t.nav.home, href: `/${locale}` },
+          { label: t.nav.home, href: homeHref },
           { label: t.nav.blog, href: `/${locale}/blog` },
           { label: titleText },
         ],
         sections: [
-          ...article.sections.slice(0, 4).map((sec) => ({
+          ...article.sections.map((sec) => ({
             heading: sec.heading,
             body: sec.directAnswer || sec.paragraphs[0] || '',
+            paragraphs: sec.directAnswer ? sec.paragraphs : sec.paragraphs.slice(1),
             items: sec.checklist,
+            tableData: sec.tableData,
+            codeExample: sec.codeExample,
           })),
+          ...(article.plusPoint
+            ? [
+                {
+                  heading: `Pro Tip: ${article.plusPoint.title}`,
+                  body: article.plusPoint.insight,
+                  paragraphs: [`Next Step: ${article.plusPoint.actionTip}`],
+                },
+              ]
+            : []),
           {
-            heading: 'Related Tools & FAQs',
-            body: article.plusPoint ? `${article.plusPoint.title}: ${article.plusPoint.insight}` : descText,
+            heading: 'Frequently Asked Questions, Tools & Further Reading',
+            body: descText,
             items: article.faqs.map((f) => `${f.question} — ${f.answer}`),
-            links: relatedTools.map((tool) => ({
-              label: tool.name,
-              href: `/${locale}/tools/${tool.id}`,
-            })),
+            links: [
+              ...relatedTools.map((tool) => ({
+                label: `Tool: ${tool.name}`,
+                href: `/en/tools/${tool.id}`,
+              })),
+              ...relatedArticles.map((rel) => ({
+                label: `Guide: ${rel.title}`,
+                href: `/en/blog/${rel.slug}`,
+              })),
+              ...(article.externalSources || []).map((ext) => ({
+                label: `Reference: ${ext.label}`,
+                href: ext.url,
+              })),
+            ],
           },
         ],
       };
     }
   }
 
-  // 4. Exact Top-Level Known Routes (rest.length <= 1)
+  // 4. Locale Root `/:locale` (e.g. `/fr`, `/es`, `/de`... non-English marked noindex, follow; `/en` canonicalizes to `/`)
   if (rest.length === 0) {
+    const featuredGuides = BLOG_ARTICLES.filter((a) => a.popular || a.featured).slice(0, 12);
     return {
       status: 200,
       locale,
       dir: localeMeta.dir,
       title:
         locale === 'en'
-          ? `NAVISEO – Free SEO Checker & ${SEO_TOOLS_CATALOG.length + 1} Free SEO Tools`
-          : `${localeMeta.nativeName}: ${t.hero.headline} | naviseo.org`,
-      description:
-        locale === 'en'
-          ? `Free SEO Checker to find and fix website SEO problems. Inspect live HTML, canonicals, structured data, and use ${SEO_TOOLS_CATALOG.length} dedicated tools plus ${BLOG_ARTICLES.length} guides.`
-          : t.hero.subheadline,
+          ? 'Free SEO Checker & 31 SEO Tools | Naviseo'
+          : `${localeMeta.nativeName}: ${t.hero.headline} | Naviseo`,
+      description: t.hero.subheadline,
       canonicalUrl,
       subPath: '',
-      noindex: false,
-      hreflangMode: 'all',
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'Organization',
-            '@id': `${cleanOrigin}/#organization`,
-            name: 'naviseo.org',
-            url: `${cleanOrigin}/`,
-            logo: `${cleanOrigin}/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png`,
-            founder: { '@type': 'Person', name: 'Naveed Afzal', url: `${cleanOrigin}/${locale}/about` },
+      noindex: isFallbackLocale,
+      robotsDirective: publicRobots,
+      hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+      jsonLd: isFallbackLocale
+        ? null
+        : {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'Organization',
+                '@id': `${cleanOrigin}/#organization`,
+                name: 'naviseo.org',
+                url: `${cleanOrigin}/`,
+                logo: `${cleanOrigin}/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png`,
+                founder: { '@type': 'Person', name: 'Naveed Afzal', url: `${cleanOrigin}/en/about` },
+              },
+              {
+                '@type': 'WebSite',
+                '@id': `${cleanOrigin}/#website`,
+                name: 'naviseo.org',
+                url: `${cleanOrigin}/`,
+                inLanguage: 'en',
+                publisher: { '@id': `${cleanOrigin}/#organization` },
+              },
+            ],
           },
-          {
-            '@type': 'WebSite',
-            '@id': `${cleanOrigin}/#website`,
-            name: 'naviseo.org',
-            url: `${cleanOrigin}/`,
-            inLanguage: locale,
-            publisher: { '@id': `${cleanOrigin}/#organization` },
-          },
-          {
-            '@type': 'SoftwareApplication',
-            name: 'naviseo.org SEO Audit Platform',
-            applicationCategory: 'SEOApplication',
-            operatingSystem: 'Web',
-            url: `${cleanOrigin}/${locale}/checker`,
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-          },
-          {
-            '@type': 'FAQPage',
-            mainEntity: t.homeFaqs.map((item) => ({
-              '@type': 'Question',
-              name: item.q,
-              acceptedAnswer: { '@type': 'Answer', text: item.a },
-            })),
-          },
-        ],
-      },
       h1: t.hero.headline,
       lead: t.hero.subheadline,
+      heroImage: {
+        src: '/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png',
+        alt: 'Naveed Afzal, Technical SEO Architect in Paris',
+      },
       breadcrumbs: [{ label: t.nav.home }],
       sections: [
         {
           heading: t.sections.toolsTitle,
           body: t.sections.toolsSubtitle,
-          links: SEO_TOOLS_CATALOG.slice(0, 12).map((item) => ({
+          links: SEO_TOOLS_CATALOG.map((item) => ({
             label: item.name,
-            href: `/${locale}/tools/${item.id}`,
+            href: `/en/tools/${item.id}`,
           })),
         },
         {
           heading: t.sections.featuresTitle,
           body: t.sections.featuresSubtitle,
-          items: t.homeFeatures.slice(0, 6).map((f) => `${f.title}: ${f.desc}`),
+          items: t.homeFeatures.map((f) => `${f.title}: ${f.desc}`),
+        },
+        {
+          heading: t.sections.blogTitle,
+          body: t.sections.blogSubtitle,
+          links: featuredGuides.map((g) => ({
+            label: g.title,
+            href: `/en/blog/${g.slug}`,
+          })),
         },
         {
           heading: t.sections.faqTitle,
@@ -489,6 +579,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
     };
   }
 
+  // 5. Exact Top-Level Known Routes (rest.length === 1)
   if (rest.length === 1) {
     const topRoute = rest[0];
 
@@ -501,39 +592,46 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: t.checkerUi.subtitle,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'all',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'SoftwareApplication',
-              name: `${t.checkerUi.title} – naviseo.org`,
-              applicationCategory: 'SEOApplication',
-              operatingSystem: 'Web',
-              url: canonicalUrl,
-              description: t.checkerUi.subtitle,
-              offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'SoftwareApplication',
+                  name: `${t.checkerUi.title} – naviseo.org`,
+                  applicationCategory: 'SEOApplication',
+                  operatingSystem: 'Web',
+                  url: canonicalUrl,
+                  description: t.checkerUi.subtitle,
+                  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.checker, path: '/en/checker' },
+                ]),
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.checker, path: `/${locale}/checker` },
-            ]),
-          ],
-        },
         h1: t.checkerUi.title,
         lead: t.checkerUi.subtitle,
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: t.nav.checker }],
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.checker }],
         sections: [
           {
             heading: 'What the Live Technical SEO Audit Checks',
             body: 'Evaluates live HTTP status codes, redirect hops, robots.txt, X-Robots-Tag, canonical tags, title & meta lengths, H1–H6 hierarchy, image alt text & CLS attributes, sampled links, JSON-LD schema, and Open Graph previews.',
             items: [
               'Technical SEO (20%): HTTPS, HTTP 200, response timing, viewport, robots.txt',
-              'On-Page SEO (25%): Title length, meta description, H1 count, word depth',
+              'On-Page SEO (25%): Title tags, meta descriptions, H1 uniqueness, visible word depth',
               'Indexability (20%): Meta robots, X-Robots-Tag, self-referencing canonicals, html lang',
               'Images & Links (20%): Alt attributes, width/height dimensions, broken link checks',
               'Structured Data & Social (15%): JSON-LD validation, Open Graph, Twitter Card tags',
+            ],
+            links: [
+              { label: 'Explore 31 Dedicated SEO Tools', href: '/en/tools' },
+              { label: 'Read How to Run a Complete Page Audit', href: '/en/blog/free-seo-checker-complete-page-audit-guide' },
             ],
           },
           {
@@ -553,33 +651,36 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: t.toolsUi.directorySubtitle,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'all',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'CollectionPage',
-              name: t.toolsUi.directoryTitle,
-              description: t.toolsUi.directorySubtitle,
-              url: canonicalUrl,
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'CollectionPage',
+                  name: t.toolsUi.directoryTitle,
+                  description: t.toolsUi.directorySubtitle,
+                  url: canonicalUrl,
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.tools, path: '/en/tools' },
+                ]),
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.tools, path: `/${locale}/tools` },
-            ]),
-          ],
-        },
         h1: t.toolsUi.directoryTitle,
         lead: t.toolsUi.directorySubtitle,
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: t.nav.tools }],
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.tools }],
         sections: [
           {
             heading: `All ${SEO_TOOLS_CATALOG.length} Dedicated Browser-Local & Live Server SEO Tools`,
             body: 'Every tool below runs on its own dedicated URL with worked examples, practical fixes, limitations, and FAQs.',
             links: SEO_TOOLS_CATALOG.map((tool) => ({
               label: `${tool.name} — ${tool.summary}`,
-              href: `/${locale}/tools/${tool.id}`,
+              href: `/en/tools/${tool.id}`,
             })),
           },
         ],
@@ -595,41 +696,44 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: `${BLOG_ARTICLES.length} technical SEO, AEO, and GEO playbooks authored by Naveed Afzal on naviseo.org.`,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'bilingual',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'CollectionPage',
-              name: t.sections.blogTitle,
-              description: `${BLOG_ARTICLES.length} technical SEO playbooks authored by Naveed Afzal.`,
-              url: canonicalUrl,
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'CollectionPage',
+                  name: t.sections.blogTitle,
+                  description: `${BLOG_ARTICLES.length} technical SEO playbooks authored by Naveed Afzal.`,
+                  url: canonicalUrl,
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.blog, path: '/en/blog' },
+                ]),
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.blog, path: `/${locale}/blog` },
-            ]),
-          ],
-        },
         h1: t.sections.blogTitle,
         lead: t.sections.blogSubtitle,
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: t.nav.blog }],
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.blog }],
         sections: [
           {
             heading: `Browse by Topic (${BLOG_CATEGORIES.length} Categories)`,
             body: 'Explore structured tutorials mapped directly to naviseo.org diagnostic tools.',
             links: BLOG_CATEGORIES.map((cat) => ({
               label: locale === 'fr' ? cat.frName : cat.name,
-              href: `/${locale}/blog/category/${cat.slug}`,
+              href: `/en/blog/category/${cat.slug}`,
             })),
           },
           {
-            heading: `Featured Technical Guides (${BLOG_ARTICLES.length} Total)`,
+            heading: `All Technical Guides (${BLOG_ARTICLES.length} Total)`,
             body: 'Each guide contains direct Q&A answers, worked examples, tool checklists, and verified FAQs.',
-            links: BLOG_ARTICLES.slice(0, 20).map((a) => ({
+            links: BLOG_ARTICLES.map((a) => ({
               label: locale === 'fr' ? a.frTitle : a.title,
-              href: `/${locale}/blog/${a.slug}`,
+              href: `/en/blog/${a.slug}`,
             })),
           },
         ],
@@ -645,26 +749,29 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: t.pricingUi.subtitle,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'all',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'WebPage',
-              name: t.pricingUi.title,
-              description: t.pricingUi.subtitle,
-              url: canonicalUrl,
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'WebPage',
+                  name: t.pricingUi.title,
+                  description: t.pricingUi.subtitle,
+                  url: canonicalUrl,
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.pricing, path: '/en/pricing' },
+                ]),
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.pricing, path: `/${locale}/pricing` },
-            ]),
-          ],
-        },
         h1: t.pricingUi.title,
         lead: t.pricingUi.subtitle,
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: t.nav.pricing }],
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.pricing }],
         sections: [
           {
             heading: 'Transparent Workspace Plans',
@@ -676,8 +783,8 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
               'Human-Reviewed Audits (From €99): Manual technical review, developer tickets, and remediation walkthrough by Naveed Afzal.',
             ],
             links: [
-              { label: 'Explore Human-Reviewed Consulting Services', href: `/${locale}/services` },
-              { label: 'Run a Free SEO Audit Now', href: `/${locale}/checker` },
+              { label: 'Explore Human-Reviewed Consulting Services', href: '/en/services' },
+              { label: 'Run a Free SEO Audit Now', href: '/en/checker' },
             ],
           },
         ],
@@ -693,27 +800,30 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: t.servicesPage.subtitle,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'all',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'Service',
-              name: 'Technical SEO Audit & Consulting Services – naviseo.org',
-              provider: { '@type': 'Person', name: 'Naveed Afzal', url: `${cleanOrigin}/${locale}/about` },
-              areaServed: 'Worldwide',
-              description: t.servicesPage.subtitle,
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'Service',
+                  name: 'Technical SEO Audit & Consulting Services – naviseo.org',
+                  provider: { '@type': 'Person', name: 'Naveed Afzal', url: `${cleanOrigin}/en/about` },
+                  areaServed: 'Worldwide',
+                  description: t.servicesPage.subtitle,
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.services, path: '/en/services' },
+                ]),
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.services, path: `/${locale}/services` },
-            ]),
-          ],
-        },
         h1: t.servicesPage.headline,
         lead: t.servicesPage.subtitle,
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: t.nav.services }],
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.services }],
         sections: [
           {
             heading: 'Manual Consulting Packages by Naveed Afzal',
@@ -725,8 +835,8 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
               'Monthly SEO Consulting (Custom): Staging reviews, migration redirect mapping, and multilingual hreflang advisory.',
             ],
             links: [
-              { label: 'Contact Naveed Afzal', href: `/${locale}/contact` },
-              { label: 'Compare Workspace Plans', href: `/${locale}/pricing` },
+              { label: 'Contact Naveed Afzal', href: '/en/contact' },
+              { label: 'Compare Workspace Plans', href: '/en/pricing' },
             ],
           },
         ],
@@ -742,31 +852,38 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: t.about.heroBio,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'all',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'ProfilePage',
-              mainEntity: {
-                '@type': 'Person',
-                name: 'Naveed Afzal',
-                jobTitle: 'Full Stack Developer, Technical SEO Specialist & Freelance Consultant',
-                worksFor: { '@type': 'Organization', name: 'naviseo.org', url: `${cleanOrigin}/` },
-                alumniOf: 'Wah Degree College, Pakistan',
-                address: { '@type': 'PostalAddress', addressLocality: 'Issy-les-Moulineaux, Paris', addressCountry: 'FR' },
-              },
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'ProfilePage',
+                  mainEntity: {
+                    '@type': 'Person',
+                    name: 'Naveed Afzal',
+                    jobTitle: 'Full Stack Developer, Technical SEO Specialist & Freelance Consultant',
+                    worksFor: { '@type': 'Organization', name: 'naviseo.org', url: `${cleanOrigin}/` },
+                    alumniOf: 'Wah Degree College, Pakistan',
+                    address: { '@type': 'PostalAddress', addressLocality: 'Issy-les-Moulineaux, Paris', addressCountry: 'FR' },
+                  },
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.about, path: '/en/about' },
+                ]),
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.about, path: `/${locale}/about` },
-            ]),
-          ],
-        },
         h1: t.about.heroHeadline,
         lead: `${t.about.heroRole} — ${t.about.heroBio}`,
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: t.nav.about }],
+        heroImage: {
+          src: '/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png',
+          alt: 'Naveed Afzal, Technical SEO Architect in Paris',
+        },
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.about }],
         sections: [
           {
             heading: t.about.experienceHeading,
@@ -780,6 +897,10 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
           {
             heading: 'Audit Methodology, Limitations & Data Handling',
             body: 'Live checks score HTML and HTTP headers across 5 weighted categories, label unreachable checks transparently as Unverified, and never store raw target HTML on disk.',
+            links: [
+              { label: 'Run a Free Website SEO Audit', href: '/en/checker' },
+              { label: 'Browse All 79 Technical SEO Guides', href: '/en/blog' },
+            ],
           },
         ],
       };
@@ -794,26 +915,29 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: t.contactUi.subtitle,
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'all',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'ContactPage',
-              name: `${t.contactUi.title} | naviseo.org`,
-              description: t.contactUi.subtitle,
-              url: canonicalUrl,
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'ContactPage',
+                  name: `${t.contactUi.title} | naviseo.org`,
+                  description: t.contactUi.subtitle,
+                  url: canonicalUrl,
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.contact, path: '/en/contact' },
+                ]),
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.contact, path: `/${locale}/contact` },
-            ]),
-          ],
-        },
         h1: t.contactUi.title,
         lead: t.contactUi.subtitle,
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: t.nav.contact }],
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.contact }],
         sections: [
           {
             heading: t.contactUi.channelsTitle,
@@ -821,6 +945,10 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
             items: [
               `${t.contactUi.responseLabel}: ${t.contactUi.responseValue}`,
               'Direct enquiries can specify website URL, platform stack, and migration/audit scope.',
+            ],
+            links: [
+              { label: 'View Consulting Service Packages', href: '/en/services' },
+              { label: 'About Naveed Afzal', href: '/en/about' },
             ],
           },
         ],
@@ -843,33 +971,40 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         description: 'Answers to common questions about naviseo.org technical SEO audits, scoring calculations, dedicated tool URLs, broken links, and privacy.',
         canonicalUrl,
         subPath,
-        noindex: false,
-        hreflangMode: 'all',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'FAQPage',
-              mainEntity: faqs.map((item) => ({
-                '@type': 'Question',
-                name: item.q,
-                acceptedAnswer: { '@type': 'Answer', text: item.a },
-              })),
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: faqs.map((item) => ({
+                    '@type': 'Question',
+                    name: item.q,
+                    acceptedAnswer: { '@type': 'Answer', text: item.a },
+                  })),
+                },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: t.nav.faq, path: '/en/faq' },
+                ]),
+              ],
             },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: t.nav.faq, path: `/${locale}/faq` },
-            ]),
-          ],
-        },
         h1: t.sections.faqTitle,
         lead: 'Transparent technical answers about live HTML inspection, Unverified checks, and workspace pricing.',
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: t.nav.faq }],
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.faq }],
         sections: [
           {
             heading: 'Frequently Asked Questions',
             body: 'Clear technical documentation for website owners, SEOs, and developers.',
             items: faqs.map((item) => `${item.q} — ${item.a}`),
+            links: [
+              { label: 'Launch Free SEO Checker', href: '/en/checker' },
+              { label: 'Browse All 31 Dedicated SEO Tools', href: '/en/tools' },
+            ],
           },
         ],
       };
@@ -882,42 +1017,89 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         cookies: t.footer.cookies,
         disclaimer: t.footer.disclaimer,
       };
-      const legalBodyMap = {
-        privacy:
-          'naviseo.org inspects public URLs on demand without storing raw page HTML. Browser-local SEO tools execute strictly in client memory.',
-        terms:
-          'Submit only public websites you own or are authorized to inspect. Workspace plans: Free (10 sites, €0), Pro (100 sites, €9.99/mo), Unlimited (€29/mo).',
-        cookies:
-          'naviseo.org operates without invasive tracking cookies. Anonymous audit history uses browser localStorage and can be cleared at any time.',
-        disclaimer:
-          'Technical audit scores measure adherence to HTML, indexability, and Schema.org standards and do not guarantee search rankings or traffic.',
+      const legalSectionsMap: Record<'privacy' | 'terms' | 'cookies' | 'disclaimer', { desc: string; sections: RouteSection[] }> = {
+        privacy: {
+          desc: 'How naviseo.org collects, processes, and protects personal and technical audit data.',
+          sections: [
+            {
+              heading: '1. Data Collected & Retention',
+              body: 'When you submit a public URL for live inspection, our server fetches only that public webpage and does not store raw target HTML. Client-side utilities run strictly inside your browser memory without uploading text or files. Account and enquiry metadata in our SQLite workspace is retained only until deleted or requested removed via contact@naviseo.org.',
+            },
+            {
+              heading: '2. Passwords, Security & Advertising Readiness',
+              body: 'Account passwords are salted and hashed with cryptographic scrypt before storage. We never store plaintext passwords, sell personal information, or load invasive third-party advertising trackers by default.',
+            },
+          ],
+        },
+        terms: {
+          desc: 'Terms of use for naviseo.org tools, audit reports, Free (10 websites), Pro (€9.99/mo), and Unlimited (€29/mo) workspace plans.',
+          sections: [
+            {
+              heading: '1. Acceptable Use & SSRF Safeguards',
+              body: 'By using naviseo.org, you agree to submit only public website URLs that you own or are authorized to inspect. Automated abuse, denial-of-service attempts, or probing internal or restricted network endpoints is strictly prohibited and blocked by server-side validation and rate limits.',
+            },
+            {
+              heading: '2. Workspace Plans & Consulting Services',
+              body: 'The Free plan includes up to 10 saved websites at €0 forever, the Pro plan expands capacity to 100 websites at €9.99/month, and the Unlimited plan (€29/month) supports unlimited saved websites. Custom human-reviewed audit packages (from €99) are governed by written scope confirmation.',
+            },
+          ],
+        },
+        cookies: {
+          desc: 'Information about browser storage and cookie usage on naviseo.org.',
+          sections: [
+            {
+              heading: 'Browser Storage & Cookie Policy',
+              body: 'naviseo.org operates without invasive tracking cookies. Anonymous audit history may be saved locally inside your browser localStorage for convenient comparison and can be cleared at any time.',
+              paragraphs: [
+                'Advertising cookies are not active unless and until third-party advertising is approved and explicitly consented to by the visitor.',
+              ],
+            },
+          ],
+        },
+        disclaimer: {
+          desc: 'Important scope limitations and SEO ranking disclaimers for naviseo.org.',
+          sections: [
+            {
+              heading: 'Diagnostic Scope & Ranking Disclaimer',
+              body: 'naviseo.org provides technical and on-page HTML diagnostics based on live webpage responses. Technical audit scores reflect adherence to structural web standards and do not guarantee search engine rankings, organic traffic volume, or revenue outcomes.',
+              paragraphs: [
+                'naviseo.org operates without external paid SEO API dependencies; if affiliate links are ever introduced in editorial guides, they will be clearly disclosed.',
+              ],
+            },
+          ],
+        },
       };
+
       const legalTitle = legalTitleMap[topRoute];
-      const legalDesc = legalBodyMap[topRoute];
+      const legalInfo = legalSectionsMap[topRoute];
+      const legalCanonical = isFallbackLocale ? null : `${cleanOrigin}/en/${topRoute}`;
       return {
         status: 200,
         locale,
         dir: localeMeta.dir,
         title: `${legalTitle} | naviseo.org`,
-        description: legalDesc,
-        canonicalUrl: `${cleanOrigin}/en/${topRoute}`,
+        description: legalInfo.desc,
+        canonicalUrl: legalCanonical,
         subPath,
-        noindex: false,
-        hreflangMode: 'en-only',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            { '@type': 'WebPage', name: `${legalTitle} | naviseo.org`, url: `${cleanOrigin}/en/${topRoute}` },
-            breadcrumbLd([
-              { name: t.nav.home, path: `/${locale}` },
-              { name: legalTitle, path: `/en/${topRoute}` },
-            ]),
-          ],
-        },
+        noindex: isFallbackLocale,
+        robotsDirective: publicRobots,
+        hreflangMode: isFallbackLocale ? 'none' : 'en-only',
+        jsonLd: isFallbackLocale
+          ? null
+          : {
+              '@context': 'https://schema.org',
+              '@graph': [
+                { '@type': 'WebPage', name: `${legalTitle} | naviseo.org`, url: `${cleanOrigin}/en/${topRoute}` },
+                breadcrumbLd([
+                  { name: t.nav.home, path: '/' },
+                  { name: legalTitle, path: `/en/${topRoute}` },
+                ]),
+              ],
+            },
         h1: legalTitle,
-        lead: legalDesc,
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: legalTitle }],
-        sections: [{ heading: legalTitle, body: legalDesc }],
+        lead: legalInfo.desc,
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: legalTitle }],
+        sections: legalInfo.sections,
       };
     }
 
@@ -934,6 +1116,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         canonicalUrl: null,
         subPath,
         noindex: true,
+        robotsDirective: 'noindex, nofollow',
         hreflangMode: 'none',
         jsonLd: null,
         h1: topRoute === 'dashboard' ? t.dashboardUi.title : 'Live SEO Audit Report',
@@ -941,13 +1124,13 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
           topRoute === 'dashboard'
             ? t.dashboardUi.subtitle
             : 'Weighted technical, on-page, indexability, link, and structured data results.',
-        breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: topRoute === 'dashboard' ? t.nav.dashboard : 'Audit' }],
+        breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: topRoute === 'dashboard' ? t.nav.dashboard : 'Audit' }],
         sections: [{ heading: 'Private / Session Workspace', body: 'This workspace view is intentionally excluded from search engine indexing (noindex, nofollow).' }],
       };
     }
   }
 
-  // Fallback for any unknown route -> genuine HTTP 404 + noindex + clear 404 HTML
+  // Fallback for any unknown route -> genuine HTTP 404 + noindex, nofollow
   return {
     status: 404,
     locale,
@@ -957,20 +1140,21 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
     canonicalUrl: null,
     subPath: '',
     noindex: true,
+    robotsDirective: 'noindex, nofollow',
     hreflangMode: 'none',
     jsonLd: null,
     h1: '404 — Page Not Found',
     lead: 'The page you requested does not exist or may have moved.',
-    breadcrumbs: [{ label: t.nav.home, href: `/${locale}` }, { label: '404 Not Found' }],
+    breadcrumbs: [{ label: t.nav.home, href: '/' }, { label: '404 Not Found' }],
     sections: [
       {
         heading: 'Explore Verified Platform Pages',
         body: 'Return to the homepage, launch the live SEO checker, or pick any of the 31 dedicated SEO tools.',
         links: [
-          { label: t.nav.home, href: `/${locale}` },
-          { label: t.nav.checker, href: `/${locale}/checker` },
-          { label: t.nav.tools, href: `/${locale}/tools` },
-          { label: t.nav.blog, href: `/${locale}/blog` },
+          { label: t.nav.home, href: '/' },
+          { label: t.nav.checker, href: '/en/checker' },
+          { label: t.nav.tools, href: '/en/tools' },
+          { label: t.nav.blog, href: '/en/blog' },
         ],
       },
     ],
@@ -978,26 +1162,14 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
 }
 
 function buildHreflangHtml(payload: RouteSeoPayload, cleanOrigin: string): string {
-  if (payload.hreflangMode === 'none' || payload.noindex) {
+  if (payload.hreflangMode === 'none' || payload.noindex || !payload.canonicalUrl) {
     return '';
   }
-  const suffix = payload.subPath ? `/${payload.subPath}` : '';
-  if (payload.hreflangMode === 'en-only') {
-    return `    <link rel="alternate" hreflang="en" href="${escapeHtml(`${cleanOrigin}/en${suffix}`)}" data-seo-inspector="true" />\n`;
-  }
-  const targetLocales =
-    payload.hreflangMode === 'bilingual'
-      ? SUPPORTED_LOCALES.filter((l) => l.code === 'en' || l.code === 'fr')
-      : SUPPORTED_LOCALES;
-
-  const links = targetLocales.map(
-    (loc) =>
-      `    <link rel="alternate" hreflang="${loc.code}" href="${escapeHtml(`${cleanOrigin}/${loc.code}${suffix}`)}" data-seo-inspector="true" />`
-  );
-  links.push(
-    `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanOrigin}/en${suffix}`)}" data-seo-inspector="true" />`
-  );
-  return links.join('\n') + '\n';
+  const canonical = escapeHtml(payload.canonicalUrl);
+  return [
+    `    <link rel="alternate" hreflang="en" href="${canonical}" data-seo-inspector="true" />`,
+    `    <link rel="alternate" hreflang="x-default" href="${canonical}" data-seo-inspector="true" />`,
+  ].join('\n') + '\n';
 }
 
 export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin: string): RouteSeoResult {
@@ -1025,7 +1197,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
   );
 
   // Replace or remove canonical link
-  if (payload.canonicalUrl) {
+  if (payload.canonicalUrl && !payload.noindex) {
     const escapedCanonical = escapeHtml(payload.canonicalUrl);
     if (/<link\s+rel="canonical"[\s\S]*?\/>/i.test(out)) {
       out = out.replace(
@@ -1069,7 +1241,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
   );
 
   // Inject explicit robots directive and route-accurate hreflang tags
-  const robotsTag = `    <meta name="robots" content="${payload.noindex ? 'noindex, nofollow' : 'index, follow'}" />\n`;
+  const robotsTag = `    <meta name="robots" content="${payload.robotsDirective}" />\n`;
   const hreflangTags = buildHreflangHtml(payload, cleanOrigin);
   out = out.replace(/<\/head>/i, `${robotsTag}${hreflangTags}  </head>`);
 
@@ -1095,34 +1267,56 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
 
   const sectionHtml = payload.sections
     .map((sec) => {
+      const extraParagraphsHtml =
+        sec.paragraphs && sec.paragraphs.length > 0
+          ? sec.paragraphs.map((p) => `<p class="mt-2 text-sm text-[#5C4332]">${escapeHtml(p)}</p>`).join('')
+          : '';
       const listHtml =
         sec.items && sec.items.length > 0
           ? `<ul class="mt-2 list-disc list-inside space-y-1 text-sm">${sec.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
           : '';
+      const tableHtml = sec.tableData
+        ? `<div class="mt-3 overflow-x-auto"><table class="w-full text-left text-xs border border-[#CBB89D]"><thead><tr>${sec.tableData.headers
+            .map((h) => `<th class="py-2 px-3 border-b border-[#CBB89D]">${escapeHtml(h)}</th>`)
+            .join('')}</tr></thead><tbody>${sec.tableData.rows
+            .map(
+              (r) =>
+                `<tr>${r.map((cell) => `<td class="py-2 px-3 border-b border-[#EADEC9]">${escapeHtml(cell)}</td>`).join('')}</tr>`
+            )
+            .join('')}</tbody></table></div>`
+        : '';
+      const codeHtml = sec.codeExample
+        ? `<pre class="mt-3 p-3 rounded-lg bg-[#26160C] text-[#FAF5EC] text-xs font-mono overflow-x-auto"><code>${escapeHtml(sec.codeExample)}</code></pre>`
+        : '';
       const linksHtml =
         sec.links && sec.links.length > 0
           ? `<ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">${sec.links
               .map((l) => `<li><a href="${escapeHtml(l.href)}" class="underline text-[#6B442A]">${escapeHtml(l.label)}</a></li>`)
               .join('')}</ul>`
           : '';
-      return `<section class="mt-8"><h2 class="text-xl font-bold text-[#2A1A10]">${escapeHtml(sec.heading)}</h2><p class="mt-2 text-sm text-[#5C4332]">${escapeHtml(sec.body)}</p>${listHtml}${linksHtml}</section>`;
+      return `<section class="mt-8"><h2 class="text-xl font-bold text-[#2A1A10]">${escapeHtml(sec.heading)}</h2><p class="mt-2 text-sm text-[#5C4332]">${escapeHtml(sec.body)}</p>${extraParagraphsHtml}${listHtml}${tableHtml}${codeHtml}${linksHtml}</section>`;
     })
     .join('\n');
 
+  const heroImageHtml = payload.heroImage
+    ? `<img src="${escapeHtml(payload.heroImage.src)}" alt="${escapeHtml(payload.heroImage.alt)}" width="600" height="340" class="mt-8 rounded-lg" />`
+    : '';
+
+  const homeHref = payload.locale === 'en' ? '/' : `/${payload.locale}`;
   const routeRootHtml = `<div id="root">
       <header class="border-b border-[#E5D5BE] bg-[#FFFDF8] px-6 py-4">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <a href="/${payload.locale}">
+          <a href="${homeHref}">
             <img src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png" alt="naviseo.org SEO platform logo" width="600" height="220" class="h-10 w-auto rounded-md" />
           </a>
           <nav aria-label="Primary Navigation" class="flex flex-wrap gap-5 text-sm font-semibold text-[#4A2C1D]">
-            <a href="/${payload.locale}/checker">SEO Checker</a>
-            <a href="/${payload.locale}/tools">SEO Tools</a>
-            <a href="/${payload.locale}/blog">Blog</a>
-            <a href="/${payload.locale}/pricing">Pricing</a>
-            <a href="/${payload.locale}/services">Services</a>
-            <a href="/${payload.locale}/about">About</a>
-            <a href="/${payload.locale}/contact">Contact</a>
+            <a href="/en/checker">SEO Checker</a>
+            <a href="/en/tools">SEO Tools</a>
+            <a href="/en/blog">Blog</a>
+            <a href="/en/pricing">Pricing</a>
+            <a href="/en/services">Services</a>
+            <a href="/en/about">About</a>
+            <a href="/en/contact">Contact</a>
           </nav>
         </div>
       </header>
@@ -1131,11 +1325,11 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
         <h1 class="text-3xl font-bold text-[#2A1A10]">${escapeHtml(payload.h1)}</h1>
         <p class="mt-3 text-base text-[#5C4332]">${escapeHtml(payload.lead)}</p>
         ${sectionHtml}
-        <img src="/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png" alt="Naveed Afzal, Technical SEO Architect in Paris" width="600" height="340" class="mt-8 rounded-lg" />
+        ${heroImageHtml}
       </main>
       <footer class="border-t border-[#E5D5BE] px-6 py-8 text-sm text-[#6B442A]">
         <div class="mx-auto flex max-w-6xl flex-wrap gap-5">
-          <a href="/${payload.locale}/faq">FAQ</a>
+          <a href="/en/faq">FAQ</a>
           <a href="/en/privacy">Privacy Policy</a>
           <a href="/en/terms">Terms &amp; Conditions</a>
           <a href="/en/cookies">Cookie Policy</a>

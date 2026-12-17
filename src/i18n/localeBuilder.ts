@@ -19,7 +19,7 @@ export const enBase: TranslationStrings = {
     badge: 'naviseo.org · 32 Free SEO Tools (Checker + 31 Tools) · 79 Technical Guides · Free Forever First Plan',
     headline: 'Free SEO Checker: Find and Fix Website SEO Problems',
     subheadline:
-      'Analyze your website for technical SEO issues, missing metadata, indexing problems and broken links. Get a clear SEO report, prioritized Action Plan, and 32 free SEO tools.',
+      'Analyze your website for technical SEO issues, missing metadata, indexing problems and broken links. Get a clear SEO report with practical recommendations to improve your website.',
     urlPlaceholder: 'https://yourwebsite.com',
     runAudit: 'Check My Website SEO',
     runningAudit: 'Inspecting Page...',
