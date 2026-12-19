@@ -6,7 +6,7 @@ export const asiaNordicDicts: Record<'zh' | 'ja' | 'ko' | 'id' | 'vi' | 'th' | '
     tagline: '全面了解您的网站，修复 SEO 问题，实现自然搜索增长。',
     nav: { home: '首页', checker: 'SEO 检测', tools: 'SEO 工具', blog: '博客', pricing: '价格', services: '专业服务', dashboard: '控制台', about: '关于我们', contact: '联系', faq: '问答' },
     hero: {
-      badge: 'naviseo.org · 31 款专属 SEO 工具 · 79 篇技术指南 · 基础版永久免费',
+      badge: 'naviseo.org · 31 款专属 SEO 工具 · 85 篇技术指南 · 基础版永久免费',
       headline: '发现 SEO 问题，优化网站结构，实现自然增长。',
       subheadline: '使用我们的免费 SEO 检测器即时分析任意公开网页，无需付费 API 或注册即可检查技术错误、元标签与死链。',
       runAudit: '立即免费运行 SEO 审计',
@@ -72,7 +72,7 @@ export const asiaNordicDicts: Record<'zh' | 'ja' | 'ko' | 'id' | 'vi' | 'th' | '
     tagline: 'サイト構造を正しく把握し、SEO課題を解決して自然流入を伸ばします。',
     nav: { home: 'ホーム', checker: 'SEO診断', tools: 'SEOツール', blog: 'ブログ', pricing: '料金', services: 'サービス', dashboard: 'ダッシュボード', about: '概要', contact: 'お問い合わせ', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31種の専用SEOツール · 79本の技術ガイド · 最初のプランはずっと無料',
+      badge: 'naviseo.org · 31種の専用SEOツール · 85本の技術ガイド · 最初のプランはずっと無料',
       headline: 'SEOの問題点を発見し、サイトを改善して自然検索で成長。',
       runAudit: '無料SEO診断を実行',
       runningAudit: '解析中...',
@@ -94,7 +94,7 @@ export const asiaNordicDicts: Record<'zh' | 'ja' | 'ko' | 'id' | 'vi' | 'th' | '
     tagline: '웹사이트를 정확히 진단하고 SEO 문제를 해결하여 오가닉 성장을 달성하세요.',
     nav: { home: '홈', checker: 'SEO 검사기', tools: 'SEO 도구', blog: '블로그', pricing: '요금제', services: '서비스', dashboard: '대시보드', about: '소개', contact: '문의', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31개 전용 SEO 도구 · 79개 기술 가이드 · 기본 플랜 평생 무료',
+      badge: 'naviseo.org · 31개 전용 SEO 도구 · 85개 기술 가이드 · 기본 플랜 평생 무료',
       headline: 'SEO 문제를 찾고 웹사이트를 개선해 자연 검색으로 성장하세요.',
       runAudit: '무료 SEO 감사 실행',
       runningAudit: '페이지 분석 중...',
@@ -111,7 +111,7 @@ export const asiaNordicDicts: Record<'zh' | 'ja' | 'ko' | 'id' | 'vi' | 'th' | '
     tagline: 'Pahami Situs Anda. Perbaiki Masalah SEO. Tingkatkan Peringkat Organik.',
     nav: { home: 'Beranda', checker: 'Cek SEO', tools: 'Alat SEO', blog: 'Blog', pricing: 'Harga', services: 'Layanan', dashboard: 'Dasbor', about: 'Tentang', contact: 'Kontak', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 Alat SEO Khusus · 79 Panduan Teknis · Paket Pertama Gratis',
+      badge: 'naviseo.org · 31 Alat SEO Khusus · 85 Panduan Teknis · Paket Pertama Gratis',
       headline: 'Temukan Masalah SEO. Perbaiki Website. Tumbuh Secara Organik.',
       runAudit: 'Jalankan Audit SEO Gratis',
       exploreTools: 'Jelajahi 31 Alat SEO',
@@ -129,7 +129,7 @@ export const asiaNordicDicts: Record<'zh' | 'ja' | 'ko' | 'id' | 'vi' | 'th' | '
     tagline: 'Hiểu rõ website của bạn. Sửa lỗi SEO kỹ thuật. Tăng trưởng thứ hạng tự nhiên.',
     nav: { home: 'Trang chủ', checker: 'Kiểm tra SEO', tools: 'Công cụ SEO', blog: 'Blog', pricing: 'Bảng giá', services: 'Dịch vụ', dashboard: 'Bảng điều khiển', about: 'Giới thiệu', contact: 'Liên hệ', faq: 'Hỏi đáp' },
     hero: {
-      badge: 'naviseo.org · 31 Công cụ SEO Chuyên Biệt · 79 Hướng Dẫn · Gói Đầu Miễn Phí',
+      badge: 'naviseo.org · 31 Công cụ SEO Chuyên Biệt · 85 Hướng Dẫn · Gói Đầu Miễn Phí',
       headline: 'Tìm lỗi SEO. Tối ưu Website. Tăng trưởng tự nhiên.',
       runAudit: 'Kiểm tra SEO Miễn Phí',
       exploreTools: 'Khám phá 31 Công cụ SEO',
@@ -145,7 +145,7 @@ export const asiaNordicDicts: Record<'zh' | 'ja' | 'ko' | 'id' | 'vi' | 'th' | '
     tagline: 'เข้าใจเว็บไซต์ของคุณ แก้ไขปัญหา SEO และเติบโตอย่างยั่งยืน',
     nav: { home: 'หน้าแรก', checker: 'ตรวจ SEO', tools: 'เครื่องมือ SEO', blog: 'บล็อก', pricing: 'ราคา', services: 'บริการ', dashboard: 'แดชบอร์ด', about: 'เกี่ยวกับ', contact: 'ติดต่อ', faq: 'คำถาม' },
     hero: {
-      badge: 'naviseo.org · 31 เครื่องมือ SEO เฉพาะทาง · 79 คู่มือเทคนิค · แผนแรกฟรี',
+      badge: 'naviseo.org · 31 เครื่องมือ SEO เฉพาะทาง · 85 คู่มือเทคนิค · แผนแรกฟรี',
       headline: 'ค้นหาปัญหา SEO พัฒนาเว็บไซต์ เติบโตแบบออร์แกนิก',
       runAudit: 'เริ่มตรวจ SEO ฟรี',
       exploreTools: 'ดูเครื่องมือ SEO ทั้ง 31 รายการ',
@@ -161,7 +161,7 @@ export const asiaNordicDicts: Record<'zh' | 'ja' | 'ko' | 'id' | 'vi' | 'th' | '
     tagline: 'Förstå din webbplats. Åtgärda SEO-problem. Väx organiskt.',
     nav: { home: 'Hem', checker: 'SEO-Koll', tools: 'SEO-Verktyg', blog: 'Blogg', pricing: 'Priser', services: 'Tjänster', dashboard: 'Panel', about: 'Om oss', contact: 'Kontakt', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 Dedikerade SEO-Verktyg · 79 Guider · Första Planen Gratis',
+      badge: 'naviseo.org · 31 Dedikerade SEO-Verktyg · 85 Guider · Första Planen Gratis',
       headline: 'Hitta SEO-problem. Förbättra din sajt. Väx organiskt.',
       runAudit: 'Kör gratis SEO-granskning',
       exploreTools: 'Utforska 31 SEO-verktyg',
@@ -177,7 +177,7 @@ export const asiaNordicDicts: Record<'zh' | 'ja' | 'ko' | 'id' | 'vi' | 'th' | '
     tagline: 'Κατανοήστε τον ιστότοπό σας. Διορθώστε σφάλματα SEO. Αυξήστε την οργανική επισκεψιμότητα.',
     nav: { home: 'Αρχική', checker: 'Έλεγχος SEO', tools: 'Εργαλεία SEO', blog: 'Ιστολόγιο', pricing: 'Τιμές', services: 'Υπηρεσίες', dashboard: 'Πίνακας', about: 'Σχετικά', contact: 'Επικοινωνία', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 Εργαλεία SEO · 79 Τεχνικοί Οδηγοί · Πρώτο Πλάνο Δωρεάν',
+      badge: 'naviseo.org · 31 Εργαλεία SEO · 85 Τεχνικοί Οδηγοί · Πρώτο Πλάνο Δωρεάν',
       headline: 'Βρείτε προβλήματα SEO. Βελτιώστε τη σελίδα σας. Μεγαλώστε οργανικά.',
       runAudit: 'Δωρεάν Έλεγχος SEO',
       exploreTools: 'Δείτε τα 31 Εργαλεία SEO',

@@ -1,16 +1,16 @@
 # naviseo.org
 > Technical SEO Audit Platform & 32 Free SEO Tools (Full SEO Checker + 31 Dedicated Tools)
 > Author & Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
-> Baseline: 32 Free Tools (Checker + 31 Dedicated) | 79 Technical Guides | 24 Languages | Updated: 2026-12-16
+> Baseline: 32 Free Tools (Checker + 31 Dedicated) | 85 Technical Guides | 24 Languages | Updated: 2026-12-19
 > Pricing: Free Plan 10 Websites (€0 forever) | Pro 100 Websites €9.99/month | Unlimited €29/month | Human Audits From €99
 
 ## Core Platform Pages
 - [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with prioritized Action Plan and PDF export.
 - [32 Free SEO Tools Directory](/en/tools): Full SEO Checker plus 31 dedicated tool pages with workspaces, worked examples, limitations, FAQs, and Best Way to Use steps.
-- [79 Technical SEO Guides](/en/blog): Q&A-structured articles and foundational tutorials authored by Naveed Afzal.
+- [85 Technical SEO Guides](/en/blog): Q&A-structured articles and foundational tutorials authored by Naveed Afzal.
 - [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, methodology, and naviseo.org, 2QRCode, and FixPDF portfolio.
 - [Pricing & Plans](/en/pricing): €0 Free Plan (10 websites), €9.99/mo Pro Plan (100 websites), €29/mo Unlimited Plan, and Human-Reviewed Audits.
-- [XML Sitemap](/sitemap.xml): Canonical XML sitemap covering 133 verified English URLs (homepage, core pages, 31 tool URLs, 10 categories, 79 technical guides, and 4 legal pages).
+- [XML Sitemap](/sitemap.xml): Canonical XML sitemap covering 139 verified English URLs (homepage, core pages, 31 tool URLs, 10 categories, 85 technical guides, and 4 legal pages).
 
 ## 31 Dedicated SEO Tool URLs
 - [Meta Title Checker](/en/tools/meta-title-checker)
@@ -45,7 +45,13 @@
 - [SEO Readability & Flesch Score Checker](/en/tools/readability-checker)
 - [Open Graph & Twitter Card Generator](/en/tools/open-graph-generator)
 
-## Part 1: 59 Q&A Technical SEO, AEO & Tool Workflow Guides (Guides 1–59 of 79)
+## Part 1: 65 Q&A Technical SEO, AEO & Tool Workflow Guides (Guides 1–65 of 85)
+- [GPS Generator Guide: How to Create Accurate Latitude, Longitude & Geo QR Codes](/en/blog/gps-generator-free-coordinates-and-qr-code-guide)
+- [2QR & 2QRCode Complete Guide: How to Create Fast, Permanent, SEO-Safe QR Codes](/en/blog/2qr-free-qr-code-generator-complete-guide)
+- [Video QR Code Generator Free Online: Complete Setup, Print & Video SEO Guide](/en/blog/video-qr-code-generator-free-online-guide)
+- [QRCode2 & QR Code Version 2 Explained: Capacity, Sizing & Modern Standards](/en/blog/qrcode2-qr-code-versions-and-modern-standards-guide)
+- [Google Maps Location QR Code Generator: Step-by-Step Setup & Local SEO Guide](/en/blog/google-maps-location-qr-code-generator-guide)
+- [TOTP QR Code Guide: otpauth:// URI Format, Base32 Secrets & Safe Local Generation](/en/blog/totp-qr-code-otpauth-uri-and-2fa-security-guide)
 - [Free SEO Checker: How to Run a Complete Page Audit in Under 2 Minutes](/en/blog/free-seo-checker-complete-page-audit-guide)
 - [How to Interpret an SEO Audit Report and Prioritize High-Impact Fixes First](/en/blog/how-to-interpret-an-seo-audit-report-and-prioritize-fixes)
 - [Pre-Publish SEO Website Check: 14 Items to Verify Before Going Live](/en/blog/seo-website-check-before-publishing-any-new-page)
@@ -106,7 +112,7 @@
 - [How to Build Clean UTM Tracking URLs Without Breaking Canonical Tags](/en/blog/how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags)
 - [How to Generate SEO-Friendly URL Slugs and Robots.txt Files Offline](/en/blog/how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline)
 
-## Part 2: 20 Foundational Technical SEO Guides (Guides 60–79 of 79)
+## Part 2: 20 Foundational Technical SEO Guides (Guides 66–85 of 85)
 - [How to Perform a Complete Website SEO Audit](/en/blog/how-to-perform-complete-website-seo-audit)
 - [How to Check Website SEO for Free](/en/blog/how-to-check-website-seo-for-free)
 - [Technical SEO Checklist for Beginners](/en/blog/technical-seo-checklist-for-beginners)

@@ -495,10 +495,8 @@ export async function inspectSeoToolUrl(mode: string, rawUrl: string): Promise<R
 
 export function buildRobotsTxt(origin: string): string {
   const cleanOrigin = origin.replace(/\/$/, '');
-  const privatePaths = [
-    ...SUPPORTED_LOCALE_CODES.flatMap((loc) => [`Disallow: /${loc}/dashboard`, `Disallow: /${loc}/audit`]),
-    'Disallow: /api/',
-  ];
+  // Keep /dashboard and /audit crawlable so Googlebot can read their noindex, nofollow meta tags
+  const privatePaths = ['Disallow: /api/'];
   const makeAgentBlock = (agent: string) => [
     `User-agent: ${agent}`,
     'Allow: /',
@@ -548,12 +546,12 @@ export function buildSitemapXml(origin: string): string {
     'slug-generator',
   ]);
 
-  // 133 canonical, 100%-complete English URLs (0 duplicates, 0 301-redirect targets, 0 partial-translation clones)
+  // 139 canonical, 100%-complete English URLs (0 duplicates, 0 301-redirect targets, 0 partial-translation clones)
   const urls: Array<{ loc: string; lastmod: string; freq: string }> = [
-    { loc: `${cleanOrigin}/`, lastmod: '2026-12-16', freq: 'weekly' },
+    { loc: `${cleanOrigin}/`, lastmod: '2026-12-19', freq: 'weekly' },
     { loc: `${cleanOrigin}/en/checker`, lastmod: '2026-12-16', freq: 'weekly' },
     { loc: `${cleanOrigin}/en/tools`, lastmod: '2026-12-16', freq: 'weekly' },
-    { loc: `${cleanOrigin}/en/blog`, lastmod: '2026-12-16', freq: 'weekly' },
+    { loc: `${cleanOrigin}/en/blog`, lastmod: '2026-12-19', freq: 'weekly' },
     { loc: `${cleanOrigin}/en/pricing`, lastmod: '2026-12-15', freq: 'monthly' },
     { loc: `${cleanOrigin}/en/services`, lastmod: '2026-12-15', freq: 'monthly' },
     { loc: `${cleanOrigin}/en/about`, lastmod: '2026-12-15', freq: 'monthly' },

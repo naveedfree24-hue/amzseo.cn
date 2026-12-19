@@ -35,11 +35,15 @@ export function buildBreadcrumbJsonLd(
   const cleanOrigin = origin.replace(/\/$/, '');
   return {
     '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, idx) => ({
-      '@type': 'ListItem',
-      position: idx + 1,
-      name: item.name,
-      ...(item.path ? { item: `${cleanOrigin}${item.path}` } : {}),
-    })),
+    itemListElement: items.map((item, idx) => {
+      const normalizedPath =
+        item.path === '/en' || item.path === '/en/' ? '/' : item.path;
+      return {
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: item.name,
+        ...(normalizedPath ? { item: `${cleanOrigin}${normalizedPath}` } : {}),
+      };
+    }),
   };
 }

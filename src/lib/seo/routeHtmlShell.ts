@@ -451,9 +451,10 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
             },
         h1: titleText,
         lead: `${descText} Authored by ${article.author.name} · Updated ${article.updatedAt} · ${article.readingTimeMinutes} min read.`,
-        heroImage: article.coverImage
-          ? { src: article.coverImage, alt: article.title }
-          : undefined,
+        heroImage:
+          article.coverImage && article.coverImage.startsWith('/assets/')
+            ? { src: article.coverImage, alt: article.title }
+            : undefined,
         breadcrumbs: [
           { label: t.nav.home, href: homeHref },
           { label: t.nav.blog, href: `/${locale}/blog` },
@@ -899,7 +900,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
             body: 'Live checks score HTML and HTTP headers across 5 weighted categories, label unreachable checks transparently as Unverified, and never store raw target HTML on disk.',
             links: [
               { label: 'Run a Free Website SEO Audit', href: '/en/checker' },
-              { label: 'Browse All 79 Technical SEO Guides', href: '/en/blog' },
+              { label: `Browse All ${BLOG_ARTICLES.length} Technical SEO Guides`, href: '/en/blog' },
             ],
           },
         ],
