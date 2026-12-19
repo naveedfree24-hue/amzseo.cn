@@ -310,6 +310,16 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 <li><Link to={localePath('/contact')} className="hover:text-white transition-colors">{t.nav.contact}</Link></li>
                 <li><Link to={localePath('/faq')} className="hover:text-white transition-colors">{t.nav.faq}</Link></li>
                 <li><Link to={localePath('/dashboard')} className="hover:text-white transition-colors">{t.nav.dashboard}</Link></li>
+                <li>
+                  <a
+                    href="https://2qrcode.com"
+                    target="_blank"
+                    rel="noopener"
+                    className="hover:text-white transition-colors"
+                  >
+                    2QRCode (QR Code Generator)
+                  </a>
+                </li>
               </ul>
             </div>
 

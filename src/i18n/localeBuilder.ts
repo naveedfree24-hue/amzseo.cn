@@ -16,7 +16,7 @@ export const enBase: TranslationStrings = {
     faq: 'FAQ',
   },
   hero: {
-    badge: 'naviseo.org · 32 Free SEO Tools (Checker + 31 Tools) · 85 Technical Guides · Free Forever First Plan',
+    badge: 'naviseo.org · 32 Free SEO Tools (Checker + 31 Tools) · 95 Technical Guides · Free Forever First Plan',
     headline: 'Free SEO Checker: Find and Fix Website SEO Problems',
     subheadline:
       'Analyze your website for technical SEO issues, missing metadata, indexing problems and broken links. Get a clear SEO report with practical recommendations to improve your website.',
@@ -42,7 +42,7 @@ export const enBase: TranslationStrings = {
     toolsTitle: 'Free Browser & Server-Side SEO Tools',
     toolsSubtitle: 'Run our full Website SEO Checker plus 31 dedicated standalone SEO tools—32 free tools total with instant workspaces and practical fix instructions.',
     blogTitle: 'Practical SEO Guides & Checklists',
-    blogSubtitle: '85 technical SEO playbooks authored by Naveed Afzal.',
+    blogSubtitle: '95 technical SEO playbooks authored by Naveed Afzal.',
     servicesBannerTitle: 'Need Expert Help Improving Your Website SEO?',
     servicesBannerText: 'Start free for up to 10 websites (€0 forever), scale to 100 websites for €9.99/month, go Unlimited for €29/month, or work directly with Paris-based Full Stack & SEO Architect Naveed Afzal.',
     servicesBannerCta: 'Request Consultation',

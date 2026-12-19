@@ -1,16 +1,16 @@
 # naviseo.org
 > Technical SEO Audit Platform & 32 Free SEO Tools (Full SEO Checker + 31 Dedicated Tools)
 > Author & Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
-> Baseline: 32 Free Tools (Checker + 31 Dedicated) | 85 Technical Guides | 24 Languages | Updated: 2026-12-19
+> Baseline: 32 Free Tools (Checker + 31 Dedicated) | 95 Technical Guides | 24 Languages | Updated: 2026-12-19
 > Pricing: Free Plan 10 Websites (€0 forever) | Pro 100 Websites €9.99/month | Unlimited €29/month | Human Audits From €99
 
 ## Core Platform Pages
 - [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with prioritized Action Plan and PDF export.
 - [32 Free SEO Tools Directory](/en/tools): Full SEO Checker plus 31 dedicated tool pages with workspaces, worked examples, limitations, FAQs, and Best Way to Use steps.
-- [85 Technical SEO Guides](/en/blog): Q&A-structured articles and foundational tutorials authored by Naveed Afzal.
+- [95 Technical SEO Guides](/en/blog): Q&A-structured articles and foundational tutorials authored by Naveed Afzal.
 - [About Naveed Afzal & Portfolio](/en/about): Executive profile, IBM/Codra background, Wah Degree College education, methodology, and naviseo.org, 2QRCode, and FixPDF portfolio.
 - [Pricing & Plans](/en/pricing): €0 Free Plan (10 websites), €9.99/mo Pro Plan (100 websites), €29/mo Unlimited Plan, and Human-Reviewed Audits.
-- [XML Sitemap](/sitemap.xml): Canonical XML sitemap covering 139 verified English URLs (homepage, core pages, 31 tool URLs, 10 categories, 85 technical guides, and 4 legal pages).
+- [XML Sitemap](/sitemap.xml): Canonical XML sitemap covering 149 verified English URLs (homepage, core pages, 31 tool URLs, 10 categories, 95 technical guides, and 4 legal pages).
 
 ## 31 Dedicated SEO Tool URLs
 - [Meta Title Checker](/en/tools/meta-title-checker)
@@ -45,7 +45,17 @@
 - [SEO Readability & Flesch Score Checker](/en/tools/readability-checker)
 - [Open Graph & Twitter Card Generator](/en/tools/open-graph-generator)
 
-## Part 1: 65 Q&A Technical SEO, AEO & Tool Workflow Guides (Guides 1–65 of 85)
+## Part 1: 75 Q&A Technical SEO, AEO & Tool Workflow Guides (Guides 1–75 of 95)
+- [Meta Title Checker Guide: Complete Diagnostic Workflow to Audit Live Pages](/en/blog/meta-title-checker-complete-audit-workflow-guide)
+- [Meta Title Check: The 60-Second Pre-Publish QA Routine for Editors & Teams](/en/blog/meta-title-check-fast-pre-publish-qa-guide)
+- [How to Check SEO Title Quality for Search Intent, Clarity & Higher CTR](/en/blog/check-seo-title-intent-and-ctr-guide)
+- [Meta Title Length Checker Guide: Pixel Width, Truncation & Real Google Rules](/en/blog/meta-title-length-checker-pixel-width-guide)
+- [SEO Title Length Checker for Dynamic CMS Templates, E-Commerce & Multilingual Sites](/en/blog/seo-title-length-checker-cms-and-template-guide)
+- [Title Tag Length Checker: HTML <title> Parsing, Entities & React Hydration Fixes](/en/blog/title-tag-length-checker-html-source-and-truncation-guide)
+- [How to Check Meta Title Errors: Missing, Duplicate & Rewritten Titles Fixed](/en/blog/check-meta-title-duplicates-rewrites-and-missing-guide)
+- [Open Graph Checker Guide: Debug Social Preview Cards on LinkedIn, X & WhatsApp](/en/blog/open-graph-checker-social-preview-debug-guide)
+- [Open Graph Check for Developers: WordPress, Shopify, React SSR & Next.js](/en/blog/open-graph-check-wordpress-react-and-nextjs-guide)
+- [Open Graph Tag Check: Complete og:* & twitter:* Property Reference & Syntax Guide](/en/blog/open-graph-tag-check-complete-property-reference-guide)
 - [GPS Generator Guide: How to Create Accurate Latitude, Longitude & Geo QR Codes](/en/blog/gps-generator-free-coordinates-and-qr-code-guide)
 - [2QR & 2QRCode Complete Guide: How to Create Fast, Permanent, SEO-Safe QR Codes](/en/blog/2qr-free-qr-code-generator-complete-guide)
 - [Video QR Code Generator Free Online: Complete Setup, Print & Video SEO Guide](/en/blog/video-qr-code-generator-free-online-guide)
@@ -112,7 +122,7 @@
 - [How to Build Clean UTM Tracking URLs Without Breaking Canonical Tags](/en/blog/how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags)
 - [How to Generate SEO-Friendly URL Slugs and Robots.txt Files Offline](/en/blog/how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline)
 
-## Part 2: 20 Foundational Technical SEO Guides (Guides 66–85 of 85)
+## Part 2: 20 Foundational Technical SEO Guides (Guides 76–95 of 95)
 - [How to Perform a Complete Website SEO Audit](/en/blog/how-to-perform-complete-website-seo-audit)
 - [How to Check Website SEO for Free](/en/blog/how-to-check-website-seo-for-free)
 - [Technical SEO Checklist for Beginners](/en/blog/technical-seo-checklist-for-beginners)

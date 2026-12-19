@@ -6,6 +6,7 @@ import { MASTER_BLOG_POSTS_BATCH_4 } from './masterBlogPostsBatch4.ts';
 import { MASTER_BLOG_POSTS_BATCH_5 } from './masterBlogPostsBatch5.ts';
 import { MASTER_BLOG_POSTS_BATCH_6 } from './masterBlogPostsBatch6.ts';
 import { MASTER_BLOG_POSTS_BATCH_7 } from './masterBlogPostsBatch7.ts';
+import { MASTER_BLOG_POSTS_BATCH_8 } from './masterBlogPostsBatch8.ts';
 
 export type { BlogArticle, BlogCategory, BlogSection };
 
@@ -680,6 +681,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
 ];
 
 export const BLOG_ARTICLES: BlogArticle[] = [
+  ...MASTER_BLOG_POSTS_BATCH_8,
   ...MASTER_BLOG_POSTS_BATCH_7,
   ...MASTER_BLOG_POSTS_BATCH_6,
   ...MASTER_BLOG_POSTS_BATCH_5,

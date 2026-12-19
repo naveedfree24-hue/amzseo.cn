@@ -1248,7 +1248,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
 
   // Update or remove JSON-LD block
   if (payload.jsonLd && !payload.noindex) {
-    const ldTag = `<script type="application/ld+json" data-seo-inspector-ld="true">${JSON.stringify(payload.jsonLd)}</script>`;
+    const ldTag = `<script type="application/ld+json" data-seo-inspector-ld="true">${JSON.stringify(payload.jsonLd).replace(/</g, '\\u003c')}</script>`;
     if (/<script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/i.test(out)) {
       out = out.replace(/<script\s+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/i, ldTag);
     } else {
@@ -1335,6 +1335,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
           <a href="/en/terms">Terms &amp; Conditions</a>
           <a href="/en/cookies">Cookie Policy</a>
           <a href="/en/disclaimer">Disclaimer</a>
+          <a href="https://2qrcode.com">2QRCode (QR Code Generator)</a>
           <a href="/sitemap.xml">XML Sitemap</a>
           <a href="/robots.txt">robots.txt</a>
           <a href="/llms.txt">llms.txt</a>

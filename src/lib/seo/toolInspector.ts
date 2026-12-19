@@ -546,7 +546,7 @@ export function buildSitemapXml(origin: string): string {
     'slug-generator',
   ]);
 
-  // 139 canonical, 100%-complete English URLs (0 duplicates, 0 301-redirect targets, 0 partial-translation clones)
+  // 149 canonical, 100%-complete English URLs (0 duplicates, 0 301-redirect targets, 0 partial-translation clones)
   const urls: Array<{ loc: string; lastmod: string; freq: string }> = [
     { loc: `${cleanOrigin}/`, lastmod: '2026-12-19', freq: 'weekly' },
     { loc: `${cleanOrigin}/en/checker`, lastmod: '2026-12-16', freq: 'weekly' },

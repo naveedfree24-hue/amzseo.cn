@@ -281,12 +281,13 @@ import { MASTER_BLOG_POSTS_BATCH_4 } from '../src/content/masterBlogPostsBatch4.
 import { MASTER_BLOG_POSTS_BATCH_5 } from '../src/content/masterBlogPostsBatch5.ts';
 import { MASTER_BLOG_POSTS_BATCH_6 } from '../src/content/masterBlogPostsBatch6.ts';
 import { MASTER_BLOG_POSTS_BATCH_7 } from '../src/content/masterBlogPostsBatch7.ts';
+import { MASTER_BLOG_POSTS_BATCH_8 } from '../src/content/masterBlogPostsBatch8.ts';
 
 import { buildRobotsTxt, buildSitemapXml } from '../src/lib/seo/toolInspector.ts';
 import { renderSeoHtmlShell, resolveRouteSeoResult } from '../src/lib/seo/routeHtmlShell.ts';
 import { getToolGuideDetails } from '../src/content/toolDetailsGuide.ts';
 
-test('Catalog and blog integrity: 31 unique tools, 85 unique blog articles, zero broken links, and 65 AEO/GEO guides verified', () => {
+test('Catalog and blog integrity: 31 unique tools, 95 unique blog articles, zero broken links, and 75 AEO/GEO guides verified', () => {
   assert.equal(SEO_TOOLS_CATALOG.length, 31);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
   assert.equal(toolIds.size, 31);
@@ -331,12 +332,13 @@ test('Catalog and blog integrity: 31 unique tools, 85 unique blog articles, zero
     ...MASTER_BLOG_POSTS_BATCH_5,
     ...MASTER_BLOG_POSTS_BATCH_6,
     ...MASTER_BLOG_POSTS_BATCH_7,
+    ...MASTER_BLOG_POSTS_BATCH_8,
   ]) {
     assert.ok(sitemapXml.includes(`/en/blog/${post.slug}`), `Sitemap missing /en/blog/${post.slug}`);
   }
 
-  assert.equal(BLOG_ARTICLES.length, 85);
-  assert.equal(blogSlugs.size, 85);
+  assert.equal(BLOG_ARTICLES.length, 95);
+  assert.equal(blogSlugs.size, 95);
 
   const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));
   for (const article of BLOG_ARTICLES) {
@@ -356,6 +358,7 @@ test('Catalog and blog integrity: 31 unique tools, 85 unique blog articles, zero
   assert.equal(MASTER_BLOG_POSTS_BATCH_5.length, 12);
   assert.equal(MASTER_BLOG_POSTS_BATCH_6.length, 10);
   assert.equal(MASTER_BLOG_POSTS_BATCH_7.length, 6);
+  assert.equal(MASTER_BLOG_POSTS_BATCH_8.length, 10);
   const aeoGuides = [
     ...MASTER_BLOG_POSTS_BATCH_1,
     ...MASTER_BLOG_POSTS_BATCH_2,
@@ -364,9 +367,10 @@ test('Catalog and blog integrity: 31 unique tools, 85 unique blog articles, zero
     ...MASTER_BLOG_POSTS_BATCH_5,
     ...MASTER_BLOG_POSTS_BATCH_6,
     ...MASTER_BLOG_POSTS_BATCH_7,
+    ...MASTER_BLOG_POSTS_BATCH_8,
   ];
   const primaryKeywords = new Set(aeoGuides.map((g) => g.primaryKeyword));
-  assert.equal(primaryKeywords.size, 65);
+  assert.equal(primaryKeywords.size, 75);
   for (const post of aeoGuides) {
     assert.equal(post.author.name, 'Naveed Afzal');
     assert.ok(post.sections.length >= 3);
@@ -521,7 +525,7 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
     assert.ok(res.html.includes('<meta name="robots" content="noindex, nofollow"'), `Missing noindex on ${privateRoute}`);
   }
 
-  // 4. Sitemap must emit only the 139 canonical, 100%-complete English URLs with 0 duplicates and valid XML
+  // 4. Sitemap must emit only the 149 canonical, 100%-complete English URLs with 0 duplicates and valid XML
   const sitemapXml = buildSitemapXml(origin);
   assert.ok(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
   assert.ok(sitemapXml.endsWith('</urlset>'));
@@ -534,10 +538,10 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.equal(sitemapXml.includes('/fr/'), false, 'Sitemap must exclude partial-translation /fr/ clones');
   assert.equal(sitemapXml.includes('/de/'), false, 'Sitemap must exclude partial-translation /de/ clones');
   const locMatches = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 139, `Expected 139 canonical sitemap URLs, got ${locMatches.length}`);
-  assert.equal(new Set(locMatches).size, 139, 'Sitemap contains duplicate <loc> URLs');
+  assert.equal(locMatches.length, 149, `Expected 149 canonical sitemap URLs, got ${locMatches.length}`);
+  assert.equal(new Set(locMatches).size, 149, 'Sitemap contains duplicate <loc> URLs');
 
-  // Exhaustive check across ALL 139 sitemap URLs: every URL returns 200, indexable=true, unique title, unique description, unique H1, exact self-canonical, and zero broken /src/assets/images/ SSR paths
+  // Exhaustive check across ALL 149 sitemap URLs: every URL returns 200, indexable=true, unique title, unique description, unique H1, exact self-canonical, and zero broken /src/assets/images/ SSR paths
   const allTitles = new Map<string, string>();
   const allDescs = new Map<string, string>();
   const allH1s = new Map<string, string>();
@@ -566,8 +570,8 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.ok(auditGuideHtml.includes('<pre'), 'Expected SSR code example on blog article');
   assert.ok(auditGuideHtml.includes('/en/tools/meta-title-checker'), 'Expected tool backlink in SSR blog HTML');
 
-  // Verify Batch 7 SSR depth & zero broken dev-only asset paths
-  for (const post of MASTER_BLOG_POSTS_BATCH_7) {
+  // Verify Batch 7 & Batch 8 SSR depth & zero broken dev-only asset paths
+  for (const post of [...MASTER_BLOG_POSTS_BATCH_7, ...MASTER_BLOG_POSTS_BATCH_8]) {
     const postHtml = resolveRouteSeoResult(rawHtml, `/en/blog/${post.slug}`, origin).html;
     assert.ok(postHtml.includes('<table'), `Expected SSR table on ${post.slug}`);
     assert.ok(postHtml.includes('FAQPage'), `Expected FAQPage JSON-LD on ${post.slug}`);
@@ -584,7 +588,7 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.equal(robots.includes('Disallow: /en/audit'), false, 'robots.txt must not block Googlebot from reading noindex on /en/audit');
   assert.ok(robots.includes('Sitemap: https://naviseo.org/sitemap.xml'));
 
-  // 6. llms.txt & llms-full.txt completeness: must list all 31 tool URLs and all 85 blog guide URLs without stale Latest 49 copy
+  // 6. llms.txt & llms-full.txt completeness: must list all 31 tool URLs and all 95 blog guide URLs without stale Latest 49 copy
   const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public', 'llms.txt'), 'utf-8');
   const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public', 'llms-full.txt'), 'utf-8');
   assert.equal(llmsTxt.includes('Latest 49'), false, 'llms.txt still contains stale Latest 49 count');
