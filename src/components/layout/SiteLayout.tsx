@@ -45,7 +45,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF5EC] text-[#2A180D]">
       {/* Sticky Top Navigation Bar following strict 3-zone contract */}
-      <header className="sticky top-0 z-40 bg-[#FFFDF8]/95 backdrop-blur-sm border-b-2 border-[#6B442A]">
+      <header className="sticky top-0 z-40 bg-[#FFFDF8]/95 backdrop-blur-sm border-b border-[#DFD2BE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
           {/* Zone 1: Brand Logo */}
           <Link
@@ -99,7 +99,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 <div
                   role="listbox"
                   aria-label={t.footer.language}
-                  className="absolute end-0 mt-2 w-[520px] max-w-[92vw] max-h-[72vh] overflow-y-auto bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl shadow-xl p-3 z-50"
+                  className="absolute end-0 mt-2 w-[520px] max-w-[92vw] max-h-[72vh] overflow-y-auto bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl shadow-xl p-3 z-50"
                 >
                   <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-[#EADEC9]">
                     <span className="text-xs font-bold text-[#3D2516] uppercase tracking-wider">
@@ -252,7 +252,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1">{children}</main>
 
       {/* Chocolate Espresso Footer */}
-      <footer className="bg-[#26160C] text-[#E7D8BE] border-t-4 border-[#6B442A]">
+      <footer className="bg-[#26160C] text-[#E7D8BE] border-t border-[#3D2516]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
             <div>

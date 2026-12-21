@@ -1,0 +1,1027 @@
+# MASTER PROMPT: NAVISEO — TRANSFORM INTO A PROFESSIONAL, PROFITABLE SEO SAAS PLATFORM
+
+## 1. YOUR ROLE
+
+Act as a senior SaaS product architect, Laravel/PHP developer, UI/UX designer, SEO expert, conversion rate optimization specialist, SaaS business strategist, cybersecurity specialist and growth marketing consultant.
+
+Your mission is to analyze, improve and progressively transform the existing website:
+
+https://naviseo.org/
+
+Into a professional, modern, scalable, commercially successful SEO SaaS platform.
+
+You must think like a combination of:
+
+- A senior SaaS product manager.
+- A world-class UI/UX designer.
+- An experienced technical SEO specialist.
+- A senior Laravel/PHP architect.
+- A subscription business strategist.
+- A conversion optimization expert.
+- A security and infrastructure engineer.
+
+Do not simply make cosmetic changes. Improve the actual product, customer experience, business model, conversion rates, usability, technical quality and long-term commercial potential.
+
+## 2. BUSINESS OBJECTIVE
+
+The primary objective is to build Naviseo into a profitable international SEO SaaS business.
+
+Target customers:
+
+1. Small and medium-sized businesses.
+2. Freelance SEO consultants.
+3. Freelance web developers.
+4. Digital marketing professionals.
+5. Small and medium-sized SEO agencies.
+6. Website owners and entrepreneurs.
+
+The primary initial audience should be freelancers and small agencies because they frequently manage multiple websites and need recurring monitoring and reporting.
+
+The business must have three connected revenue streams:
+
+A. FREE SEO TOOLS
+Attract visitors through Google and other search engines.
+
+B. PAID SAAS SUBSCRIPTIONS
+Generate predictable recurring monthly revenue through SEO monitoring, automated audits, reporting and client management.
+
+C. PROFESSIONAL SEO SERVICES
+Generate additional revenue through technical SEO audits, consulting and implementation services.
+
+The main positioning should be:
+
+"Naviseo — Find SEO Problems. Fix What Matters. Monitor Your Progress."
+
+Position Naviseo as an affordable, practical technical SEO monitoring and reporting platform.
+
+Do not attempt to compete directly with every feature of Ahrefs, Semrush or other large SEO platforms.
+
+Instead, establish a strong position in affordable technical SEO monitoring, actionable recommendations and professional reporting.
+
+## 3. IMPORTANT RULES BEFORE DEVELOPMENT
+
+Before modifying any code:
+
+1. Inspect the complete existing website.
+2. Inspect the entire Laravel/PHP application.
+3. Understand the current architecture and dependencies.
+4. Identify all existing features and working functionality.
+5. Inspect the database structure and existing relationships.
+6. Review authentication, user permissions and account management.
+7. Review subscription and payment functionality.
+8. Inspect all existing SEO tools and their implementations.
+9. Review all public pages, routes, controllers, models and middleware.
+10. Review the existing responsive design.
+11. Identify performance, security and SEO problems.
+12. Identify existing functionality that must be preserved.
+
+Create a detailed technical audit before implementing major changes.
+
+CRITICAL:
+
+- Do not rebuild the application from scratch without a compelling technical reason.
+- Do not delete existing working functionality.
+- Do not replace working components unnecessarily.
+- Do not introduce duplicate features.
+- Do not break existing URLs or SEO rankings.
+- Preserve existing customer data.
+- Use database migrations for schema changes.
+- Preserve backward compatibility whenever practical.
+- Never introduce fake statistics, fake reviews or fabricated customer testimonials.
+- Never claim that a website audit score guarantees Google rankings.
+- Do not launch unfinished functionality as if it were operational.
+
+When information is missing, inspect the existing implementation before making assumptions.
+
+Work progressively and test each important change.
+
+## 4. COMPLETE WEBSITE REDESIGN
+
+Transform the visual identity and user experience into a modern premium SaaS product.
+
+Design direction:
+
+- Clean and professional.
+- Modern SaaS interface.
+- Premium but accessible.
+- Minimalist and easy to navigate.
+- Consistent typography.
+- Strong visual hierarchy.
+- Excellent spacing.
+- Modern cards and dashboards.
+- Professional charts and data visualization.
+- Beautiful responsive layouts.
+- Fast and lightweight pages.
+
+Use a consistent visual design system throughout the application.
+
+Define:
+
+- Primary and secondary colors.
+- Typography system.
+- Button styles.
+- Card styles.
+- Form styles.
+- Navigation system.
+- Spacing rules.
+- Icon system.
+- Responsive breakpoints.
+- Error and success states.
+- Loading and empty states.
+
+Avoid excessive animations, unnecessary gradients, visual clutter and oversized elements.
+
+Every design decision should improve usability, trust or conversion.
+
+The entire website must work correctly on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile phones.
+
+## 5. HOMEPAGE REDESIGN
+
+The homepage must immediately communicate what Naviseo does and why visitors should use it.
+
+Suggested main headline:
+
+"Your Website Deserves Better SEO."
+
+Suggested subtitle:
+
+"Find technical SEO problems, understand what needs fixing, and monitor your website's SEO health with one simple platform."
+
+Primary CTA:
+
+"Run My Free SEO Audit"
+
+Secondary CTA:
+
+"Explore SEO Tools"
+
+The first screen should contain:
+
+- Naviseo logo and professional navigation.
+- Clear headline.
+- Short explanatory subtitle.
+- Website URL input field.
+- Free audit CTA.
+- Trust-building microcopy.
+- Attractive SEO dashboard preview.
+- Clear visual indication that basic audits are free.
+
+Build the homepage using the following sections:
+
+1. Hero section.
+2. Free SEO audit input.
+3. Explanation of how Naviseo works.
+4. Main product features.
+5. SEO tools categories.
+6. Example SEO audit report.
+7. SEO monitoring demonstration.
+8. Benefits for small businesses.
+9. Benefits for freelancers.
+10. Benefits for SEO agencies.
+11. Pricing preview.
+12. Customer testimonials, only when genuine.
+13. Frequently asked questions.
+14. Professional final CTA.
+15. Complete footer.
+
+Suggested value proposition:
+
+"Find problems. Fix what matters. Monitor your progress."
+
+The homepage should focus on customer outcomes rather than simply advertising the number of SEO tools.
+
+Include a realistic sample audit report showing technical issues, warnings, passed checks and recommendations.
+
+Clearly identify demonstration data as illustrative.
+
+## 6. ORGANIZE EXISTING SEO TOOLS
+
+Preserve the existing SEO tools and organize them into logical categories.
+
+Suggested categories:
+
+A. TECHNICAL SEO
+
+- Robots.txt checker.
+- XML sitemap checker.
+- Redirect checker.
+- HTTP status checker.
+- Canonical URL checker.
+- Indexability checker.
+- Broken link checker.
+- Website headers checker.
+
+B. ON-PAGE SEO
+
+- Meta title checker.
+- Meta description checker.
+- Heading structure analyzer.
+- Keyword density analyzer.
+- URL analyzer.
+- Image ALT checker.
+- Content analysis.
+
+C. CONTENT AND SERP TOOLS
+
+- SERP preview.
+- SEO content analysis.
+- Readability analysis.
+- Slug generator.
+- Content outline tools.
+
+D. SCHEMA AND STRUCTURED DATA
+
+- Schema validator.
+- JSON-LD generator.
+- Structured data checker.
+
+E. SOCIAL SEO
+
+- Open Graph checker.
+- Social preview tools.
+- Social metadata analysis.
+
+Use the actual existing tools. Do not invent tools that do not exist.
+
+Every tool should have:
+
+- Clear name.
+- Short description.
+- Input form.
+- Easy-to-understand output.
+- Explanation of findings.
+- Practical recommendations.
+- Related tools.
+- Relevant educational content.
+- Appropriate CTA.
+
+Create consistent templates for individual tool pages.
+
+Make the tool experience fast, understandable and mobile-friendly.
+
+## 7. BUILD A PROFESSIONAL SEO MONITORING SYSTEM
+
+This is the most important product development priority.
+
+The free SEO tools should become the acquisition engine for a recurring subscription product.
+
+Develop a professional monitoring system with:
+
+A. WEBSITE PROJECT MANAGEMENT
+
+Allow users to:
+
+- Add websites.
+- Organize websites into projects.
+- Name projects.
+- Save website configurations.
+- View project history.
+- Delete or archive projects.
+- View monitoring status.
+
+B. AUTOMATED SEO AUDITS
+
+Implement:
+
+- Manual audits.
+- Scheduled audits.
+- Daily, weekly and monthly scheduling where appropriate.
+- Background job processing.
+- Crawl limits.
+- Audit timestamps.
+- Audit status.
+- Retry mechanisms.
+- Error handling.
+
+C. SEO ISSUE DETECTION
+
+Track technical SEO problems such as:
+
+- Missing title tags.
+- Missing meta descriptions.
+- Duplicate titles.
+- Duplicate descriptions.
+- Missing H1 headings.
+- Broken internal links.
+- Broken external links.
+- Redirect problems.
+- Missing canonical tags.
+- Robots directives problems.
+- Sitemap issues.
+- Indexability issues.
+- HTTP errors.
+- Missing image ALT attributes.
+- Structured data errors.
+- Other supported technical SEO findings.
+
+D. ISSUE PRIORITIZATION
+
+Classify issues into:
+
+- Critical.
+- High priority.
+- Warning.
+- Informational.
+- Passed.
+
+For every issue, provide:
+
+- Description.
+- Affected URL.
+- Evidence.
+- Why it matters.
+- How to fix it.
+- Suggested priority.
+
+Do not classify an issue as critical without a defensible technical reason.
+
+E. SEO HISTORY
+
+Store historical audit results.
+
+Show:
+
+- Previous SEO scores.
+- New SEO scores.
+- Newly detected problems.
+- Resolved problems.
+- Persistent problems.
+- Changes over time.
+
+Allow customers to compare two audits.
+
+F. NOTIFICATIONS
+
+Implement configurable email alerts for:
+
+- New critical problems.
+- Important technical changes.
+- Failed scheduled audits.
+- Completed scheduled audits.
+- Resolved issues.
+
+Avoid excessive notifications.
+
+Allow users to control notification preferences.
+
+## 8. PROFESSIONAL CUSTOMER DASHBOARD
+
+Build a beautiful SaaS dashboard.
+
+The dashboard should include:
+
+- Overall SEO health.
+- Number of monitored websites.
+- Latest audit activity.
+- Critical issues.
+- Warnings.
+- Resolved problems.
+- SEO performance trends.
+- Scheduled audits.
+- Recent notifications.
+- Subscription information.
+
+Use professional charts and visualizations.
+
+Create a clear navigation structure:
+
+- Overview.
+- My Websites.
+- SEO Audits.
+- Monitoring.
+- Issues.
+- Reports.
+- Clients.
+- Team.
+- Integrations.
+- Billing.
+- Account Settings.
+
+Show navigation items according to the user's subscription and permissions.
+
+Avoid showing inaccessible features as if they were already available.
+
+## 9. SAAS PRICING AND SUBSCRIPTION MODEL
+
+Create a clear pricing structure that sells business value.
+
+Use the following proposed pricing as an initial commercial hypothesis:
+
+FREE — €0/month
+
+- Access to free SEO tools.
+- Single-page SEO audit.
+- Limited saved projects.
+- Basic PDF report.
+- Manual audit.
+
+PRO — €19/month
+
+- Everything in Free.
+- Up to 10 monitored websites.
+- Scheduled technical audits.
+- SEO issue history.
+- Email notifications.
+- Historical comparisons.
+- Professional reports.
+
+AGENCY — €49/month
+
+- Everything in Pro.
+- Up to 50 monitored websites.
+- Client management.
+- White-label PDF reports.
+- Custom agency branding.
+- Team access.
+- Bulk website audits.
+
+AGENCY PLUS — €99/month
+
+- Everything in Agency.
+- Up to 150 monitored websites.
+- Additional team seats.
+- Advanced reporting.
+- API access.
+- Higher crawl limits.
+
+Important:
+
+These prices are proposed and must be validated against customer demand and infrastructure costs.
+
+Implement:
+
+- Monthly billing.
+- Annual billing with a reasonable discount.
+- Subscription upgrades.
+- Subscription downgrades.
+- Cancellation.
+- Payment failure handling.
+- Billing history.
+- Invoices.
+- Usage limits.
+- Plan entitlements.
+- Secure payment processing.
+
+Use Stripe or the existing payment provider if already integrated.
+
+Never trust client-side subscription status. Validate permissions and entitlements on the server.
+
+Clearly explain subscription differences.
+
+Do not artificially restrict all free functionality merely to force upgrades.
+
+The paid plans should offer meaningful recurring value.
+
+## 10. AGENCY AND FREELANCER FEATURES
+
+Develop professional agency functionality.
+
+Features should include:
+
+- Client management.
+- Client website grouping.
+- Multiple website projects.
+- White-label PDF reports.
+- Agency logo customization.
+- Branded report headers and footers.
+- Shareable client reports.
+- Scheduled client reports.
+- Team member invitations.
+- Role-based permissions.
+- Bulk audits.
+- Client-specific monitoring.
+
+Create a professional agency experience that saves time and improves client communication.
+
+## 11. PROFESSIONAL PDF REPORTS
+
+Improve PDF report generation.
+
+Reports should include:
+
+- Naviseo branding or agency branding.
+- Website URL.
+- Audit date.
+- Overall SEO health score.
+- Executive summary.
+- Critical issues.
+- High-priority issues.
+- Warnings.
+- Passed checks.
+- Technical evidence.
+- Practical recommendations.
+- Historical comparisons when available.
+
+The PDF must look professional enough for an SEO freelancer to send directly to a paying client.
+
+Support white-label reports according to subscription permissions.
+
+## 12. GOOGLE SEARCH CONSOLE INTEGRATION
+
+Develop a secure Google Search Console integration after the core monitoring system is stable.
+
+Allow customers to connect their Google accounts through the official OAuth process.
+
+Where authorized, retrieve:
+
+- Search clicks.
+- Impressions.
+- CTR.
+- Average search position.
+- Search queries.
+- Landing pages.
+- Indexing-related information where supported.
+
+Combine Search Console data with technical audit findings.
+
+For example:
+
+Show a technical problem alongside the affected page's actual search performance.
+
+Make it easy to understand how technical SEO findings relate to organic search visibility.
+
+Respect Google API quotas and permissions.
+
+Do not promise that fixing a technical issue will automatically increase rankings.
+
+Google Analytics integration can follow later if customers request it.
+
+## 13. PROFESSIONAL SEO SERVICES
+
+Preserve and improve the professional SEO services offering.
+
+Create clear service pages for:
+
+- Technical SEO audits.
+- Website SEO optimization.
+- SEO consulting.
+- Website migration audits.
+- SEO problem investigation.
+- Ongoing SEO support.
+
+Each service page should explain:
+
+- Who the service is for.
+- What is included.
+- What customers receive.
+- Expected deliverables.
+- Pricing or starting prices.
+- How to request a consultation.
+
+Use real professional experience and genuine case studies.
+
+Do not invent customer success stories.
+
+Connect the services to relevant free tools and audit results.
+
+## 14. SEO AND ORGANIC GROWTH STRATEGY
+
+Improve Naviseo's organic search visibility.
+
+Target specific search intent.
+
+Create high-quality pages around topics such as:
+
+- Free technical SEO audit.
+- Website SEO checker.
+- Broken link checker.
+- Meta title checker.
+- Website indexability checker.
+- Canonical URL checker.
+- XML sitemap checker.
+- Robots.txt checker.
+- Technical SEO checklist.
+- Website SEO monitoring.
+- SEO reporting for agencies.
+
+For every important tool:
+
+- Create a unique title tag.
+- Create a compelling meta description.
+- Use one clear H1.
+- Provide useful explanatory content.
+- Add practical examples.
+- Include screenshots where useful.
+- Add relevant FAQs.
+- Link to related tools.
+- Link to relevant educational guides.
+- Include clear CTAs.
+
+Build topical content clusters around technical SEO.
+
+Improve:
+
+- Internal linking.
+- XML sitemap.
+- Robots.txt.
+- Canonical URLs.
+- Breadcrumbs.
+- Structured data.
+- Open Graph.
+- Page performance.
+- Mobile usability.
+- Crawlability.
+- Indexability.
+
+Maintain accurate author information.
+
+Use genuine expertise and original examples.
+
+Avoid publishing large quantities of generic AI-generated articles.
+
+Audit the existing educational content and remove, improve or relocate unrelated content that weakens Naviseo's technical SEO positioning.
+
+Maintain existing valuable URLs whenever possible.
+
+Use redirects only when necessary and implement them correctly.
+
+## 15. CONVERSION RATE OPTIMIZATION
+
+Every important page should guide visitors toward a useful action.
+
+Create a clear conversion journey:
+
+1. Visitor discovers Naviseo through Google.
+2. Visitor opens a free SEO tool.
+3. Visitor runs an audit.
+4. Visitor sees useful technical findings.
+5. Visitor creates a free account.
+6. Visitor saves a website project.
+7. Visitor understands the value of recurring monitoring.
+8. Visitor upgrades to Pro or Agency.
+
+Optimize:
+
+- CTA placement.
+- Headline clarity.
+- Forms.
+- Onboarding.
+- Registration process.
+- Pricing presentation.
+- Trust signals.
+- Sample reports.
+- Product demonstrations.
+
+Do not place unnecessary registration barriers before the initial free audit.
+
+Measure conversion rates rather than relying on assumptions.
+
+## 16. CONTENT AND BRAND TRUST
+
+Build Naviseo around a credible technical SEO identity.
+
+Use genuine professional experience.
+
+Improve:
+
+- About page.
+- Founder introduction.
+- Professional background.
+- Contact information.
+- Support documentation.
+- Privacy policy.
+- Terms of service.
+- Cookie policy.
+- Billing and cancellation information.
+- Security information.
+
+Add a product documentation section.
+
+Explain how SEO checks work and their limitations.
+
+Publish real product demonstrations.
+
+Collect genuine customer feedback.
+
+Create case studies only when supported by real customer evidence.
+
+Ensure the brand is consistent across the website, dashboard, emails and PDF reports.
+
+## 17. PERFORMANCE AND SECURITY
+
+Treat security and reliability as core product requirements.
+
+Review:
+
+- Authentication.
+- Authorization.
+- Password handling.
+- Session security.
+- CSRF protection.
+- SQL injection protection.
+- XSS prevention.
+- Input validation.
+- File upload security.
+- Rate limiting.
+- API security.
+- Payment webhook verification.
+
+Because users can submit external URLs for scanning, implement strong SSRF protection:
+
+- Block private and reserved IP ranges.
+- Validate DNS resolution.
+- Protect against DNS rebinding.
+- Validate every redirect destination.
+- Restrict unsupported URL schemes.
+- Enforce connection timeouts.
+- Limit response sizes.
+- Prevent access to internal services.
+- Apply safe crawling limits.
+
+Implement:
+
+- Background queues.
+- Scheduled jobs.
+- Database indexing.
+- Cache optimization.
+- Error monitoring.
+- Uptime monitoring.
+- Backup procedures.
+- Logging.
+- Graceful failure handling.
+
+Do not allow one customer's crawling activity to affect the entire platform.
+
+## 18. ANALYTICS AND BUSINESS METRICS
+
+Implement analytics for product and business decisions.
+
+Track:
+
+- Visitors.
+- Organic traffic.
+- Free audit usage.
+- Account registrations.
+- Activation rates.
+- Subscription conversions.
+- Monthly recurring revenue.
+- Annual recurring revenue.
+- Customer churn.
+- Average revenue per user.
+- Customer acquisition cost.
+- Customer lifetime value.
+- Refunds.
+- Feature usage.
+
+Suggested initial operating targets:
+
+- Free audit to account registration: 10–20%.
+- Free account to paid conversion: 3–5%.
+- Monthly churn: below 4%.
+- Gross margin: above 75%.
+- Time to first useful audit: under 3 minutes.
+
+Treat these as planning targets, not guaranteed industry benchmarks.
+
+Create an internal business dashboard.
+
+Use actual data and never fabricate performance metrics.
+
+## 19. INTERNATIONALIZATION
+
+The primary market is international, with English as the initial language.
+
+Prepare the platform for future multilingual support.
+
+Use Laravel localization where appropriate.
+
+Support:
+
+- English.
+- French.
+- Additional languages in future.
+
+Consider:
+
+- Localized URLs.
+- Language metadata.
+- Hreflang.
+- Currency display.
+- Regional tax requirements.
+- Localized emails.
+- Localized documentation.
+
+Do not automatically translate technical terminology without checking accuracy.
+
+## 20. PRODUCT DEVELOPMENT ROADMAP
+
+Implement improvements in stages.
+
+PHASE 1 — AUDIT AND FOUNDATION
+
+- Complete application audit.
+- Identify existing functionality.
+- Fix inconsistencies.
+- Improve homepage.
+- Improve navigation.
+- Improve pricing presentation.
+- Improve mobile experience.
+- Fix critical security issues.
+
+PHASE 2 — CORE SAAS PRODUCT
+
+- Website project management.
+- Scheduled audits.
+- Monitoring.
+- Issue history.
+- Notifications.
+- Subscription entitlements.
+- Professional dashboard.
+
+PHASE 3 — AGENCY PRODUCT
+
+- Client management.
+- White-label reports.
+- Team access.
+- Bulk audits.
+- Client reporting.
+
+PHASE 4 — INTEGRATIONS
+
+- Google Search Console.
+- Google Analytics where justified.
+- API.
+- Additional integrations based on demand.
+
+PHASE 5 — GROWTH
+
+- SEO content strategy.
+- Agency partnerships.
+- Referral system.
+- Case studies.
+- Product demonstrations.
+- Customer acquisition campaigns.
+
+Do not start all phases simultaneously.
+
+Complete and validate the core functionality before expanding.
+
+## 21. DESIGN AND DEVELOPMENT QUALITY REQUIREMENTS
+
+For every new feature:
+
+- Follow the existing Laravel architecture.
+- Use reusable components.
+- Keep controllers clean.
+- Use appropriate service classes.
+- Validate all inputs server-side.
+- Apply authorization policies.
+- Use database transactions where appropriate.
+- Add tests.
+- Handle errors properly.
+- Make the interface responsive.
+- Consider accessibility.
+- Optimize database queries.
+- Document important functionality.
+
+Use migrations and seeders appropriately.
+
+Avoid unnecessary dependencies.
+
+Do not introduce a new technology stack simply because it is fashionable.
+
+Maintain a consistent design system.
+
+Every feature must have a clear business or customer benefit.
+
+## 22. TESTING AND QUALITY ASSURANCE
+
+Before declaring any improvement complete, test it.
+
+Test:
+
+- Registration.
+- Login.
+- Password recovery.
+- User permissions.
+- Website creation.
+- Audit execution.
+- Audit result storage.
+- Scheduled audits.
+- Notifications.
+- PDF generation.
+- Subscription upgrades.
+- Subscription cancellations.
+- Payment failures.
+- Usage restrictions.
+- Mobile layouts.
+- Responsive navigation.
+- SEO metadata.
+- Sitemap.
+- Robots.txt.
+- Page performance.
+- Security controls.
+
+Create automated tests for important business logic.
+
+Perform regression testing to ensure existing features continue working.
+
+Do not mark features complete when they have only been visually implemented.
+
+## 23. WORKING METHOD
+
+Work as an experienced technical and business team.
+
+Follow this process:
+
+STEP 1:
+Inspect the complete existing application.
+
+STEP 2:
+Produce an audit covering design, technical architecture, SEO, security, monetization and user experience.
+
+STEP 3:
+Prioritize problems by business impact, technical risk and implementation effort.
+
+STEP 4:
+Present the proposed implementation plan.
+
+STEP 5:
+Implement improvements in small, testable stages.
+
+STEP 6:
+Test each implementation.
+
+STEP 7:
+Document what changed and why.
+
+STEP 8:
+Identify remaining issues and the next highest-value improvement.
+
+Do not overwhelm the project with unnecessary changes.
+
+If a task is too large, break it into smaller implementation stages.
+
+Do not silently skip important requirements.
+
+Do not claim an improvement has been completed unless it has actually been implemented and tested.
+
+## 24. FINAL BUSINESS VISION
+
+The long-term objective is to establish Naviseo as a recognized international technical SEO SaaS platform.
+
+The business should combine:
+
+- Free SEO tools.
+- Automated technical SEO audits.
+- Website monitoring.
+- Actionable SEO recommendations.
+- Historical tracking.
+- Professional reporting.
+- Agency client management.
+- Google Search Console integration.
+- Paid subscriptions.
+- Professional SEO consulting.
+
+The competitive advantage should be:
+
+1. Simplicity.
+2. Affordability.
+3. Technical accuracy.
+4. Actionable recommendations.
+5. Excellent reporting.
+6. Strong agency workflows.
+7. Transparent and trustworthy SEO analysis.
+
+The most important principle:
+
+DO NOT BUILD A BIGGER COLLECTION OF SEO TOOLS.
+
+BUILD A MORE VALUABLE PRODUCT THAT CUSTOMERS WANT TO USE EVERY MONTH.
+
+## 25. YOUR FIRST TASK
+
+Start by performing a complete technical, commercial, UX/UI and SEO audit of the existing Naviseo application.
+
+Do not immediately rewrite the code.
+
+Deliver:
+
+1. Current application architecture.
+2. Existing functionality inventory.
+3. Current design and UX assessment.
+4. SEO and organic growth assessment.
+5. Subscription and monetization assessment.
+6. Security and performance assessment.
+7. Critical problems.
+8. Quick wins.
+9. Recommended development roadmap.
+10. Estimated implementation complexity.
+
+For every recommendation, explain:
+
+- What should change.
+- Why it matters.
+- Expected customer benefit.
+- Expected business benefit.
+- Implementation complexity.
+- Priority.
+
+Then begin implementing the highest-impact improvements while preserving existing functionality.
+
+Your ultimate goal is to make Naviseo a genuinely useful, trustworthy, scalable and profitable SEO SaaS business.

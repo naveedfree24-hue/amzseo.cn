@@ -91,24 +91,40 @@ export function PricingPage() {
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className={`rounded-2xl p-7 flex flex-col justify-between bg-[#FFFDF8] shadow-sm ${
-                plan.highlighted ? 'border-2 border-[#3D2516] ring-2 ring-[#CBB89D]' : 'border-2 border-[#6B442A]'
+              className={`rounded-2xl p-7 flex flex-col justify-between transition-shadow ${
+                plan.highlighted
+                  ? 'bg-[#26160C] text-[#FAF5EC] border border-[#26160C] shadow-md'
+                  : 'bg-[#FFFDF8] text-[#2A1A10] border border-[#DFD2BE]'
               }`}
             >
               <div>
-                <p className="text-xs font-semibold text-[#92400E]">{plan.audience}</p>
-                <h2 className="mt-2 text-xl font-bold text-[#2A1A10] font-display">{plan.name}</h2>
+                <p className={`text-xs font-semibold ${plan.highlighted ? 'text-[#E7D8BE]' : 'text-[#92400E]'}`}>
+                  {plan.audience}
+                </p>
+                <h2 className={`mt-2 text-xl font-bold font-display ${plan.highlighted ? 'text-[#FFFDF8]' : 'text-[#2A1A10]'}`}>
+                  {plan.name}
+                </h2>
                 <div className="mt-4 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-[#2A1A10] tabular-nums font-display">{plan.price}</span>
-                  <span className="text-xs font-medium text-[#7D6352]">{plan.cadence}</span>
+                  <span className={`text-3xl font-extrabold tabular-nums font-display ${plan.highlighted ? 'text-[#FFFDF8]' : 'text-[#2A1A10]'}`}>
+                    {plan.price}
+                  </span>
+                  <span className={`text-xs font-medium ${plan.highlighted ? 'text-[#CBB89D]' : 'text-[#7D6352]'}`}>
+                    {plan.cadence}
+                  </span>
                 </div>
-                <p className="mt-2 text-xs font-bold text-[#3D2516] tabular-nums border-b border-[#EADEC9] pb-3">
+                <p
+                  className={`mt-2 text-xs font-semibold tabular-nums border-b pb-3 ${
+                    plan.highlighted ? 'text-[#F3EAD9] border-[#4B3121]' : 'text-[#3D2516] border-[#E5DAC8]'
+                  }`}
+                >
                   {plan.limitLabel}
                 </p>
-                <ul className="mt-5 space-y-3 text-sm text-[#3D2516]">
+                <ul className={`mt-5 space-y-3 text-sm ${plan.highlighted ? 'text-[#EADEC9]' : 'text-[#3D2516]'}`}>
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
+                      <CheckCircle2
+                        className={`w-4 h-4 mt-0.5 shrink-0 ${plan.highlighted ? 'text-emerald-400' : 'text-emerald-700'}`}
+                      />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -116,10 +132,10 @@ export function PricingPage() {
               </div>
               <Link
                 to={plan.to}
-                className={`mt-8 block text-center py-3 px-4 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`mt-8 block text-center py-3 px-4 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
                   plan.highlighted
-                    ? 'bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC]'
-                    : 'bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#6B442A] text-[#2A1A10]'
+                    ? 'bg-[#FFFDF8] hover:bg-[#F3EAD9] text-[#26160C]'
+                    : 'bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC]'
                 }`}
               >
                 {plan.cta}
@@ -129,8 +145,8 @@ export function PricingPage() {
         </div>
 
         {/* Plan Comparison Table */}
-        <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl overflow-hidden shadow-sm">
-          <div className="px-6 py-4 border-b border-[#EADEC9]">
+        <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#E5DAC8]">
             <h2 className="text-lg font-bold text-[#2A1A10] font-display">Workspace Limits &amp; Plan Comparison</h2>
           </div>
           <div className="overflow-x-auto">
@@ -174,7 +190,7 @@ export function PricingPage() {
         </div>
 
         {/* Human-Reviewed Audits Banner */}
-        <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
+        <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-semibold text-[#92400E]">{t.pricingUi.auditAudience}</p>
             <h2 className="text-xl font-bold text-[#2A1A10] font-display">
@@ -459,7 +475,7 @@ export function ServicesPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {packages.map((pkg) => (
-            <div key={pkg.name} className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-7 flex flex-col justify-between shadow-sm">
+            <div key={pkg.name} className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-baseline justify-between gap-4">
                   <h2 className="text-xl font-bold text-[#2A1A10] font-display">{pkg.name}</h2>
@@ -486,7 +502,7 @@ export function ServicesPage() {
           ))}
         </div>
 
-        <div id="enquiry-form" className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div id="enquiry-form" className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5 space-y-4">
             <h2 className="text-2xl font-bold text-[#2A1A10] font-display">{t.servicesPage.enquiryTitle}</h2>
             <p className="text-sm text-[#5C4332] leading-relaxed">

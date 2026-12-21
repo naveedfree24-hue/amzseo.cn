@@ -19,8 +19,71 @@ const PLAN_OPTIONS: Array<{
   { id: 'unlimited', label: 'Unlimited Plan', priceLabel: '€29 / month', limitLabel: 'Unlimited websites', limit: null },
 ];
 
+function SavedAuditTrendChart({ audits }: { audits: StoredAuditSummary[] }) {
+  const ordered = [...audits]
+    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+    .slice(-12);
+
+  if (ordered.length < 2) {
+    return (
+      <div className="py-8 text-center text-xs text-[#7D6352]">
+        Run at least two audits to plot your real SEO score trend over time.
+      </div>
+    );
+  }
+
+  const width = 620;
+  const height = 170;
+  const padX = 36;
+  const padY = 22;
+
+  const coords = ordered.map((pt, idx) => {
+    const x = padX + (idx / Math.max(1, ordered.length - 1)) * (width - padX * 2);
+    const clamped = Math.max(0, Math.min(100, pt.score));
+    const y = padY + ((100 - clamped) / 100) * (height - padY * 2);
+    return { ...pt, x, y };
+  });
+
+  const linePath = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(height - padY).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(height - padY).toFixed(1)} Z`;
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-label={`Saved SEO audit score trend across ${ordered.length} runs`}
+      className="w-full h-auto"
+    >
+      {[0, 50, 100].map((tick) => {
+        const y = padY + ((100 - tick) / 100) * (height - padY * 2);
+        return (
+          <g key={tick}>
+            <line x1={padX} x2={width - padX} y1={y} y2={y} stroke="#E5DAC8" strokeWidth="1" strokeDasharray="3 4" />
+            <text x={padX - 8} y={y + 4} textAnchor="end" fill="#7D6352" fontSize="11" fontFamily="JetBrains Mono, monospace">
+              {tick}
+            </text>
+          </g>
+        );
+      })}
+      <path d={areaPath} fill="#92400E" fillOpacity="0.08" />
+      <path d={linePath} fill="none" stroke="#3D2516" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      {coords.map((pt) => (
+        <g key={pt.id}>
+          <circle cx={pt.x} cy={pt.y} r="4" fill="#FFFDF8" stroke="#3D2516" strokeWidth="2" />
+          <text x={pt.x} y={pt.y - 9} textAnchor="middle" fill="#2A1A10" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+            {pt.score}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+type DashboardTab = 'overview' | 'websites' | 'audits' | 'billing';
+
 export function DashboardPage() {
   const { t, localePath } = useI18n();
+  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const {
     authToken,
     user,
@@ -282,7 +345,7 @@ export function DashboardPage() {
         {/* Account Section or Auth Gate */}
         {!user ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div className="lg:col-span-5 bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 sm:p-8">
               <div className="flex items-center gap-1 p-1 bg-[#F3EAD9] border border-[#CBB89D] rounded-lg mb-6 w-fit">
                 <button
                   type="button"
@@ -354,7 +417,7 @@ export function DashboardPage() {
             </div>
 
             {/* Temporary Anonymous Browser History */}
-            <div className="lg:col-span-7 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div className="lg:col-span-7 bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 sm:p-8">
               <div className="flex items-center justify-between gap-4 mb-4">
                 <div>
                   <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.dashboardUi.anonHistoryTitle}</h2>
@@ -406,14 +469,41 @@ export function DashboardPage() {
           </div>
         ) : (
           <div className="space-y-8">
+            {/* Clean SaaS Workspace Underline Tabs */}
+            <div role="tablist" aria-label="Workspace Sections" className="flex flex-wrap items-center gap-1 border-b border-[#DFD2BE]">
+              {(
+                [
+                  { id: 'overview', label: 'Overview' },
+                  { id: 'websites', label: `My Websites (${projects.length})` },
+                  { id: 'audits', label: `Audit History (${audits.length})` },
+                  { id: 'billing', label: 'Plan & Quota' },
+                ] as Array<{ id: DashboardTab; label: string }>
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+                    activeTab === tab.id
+                      ? 'border-[#3D2516] text-[#2A1A10]'
+                      : 'border-transparent text-[#6B5140] hover:text-[#2A1A10]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
             {/* Profile & Plan Summary */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6">
                 <p className="text-xs text-[#7D6352]">{t.dashboardUi.accountHolder}</p>
                 <p className="mt-1 text-lg font-bold text-[#2A1A10] font-display">{user.name}</p>
                 <p className="text-xs text-[#5C4332]">{user.email}</p>
               </div>
-              <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6 tabular-nums">
+              <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 tabular-nums">
                 <p className="text-xs text-[#7D6352]">{t.dashboardUi.workspaceTier}</p>
                 {(() => {
                   const activePlan = PLAN_OPTIONS.find((p) => p.id === user.plan) ?? PLAN_OPTIONS[0];
@@ -441,19 +531,40 @@ export function DashboardPage() {
                   );
                 })()}
               </div>
-              <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6 tabular-nums">
+              <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 tabular-nums">
                 <p className="text-xs text-[#7D6352]">{t.dashboardUi.savedRecords}</p>
                 <p className="mt-1 text-lg font-bold text-[#2A1A10] font-display">
                   {projects.length} websites · {audits.length} audits
                 </p>
-                <Link to={localePath('/pricing')} className="mt-1 inline-block text-xs text-[#6B442A] hover:text-[#3D2516] underline">
-                  {t.nav.pricing} (€0 / €9.99 / €29)
-                </Link>
+                <p className="mt-1 text-xs text-[#5C4332]">
+                  {audits.length > 0
+                    ? `Average score: ${Math.round(audits.reduce((sum, a) => sum + a.score, 0) / audits.length)}/100`
+                    : 'Run your first audit to track scores'}
+                </p>
               </div>
             </div>
 
+            {activeTab === 'overview' && (
+              <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5DAC8] pb-3">
+                  <div>
+                    <h2 className="text-base font-bold text-[#2A1A10] font-display">Saved Audit Score Trend</h2>
+                    <p className="text-xs text-[#7D6352]">Historical scores from your saved audits (up to last 12 runs).</p>
+                  </div>
+                  <Link
+                    to={localePath('/checker')}
+                    className="px-3.5 py-2 rounded-lg bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-xs font-semibold"
+                  >
+                    {t.dashboardUi.newAudit}
+                  </Link>
+                </div>
+                <SavedAuditTrendChart audits={audits} />
+              </div>
+            )}
+
             {/* Workspace Plan Selector */}
-            <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-4">
+            {(activeTab === 'billing' || activeTab === 'overview') && (
+            <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg font-bold text-[#2A1A10] font-display">Workspace Website Plan</h2>
@@ -519,10 +630,11 @@ export function DashboardPage() {
                 </div>
               )}
             </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Saved Projects */}
-              <div className="lg:col-span-5 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-5">
+              <div className={`${activeTab === 'audits' ? 'hidden' : activeTab === 'websites' ? 'lg:col-span-12' : 'lg:col-span-5'} bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-5`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <FolderPlus className="w-5 h-5 text-[#92400E]" />
@@ -610,7 +722,7 @@ export function DashboardPage() {
               </div>
 
               {/* Persistent Audit History */}
-              <div className="lg:col-span-7 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-4">
+              <div className={`${activeTab === 'websites' ? 'hidden' : activeTab === 'audits' ? 'lg:col-span-12' : 'lg:col-span-7'} bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4`}>
                 <div className="flex items-center justify-between gap-4">
                   <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.dashboardUi.savedHistoryTitle}</h2>
                   <Link to={localePath('/checker')} className="px-3.5 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold">
@@ -666,7 +778,7 @@ export function DashboardPage() {
         )}
 
         {/* Privacy-Safe Local Audit Funnel Metrics (Zero PII / Zero Raw URLs Stored) */}
-        <section className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-5">
+        <section className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7D8BE] pb-4">
             <div>
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#92400E]">

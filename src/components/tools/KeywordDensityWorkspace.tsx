@@ -50,13 +50,20 @@ function downloadCsvFile(filename: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-export function KeywordDensityWorkspace() {
-  const [text, setText] = useState(DEFAULT_SAMPLE_TEXT);
-  const [targetKeywordsInput, setTargetKeywordsInput] = useState('keyword density, technical seo, merino wool');
+export interface KeywordDensityWorkspaceProps {
+  mode?: 'calculator' | 'checker';
+}
+
+export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWorkspaceProps) {
+  const isCalculator = mode === 'calculator';
+  const [text, setText] = useState(isCalculator ? ECOMMERCE_SAMPLE_TEXT : DEFAULT_SAMPLE_TEXT);
+  const [targetKeywordsInput, setTargetKeywordsInput] = useState(
+    isCalculator ? 'merino wool, sweater' : 'keyword density, technical seo, merino wool'
+  );
   const [excludeStopWords, setExcludeStopWords] = useState(true);
-  const [minWordLength, setMinWordLength] = useState<2 | 3 | 4>(2);
+  const [minWordLength, setMinWordLength] = useState<2 | 3 | 4>(isCalculator ? 3 : 2);
   const [minFrequency, setMinFrequency] = useState<1 | 2 | 3>(1);
-  const [activeNgramTab, setActiveNgramTab] = useState<1 | 2 | 3>(1);
+  const [activeNgramTab, setActiveNgramTab] = useState<1 | 2 | 3>(isCalculator ? 2 : 1);
   const [termFilter, setTermFilter] = useState('');
   const [copiedSummary, setCopiedSummary] = useState(false);
 
@@ -234,7 +241,9 @@ export function KeywordDensityWorkspace() {
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <label htmlFor="kdc-text-input" className="text-sm font-semibold text-[#2A180D]">
-            Paste or Type Text for Real-Time Analysis
+            {isCalculator
+              ? 'Paste Draft Copy for Quick 1- & 2-Word Density Calculation'
+              : 'Paste or Type Text for Full 1/2/3-Word N-Gram & Target Tracking'}
           </label>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <button

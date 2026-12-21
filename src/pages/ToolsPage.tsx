@@ -630,7 +630,10 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       )}
 
       {(activeTool.id === 'keyword-density-checker' || activeTool.id === 'keyword-density') && (
-        <KeywordDensityWorkspace />
+        <KeywordDensityWorkspace
+          key={activeTool.id}
+          mode={activeTool.id === 'keyword-density' ? 'calculator' : 'checker'}
+        />
       )}
 
       {activeTool.id === 'robots-txt-viewer' && (
