@@ -545,8 +545,12 @@ export function BlogArticlePage() {
     );
   }
 
-  const relatedTools = SEO_TOOLS_CATALOG.filter((tool) => article.relatedToolIds.includes(tool.id));
-  const relatedPosts = BLOG_ARTICLES.filter((p) => article.relatedArticleSlugs.includes(p.slug));
+  const relatedTools = article.relatedToolIds
+    .map((id) => SEO_TOOLS_CATALOG.find((tool) => tool.id === id))
+    .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
+  const relatedPosts = article.relatedArticleSlugs
+    .map((slug) => BLOG_ARTICLES.find((p) => p.slug === slug))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
 
   return (
@@ -604,6 +608,23 @@ export function BlogArticlePage() {
               />
             </div>
 
+            {relatedTools[0] && (
+              <div className="p-4 sm:p-5 rounded-xl bg-[#F3EAD9]/80 border border-[#CBB89D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm text-[#2A1A10] leading-relaxed">
+                  {relatedTools[0].id === 'utm-url-builder'
+                    ? 'Need to create a clean campaign URL? Use our free UTM URL Builder to generate properly encoded tracking links.'
+                    : `Want to apply this guide right away? Open our free ${relatedTools[0].name} to run checks directly on your page.`}
+                </p>
+                <Link
+                  to={localePath(`/tools/${relatedTools[0].id}`)}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#53321E] text-[#FFFDF8] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span>Open {relatedTools[0].name}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+
             {/* Table of Contents */}
             <nav aria-label="Table of contents" className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
               <p className="text-xs font-bold text-[#2A1A10] uppercase tracking-wide mb-2">{t.blogUi.tableOfContents}</p>
@@ -633,8 +654,8 @@ export function BlogArticlePage() {
                   </h2>
 
                   {sec.directAnswer && (
-                    <p className="p-3.5 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] text-sm text-[#2A1A10] leading-relaxed">
-                      <strong>{t.blogUi.directAnswerLabel}</strong> {sec.directAnswer}
+                    <p className="p-3.5 rounded-lg bg-[#FAF5EC] border border-[#DFD2BE] text-sm font-medium text-[#2A1A10] leading-relaxed">
+                      {sec.directAnswer}
                     </p>
                   )}
 
@@ -691,56 +712,6 @@ export function BlogArticlePage() {
                 </section>
               ))}
             </div>
-
-            {(article.shortTailKeywords?.length || article.longTailKeywords?.length) && relatedTools[0] && (
-              <aside className="p-6 rounded-2xl bg-[#FFFDF8] border-2 border-[#6B442A] space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EADEC9] pb-3">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#92400E]">
-                      Short-Tail &amp; Long-Tail Keyword Blueprint
-                    </p>
-                    <h2 className="text-base font-bold text-[#2A1A10] font-display mt-0.5">
-                      Direct Backlink to {relatedTools[0].name}
-                    </h2>
-                  </div>
-                  <Link
-                    to={localePath(`/tools/${relatedTools[0].id}`)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FFFDF8] text-xs font-semibold transition-colors"
-                  >
-                    <span>{article.backlinkAnchorText || relatedTools[0].name}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  {article.shortTailKeywords && article.shortTailKeywords.length > 0 && (
-                    <div className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-                      <p className="font-bold text-[#2A1A10] mb-2">Short-Tail Focus Keywords</p>
-                      <ul className="space-y-1 text-[#5C3D2E] list-disc list-inside">
-                        {article.shortTailKeywords.map((kw) => (
-                          <li key={kw}>{kw}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {article.longTailKeywords && article.longTailKeywords.length > 0 && (
-                    <div className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-                      <p className="font-bold text-[#2A1A10] mb-2">Long-Tail Search Queries</p>
-                      <ul className="space-y-1 text-[#5C3D2E] list-disc list-inside">
-                        {article.longTailKeywords.map((kw) => (
-                          <li key={kw}>{kw}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-                <div className="text-xs text-[#5C4332]">
-                  <p className="font-semibold text-[#2A1A10] mb-1">Recommended HTML Tool Backlink:</p>
-                  <pre className="p-3 rounded-lg bg-[#2A1A10] text-[#FAF5EC] font-mono overflow-x-auto">
-                    {`<a href="https://naviseo.org/${locale}/tools/${relatedTools[0].id}">${article.backlinkAnchorText || relatedTools[0].name}</a>`}
-                  </pre>
-                </div>
-              </aside>
-            )}
 
             {article.plusPoint && (
               <aside className="p-6 rounded-2xl bg-[#F3EAD9] border-2 border-[#6B442A] space-y-2.5">

@@ -394,8 +394,12 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       const titleText = locale === 'fr' ? article.frTitle : article.title;
       const descText = locale === 'fr' ? article.frMetaDescription : article.metaDescription;
       const rawMetaTitle = locale === 'fr' ? article.frTitle : article.metaTitle || titleText;
-      const relatedTools = SEO_TOOLS_CATALOG.filter((tool) => article.relatedToolIds.includes(tool.id));
-      const relatedArticles = BLOG_ARTICLES.filter((a) => article.relatedArticleSlugs.includes(a.slug));
+      const relatedTools = article.relatedToolIds
+        .map((id) => SEO_TOOLS_CATALOG.find((tool) => tool.id === id))
+        .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
+      const relatedArticles = article.relatedArticleSlugs
+        .map((slug) => BLOG_ARTICLES.find((a) => a.slug === slug))
+        .filter((a): a is NonNullable<typeof a> => Boolean(a));
 
       return {
         status: 200,
