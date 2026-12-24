@@ -17,7 +17,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
       faq: 'FAQ',
     },
     hero: {
-      badge: 'naviseo.org · 31 Outils SEO Dédiés · 95 Guides Techniques · Premier Plan Gratuit',
+      badge: 'naviseo.org · 31 Outils SEO Dédiés · 96 Guides Techniques · Premier Plan Gratuit',
       headline: 'Détectez les erreurs SEO. Améliorez votre site. Gagnez en visibilité.',
       subheadline:
         'Analysez votre site web avec notre vérificateur SEO gratuit. Repérez les erreurs techniques, balises manquantes et liens cassés avec des recommandations concrètes.',
@@ -42,7 +42,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
       toolsTitle: '31 Outils SEO Gratuits (Navigateur & Serveur)',
       toolsSubtitle: 'Chaque outil dispose de sa propre URL dédiée avec instructions d’utilisation et explications.',
       blogTitle: 'Guides SEO Pratiques & Checklists',
-      blogSubtitle: '95 guides techniques rédigés par Naveed Afzal.',
+      blogSubtitle: '96 guides techniques rédigés par Naveed Afzal.',
       servicesBannerTitle: 'Besoin d’un expert pour optimiser votre SEO ?',
       servicesBannerText: 'Commencez gratuitement jusqu’à 10 sites (0 €), passez à 100 sites pour 9,99 €/mois ou Illimité pour 29 €/mois, ou travaillez avec Naveed Afzal à Paris.',
       servicesBannerCta: 'Demander un devis',
@@ -238,7 +238,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
     tagline: 'Comprende tu web. Corrige errores SEO. Haz crecer tu tráfico.',
     nav: { home: 'Inicio', checker: 'Auditor SEO', tools: 'Herramientas SEO', blog: 'Blog', pricing: 'Precios', services: 'Servicios', dashboard: 'Panel', about: 'Nosotros', contact: 'Contacto', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 Herramientas SEO · 95 Guías Técnicas · Primer Plan Gratis',
+      badge: 'naviseo.org · 31 Herramientas SEO · 96 Guías Técnicas · Primer Plan Gratis',
       headline: 'Encuentra errores SEO. Mejora tu web. Crece orgánicamente.',
       subheadline: 'Analiza cualquier página pública gratis. Detecta fallos técnicos, etiquetas meta y enlaces rotos sin APIs de pago.',
       runAudit: 'Ejecutar Auditoría SEO Gratis',
@@ -261,7 +261,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
       toolsTitle: '31 Herramientas SEO Gratuitas',
       toolsSubtitle: 'Cada herramienta tiene su propia URL dedicada con instrucciones paso a paso.',
       blogTitle: 'Guías Prácticas de SEO',
-      blogSubtitle: '95 manuales técnicos escritos por Naveed Afzal.',
+      blogSubtitle: '96 manuales técnicos escritos por Naveed Afzal.',
       servicesBannerTitle: '¿Necesitas ayuda profesional con tu SEO?',
       servicesBannerText: 'Empieza gratis hasta 10 sitios (€0), escala a 100 sitios por €9,99/mes o Ilimitado por €29/mes.',
       servicesBannerCta: 'Solicitar Consulta',
@@ -315,7 +315,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
     tagline: 'Website verstehen. SEO-Probleme beheben. Rankings steigern.',
     nav: { home: 'Start', checker: 'SEO-Check', tools: 'SEO-Tools', blog: 'Blog', pricing: 'Preise', services: 'Services', dashboard: 'Dashboard', about: 'Über uns', contact: 'Kontakt', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 SEO-Tools · 95 Technik-Guides · Erster Plan dauerhaft kostenlos',
+      badge: 'naviseo.org · 31 SEO-Tools · 96 Technik-Guides · Erster Plan dauerhaft kostenlos',
       headline: 'SEO-Fehler finden. Website verbessern. Organisch wachsen.',
       subheadline: 'Prüfen Sie jede öffentliche Webseite kostenlos auf Technik-, Meta-, Canonical- und Link-Fehler ohne bezahlte APIs.',
       runAudit: 'Kostenlosen SEO-Audit starten',
@@ -335,7 +335,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
       toolsTitle: '31 Kostenlose SEO-Werkzeuge',
       toolsSubtitle: 'Jedes Tool besitzt eine eigene URL mit Praxis-Anleitung und Nutzen für Ihre Website.',
       blogTitle: 'Praxisnahe SEO-Leitfäden',
-      blogSubtitle: '95 technische Anleitungen von Naveed Afzal.',
+      blogSubtitle: '96 technische Anleitungen von Naveed Afzal.',
       servicesBannerTitle: 'Professionelle SEO-Unterstützung gewünscht?',
       servicesBannerText: 'Kostenlos bis 10 Websites (€0), 100 Websites für €9,99/Monat oder Unbegrenzt für €29/Monat.',
       servicesBannerCta: 'Beratung anfragen',
@@ -384,7 +384,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
     tagline: 'Comprendi il tuo sito. Risolvi i problemi SEO. Aumenta il traffico.',
     nav: { home: 'Home', checker: 'Analisi SEO', tools: 'Strumenti SEO', blog: 'Blog', pricing: 'Prezzi', services: 'Servizi', dashboard: 'Dashboard', about: 'Chi siamo', contact: 'Contatti', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 Strumenti SEO · 95 Guide Tecniche · Primo Piano Gratuito',
+      badge: 'naviseo.org · 31 Strumenti SEO · 96 Guide Tecniche · Primo Piano Gratuito',
       headline: 'Trova i problemi SEO. Migliora il sito. Cresci organicamente.',
       subheadline: 'Analizza qualsiasi pagina web gratis. Scopri errori tecnici, meta tag mancanti e link interrotti senza API a pagamento.',
       runAudit: 'Avvia Audit SEO Gratuito',
@@ -440,7 +440,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
     tagline: 'Entenda seu site. Corrija erros de SEO. Aumente seu tráfego.',
     nav: { home: 'Início', checker: 'Auditoria SEO', tools: 'Ferramentas', blog: 'Blog', pricing: 'Preços', services: 'Serviços', dashboard: 'Painel', about: 'Sobre', contact: 'Contato', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 Ferramentas SEO · 95 Guias Técnicos · Primeiro Plano Grátis',
+      badge: 'naviseo.org · 31 Ferramentas SEO · 96 Guias Técnicos · Primeiro Plano Grátis',
       headline: 'Encontre problemas de SEO. Melhore seu site. Cresça organicamente.',
       subheadline: 'Analise qualquer página pública gratuitamente sem APIs pagas nem cadastro.',
       runAudit: 'Executar Auditoria Grátis',
@@ -474,7 +474,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
     tagline: 'Begrijp uw website. Los SEO-fouten op. Groei organisch.',
     nav: { home: 'Home', checker: 'SEO Checker', tools: 'SEO Tools', blog: 'Blog', pricing: 'Prijzen', services: 'Diensten', dashboard: 'Dashboard', about: 'Over ons', contact: 'Contact', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 SEO-Tools · 95 Technische Gidsen · Eerste Plan Gratis',
+      badge: 'naviseo.org · 31 SEO-Tools · 96 Technische Gidsen · Eerste Plan Gratis',
       headline: 'Vind SEO-problemen. Verbeter uw website. Groei organisch.',
       subheadline: 'Analyseer elke openbare webpagina gratis op technische fouten, metadata en gebroken links.',
       runAudit: 'Gratis SEO-audit starten',
@@ -496,7 +496,7 @@ export const coreLocaleDicts: Record<'fr' | 'es' | 'de' | 'it' | 'pt' | 'nl' | '
     tagline: 'Web sitenizi anlayın. SEO sorunlarını çözün. Organik büyüyün.',
     nav: { home: 'Ana Sayfa', checker: 'SEO Analiz', tools: 'SEO Araçları', blog: 'Blog', pricing: 'Fiyatlar', services: 'Hizmetler', dashboard: 'Panel', about: 'Hakkımızda', contact: 'İletişim', faq: 'SSS' },
     hero: {
-      badge: 'naviseo.org · 31 Özel SEO Aracı · 95 Teknik Rehber · İlk Plan Ücretsiz',
+      badge: 'naviseo.org · 31 Özel SEO Aracı · 96 Teknik Rehber · İlk Plan Ücretsiz',
       headline: 'SEO Sorunlarını Bulun. Sitenizi Geliştirin. Organik Büyüyün.',
       subheadline: 'Web sitenizi ücretsiz SEO denetleyicimizle analiz edin. Teknik hataları ve kırık bağlantıları ücretli API olmadan görün.',
       runAudit: 'Ücretsiz SEO Denetimi Başlat',

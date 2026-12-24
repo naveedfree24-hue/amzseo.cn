@@ -541,6 +541,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['canonical-checker', 'slug-generator', 'redirect-checker'],
     relatedBlogSlugs: [
+      'utm-url-builder-complete-ga4-and-seo-guide',
       'how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags',
       'what-is-a-canonical-url',
     ],
