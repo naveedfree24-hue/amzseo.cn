@@ -54,7 +54,8 @@ naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) pl
 30. /en/tools/readability-checker — Measure Flesch Reading Ease, Grade Level, syllables, and long sentences 100% locally.
 31. /en/tools/open-graph-generator — Create escaped og:* and twitter:card meta tags with a live social share card preview offline.
 
-## Complete Published Guide Collection (94 Technical SEO, AEO & GEO Guides)
+## Complete Published Guide Collection (95 Technical SEO, AEO & GEO Guides)
+- [Hreflang Tag Generator Guide: Create Valid HTML and XML Sitemap Tags](/en/blog/hreflang-tag-generator-guide-html-and-xml-sitemaps)
 - [UTM URL Builder Guide: How to Tag Campaigns Cleanly for GA4 & SEO](/en/blog/utm-url-builder-complete-ga4-and-seo-guide)
 - [Meta Title Checker Guide: Complete Diagnostic Workflow to Audit Live Pages](/en/blog/meta-title-checker-complete-audit-workflow-guide)
 - [Meta Title Check: The 60-Second Pre-Publish QA Routine for Editors & Teams](/en/blog/meta-title-check-fast-pre-publish-qa-guide)

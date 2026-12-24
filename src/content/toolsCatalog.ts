@@ -953,6 +953,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['hreflang-checker', 'xml-sitemap-generator', 'canonical-checker'],
     relatedBlogSlugs: [
+      'hreflang-tag-generator-guide-html-and-xml-sitemaps',
       'how-to-generate-clean-hreflang-html-tags-and-xml-sitemap-blocks',
       'how-to-create-a-valid-xml-sitemap-and-robots-txt-from-scratch',
       'what-is-an-xml-sitemap',

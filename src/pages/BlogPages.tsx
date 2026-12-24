@@ -16,8 +16,76 @@ function getArticleCover(slug: string, coverImage?: string): string {
   return resolveMediaUrl(coverImage, slug);
 }
 
+function InlineRichText({ text }: { text: string }) {
+  const { localePath } = useI18n();
+  const tokenRegex = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]+)\)|`([^`]+)`/g;
+  const parts: Array<string | { type: 'link'; label: string; href: string } | { type: 'code'; value: string }> = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    if (match[1] !== undefined && match[2] !== undefined) {
+      parts.push({ type: 'link', label: match[1], href: match[2] });
+    } else if (match[3] !== undefined) {
+      parts.push({ type: 'code', value: match[3] });
+    }
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  if (parts.length === 1 && typeof parts[0] === 'string') {
+    return <span>{text}</span>;
+  }
+  return (
+    <span>
+      {parts.map((part, i) => {
+        if (typeof part === 'string') return <span key={i}>{part}</span>;
+        if (part.type === 'code') {
+          return (
+            <code
+              key={i}
+              className="px-1 py-0.5 rounded bg-[#F3EAD9] text-[#2A1A10] font-mono text-[0.9em]"
+            >
+              {part.value}
+            </code>
+          );
+        }
+        if (part.href.startsWith('http://') || part.href.startsWith('https://')) {
+          return (
+            <a
+              key={i}
+              href={part.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#6B442A] underline decoration-[#CBB89D] hover:text-[#3D2516]"
+            >
+              {part.label}
+            </a>
+          );
+        }
+        const localSub = part.href.replace(/^\/en(?=\/|$)/, '') || '/';
+        return (
+          <Link
+            key={i}
+            to={localePath(localSub)}
+            className="font-semibold text-[#6B442A] underline decoration-[#CBB89D] hover:text-[#3D2516]"
+          >
+            {part.label}
+          </Link>
+        );
+      })}
+    </span>
+  );
+}
+
 function ChecklistItemText({ item }: { item: string }) {
   const { localePath } = useI18n();
+  if (/\[[^\]]+\]\((?:\/|https?:\/\/)[^)\s]+\)/.test(item)) {
+    return <InlineRichText text={item} />;
+  }
   const match = item.match(/\/en\/tools\/([a-z0-9-]+)/);
   if (!match) return <span>{item}</span>;
   const fullToken = match[0];
@@ -612,8 +680,10 @@ export function BlogArticlePage() {
               <div className="p-4 sm:p-5 rounded-xl bg-[#F3EAD9]/80 border border-[#CBB89D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <p className="text-sm text-[#2A1A10] leading-relaxed">
                   {relatedTools[0].id === 'utm-url-builder'
-                    ? 'Need to create a clean campaign URL? Use our free UTM URL Builder to generate properly encoded tracking links.'
-                    : `Want to apply this guide right away? Open our free ${relatedTools[0].name} to run checks directly on your page.`}
+                    ? 'Need to create a clean campaign URL? Use our free UTM URL Builder to generate encoded tracking links.'
+                    : relatedTools[0].category === 'Generators'
+                      ? `Ready to generate clean markup? Open our free ${relatedTools[0].name} to build your output in the browser.`
+                      : `Want to apply this guide right away? Open our free ${relatedTools[0].name} to inspect your page.`}
                 </p>
                 <Link
                   to={localePath(`/tools/${relatedTools[0].id}`)}
@@ -655,12 +725,14 @@ export function BlogArticlePage() {
 
                   {sec.directAnswer && (
                     <p className="p-3.5 rounded-lg bg-[#FAF5EC] border border-[#DFD2BE] text-sm font-medium text-[#2A1A10] leading-relaxed">
-                      {sec.directAnswer}
+                      <InlineRichText text={sec.directAnswer} />
                     </p>
                   )}
 
                   {sec.paragraphs.map((p, pIdx) => (
-                    <p key={pIdx} className="text-base text-[#3D2516] leading-relaxed">{p}</p>
+                    <p key={pIdx} className="text-base text-[#3D2516] leading-relaxed">
+                      <InlineRichText text={p} />
+                    </p>
                   ))}
 
                   {sec.tableData && (

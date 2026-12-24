@@ -1270,15 +1270,34 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
           .join(' / ')}</nav>`
       : '';
 
+  const escapeHtmlRichText = (raw: string): string => {
+    const tokenRegex = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]+)\)|`([^`]+)`/g;
+    let out = '';
+    let lastIdx = 0;
+    let m: RegExpExecArray | null;
+    while ((m = tokenRegex.exec(raw)) !== null) {
+      if (m.index > lastIdx) out += escapeHtml(raw.slice(lastIdx, m.index));
+      if (m[1] !== undefined && m[2] !== undefined) {
+        const isExt = m[2].startsWith('http://') || m[2].startsWith('https://');
+        out += `<a href="${escapeHtml(m[2])}"${isExt ? ' target="_blank" rel="noopener noreferrer"' : ''} class="underline text-[#6B442A]">${escapeHtml(m[1])}</a>`;
+      } else if (m[3] !== undefined) {
+        out += `<code>${escapeHtml(m[3])}</code>`;
+      }
+      lastIdx = m.index + m[0].length;
+    }
+    if (lastIdx < raw.length) out += escapeHtml(raw.slice(lastIdx));
+    return out;
+  };
+
   const sectionHtml = payload.sections
     .map((sec) => {
       const extraParagraphsHtml =
         sec.paragraphs && sec.paragraphs.length > 0
-          ? sec.paragraphs.map((p) => `<p class="mt-2 text-sm text-[#5C4332]">${escapeHtml(p)}</p>`).join('')
+          ? sec.paragraphs.map((p) => `<p class="mt-2 text-sm text-[#5C4332]">${escapeHtmlRichText(p)}</p>`).join('')
           : '';
       const listHtml =
         sec.items && sec.items.length > 0
-          ? `<ul class="mt-2 list-disc list-inside space-y-1 text-sm">${sec.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+          ? `<ul class="mt-2 list-disc list-inside space-y-1 text-sm">${sec.items.map((item) => `<li>${escapeHtmlRichText(item)}</li>`).join('')}</ul>`
           : '';
       const tableHtml = sec.tableData
         ? `<div class="mt-3 overflow-x-auto"><table class="w-full text-left text-xs border border-[#CBB89D]"><thead><tr>${sec.tableData.headers
@@ -1299,7 +1318,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
               .map((l) => `<li><a href="${escapeHtml(l.href)}" class="underline text-[#6B442A]">${escapeHtml(l.label)}</a></li>`)
               .join('')}</ul>`
           : '';
-      return `<section class="mt-8"><h2 class="text-xl font-bold text-[#2A1A10]">${escapeHtml(sec.heading)}</h2><p class="mt-2 text-sm text-[#5C4332]">${escapeHtml(sec.body)}</p>${extraParagraphsHtml}${listHtml}${tableHtml}${codeHtml}${linksHtml}</section>`;
+      return `<section class="mt-8"><h2 class="text-xl font-bold text-[#2A1A10]">${escapeHtml(sec.heading)}</h2><p class="mt-2 text-sm text-[#5C4332]">${escapeHtmlRichText(sec.body)}</p>${extraParagraphsHtml}${listHtml}${tableHtml}${codeHtml}${linksHtml}</section>`;
     })
     .join('\n');
 
