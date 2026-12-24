@@ -6,7 +6,7 @@ export const southAsiaMeDicts: Record<'ur' | 'ar' | 'pa' | 'hi' | 'bn' | 'ru' | 
     tagline: 'اپنی ویب سائٹ کو سمجھیں۔ SEO مسائل حل کریں۔ آرگینک ٹریفک بڑھائیں۔',
     nav: { home: 'ہوم', checker: 'SEO چیکر', tools: 'SEO ٹولز', blog: 'بلاگ', pricing: 'قیمتیں', services: 'خدمات', dashboard: 'ڈیش بورڈ', about: 'ہمارے بارے میں', contact: 'رابطہ', faq: 'سوالات' },
     hero: {
-      badge: 'naviseo.org · 31 مخصوص SEO ٹولز · 96 تکنیکی گائیڈز · پہلا پلان مفت',
+      badge: 'naviseo.org · 31 مخصوص SEO ٹولز · 94 تکنیکی گائیڈز · پہلا پلان مفت',
       headline: 'SEO مسائل تلاش کریں۔ اپنی ویب سائٹ بہتر بنائیں۔ آرگینک ترقی پائیں۔',
       subheadline: 'ہمارے مفت SEO چیکر سے اپنی ویب سائٹ کا مکمل تجزیہ کریں۔ تکنیکی غلطیاں، میٹا ٹیگز اور ٹوٹے لنکس بغیر کسی ادائیگی یا API کے دیکھیں۔',
       runAudit: 'مفت SEO آڈٹ شروع کریں',
@@ -28,7 +28,7 @@ export const southAsiaMeDicts: Record<'ur' | 'ar' | 'pa' | 'hi' | 'bn' | 'ru' | 
       toolsTitle: '31 مفت براؤزر اور سرور SEO ٹولز',
       toolsSubtitle: 'ہر ٹول کا اپنا مستقل لنک، استعمال کا طریقہ اور فوائد موجود ہیں۔',
       blogTitle: 'عملی SEO رہنمائی اور چیک لسٹ',
-      blogSubtitle: 'نوید افضل کی لکھی ہوئی 96 تکنیکی گائیڈز۔',
+      blogSubtitle: 'نوید افضل کی لکھی ہوئی 94 تکنیکی گائیڈز۔',
       servicesBannerTitle: 'کیا آپ کو اپنی ویب سائٹ کی SEO بہتر بنانے کے لیے ماہر کی مدد چاہیے؟',
       servicesBannerCta: 'مشاورت کی درخواست کریں',
       faqTitle: 'اکثر پوچھے گئے سوالات',
@@ -90,7 +90,7 @@ export const southAsiaMeDicts: Record<'ur' | 'ar' | 'pa' | 'hi' | 'bn' | 'ru' | 
     tagline: 'افهم موقعك. أصلح أخطاء السيو. ضاعف زياراتك العضوية.',
     nav: { home: 'الرئيسية', checker: 'فحص السيو', tools: 'أدوات السيو', blog: 'المدونة', pricing: 'الأسعار', services: 'الخدمات', dashboard: 'لوحة التحكم', about: 'من نحن', contact: 'اتصل بنا', faq: 'الأسئلة' },
     hero: {
-      badge: 'naviseo.org · 31 أداة سيو مخصصة · 96 دليل تقني · الخطة الأولى مجانية',
+      badge: 'naviseo.org · 31 أداة سيو مخصصة · 94 دليل تقني · الخطة الأولى مجانية',
       headline: 'اكتشف مشاكل السيو. حسّن موقعك. انمُ بشكل عضوي.',
       subheadline: 'افحص موقعك مجانًا عبر أداة تدقيق السيو الفوري دون الحاجة إلى مفاتيح API مدفوعة أو تسجيل حساب.',
       runAudit: 'ابدأ فحص السيو المجاني',
@@ -141,7 +141,7 @@ export const southAsiaMeDicts: Record<'ur' | 'ar' | 'pa' | 'hi' | 'bn' | 'ru' | 
     tagline: 'ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਨੂੰ ਸਮਝੋ। SEO ਗਲਤੀਆਂ ਠੀਕ ਕਰੋ। ਰੈਂਕਿੰਗ ਵਧਾਓ।',
     nav: { home: 'ਹੋਮ', checker: 'SEO ਜਾਂਚ', tools: 'SEO ਟੂਲ', blog: 'ਬਲੌਗ', pricing: 'ਕੀਮਤਾਂ', services: 'ਸੇਵਾਵਾਂ', dashboard: 'ਡੈਸ਼ਬੋਰਡ', about: 'ਸਾਡੇ ਬਾਰੇ', contact: 'ਸੰਪਰਕ', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 ਮੁਫ਼ਤ SEO ਟੂਲ · 96 ਤਕਨੀਕੀ ਗਾਈਡਾਂ · ਪਹਿਲਾ ਪਲਾਨ ਮੁਫ਼ਤ',
+      badge: 'naviseo.org · 31 ਮੁਫ਼ਤ SEO ਟੂਲ · 94 ਤਕਨੀਕੀ ਗਾਈਡਾਂ · ਪਹਿਲਾ ਪਲਾਨ ਮੁਫ਼ਤ',
       headline: 'SEO ਸਮੱਸਿਆਵਾਂ ਲੱਭੋ। ਵੈੱਬਸਾਈਟ ਸੁਧਾਰੋ। ਆਰਗੈਨਿਕ ਵਧੋ।',
       runAudit: 'ਮੁਫ਼ਤ SEO ਆਡਿਟ ਚਲਾਓ',
       exploreTools: '31 SEO ਟੂਲ ਦੇਖੋ',
@@ -157,7 +157,7 @@ export const southAsiaMeDicts: Record<'ur' | 'ar' | 'pa' | 'hi' | 'bn' | 'ru' | 
     tagline: 'अपनी वेबसाइट को समझें। SEO समस्याएं सुधारें। रैंकिंग बढ़ाएं।',
     nav: { home: 'होम', checker: 'SEO चेकर', tools: 'SEO टूल्स', blog: 'ब्लॉग', pricing: 'कीमतें', services: 'सेवाएं', dashboard: 'डैशबोर्ड', about: 'हमारे बारे में', contact: 'संपर्क', faq: 'सवाल' },
     hero: {
-      badge: 'naviseo.org · 31 समर्पित SEO टूल्स · 96 तकनीकी गाइड · पहला प्लान मुफ़्त',
+      badge: 'naviseo.org · 31 समर्पित SEO टूल्स · 94 तकनीकी गाइड · पहला प्लान मुफ़्त',
       headline: 'SEO समस्याएं खोजें। वेबसाइट सुधारें। ऑर्गेनिक बढ़ें।',
       subheadline: 'बिना किसी पेड API या रजिस्ट्रेशन के अपनी वेबसाइट का निःशुल्क तकनीकी SEO ऑडिट करें।',
       runAudit: 'मुफ़्त SEO ऑडिट चलाएं',
@@ -191,7 +191,7 @@ export const southAsiaMeDicts: Record<'ur' | 'ar' | 'pa' | 'hi' | 'bn' | 'ru' | 
     tagline: 'Поймите свой сайт. Исправьте ошибки SEO. Увеличьте трафик.',
     nav: { home: 'Главная', checker: 'SEO-аудит', tools: 'Инструменты', blog: 'Блог', pricing: 'Тарифы', services: 'Услуги', dashboard: 'Кабинет', about: 'О нас', contact: 'Контакты', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 SEO-инструментов · 96 руководства · Первый тариф бесплатный',
+      badge: 'naviseo.org · 31 SEO-инструментов · 94 руководства · Первый тариф бесплатный',
       headline: 'Найдите ошибки SEO. Улучшите сайт. Растите органически.',
       subheadline: 'Бесплатный технический SEO-аудит любой страницы без платных API и регистрации.',
       runAudit: 'Запустить бесплатный аудит',
@@ -214,7 +214,7 @@ export const southAsiaMeDicts: Record<'ur' | 'ar' | 'pa' | 'hi' | 'bn' | 'ru' | 
     tagline: 'Зрозумійте свій сайт. Виправте SEO-помилки. Зростайте органічно.',
     nav: { home: 'Головна', checker: 'SEO-перевірка', tools: 'Інструменти', blog: 'Блог', pricing: 'Ціни', services: 'Послуги', dashboard: 'Кабінет', about: 'Про нас', contact: 'Контакти', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 SEO-інструментів · 96 посібники · Перший план безкоштовний',
+      badge: 'naviseo.org · 31 SEO-інструментів · 94 посібники · Перший план безкоштовний',
       headline: 'Знаходьте SEO-проблеми. Покращуйте сайт. Зростайте в пошуку.',
       runAudit: 'Запустити безкоштовний аудит',
       exploreTools: 'Оглянути 31 інструментів',
@@ -230,7 +230,7 @@ export const southAsiaMeDicts: Record<'ur' | 'ar' | 'pa' | 'hi' | 'bn' | 'ru' | 
     tagline: 'Zrozum swoją stronę. Napraw błędy SEO. Zwiększ widoczność.',
     nav: { home: 'Start', checker: 'Audyt SEO', tools: 'Narzędzia SEO', blog: 'Blog', pricing: 'Cennik', services: 'Usługi', dashboard: 'Panel', about: 'O nas', contact: 'Kontakt', faq: 'FAQ' },
     hero: {
-      badge: 'naviseo.org · 31 Narzędzi SEO · 96 Poradniki · Pierwszy Plan Darmowy',
+      badge: 'naviseo.org · 31 Narzędzi SEO · 94 Poradniki · Pierwszy Plan Darmowy',
       headline: 'Znajdź problemy SEO. Popraw stronę. Rośnij organicznie.',
       runAudit: 'Uruchom darmowy audyt SEO',
       runningAudit: 'Analizowanie...',

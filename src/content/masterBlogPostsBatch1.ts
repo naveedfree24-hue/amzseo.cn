@@ -558,7 +558,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['canonical-checker', 'utm-url-builder', 'redirect-checker'],
-    relatedArticleSlugs: ['how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags', 'what-is-a-canonical-url'],
+    relatedArticleSlugs: ['utm-url-builder-complete-ga4-and-seo-guide', 'what-is-a-canonical-url'],
   },
   {
     slug: 'how-to-fix-missing-open-graph-preview-images-on-linkedin-and-x',
@@ -798,84 +798,6 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
     relatedArticleSlugs: ['prepare-website-for-seo-migration', 'how-to-inspect-xml-sitemap-urls-returning-404-or-redirect-errors'],
   },
   {
-    slug: 'how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags',
-    title: 'How to Build Clean UTM Tracking URLs Without Breaking Canonical Tags',
-    frTitle: 'Comment créer des liens UTM propres sans perturber les balises canoniques',
-    metaTitle: 'Build Clean UTM URLs Locally Free | naviseo.org',
-    metaDescription: 'Generate URL-encoded utm_source, utm_medium, and utm_campaign tracking links 100% locally in browser memory without breaking canonicals on naviseo.org.',
-    frMetaDescription: 'Générez des liens UTM encodés 100% localement sans nuire à vos balises canoniques grâce aux outils naviseo.org.',
-    primaryKeyword: 'how to build clean utm tracking urls without breaking canonical tags',
-    categorySlug: 'seo-tools',
-    publishedAt: '2026-12-11',
-    updatedAt: '2026-12-12',
-    readingTimeMinutes: 5,
-    coverImage: '/src/assets/images/blog_canonical_architecture_photo_1797088283485.jpg',
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Des paramètres UTM mal formatés fragmentent vos rapports analytiques et créent des doublons si vos pages de destination manquent de balise canonique propre.',
-    sections: [
-      {
-        heading: 'Why do messy UTM parameters fracture analytics and SEO hygiene?',
-        directAnswer: 'Inconsistent capitalization (Newsletter vs newsletter), unescaped spaces, and placing UTM tags onto internal website links corrupt attribution data while creating duplicate crawlable query URLs.',
-        paragraphs: [
-          'Always enforce strict lowercase underscore conventions on utm_source, utm_medium, and utm_campaign, and restrict UTM tagging exclusively to inbound external links (emails, social bios, partner newsletters).',
-        ],
-        tableData: {
-          caption: 'Clean UTM Tagging Conventions & SEO Safeguards',
-          headers: ['Parameter', 'Clean Standard Format', 'Broken Practice to Avoid'],
-          rows: [
-            ['utm_source', 'newsletter / linkedin / partner_site', 'Mixed caps splitting campaign rows'],
-            ['utm_medium', 'email / social / referral', 'Tagging internal homepage banners'],
-            ['Canonical Tag', 'Strip all ?utm_* params in <link>', 'Echoing ?utm_* back inside rel="canonical"'],
-          ],
-        },
-      },
-      {
-        heading: 'How can you assemble URL-encoded UTM links offline and verify canonical safety?',
-        directAnswer: 'Build properly encoded links 100% locally inside the naviseo.org UTM URL Builder, then test the resulting URL in the Canonical URL Checker.',
-        paragraphs: [
-          'The builder relies purely on native browser WHATWG URLSearchParams encoding—zero campaign plans or internal landing URLs leave your computer.',
-        ],
-        checklist: [
-          'Enter your parameter-free base URL inside /en/tools/utm-url-builder',
-          'Standardize lowercase names across utm_source, utm_medium, and utm_campaign',
-          'Test the generated ?utm_source=... URL in /en/tools/canonical-checker',
-          'Confirm the returned Declared Canonical stays clean and parameter-free',
-        ],
-      },
-      {
-        heading: 'Should you ever block ?utm_* query parameters in robots.txt?',
-        directAnswer: 'Prefer self-referencing canonical tags over robots.txt Disallow on UTM parameters so search crawlers can still see canonical consolidation signals.',
-        paragraphs: [
-          'If crawlers cannot fetch a tagged URL due to Disallow, they cannot inspect its canonical tag—occasionally leaving the raw ?utm URL indexed as an uncrawled stub if external sites link to it.',
-        ],
-      },
-    ],
-    externalSources: [
-      { label: 'WHATWG URL Standard: URLSearchParams Serialization', url: 'https://url.spec.whatwg.org/#interface-urlsearchparams' },
-      { label: 'Google Search Central: Consolidate duplicate query-string URLs', url: 'https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls' },
-    ],
-    faqs: [
-      {
-        question: 'Does UTM URL Builder upload my marketing campaign URLs to naviseo.org servers?',
-        answer: 'No. URL assembly and copying run 100% locally inside your browser tab using standard JavaScript.',
-      },
-      {
-        question: 'Should I add UTM tags onto links inside my own blog posts or navbar?',
-        answer: 'Never. Internal UTM links overwrite the visitor’s true external acquisition source and pollute analytics sessions.',
-      },
-      {
-        question: 'Does URLSearchParams handle base URLs that already have a query parameter?',
-        answer: 'Yes. Using WHATWG URLSearchParams cleanly appends with "&" instead of creating broken double "?" characters.',
-      },
-      {
-        question: 'Which companion tool cleans the destination page slug before tagging UTMs?',
-        answer: 'Create readable destination URLs with the Slug Generator before wrapping campaign parameters.',
-      },
-    ],
-    relatedToolIds: ['utm-url-builder', 'canonical-checker', 'slug-generator'],
-    relatedArticleSlugs: ['how-to-fix-duplicate-query-string-urls-using-self-referencing-canonicals', 'how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline'],
-  },
-  {
     slug: 'how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline',
     title: 'How to Generate SEO-Friendly URL Slugs and Robots.txt Files Offline',
     frTitle: 'Comment générer des slugs URL SEO et un fichier robots.txt hors ligne',
@@ -951,6 +873,6 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['slug-generator', 'robots-txt-generator', 'xml-sitemap-generator'],
-    relatedArticleSlugs: ['how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl', 'how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags'],
+    relatedArticleSlugs: ['how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl', 'utm-url-builder-complete-ga4-and-seo-guide'],
   },
 ];

@@ -239,7 +239,7 @@ https://naviseo.org/en/checker?utm_source=print_flyer&utm_medium=qr&utm_campaign
     relatedToolIds: ['utm-url-builder', 'redirect-checker', 'canonical-checker'],
     relatedArticleSlugs: [
       'qrcode2-qr-code-versions-and-modern-standards-guide',
-      'how-to-standardize-lowercase-utm-parameters-without-hurting-seo',
+      'utm-url-builder-complete-ga4-and-seo-guide',
     ],
   },
   {

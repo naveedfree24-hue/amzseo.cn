@@ -288,6 +288,14 @@ export default async function handler(req: Request): Promise<Response> {
         headers: { Location: `${origin}/${reqUrl.search}` },
       });
     }
+    const normalizedPath = path.length > 1 && path.endsWith('/') ? path.replace(/\/+$/, '') : path;
+    const legacyUtmMatch = normalizedPath.match(/^\/(en|fr)\/blog\/(how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags|how-to-standardize-lowercase-utm-parameters-without-hurting-seo)$/);
+    if (legacyUtmMatch) {
+      return new Response(null, {
+        status: 301,
+        headers: { Location: `${origin}/${legacyUtmMatch[1]}/blog/utm-url-builder-complete-ga4-and-seo-guide${reqUrl.search}` },
+      });
+    }
     if (path.length > 1 && path.endsWith('/')) {
       return new Response(null, {
         status: 301,
