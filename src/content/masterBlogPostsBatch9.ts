@@ -726,4 +726,170 @@ Source 2: https://notes.example.net/removed-post
       'how-to-find-broken-links',
     ],
   },
+  {
+    slug: 'optimize-title-tags-and-meta-descriptions-for-long-tail-keywords',
+    title: 'How to Optimize Title Tags and Meta Descriptions for Long-Tail Keywords',
+    frTitle: 'Comment optimiser les balises title et meta descriptions pour les mots-clés de longue traîne',
+    metaTitle: 'Optimize Title Tags & Meta Descriptions for Long-Tail SEO',
+    metaDescription:
+      'Learn how to write natural title tags and meta descriptions for long-tail keywords, avoid Google rewrites, and preview mobile cutoffs before publishing.',
+    frMetaDescription:
+      'Apprenez à rédiger des balises title et meta descriptions naturelles pour la longue traîne, limiter les réécritures Google et tester l’affichage mobile.',
+    primaryKeyword: 'how can i optimize title tags and meta descriptions for long-tail keywords',
+    categorySlug: 'on-page-seo',
+    publishedAt: '2026-12-25',
+    updatedAt: '2026-12-25',
+    readingTimeMinutes: 10,
+    featured: true,
+    popular: true,
+    coverImage: '/src/assets/images/blog_serp_snippet_photo_1797088283179.jpg',
+    author: EDITORIAL_AUTHOR,
+    frIntro:
+      'Optimiser une balise title et une meta description pour une requête de longue traîne consiste à répondre immédiatement à une intention précise dans un français ou un anglais naturel, sans bourrage de mots-clés ni promesses tronquées sur mobile.',
+    sections: [
+      {
+        heading: 'How do you optimize title tags and meta descriptions for long-tail keywords?',
+        directAnswer:
+          'Put the core topic and key long-tail qualifier near the start of a unique, natural `<title>` tag, match that phrasing with your page `<h1>`, and write a specific `<meta name="description">` that explains what the page answers—treating character counts as editorial guides rather than rigid Google rules.',
+        paragraphs: [
+          'Long-tail queries are usually more specific than broad head terms. A visitor searching for **"how to fix canonical URL conflicts on paginated pages"** expects a different answer than someone searching for **"canonical URL"**. Your title tag and meta description should immediately signal that exact match so searchers recognize your page solves their specific problem.',
+          'According to Google Search Central documentation, Google generates clickable **title links** automatically from the `<title>` element, main visual headings (`<h1>`), Open Graph titles (`og:title`), and anchor text pointing to the page. It also dynamically selects **snippets** from page content and `<meta name="description">` based on each user’s query. You cannot force Google to display your exact wording every time, so the realistic goal is writing clear, accurate tags that align tightly with what the page actually delivers.',
+        ],
+      },
+      {
+        heading: 'What should go inside a long-tail <title> tag vs. a meta description?',
+        directAnswer:
+          'Use the `<title>` tag to state the exact problem, format, or qualifier clearly and concisely (typically around 50–60 characters as an editorial guide). Use the `<meta name="description">` to expand with context, who the page helps, and what readers get inside (aiming near 120–155 characters for mobile and desktop readability).',
+        paragraphs: [
+          'Instead of repeating the identical keyword string verbatim in both tags, give each element its own job so the search result reads as one coherent pitch:',
+        ],
+        tableData: {
+          caption: 'Roles & Official Guidance for Title Tags vs. Meta Descriptions',
+          headers: ['Element', 'Primary Job', 'Editorial Length Guide', 'Google Behavior'],
+          rows: [
+            ['`<title>` element', 'Identify the exact page topic, long-tail angle, and brand when helpful', 'Concise (~50–60 chars; ~580 px desktop container estimate)', 'No fixed character limit; truncated by display pixel width and may be rewritten from `<h1>` or anchors'],
+            ['`<meta name="description">`', 'Summarize the answer, method, audience, or differentiator', '120–155 chars (safe zone across mobile & desktop previews)', 'Not a direct ranking factor; used as a snippet source when it matches the query better than raw body text'],
+            ['`<h1>` heading', 'Reinforce the exact promise made in the title once the reader lands', 'Clear, natural heading matching the `<title>` topic', 'Heavily evaluated when generating title links; mismatches often trigger title rewrites'],
+          ],
+        },
+      },
+      {
+        heading: 'How do you place a long-tail keyword naturally without sounding robotic?',
+        directAnswer:
+          'Keep the core intent words intact near the beginning of the title, trim filler words when space is tight, and express secondary modifiers—like platform, audience, or format—in plain English inside your meta description rather than stacking keyword variants.',
+        paragraphs: [
+          'When a long-tail query reads like a full sentence (for example, `how can i optimize title tags and meta descriptions for long-tail keywords`), you rarely need to paste every pronoun verbatim. Search engines understand closely related phrasing and question structures, whereas awkward repetition makes readers hesitate to click.',
+          'Follow these five editorial rules when shaping long-tail metadata:',
+        ],
+        checklist: [
+          '**Lead with the specific intent:** Place the distinguishing words (`for Shopify`, `without plugins`, `on paginated pages`, `for GA4`) before your brand name so mobile truncation only trims boilerplate.',
+          '**Avoid repeating the same phrase twice in one title:** Stacking variations like `Long-Tail Title Tag Optimizer | Title Tags for Long-Tail Keywords` triggers Google’s spam-policy guidance on keyword stuffing and increases rewrite risk.',
+          '**Match promise to page content:** Never add modifiers like `Free PDF Template`, `2026 Checklist`, or `Live Calculator` unless that exact resource appears prominently on the page.',
+          '**Use one primary long-tail angle per URL:** If two pages chase the exact same long-tail phrase, consolidate them or differentiate their angles clearly so they do not compete against each other.',
+          '**Write natural descriptions that add new detail:** If your title states *what* the guide covers, use the meta description to state *how* it works (tools used, key pitfalls covered, or who it is written for).',
+        ],
+      },
+      {
+        heading: 'What do strong before-and-after long-tail title and description rewrites look like?',
+        directAnswer:
+          'Strong rewrites replace vague labels and stuffed lists with a specific subject, clear outcome, and natural supporting context that fits comfortably inside desktop and mobile snippet widths.',
+        paragraphs: [
+          'Compare these four real-world page types to see how shifting from generic or over-stuffed drafts to clear long-tail metadata improves specificity without sacrificing readability:',
+        ],
+        tableData: {
+          caption: 'Before vs. After Examples Across 4 Page Types',
+          headers: ['Page Type', 'Weak Draft (Avoid)', 'Optimized Long-Tail Draft'],
+          rows: [
+            ['How-To Blog Post', 'Title: `SEO Titles & Meta Descriptions` — Too vague; ignores long-tail intent.', 'Title: `How to Optimize Title Tags & Meta Descriptions for Long-Tail SEO` / Meta: `Learn how to write natural title tags and meta descriptions for long-tail keywords, avoid Google rewrites, and preview mobile cutoffs before publishing.`'],
+            ['Free Utility Tool', 'Title: `Title Checker | Meta Title Checker | SEO Title Tag Length Checker` — Repetitive stuffing.', 'Title: `Free Meta Title Checker & Length Tester | naviseo.org` / Meta: `Fetch live page <title> tags or draft descriptive, unique titles with display-width estimates. Character counts are editorial guidance, not Google rules.`'],
+            ['E-Commerce Category', 'Title: `Running Shoes - Buy Running Shoes Online Cheap - Store` — Boilerplate-heavy.', 'Title: `Waterproof Trail Running Shoes for Wide Feet | Brand` / Meta: `Compare cushioned waterproof trail shoes built for wide toe boxes, mud traction, and wet-weather runs. Filter by drop, terrain, and verified sizing notes.`'],
+            ['Local Service Page', 'Title: `Emergency Plumber Services Near You | Best Plumbing` — Generic city-less copy.', 'Title: `24/7 Emergency Burst Pipe Repair in Lyon | Brand` / Meta: `Licensed local plumbers handling burst pipes, slab leaks, and emergency shut-offs across Lyon. Clear call-out steps and direct phone dispatch.`'],
+          ],
+        },
+      },
+      {
+        heading: 'How can you test and refine long-tail titles and descriptions step by step?',
+        directAnswer:
+          'Inspect the live `<title>` and `<meta name="description">` HTML first, check estimated display width and escaping, preview desktop vs. mobile truncation side by side, and confirm your on-page `<h1>` reinforces the same topic before publishing.',
+        paragraphs: [
+          'You can complete this full QA check in under three minutes using existing free tools on `naviseo.org`:',
+        ],
+        checklist: [
+          'Step 1 — Run your target URL (or paste your draft) into the [Meta Title Checker](/en/tools/meta-title-checker). It fetches the live `<title>` from HTML, displays character count plus an estimated pixel width (`characters × 8.6 px` editorial estimate), and flags missing, brief, or potentially truncated titles.',
+          'Step 2 — Open the [Meta Description Checker](/en/tools/meta-description-checker) to fetch the live `<meta name="description">` or draft a revised summary. Confirm quotes are HTML-escaped (`&quot;`) so attributes never break inside `<head>` when you copy the generated tag.',
+          'Step 3 — Paste both tags into the [SERP Snippet Preview](/en/tools/serp-snippet-preview) and toggle between **Desktop** (`160`-character description preview) and **Mobile** (`120`-character description preview). Check that the most informative part of your long-tail phrase stays visible on mobile before any ellipsis.',
+          'Step 4 — Verify alignment with your primary heading using the [H1 Checker](/en/tools/h1-checker), and ensure natural body phrasing without over-repetition using the [Keyword Density Checker](/en/tools/keyword-density-checker).',
+          'Step 5 — Run a final full-page pass through the [Website SEO Checker](/en/checker) if you want to inspect metadata alongside canonical tags, indexability, Open Graph cards, and structured data together.',
+        ],
+      },
+      {
+        heading: 'Why does Google rewrite long-tail title tags and meta descriptions?',
+        directAnswer:
+          'Google rewrites title links and snippets when existing tags are missing, overly long, repetitive, keyword-stuffed, boilerplate-heavy, or less relevant to a specific search query than headings or body paragraphs on the page.',
+        paragraphs: [
+          'If you notice Google displaying a different title or description than the one in your HTML, use this diagnostic table before rewriting randomly:',
+        ],
+        tableData: {
+          caption: 'Troubleshooting Rewritten or Truncated Snippets',
+          headers: ['Observed Issue', 'Likely Cause', 'What to Check', 'Practical Fix'],
+          rows: [
+            ['Google replaces `<title>` with your `<h1>` or anchor text', 'Mismatch between `<title>` and prominent `<h1>`, or repetitive boilerplate across templates', 'Compare `<title>`, `<h1>`, and `og:title` in live HTML source', 'Align `<title>` and `<h1>` around the same core long-tail topic without duplicating site-wide prefixes'],
+            ['Key long-tail modifier gets cut off with `...`', 'Crucial qualifier sits after brand name or past available pixel width', 'Toggle Mobile vs. Desktop in [SERP Snippet Preview](/en/tools/serp-snippet-preview)', 'Move the long-tail modifier earlier and shorten redundant filler words'],
+            ['Google pulls random body text instead of meta description', 'Description is vague, identical across URLs, or lacks terms matching the user’s query', 'Read actual query terms in Google Search Console Performance report', 'Rewrite a unique, concrete summary covering the page’s exact answer and subtopics'],
+            ['Meta description cuts off mid-word in HTML', 'Unescaped double quotes `"` inside the `content="..."` attribute', 'Inspect rendered `<meta name="description">` in `view-source:`', 'Escape double quotes as `&quot;` or copy escaped HTML from [Meta Description Checker](/en/tools/meta-description-checker)'],
+            ['No snippet appears at all', 'Accidental `nosnippet` directive or `max-snippet:0` header/meta rule', 'Check `meta robots` and `X-Robots-Tag` headers on the URL', 'Remove unintended snippet restrictions if you want organic preview text displayed'],
+          ],
+        },
+      },
+      {
+        heading: 'How should you measure results without guessing or guaranteeing rankings?',
+        directAnswer:
+          'Track real **impressions, click-through rate (CTR), average position, and exact long-tail queries** in Google Search Console before and several weeks after updating tags—keeping in mind that seasonal demand, competing results, and SERP layout changes also affect CTR.',
+        paragraphs: [
+          'Change one clear variable at a time when testing important landing pages. Record your baseline query list, publish the revised `<title>` and `<meta name="description">`, request re-indexing only when appropriate for significant updates, and compare equivalent date ranges after Google recrawls the page. Remember that metadata updates improve relevance and clarity for searchers—they do not guarantee specific rankings or fixed traffic lifts.',
+          'For deeper troubleshooting, explore our companion guides on [placing short-tail and long-tail keywords without stuffing](/en/blog/how-to-place-short-tail-and-long-tail-keywords-without-stuffing), [checking title tag pixel width](/en/blog/how-to-check-title-tag-pixel-width-for-high-ctr-search-snippets), [previewing desktop and mobile Google snippets](/en/blog/how-to-preview-google-desktop-and-mobile-serp-snippets-before-publishing), and [auditing meta descriptions rewritten by Google](/en/blog/how-to-audit-and-fix-meta-descriptions-rewritten-by-google).',
+        ],
+      },
+      {
+        heading: 'How does privacy work when checking live metadata vs. drafting locally?',
+        directAnswer:
+          'When you paste a URL and click a live fetch button on [Meta Title Checker](/en/tools/meta-title-checker) or [Meta Description Checker](/en/tools/meta-description-checker), the `naviseo.org` server fetches that public HTML page. Typing or previewing drafts locally in the editor and inside [SERP Snippet Preview](/en/tools/serp-snippet-preview) stays in your browser.',
+        paragraphs: [
+          'Never submit private staging URLs, internal addresses, or links containing authentication tokens when using live fetch features. Loading any webpage also creates standard browser requests for page HTML and static assets, and no blanket claims are made regarding server log retention.',
+        ],
+      },
+    ],
+    externalSources: [
+      { label: 'Google Search Central: Influencing your title links in search results', url: 'https://developers.google.com/search/docs/appearance/title-link' },
+      { label: 'Google Search Central: Control your snippets in search results', url: 'https://developers.google.com/search/docs/appearance/snippet' },
+      { label: 'Google Search Central: Creating helpful, reliable, people-first content', url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content' },
+      { label: 'Google Search Central: Spam policies (keyword stuffing)', url: 'https://developers.google.com/search/docs/essentials/spam-policies' },
+      { label: 'MDN Web Docs: <title> The Document Title element', url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/title' },
+    ],
+    faqs: [
+      {
+        question: 'Is there an exact character limit for Google title tags and meta descriptions?',
+        answer: 'No. Google has no fixed character limit for either tag. Titles and snippets are truncated according to available pixel width across devices. Practical editorial guides (~50–60 characters for titles and ~120–155 characters for meta descriptions) help keep core information visible without awkward cutoffs.',
+      },
+      {
+        question: 'Should I put the exact long-tail keyword word-for-word in my title tag?',
+        answer: 'Include the core words and distinguishing modifier naturally when it reads smoothly. For awkward question strings, trimming unnecessary filler words or rephrasing slightly works better for human readers than forcing clunky word order.',
+      },
+      {
+        question: 'Does a meta description directly improve Google search rankings?',
+        answer: 'No. Google states that meta descriptions are not a direct ranking signal. However, a clear, relevant summary matching the searcher’s long-tail intent helps users recognize that your page answers their question, which can support click-through rate.',
+      },
+      {
+        question: 'Can I target multiple long-tail keywords in one title tag and meta description?',
+        answer: 'Avoid stuffing multiple unrelated phrases into one title. Target one clear primary long-tail intent in the <title>, then weave closely related secondary qualifiers naturally into the meta description, H2 subheadings, and body text where they genuinely answer the reader’s question.',
+      },
+    ],
+    relatedToolIds: ['meta-title-checker', 'meta-description-checker', 'serp-snippet-preview', 'h1-checker'],
+    relatedArticleSlugs: [
+      'how-to-place-short-tail-and-long-tail-keywords-without-stuffing',
+      'how-to-audit-and-fix-meta-descriptions-rewritten-by-google',
+      'how-to-preview-google-desktop-and-mobile-serp-snippets-before-publishing',
+      'how-to-check-title-tag-pixel-width-for-high-ctr-search-snippets',
+    ],
+  },
 ];

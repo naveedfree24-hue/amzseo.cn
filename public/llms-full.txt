@@ -55,7 +55,8 @@ naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) pl
 31. /en/tools/open-graph-generator — Create escaped og:* and twitter:card meta tags with a live social share card preview offline.
 32. /en/tools/backlink-checker — Live-verify up to 25 referring URLs concurrently, classify anchor text ratios, detect DOM placement and rel attributes, check robots/canonical tags, track snapshot diffs, and export CSV or disavow.txt.
 
-## Complete Published Guide Collection (97 Technical SEO, AEO & GEO Guides)
+## Complete Published Guide Collection (98 Technical SEO, AEO & GEO Guides)
+- [How to Optimize Title Tags and Meta Descriptions for Long-Tail Keywords](/en/blog/optimize-title-tags-and-meta-descriptions-for-long-tail-keywords)
 - [Backlink Checker Guide: Verify Live Links, Anchor Ratios & Disavow Files](/en/blog/backlink-checker-guide-verify-live-links-anchors-and-disavow)
 - [How to Extract All Links From a Webpage to CSV for an SEO Audit](/en/blog/how-to-extract-all-links-from-a-webpage-to-csv)
 - [Hreflang Tag Generator Guide: Create Valid HTML and XML Sitemap Tags](/en/blog/hreflang-tag-generator-guide-html-and-xml-sitemaps)
