@@ -1,13 +1,13 @@
 # naviseo.org — Complete Technical Architecture & Editorial Reference
-Updated: 2026-12-19 | Principal Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
+Updated: 2026-12-25 | Principal Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
 
 ## Architecture & Privacy Model
-naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) plus 31 standalone diagnostic tools (32 free tools total) without paid third-party SEO APIs.
+naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) plus 32 standalone diagnostic tools (33 free tools total) without paid third-party SEO APIs.
 - Browser-local tools (Word Counter, Keyword Density Calculator, Keyword Density Checker, SERP Snippet Preview, UTM URL Builder, Slug Generator, XML Sitemap Generator, Robots.txt Generator, Keyword Tracking Template Generator, Content Outline Generator, FAQ Schema Generator, Article Schema Generator, Hreflang Tag Generator, Readability Checker, Open Graph Generator) execute 100% locally in browser JavaScript with zero server uploads.
-- Live URL inspection tools (Checker, Meta Title/Description/H1/Canonical/Open Graph/Image Alt/Meta Robots/Hreflang/Heading Hierarchy Checkers, HTTP Header Checker, Link Extractor, Schema Extractor, Robots.txt Viewer, XML Sitemap Viewer, Redirect Checker, Broken Link Checker) fetch only public URLs via our SSRF-hardened server fetcher with DNS pinning and private IP blocking.
+- Live URL inspection tools (Checker, Backlink Checker & Live Verifier, Meta Title/Description/H1/Canonical/Open Graph/Image Alt/Meta Robots/Hreflang/Heading Hierarchy Checkers, HTTP Header Checker, Link Extractor, Schema Extractor, Robots.txt Viewer, XML Sitemap Viewer, Redirect Checker, Broken Link Checker) fetch only public URLs via our SSRF-hardened server fetcher with DNS pinning and private IP blocking.
 
 ## Pricing
-- Free Plan (€0 forever): Up to 10 saved website projects, live single-page audits, PDF reports, and all 32 SEO tools (Checker + 31 dedicated) with zero signup required.
+- Free Plan (€0 forever): Up to 10 saved website projects, live single-page audits, PDF reports, and all 33 SEO tools (Checker + 32 dedicated) with zero signup required.
 - Pro Plan (€9.99/month): Up to 100 saved website projects, persistent SQLite audit history, and report management.
 - Unlimited Plan (€29/month): Unlimited saved website projects, full historical SQLite audit archive, and priority audit workflow.
 - Human-Reviewed Audits (From €99): Direct technical review and custom optimization by Naveed Afzal.
@@ -53,8 +53,10 @@ naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) pl
 29. /en/tools/hreflang-tag-generator — Output HTML <link rel="alternate"> tags or XML <xhtml:link> sitemap blocks offline.
 30. /en/tools/readability-checker — Measure Flesch Reading Ease, Grade Level, syllables, and long sentences 100% locally.
 31. /en/tools/open-graph-generator — Create escaped og:* and twitter:card meta tags with a live social share card preview offline.
+32. /en/tools/backlink-checker — Live-verify up to 25 referring URLs concurrently, classify anchor text ratios, detect DOM placement and rel attributes, check robots/canonical tags, track snapshot diffs, and export CSV or disavow.txt.
 
-## Complete Published Guide Collection (96 Technical SEO, AEO & GEO Guides)
+## Complete Published Guide Collection (97 Technical SEO, AEO & GEO Guides)
+- [Backlink Checker Guide: Verify Live Links, Anchor Ratios & Disavow Files](/en/blog/backlink-checker-guide-verify-live-links-anchors-and-disavow)
 - [How to Extract All Links From a Webpage to CSV for an SEO Audit](/en/blog/how-to-extract-all-links-from-a-webpage-to-csv)
 - [Hreflang Tag Generator Guide: Create Valid HTML and XML Sitemap Tags](/en/blog/hreflang-tag-generator-guide-html-and-xml-sitemaps)
 - [UTM URL Builder Guide: How to Tag Campaigns Cleanly for GA4 & SEO](/en/blog/utm-url-builder-complete-ga4-and-seo-guide)

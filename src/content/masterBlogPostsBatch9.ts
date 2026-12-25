@@ -547,4 +547,183 @@ https://example.com/pricing?utm_source=monthly_newsletter&amp;utm_medium=email&a
       'how-to-find-broken-links',
     ],
   },
+  {
+    slug: 'backlink-checker-guide-verify-live-links-anchors-and-disavow',
+    title: 'Backlink Checker Guide: Verify Live Links, Anchor Ratios & Disavow Files',
+    frTitle: 'Guide du vérificateur de backlinks : Liens actifs, ancres et fichier disavow',
+    metaTitle: 'Backlink Checker Guide: Verify Links & Anchors | naviseo.org',
+    metaDescription:
+      'Learn how to live-verify backlinks from Google Search Console CSV exports, check follow/nofollow/sponsored attributes, classify anchors, and build disavow.txt.',
+    frMetaDescription:
+      'Apprenez à vérifier vos backlinks en direct depuis un export CSV Google Search Console, analyser les attributs rel et les ancres, et préparer un fichier disavow.txt.',
+    primaryKeyword: 'free backlink checker live link verifier',
+    categorySlug: 'technical-seo',
+    publishedAt: '2026-12-25',
+    updatedAt: '2026-12-25',
+    readingTimeMinutes: 10,
+    featured: true,
+    popular: true,
+    coverImage: '/src/assets/images/blog_canonical_architecture_photo_1797088283485.jpg',
+    author: EDITORIAL_AUTHOR,
+    frIntro:
+      'Un backlink vérifié en direct confirme bien plus que la présence d’une URL : il contrôle le code HTTP de la page source, les directives robots et canonical, la position dans le DOM, le texte d’ancre et les attributs rel. Ce guide explique comment auditer vos liens entrants avec méthode sans dépendre de scores DA/DR inventés.',
+    sections: [
+      {
+        heading: 'How do you verify live backlinks accurately without relying on estimated scores?',
+        directAnswer:
+          'Export your real referring URLs from Google Search Console (or a campaign tracker), fetch each public referring page over HTTP, confirm the matching `<a href>` still exists in HTML, and inspect its `rel` attribute, anchor text, DOM placement, and page-level `robots` / `canonical` directives.',
+        paragraphs: [
+          'Third-party backlink platforms frequently summarize link profiles with proprietary authority scores (such as DR, DA, or Toxicity Scores) or stale crawler snapshots. While large web indexes help discover unknown referring domains across the internet, they cannot always tell you whether a specific link is still live right now, whether it sits inside a `noindex` page, or whether it moved from editorial body copy into a footer.',
+          'The naviseo.org [Backlink Checker & Live Verifier](/en/tools/backlink-checker) focuses exclusively on deterministic, live HTTP and HTML evidence. It never displays invented Domain Authority numbers or fabricated backlink counts—every result comes directly from the live response of each URL you submit.',
+        ],
+      },
+      {
+        heading: 'How does the naviseo.org Backlink Checker compare to Linko, Linkody, and Linkio?',
+        directAnswer:
+          'Linko-style platforms (`linko.me`) primarily handle short links and QR codes rather than SEO backlink verification, while Linkody focuses on paid 24/7 cloud monitoring and Linkio centers on outreach and anchor strategy. The naviseo.org [Backlink Checker & Live Verifier](/en/tools/backlink-checker) gives you free real-time batch verification, deterministic anchor classification, DOM placement context, snapshot diffing, and `disavow.txt` generation—without a paid web index.',
+        paragraphs: [
+          'Choosing the right tool depends on whether you need **discovery** across the entire web or **live verification and auditing** of known referring pages:',
+        ],
+        tableData: {
+          caption: 'Feature Comparison: Live Verification vs. Link-Management Platforms',
+          headers: ['Capability', 'naviseo.org Backlink Checker', 'Linkody / Linkio / Linko-Style Tools'],
+          rows: [
+            ['Live HTML Verification', 'Free concurrent batch check (up to 25 URLs/run)', 'Linkody/Linkio require paid subscriptions after trial'],
+            ['Anchor Text Ratios', '7 deterministic categories (Branded, Keyword, Naked URL, Generic, Image Alt, Empty, Contextual)', 'Linkio focuses on anchor ratios; Linko.me focuses on short links/QR'],
+            ['DOM Placement & Context', 'Detects `article`/`main` vs. `nav`/`header`, `aside`, `footer` + surrounding snippet', 'Often limited to raw anchor and status only'],
+            ['Referring Robots & Canonical', 'Checks `meta robots`, `X-Robots-Tag`, canonical mismatch, and external link count', 'Frequently hidden behind proprietary summary scores'],
+            ['Lost / Changed Tracking', 'Browser-saved snapshots (`localStorage`) detect lost, new, `rel`, and anchor drift', 'Linkody offers 24/7 cloud email alerts on paid plans'],
+            ['Google Disavow Export', 'Flag by `domain:` or URL and download `disavow.txt`', 'Available on Linkody and enterprise audit suites'],
+            ['Web-Wide Link Discovery', 'No proprietary web index (use GSC CSV import or search operators)', 'Large indexers (Ahrefs, Semrush, DataForSEO) maintain paid crawlers'],
+          ],
+        },
+      },
+      {
+        heading: 'How do you audit backlinks step by step with Google Search Console CSV import?',
+        directAnswer:
+          'Download your referring URLs from Google Search Console under **Links > External links > More > Export external links**, upload that CSV into the [Backlink Checker & Live Verifier](/en/tools/backlink-checker), enter your brand and target keywords, and run the live batch check.',
+        paragraphs: [
+          'Source inspection of `src/lib/seo/backlinkChecker.ts` and `src/components/tools/BacklinkCheckerWorkspace.tsx` confirms the exact five-step workflow:',
+        ],
+        checklist: [
+          'Step 1 — Open [Backlink Checker & Live Verifier](/en/tools/backlink-checker) and enter your target domain or specific landing page URL. Choose **Domain Match** (with optional subdomain matching) or **Exact URL Match**.',
+          'Step 2 — Add comma-separated **Brand Terms** and **Target Keywords**. These classify every live anchor text deterministically without relying on guesswork.',
+          'Step 3 — Paste up to **25 referring URLs** per run, or click **Import GSC / CSV** to parse URLs from a Google Search Console, Ahrefs, Semrush, or Linkody CSV export directly inside your browser (the uploaded file is not sent to the server).',
+          'Step 4 — Click **Verify Backlinks**. The backend inspects your target page readiness in parallel with up to **5 concurrent SSRF-hardened fetches** (`6.5s` timeout, `900 KB` HTML cap per referring page).',
+          'Step 5 — Filter results by status, `rel`, or placement; expand rows to read the exact surrounding context snippet; click **Save Snapshot** for future lost-link comparisons; or export **CSV**, **Markdown Summary**, or `disavow.txt`.',
+        ],
+      },
+      {
+        heading: 'What does a verified local backlink check output look like?',
+        directAnswer:
+          'Running `parseBacklinksFromHtml` locally against two synthetic HTML snippets (targeting `https://example.com` with brand term `Example SEO` and keywords `seo audit pricing, seo checker`) confirms how multiple links, DOM placement, `rel` prioritization, and `noindex` missing pages are evaluated.',
+        paragraphs: [
+          'This illustrative example was executed locally (not a live crawl of an external site). In the first synthetic page (`https://guide.example.org/seo-checklist`), three links pointed to `example.com`: one in `<header><nav>`, one followed editorial link inside `<article>`, and one `rel="sponsored nofollow"` link inside `<article>`. The parser automatically prioritized the **followed in-content link**:',
+        ],
+        codeExample: `Source 1: https://guide.example.org/seo-checklist
+  status: live | HTTP 200 | matchesFoundOnPage: 3 | totalExternalLinksOnPage: 4
+  targetHref: https://example.com/tools/checker
+  anchorText: "Example SEO Checker" | anchorCategory: branded | linkType: text
+  rel: "noopener" | followType: follow | placement: content
+  contextSnippet: "For validating HTML titles and canonical tags, see the Example SEO Checker before publishing."
+  riskFlags: []
+
+Source 2: https://notes.example.net/removed-post
+  status: missing | HTTP 200 | sourceRobots: "noindex" | sourceNoindex: true
+  riskFlags: ["source_noindex", "missing_link"]`,
+        checklist: [
+          'Notice how `matchesFoundOnPage: 3` alerts you that the page contains additional links to your domain while selecting the strongest editorial match for primary reporting.',
+          'Notice `contextSnippet` captures real surrounding sentence text so you can judge topical relevance without opening every webpage manually.',
+          'Notice `Source 2` returned HTTP 200 yet lost the link and carries `noindex`—flagging both `source_noindex` and `missing_link`.',
+        ],
+      },
+      {
+        heading: 'What are the verified technical limits of live backlink checking?',
+        directAnswer:
+          'Six verifiable boundaries shape every check: a 25-URL batch cap, static HTML parsing (no JavaScript rendering), no proprietary web-wide link index, heuristic DOM placement labels, WAF/bot blocking on protected hosts, and browser-local snapshot storage.',
+        paragraphs: [
+          'Treat the tool as an accurate page-level verifier and hygiene auditor rather than a replacement for Google Search Console or multi-petabyte web crawlers:',
+        ],
+        tableData: {
+          caption: 'Verified Behavior & Limits of naviseo.org Backlink Checker',
+          headers: ['Area', 'Verified Implementation Behavior', 'Practical Impact'],
+          rows: [
+            ['Batch size & speed', 'Up to 25 unique referring URLs per run; 5 concurrent fetches; `6.5s` timeout & `900 KB` HTML limit', 'Split larger GSC CSV exports into batches of 25 URLs'],
+            ['JS rendering', 'Parses initial HTML response via Cheerio (no headless browser)', 'Links injected dynamically by client-side JavaScript appear as `Missing`'],
+            ['Link prioritization', 'When a page links multiple times, selects followed + in-content match first', 'Check `matchesFoundOnPage` if you need to audit every duplicate link on one page'],
+            ['Outbound density flag', 'Flags pages with `>100` external links (`high_outbound_density`)', 'Transparent signal—not an automatic spam verdict; review large directories manually'],
+            ['Snapshots & disavow', 'Saved in browser `localStorage` (up to 12 snapshots)', 'Snapshots do not sync across devices or send automated email alerts'],
+            ['Discovery queries', 'Generates Google/Bing `"domain" -site:domain` operator links', 'Surfaces public mentions without claiming exhaustive web-wide coverage'],
+          ],
+        },
+      },
+      {
+        heading: 'How should you troubleshoot missing links, blocked fetches, or unexpected anchor labels?',
+        directAnswer:
+          'Check multiple likely causes—JavaScript rendering, firewall/WAF challenges, redirects, non-matching subdomains, or trailing-slash differences in Exact URL mode—before concluding a backlink is lost.',
+        paragraphs: [
+          'Use this diagnostic matrix whenever a live verification result differs from what you expect:',
+        ],
+        tableData: {
+          caption: 'Troubleshooting Live Backlink Verification Results',
+          headers: ['Problem', 'Possible Cause', 'What to Check', 'Recommended Solution'],
+          rows: [
+            ['Shows `Missing / Not Found` despite visible link', 'Client-side JS renders link after load, or **Exact URL** mode differs by path/query', 'Open `view-source:` for `<a href>` and test **Domain Match** mode', 'Re-verify with Domain Match; treat JS-only links as manual checks'],
+            ['Shows `Blocked (403/429/503)`', 'CDN/WAF bot protection or rate limiting blocked automated server fetch', 'Open the referring URL in a normal desktop browser', 'Record status manually; do not assume the link was deleted'],
+            ['Shows `Source noindex` or `Canonical mismatch`', 'Referring page blocks indexing or points `rel="canonical"` elsewhere', 'Expand **Details** row to read exact `Robots / X-Robots` and `Canonical` values', 'Prioritize outreach toward indexable, self-canonicalized referring pages'],
+            ['Brand anchor labeled `Contextual`', 'Brand alias differs from the domain root (e.g. product name vs. domain)', 'Review **Brand Terms** input field', 'Add every brand/product spelling separated by commas and re-run'],
+            ['`Snapshot Monitor` shows zero diffs', 'No baseline snapshot saved yet, or URLs changed between runs', 'Check saved baseline date and exact referring URL list', 'Click **Re-verify Baseline URLs** inside the Snapshot Monitor tab'],
+          ],
+        },
+      },
+      {
+        heading: 'When should you actually use a Google Search Console disavow.txt file?',
+        directAnswer:
+          'Only submit a `disavow.txt` file when you have both a **considerable number of spammy, artificial, or low-quality links** and a **manual action** (or a high likelihood of one). For most sites, Google’s algorithms already ignore ordinary low-quality links automatically.',
+        paragraphs: [
+          'The [Backlink Checker & Live Verifier](/en/tools/backlink-checker) lets you click **Disavow** on manually reviewed rows and export a properly formatted `disavow.txt` using `#` comments and either `domain:` directives or exact URLs. Never bulk-disavow legitimate directories, forums, or `nofollow` mentions purely because they show a flag like `high_outbound_density` or `sitewide_template_placement`.',
+          'For further context on qualifying outbound links and auditing internal link structures, see our companion guides on [extracting all links from a webpage to CSV](/en/blog/how-to-extract-all-links-from-a-webpage-to-csv) and [auditing internal and external links and rel="nofollow"](/en/blog/how-to-audit-internal-and-external-links-anchor-text-and-nofollow).',
+        ],
+      },
+      {
+        heading: 'How does privacy work when verifying backlinks and importing CSV files?',
+        directAnswer:
+          'Live verification sends the target URL and referring URLs you submit to the `naviseo.org` server so it can fetch their public HTML responses. Uploaded CSV files are parsed strictly in your browser tab, and saved snapshots live only in your browser’s `localStorage`.',
+        paragraphs: [
+          'Because the backend performs SSRF-protected server-side HTTP fetches (`usesServerFetch: true`), never submit private staging URLs, intranet addresses, or URLs containing authentication tokens or personal data. Loading the tool webpage also triggers standard browser requests for HTML, scripts, and assets; no blanket claims are made about server log retention, anonymity, or regulatory compliance.',
+        ],
+      },
+    ],
+    externalSources: [
+      { label: 'Google Search Central: Disavow links to your site', url: 'https://support.google.com/webmasters/answer/2648487' },
+      { label: 'Google Search Console Help: Links report', url: 'https://support.google.com/webmasters/answer/9049606' },
+      { label: 'Google Search Central: Qualify your outbound links to Google', url: 'https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links' },
+      { label: 'Google Search Central: Link best practices for Google', url: 'https://developers.google.com/search/docs/crawling-indexing/links-crawlable' },
+      { label: 'MDN Web Docs: The Anchor element (<a>)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a' },
+    ],
+    faqs: [
+      {
+        question: 'Does this backlink checker show Domain Authority (DA) or Domain Rating (DR)?',
+        answer: 'No. DA and DR are proprietary third-party metrics from Moz and Ahrefs. naviseo.org focuses strictly on live verifiable signals—HTTP status, rel attributes, anchor text classification, DOM placement, robots directives, canonical tags, and external link density.',
+      },
+      {
+        question: 'Can I import a CSV exported from Google Search Console or Ahrefs?',
+        answer: 'Yes. Use the Import GSC / CSV button inside the Backlink Checker & Live Verifier to extract up to 25 unique public HTTP/HTTPS URLs per verification batch. The CSV file itself stays inside your browser.',
+      },
+      {
+        question: 'Why does the tool prioritize an in-content followed link when a page has multiple links to my site?',
+        answer: 'If a referring page links in both the header/footer and inside the article body, the parser prefers the followed in-content link as the primary representative match and records the total count in matchesFoundOnPage so you still know duplicates exist.',
+      },
+      {
+        question: 'How do I catch lost backlinks or follow-to-nofollow changes over time?',
+        answer: 'After verifying a batch, click Save Snapshot to store the baseline in your browser. Open the Snapshot Monitor tab later and click Re-verify Baseline URLs to surface lost links, recovered links, rel changes, and anchor text edits.',
+      },
+    ],
+    relatedToolIds: ['backlink-checker', 'internal-external-link-extractor', 'broken-link-checker', 'redirect-checker'],
+    relatedArticleSlugs: [
+      'how-to-extract-all-links-from-a-webpage-to-csv',
+      'how-to-audit-internal-and-external-links-anchor-text-and-nofollow',
+      'how-to-find-broken-links',
+    ],
+  },
 ];

@@ -9,6 +9,7 @@ import { translateToolCategory } from '../i18n/locales.ts';
 import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
 import { KeywordDensityWorkspace } from '../components/tools/KeywordDensityWorkspace.tsx';
 import { ExtendedSeoToolsWorkspace, type ToolInspectMode } from '../components/tools/ExtendedSeoToolsWorkspace.tsx';
+import { BacklinkCheckerWorkspace } from '../components/tools/BacklinkCheckerWorkspace.tsx';
 
 function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -1387,11 +1388,15 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         </div>
       )}
 
-      <ExtendedSeoToolsWorkspace
-        toolId={activeTool.id}
-        renderServerFetchBar={renderServerFetchBar}
-        inspectResult={inspectResult}
-      />
+      {activeTool.id === 'backlink-checker' ? (
+        <BacklinkCheckerWorkspace />
+      ) : (
+        <ExtendedSeoToolsWorkspace
+          toolId={activeTool.id}
+          renderServerFetchBar={renderServerFetchBar}
+          inspectResult={inspectResult}
+        />
+      )}
     </div>
   );
 }

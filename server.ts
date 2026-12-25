@@ -27,6 +27,7 @@ import {
   updateUserPlan,
 } from './src/lib/database/db.ts';
 import { runFullSeoAudit } from './src/lib/seo/analyzer.ts';
+import { BacklinkHttpError, runBacklinkVerification } from './src/lib/seo/backlinkChecker.ts';
 import { generateAuditPdfBytes } from './src/lib/reports/pdfGenerator.ts';
 import { checkRateLimit, isValidEmail, sanitizePlainText } from './src/lib/security/rateLimit.ts';
 import { safePublicFetch, validatePublicUrlSyntax } from './src/lib/security/ssrf.ts';
@@ -294,6 +295,46 @@ async function startServer() {
         return;
       }
       res.status(422).json({ error: err instanceof Error ? err.message : 'Inspection failed.' });
+    }
+  });
+
+  // Backlink Checker & Live Verifier endpoint (rate-limited + SSRF-hardened batch worker)
+  app.post('/api/tools/backlink-check', async (req: Request, res: Response) => {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`backlink:${ip}`, 15, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Backlink check rate limit reached. Retry in ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+
+    const targetUrl = sanitizePlainText(req.body?.targetUrl, 2048);
+    const rawSources = Array.isArray(req.body?.referringUrls) ? req.body.referringUrls.slice(0, 25) : [];
+    const referringUrls = rawSources.map((u: unknown) => sanitizePlainText(u, 2048)).filter(Boolean);
+    const brandTerms = (Array.isArray(req.body?.brandTerms) ? req.body.brandTerms.slice(0, 12) : [])
+      .map((b: unknown) => sanitizePlainText(b, 60))
+      .filter(Boolean);
+    const keywordTerms = (Array.isArray(req.body?.keywordTerms) ? req.body.keywordTerms.slice(0, 20) : [])
+      .map((k: unknown) => sanitizePlainText(k, 80))
+      .filter(Boolean);
+    const matchMode = req.body?.matchMode === 'exact_url' ? 'exact_url' : 'domain';
+    const includeSubdomains = req.body?.includeSubdomains !== false;
+
+    try {
+      const report = await runBacklinkVerification({
+        targetUrl,
+        referringUrls,
+        brandTerms,
+        keywordTerms,
+        matchMode,
+        includeSubdomains,
+      });
+      res.json(report);
+    } catch (err) {
+      if (err instanceof BacklinkHttpError) {
+        res.status(err.status).json({ error: err.message });
+        return;
+      }
+      res.status(422).json({ error: err instanceof Error ? err.message : 'Backlink verification failed.' });
     }
   });
 

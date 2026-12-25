@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import pathNode from 'node:path';
 import { URL } from 'node:url';
 import { runFullSeoAudit } from '../../src/lib/seo/analyzer.ts';
+import { BacklinkHttpError, runBacklinkVerification } from '../../src/lib/seo/backlinkChecker.ts';
 import {
   buildRobotsTxt,
   buildSitemapXml,
@@ -199,6 +200,42 @@ export default async function handler(req: Request): Promise<Response> {
         return jsonResponse({ error: err.message }, err.status);
       }
       return jsonResponse({ error: err instanceof Error ? err.message : 'Inspection failed.' }, 422);
+    }
+  }
+
+  if (path === '/api/tools/backlink-check' && method === 'POST') {
+    const rl = checkRateLimit(`backlink:${clientIp}`, 15, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: `Backlink check rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    }
+
+    const targetUrl = sanitizePlainText(body.targetUrl, 2048);
+    const rawSources = Array.isArray(body.referringUrls) ? body.referringUrls.slice(0, 25) : [];
+    const referringUrls = rawSources.map((u: unknown) => sanitizePlainText(u, 2048)).filter(Boolean);
+    const brandTerms = (Array.isArray(body.brandTerms) ? body.brandTerms.slice(0, 12) : [])
+      .map((b: unknown) => sanitizePlainText(b, 60))
+      .filter(Boolean);
+    const keywordTerms = (Array.isArray(body.keywordTerms) ? body.keywordTerms.slice(0, 20) : [])
+      .map((k: unknown) => sanitizePlainText(k, 80))
+      .filter(Boolean);
+    const matchMode = body.matchMode === 'exact_url' ? 'exact_url' : 'domain';
+    const includeSubdomains = body.includeSubdomains !== false;
+
+    try {
+      const report = await runBacklinkVerification({
+        targetUrl,
+        referringUrls,
+        brandTerms,
+        keywordTerms,
+        matchMode,
+        includeSubdomains,
+      });
+      return jsonResponse(report);
+    } catch (err) {
+      if (err instanceof BacklinkHttpError) {
+        return jsonResponse({ error: err.message }, err.status);
+      }
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Backlink verification failed.' }, 422);
     }
   }
 

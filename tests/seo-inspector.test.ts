@@ -288,10 +288,10 @@ import { buildRobotsTxt, buildSitemapXml } from '../src/lib/seo/toolInspector.ts
 import { renderSeoHtmlShell, resolveRouteSeoResult } from '../src/lib/seo/routeHtmlShell.ts';
 import { getToolGuideDetails } from '../src/content/toolDetailsGuide.ts';
 
-test('Catalog and blog integrity: 31 unique tools, 96 unique blog articles, zero broken links, and 76 AEO/GEO guides verified', () => {
-  assert.equal(SEO_TOOLS_CATALOG.length, 31);
+test('Catalog and blog integrity: 32 unique tools, 97 unique blog articles, zero broken links, and 77 AEO/GEO guides verified', () => {
+  assert.equal(SEO_TOOLS_CATALOG.length, 32);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
-  assert.equal(toolIds.size, 31);
+  assert.equal(toolIds.size, 32);
   const densityChecker = SEO_TOOLS_CATALOG.find((t) => t.id === 'keyword-density-checker');
   assert.ok(densityChecker, 'Missing keyword-density-checker catalog entry');
   assert.equal(densityChecker.usesServerFetch, false);
@@ -307,6 +307,7 @@ test('Catalog and blog integrity: 31 unique tools, 96 unique blog articles, zero
     'hreflang-tag-generator',
     'readability-checker',
     'open-graph-generator',
+    'backlink-checker',
   ];
   for (const newId of expectedNewTools) {
     assert.ok(toolIds.has(newId), `Missing expected new tool ${newId}`);
@@ -339,8 +340,8 @@ test('Catalog and blog integrity: 31 unique tools, 96 unique blog articles, zero
     assert.ok(sitemapXml.includes(`/en/blog/${post.slug}`), `Sitemap missing /en/blog/${post.slug}`);
   }
 
-  assert.equal(BLOG_ARTICLES.length, 96);
-  assert.equal(blogSlugs.size, 96);
+  assert.equal(BLOG_ARTICLES.length, 97);
+  assert.equal(blogSlugs.size, 97);
 
   const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));
   for (const article of BLOG_ARTICLES) {
@@ -361,7 +362,7 @@ test('Catalog and blog integrity: 31 unique tools, 96 unique blog articles, zero
   assert.equal(MASTER_BLOG_POSTS_BATCH_6.length, 10);
   assert.equal(MASTER_BLOG_POSTS_BATCH_7.length, 6);
   assert.equal(MASTER_BLOG_POSTS_BATCH_8.length, 10);
-  assert.equal(MASTER_BLOG_POSTS_BATCH_9.length, 3);
+  assert.equal(MASTER_BLOG_POSTS_BATCH_9.length, 4);
   const aeoGuides = [
     ...MASTER_BLOG_POSTS_BATCH_1,
     ...MASTER_BLOG_POSTS_BATCH_2,
@@ -374,7 +375,7 @@ test('Catalog and blog integrity: 31 unique tools, 96 unique blog articles, zero
     ...MASTER_BLOG_POSTS_BATCH_9,
   ];
   const primaryKeywords = new Set(aeoGuides.map((g) => g.primaryKeyword));
-  assert.equal(primaryKeywords.size, 76);
+  assert.equal(primaryKeywords.size, 77);
   for (const post of aeoGuides) {
     assert.equal(post.author.name, 'Naveed Afzal');
     assert.ok(post.sections.length >= 3);
@@ -542,8 +543,8 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.equal(sitemapXml.includes('/fr/'), false, 'Sitemap must exclude partial-translation /fr/ clones');
   assert.equal(sitemapXml.includes('/de/'), false, 'Sitemap must exclude partial-translation /de/ clones');
   const locMatches = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 150, `Expected 150 canonical sitemap URLs, got ${locMatches.length}`);
-  assert.equal(new Set(locMatches).size, 150, 'Sitemap contains duplicate <loc> URLs');
+  assert.equal(locMatches.length, 152, `Expected 152 canonical sitemap URLs, got ${locMatches.length}`);
+  assert.equal(new Set(locMatches).size, 152, 'Sitemap contains duplicate <loc> URLs');
 
   // Exhaustive check across ALL 150 sitemap URLs: every URL returns 200, indexable=true, unique title, unique description, unique H1, exact self-canonical, and zero broken /src/assets/images/ SSR paths
   const allTitles = new Map<string, string>();
@@ -615,4 +616,107 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
     assert.ok(details.limitations.length >= 1 && details.limitations[0].length > 20, `Missing limitations for ${tool.id}`);
     assert.equal(details.faqs.length, 3, `Expected 3 FAQs for ${tool.id}`);
   }
+});
+
+import {
+  classifyAnchorText,
+  classifyFollowType,
+  extractApexDomain,
+  parseBacklinksFromHtml,
+} from '../src/lib/seo/backlinkChecker.ts';
+
+test('Backlink Checker engine classifies anchors, rel types, DOM placement, noindex flags, and lost links accurately', () => {
+  assert.equal(extractApexDomain('blog.example.co.uk'), 'example.co.uk');
+  assert.equal(extractApexDomain('www.naviseo.org'), 'naviseo.org');
+
+  assert.equal(classifyFollowType(''), 'follow');
+  assert.equal(classifyFollowType('noopener noreferrer'), 'follow');
+  assert.equal(classifyFollowType('nofollow'), 'nofollow');
+  assert.equal(classifyFollowType('sponsored nofollow'), 'mixed');
+  assert.equal(classifyFollowType('ugc'), 'ugc');
+
+  assert.equal(
+    classifyAnchorText({
+      anchorText: 'naviseo.org',
+      imageAlt: '',
+      linkType: 'text',
+      targetDomain: 'naviseo.org',
+      brandTerms: ['Naviseo'],
+      keywordTerms: ['seo checker'],
+    }),
+    'naked_url'
+  );
+  assert.equal(
+    classifyAnchorText({
+      anchorText: 'click here',
+      imageAlt: '',
+      linkType: 'text',
+      targetDomain: 'naviseo.org',
+      brandTerms: ['Naviseo'],
+      keywordTerms: ['seo checker'],
+    }),
+    'generic'
+  );
+  assert.equal(
+    classifyAnchorText({
+      anchorText: 'best free seo checker',
+      imageAlt: '',
+      linkType: 'text',
+      targetDomain: 'naviseo.org',
+      brandTerms: ['Naviseo'],
+      keywordTerms: ['seo checker'],
+    }),
+    'keyword'
+  );
+  assert.equal(
+    classifyAnchorText({
+      anchorText: '',
+      imageAlt: 'Logo badge',
+      linkType: 'image',
+      targetDomain: 'naviseo.org',
+      brandTerms: [],
+      keywordTerms: [],
+    }),
+    'image_alt'
+  );
+
+  const live = parseBacklinksFromHtml({
+    sourceUrl: 'https://guide.example.org/seo',
+    sourceFinalUrl: 'https://guide.example.org/seo',
+    httpStatus: 200,
+    headers: {},
+    redirectCount: 0,
+    latencyMs: 120,
+    html: '<html><head><title>Guide</title></head><body><header><a href="https://example.com">Header</a></header><article><p>Read the <a href="https://example.com/audit">Example SEO Audit</a> guide.</p><p><a href="https://example.com/ad" rel="sponsored nofollow">Ad</a></p></article></body></html>',
+    targetUrl: new URL('https://example.com'),
+    matchMode: 'domain',
+    includeSubdomains: true,
+    brandTerms: ['Example SEO'],
+    keywordTerms: [],
+  });
+  assert.equal(live.status, 'live');
+  assert.equal(live.matchesFoundOnPage, 3);
+  assert.equal(live.placement, 'content');
+  assert.equal(live.followType, 'follow');
+  assert.equal(live.anchorCategory, 'branded');
+  assert.ok(live.contextSnippet.includes('Example SEO Audit'));
+
+  const missing = parseBacklinksFromHtml({
+    sourceUrl: 'https://old.example.net/post',
+    sourceFinalUrl: 'https://old.example.net/post',
+    httpStatus: 200,
+    headers: {},
+    redirectCount: 0,
+    latencyMs: 90,
+    html: '<html><head><meta name="robots" content="noindex"></head><body><p>Gone</p></body></html>',
+    targetUrl: new URL('https://example.com'),
+    matchMode: 'domain',
+    includeSubdomains: true,
+    brandTerms: [],
+    keywordTerms: [],
+  });
+  assert.equal(missing.status, 'missing');
+  assert.equal(missing.sourceNoindex, true);
+  assert.ok(missing.riskFlags.includes('source_noindex'));
+  assert.ok(missing.riskFlags.includes('missing_link'));
 });

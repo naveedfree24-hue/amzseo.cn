@@ -953,6 +953,44 @@ const TOOL_SPECIFIC_GUIDES: Record<string, ToolRichGuide> = {
       },
     ],
   },
+  'backlink-checker': {
+    exampleInput: 'Target: https://www.w3.org | Brand: W3C | Referring URLs: https://www.sitemaps.org/protocol.html, https://schema.org/',
+    exampleOutputExplanation:
+      'Live-fetches each referring page concurrently, confirms whether a matching <a href> exists in initial HTML, extracts rel attributes, classifies anchor text against your brand and keywords, detects DOM placement (article/main vs. footer/nav/sidebar), checks referring-page robots/canonical tags, and provides surrounding context snippets.',
+    commonProblems: [
+      {
+        problem: 'A known backlink returns Missing / Not Found even though you can see it in Chrome.',
+        solution: 'The referring page may inject the link via client-side JavaScript after hydration or require a login/cookie. Check page source (view-source:) directly.',
+      },
+      {
+        problem: 'Referring page returns Blocked (403 / 429 / 503).',
+        solution: 'Strict WAFs or bot-protection rules block automated server fetches. Verify those URLs manually in a browser rather than assuming the link is gone.',
+      },
+      {
+        problem: 'A live backlink comes from a noindex or canonical-mismatched page.',
+        solution: 'Inspect the referring page robots and canonical details in the expanded row—noindex or cross-canonicalized pages pass significantly weaker search signals.',
+      },
+    ],
+    limitations: [
+      'Verifies up to 25 referring URLs per run using static server-side HTML fetching (no JavaScript rendering).',
+      'Does not maintain a multi-petabyte web-wide backlink index and never fabricates Domain Authority (DA/DR), Spam Scores, or invented backlink lists—pair with Google Search Console CSV exports or search operators for discovery.',
+      'Snapshots and disavow selections are stored in your browser memory / localStorage rather than a cloud email-alerting database.',
+    ],
+    faqs: [
+      {
+        q: 'How is naviseo.org Backlink Checker different from Linko, Linkody, or Linkio?',
+        a: 'Linko-style tools focus mainly on short links and QR codes, while Linkody and Linkio require paid plans for monitoring and anchor tracking. naviseo.org gives you free, real-time HTML verification, deterministic anchor ratios, DOM placement context, robots/canonical checks, snapshot diffing, and disavow.txt export—with zero fabricated DA/DR metrics.',
+      },
+      {
+        q: 'Where do I get a list of real referring URLs pointing to my site?',
+        a: 'Open Google Search Console > Links > External links > More > Export external links to download a CSV, then upload that CSV directly into the verifier (it is parsed locally in your browser).',
+      },
+      {
+        q: 'Should I submit private staging URLs with secret tokens?',
+        a: 'No. Live verification fetches public URLs from the naviseo.org server and blocks private/local addresses. Only submit public webpages you want inspected.',
+      },
+    ],
+  },
 };
 
 export function getToolGuideDetails(tool: SeoToolDef): ToolRichGuide {
@@ -978,7 +1016,7 @@ export function getToolGuideDetails(tool: SeoToolDef): ToolRichGuide {
       },
       {
         q: `Does ${tool.name} require a paid account or external API?`,
-        a: 'No. All 31 tools run free on naviseo.org with zero third-party paid SEO APIs.',
+        a: 'No. All 32 dedicated tools run free on naviseo.org with zero third-party paid SEO APIs.',
       },
       {
         q: `When should I use ${tool.name}?`,
