@@ -1271,7 +1271,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
       : '';
 
   const escapeHtmlRichText = (raw: string): string => {
-    const tokenRegex = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]+)\)|`([^`]+)`/g;
+    const tokenRegex = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]+)\)|`([^`]+)`|\*\*([^*]+)\*\*/g;
     let out = '';
     let lastIdx = 0;
     let m: RegExpExecArray | null;
@@ -1282,6 +1282,8 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
         out += `<a href="${escapeHtml(m[2])}"${isExt ? ' target="_blank" rel="noopener noreferrer"' : ''} class="underline text-[#6B442A]">${escapeHtml(m[1])}</a>`;
       } else if (m[3] !== undefined) {
         out += `<code>${escapeHtml(m[3])}</code>`;
+      } else if (m[4] !== undefined) {
+        out += `<strong>${escapeHtml(m[4])}</strong>`;
       }
       lastIdx = m.index + m[0].length;
     }
@@ -1301,11 +1303,11 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
           : '';
       const tableHtml = sec.tableData
         ? `<div class="mt-3 overflow-x-auto"><table class="w-full text-left text-xs border border-[#CBB89D]"><thead><tr>${sec.tableData.headers
-            .map((h) => `<th class="py-2 px-3 border-b border-[#CBB89D]">${escapeHtml(h)}</th>`)
+            .map((h) => `<th class="py-2 px-3 border-b border-[#CBB89D]">${escapeHtmlRichText(h)}</th>`)
             .join('')}</tr></thead><tbody>${sec.tableData.rows
             .map(
               (r) =>
-                `<tr>${r.map((cell) => `<td class="py-2 px-3 border-b border-[#EADEC9]">${escapeHtml(cell)}</td>`).join('')}</tr>`
+                `<tr>${r.map((cell) => `<td class="py-2 px-3 border-b border-[#EADEC9]">${escapeHtmlRichText(cell)}</td>`).join('')}</tr>`
             )
             .join('')}</tbody></table></div>`
         : '';

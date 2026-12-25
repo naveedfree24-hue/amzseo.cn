@@ -18,8 +18,13 @@ function getArticleCover(slug: string, coverImage?: string): string {
 
 function InlineRichText({ text }: { text: string }) {
   const { localePath } = useI18n();
-  const tokenRegex = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]+)\)|`([^`]+)`/g;
-  const parts: Array<string | { type: 'link'; label: string; href: string } | { type: 'code'; value: string }> = [];
+  const tokenRegex = /\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]+)\)|`([^`]+)`|\*\*([^*]+)\*\*/g;
+  const parts: Array<
+    | string
+    | { type: 'link'; label: string; href: string }
+    | { type: 'code'; value: string }
+    | { type: 'bold'; value: string }
+  > = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = tokenRegex.exec(text)) !== null) {
@@ -30,6 +35,8 @@ function InlineRichText({ text }: { text: string }) {
       parts.push({ type: 'link', label: match[1], href: match[2] });
     } else if (match[3] !== undefined) {
       parts.push({ type: 'code', value: match[3] });
+    } else if (match[4] !== undefined) {
+      parts.push({ type: 'bold', value: match[4] });
     }
     lastIndex = match.index + match[0].length;
   }
@@ -43,6 +50,13 @@ function InlineRichText({ text }: { text: string }) {
     <span>
       {parts.map((part, i) => {
         if (typeof part === 'string') return <span key={i}>{part}</span>;
+        if (part.type === 'bold') {
+          return (
+            <strong key={i} className="font-semibold text-[#2A1A10]">
+              {part.value}
+            </strong>
+          );
+        }
         if (part.type === 'code') {
           return (
             <code
@@ -745,7 +759,7 @@ export function BlogArticlePage() {
                           <tr>
                             {sec.tableData.headers.map((h) => (
                               <th key={h} className="px-3 py-2.5 border-b border-[#6B442A] font-semibold">
-                                {h}
+                                <InlineRichText text={h} />
                               </th>
                             ))}
                           </tr>
@@ -755,7 +769,7 @@ export function BlogArticlePage() {
                             <tr key={rIdx} className="hover:bg-[#FAF5EC]">
                               {row.map((cell, cIdx) => (
                                 <td key={cIdx} className={`px-3 py-2.5 ${cIdx === 0 ? 'font-semibold' : ''}`}>
-                                  {cell}
+                                  <InlineRichText text={cell} />
                                 </td>
                               ))}
                             </tr>

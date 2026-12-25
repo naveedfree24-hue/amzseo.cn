@@ -858,6 +858,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['broken-link-checker', 'redirect-checker', 'canonical-checker'],
     relatedBlogSlugs: [
+      'how-to-extract-all-links-from-a-webpage-to-csv',
       'how-to-audit-internal-and-external-links-anchor-text-and-nofollow',
       'how-to-find-and-fix-broken-404-links-before-losing-rankings',
       'how-to-find-broken-links',

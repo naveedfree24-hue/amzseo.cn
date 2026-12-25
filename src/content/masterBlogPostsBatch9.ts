@@ -363,4 +363,188 @@ https://example.com/pricing?utm_source=monthly_newsletter&amp;utm_medium=email&a
       'what-is-a-canonical-url',
     ],
   },
+  {
+    slug: 'how-to-extract-all-links-from-a-webpage-to-csv',
+    title: 'How to Extract All Links From a Webpage to CSV for an SEO Audit',
+    frTitle: 'Comment extraire tous les liens d’une page web en CSV pour un audit SEO',
+    metaTitle: 'Extract Webpage Links to CSV for SEO Audits | naviseo.org',
+    metaDescription:
+      'Learn how to extract all links from a webpage to CSV, separate internal and external URLs, inspect anchor text and rel attributes, and audit results.',
+    frMetaDescription:
+      'Apprenez à extraire les liens d’une page web en CSV, séparer les URL internes et externes, vérifier les ancres et les attributs rel pour vos audits SEO.',
+    primaryKeyword: 'how to extract all links from a webpage to csv',
+    categorySlug: 'technical-seo',
+    publishedAt: '2026-12-25',
+    updatedAt: '2026-12-25',
+    readingTimeMinutes: 9,
+    featured: true,
+    coverImage: '/src/assets/images/blog_redirect_speed_photo_1797088283985.jpg',
+    author: EDITORIAL_AUTHOR,
+    frIntro:
+      'Exporter les liens HTML d’une page en CSV permet d’auditer rapidement les URL internes, les citations externes, le texte d’ancre et les attributs rel="nofollow" ou rel="sponsored". Ce guide détaille une méthode concrète, les limites réelles de l’extraction HTML statique et comment vérifier les résultats.',
+    sections: [
+      {
+        heading: 'How do you extract all links from a webpage to CSV quickly?',
+        directAnswer:
+          'To extract links from a webpage to CSV, submit the public URL to an HTML link extractor that resolves relative paths against the final fetched URL, filters out non-HTTP schemes (such as mailto: and tel:), records anchor text and rel attributes, and exports the filtered table as a UTF-8 CSV file. Note that static HTML extractors see only links present in the initial server response—not links injected later by client-side JavaScript.',
+        paragraphs: [
+          'Reviewing links directly in a spreadsheet makes patterns obvious that are hard to spot by skimming a live webpage: vague anchor labels like "read more," image links missing readable text, commercial outbound links lacking `rel="sponsored"` or `rel="nofollow"`, and internal links pointing to unexpected subdomains.',
+          'Before starting, distinguish link extraction from status checking and ranking outcomes. Extracting links produces an inventory of what a page links to; it does not test whether those targets return HTTP 200 or 404, and cleaning up an anchor table alone does not guarantee indexing or higher rankings.',
+        ],
+      },
+      {
+        heading: 'Which link attributes and scopes matter in an SEO link inventory?',
+        directAnswer:
+          'A useful CSV link inventory separates internal and external destinations, preserves the visible anchor text, and records each link’s `rel` attribute so editorial, commercial, and user-generated links can be reviewed consistently.',
+        paragraphs: [
+          'Google Search Central recommends qualifying outbound links according to the relationship between your site and the destination page. Combining multiple space-separated values (such as `rel="sponsored nofollow"`) is valid HTML and explicitly supported by Google.',
+        ],
+        tableData: {
+          caption: 'Key Columns & Link Qualification Values for a Webpage Link Audit',
+          headers: ['Attribute / Field', 'Typical Values', 'When It Applies', 'Audit Consideration'],
+          rows: [
+            ['Scope', 'Internal / External', 'Classifies same-host vs. other-host destinations', 'Check whether subdomains appear under External'],
+            ['Anchor Text', 'Visible link text or "(no anchor text)"', 'Describes what the target URL covers', 'Flag generic labels ("click here") or empty image links'],
+            ['Empty rel (follow)', 'No rel attribute', 'Standard editorial internal or external citations', 'Normal default when you vouch for the target'],
+            ['rel="nofollow"', 'nofollow', 'Untrusted targets or links you do not endorse', 'Generally avoid on important internal navigation'],
+            ['rel="sponsored"', 'sponsored (often paired with nofollow)', 'Paid placements, ads, or affiliate links', 'Recommended by Google for compensated outbound links'],
+            ['rel="ugc"', 'ugc (often paired with nofollow)', 'Comments, forum posts, and user profiles', 'Signals user-generated rather than editorial endorsement'],
+          ],
+        },
+      },
+      {
+        heading: 'How does the naviseo.org Internal & External Link Extractor workflow run step by step?',
+        directAnswer:
+          'Open the [Internal & External Link Extractor](/en/tools/internal-external-link-extractor), paste a public HTTP/HTTPS URL, click **Extract All Page Links**, filter by scope or keyword, and download `extracted-links.csv` (or copy the CSV directly).',
+        paragraphs: [
+          'Source inspection of the naviseo.org backend (`src/lib/seo/toolInspector.ts`) and interface (`src/components/tools/ExtendedSeoToolsWorkspace.tsx`) confirms every behavior below—along with the tool’s exact limits:',
+        ],
+        checklist: [
+          'Step 1 — Submit a public `http://` or `https://` URL and click **Extract All Page Links**. The server fetches the raw HTML through an SSRF-protected fetch without executing client-side JavaScript.',
+          'Step 2 — Review the four summary counters: `Unique Links`, `Internal Links`, `External Links`, and `Nofollow Links`. These counts reflect all unique qualifying `<a href>` elements found in the HTML response.',
+          'Step 3 — Filter the table using the scope buttons (`all`, `internal`, `external`, `nofollow`) or type into the **Filter anchor or URL...** box (case-insensitive substring match against anchor text and destination URL).',
+          'Step 4 — Click **Copy CSV** or **CSV** to download `extracted-links.csv` (`text/csv;charset=utf-8`). The export contains only the rows currently matching your active filter and search term, with exact columns: `Scope,Anchor Text,Rel,URL`.',
+          'Step 5 — Verify HTTP status codes separately. Because the extractor does not request the destination URLs, run suspect links through the [Broken Link Checker](/en/tools/broken-link-checker) or [Redirect Checker](/en/tools/redirect-checker).',
+        ],
+      },
+      {
+        heading: 'What are the verified technical limits of this link extractor?',
+        directAnswer:
+          'Five implementation details directly affect how you should interpret the exported CSV: an 80-row detail cap, exact-hostname internal matching, no JavaScript rendering, text-only anchor extraction, and no HTTP status checking on destination URLs.',
+        paragraphs: [
+          'Understanding these verified behaviors prevents misreading an audit spreadsheet on large or JavaScript-heavy websites:',
+        ],
+        tableData: {
+          caption: 'Verified Behavior & Limits of naviseo.org Internal & External Link Extractor',
+          headers: ['Area', 'Verified Implementation Behavior', 'Practical Impact on Your Audit'],
+          rows: [
+            ['Row cap', 'Counters count all unique links; detailed table & CSV stop at the first 80 unique links', 'On pages with >80 links (e.g. mega-menus), later body/footer links are omitted from CSV'],
+            ['Skipped schemes', 'Ignores empty href, `#` anchors, `mailto:`, `tel:`, and `javascript:` links', 'Non-HTTP actions do not clutter the inventory'],
+            ['Relative URLs', 'Resolved against the final fetched HTTP URL via `new URL(href, fetched.finalUrl)`', 'Uses final response URL rather than `<link rel="canonical">`'],
+            ['Internal vs. External', 'Exact hostname match (`abs.hostname === originHost`)', 'Subdomains like `blog.example.com` count as External from `example.com`'],
+            ['Deduplication', 'Exact serialized URL string (`abs.toString()`)', 'URLs differing only by `#section` or trailing slash appear as separate rows'],
+            ['Anchor text', 'Uses `$(el).text()` trimmed to 80 chars, falling back to `"(no anchor text)"`', 'Image-only links show `"(no anchor text)"` even when `<img alt>` is present'],
+            ['rel filters', 'Matches `/\\bnofollow\\b/i` for the Nofollow tab; displays full `rel` string (default `follow`)', 'No separate `sponsored` or `ugc` filter tabs—use the search or spreadsheet filter'],
+            ['Status & target', 'Does not fetch destination URLs; `target="_blank"` is not shown in the table or CSV', 'Use [Broken Link Checker](/en/tools/broken-link-checker) or a full crawler for 404/301 checks'],
+          ],
+        },
+      },
+      {
+        heading: 'What does a verified local CSV extraction look like?',
+        directAnswer:
+          'Running the extractor’s exact Cheerio parsing, hostname-matching, and CSV-escaping logic locally on an illustrative `example.com` HTML snippet produces a six-row CSV showing relative resolution, subdomain classification, preserved `rel` values, and an empty image-link anchor.',
+        paragraphs: [
+          'This illustrative example was executed locally against a synthetic HTML snippet (not a live external website crawl) containing a navigation menu, an internal guide link, a subdomain link (`blog.example.com`), a sponsored affiliate link (`rel="sponsored nofollow"`), an image-only link with `alt="Spec Docs"`, a `#top` jump link, and a `mailto:` link. Summary counters reported 6 unique links (3 internal, 3 external, 1 nofollow):',
+        ],
+        codeExample: `Scope,Anchor Text,Rel,URL
+"Internal","Home","follow","https://example.com/"
+"Internal","Pricing","follow","https://example.com/pricing"
+"Internal","canonical tag guide","follow","https://example.com/guides/canonical-tags"
+"External","Product Blog","follow","https://blog.example.com/news"
+"External","Partner Offer","sponsored nofollow","https://partner.example.org/offer"
+"External","(no anchor text)","follow","https://docs.example.net/spec"`,
+        checklist: [
+          'Notice `#top` and `mailto:hello@example.com` were skipped automatically.',
+          'Notice `blog.example.com` was labeled `External` because its hostname differs from `example.com`.',
+          'Notice `sponsored nofollow` remained intact in the `Rel` column so you can filter both values in Excel or Google Sheets.',
+          'Notice `<img alt="Spec Docs">` produced `(no anchor text)`—confirm manually in HTML source before assuming an accessibility alt issue.',
+        ],
+      },
+      {
+        heading: 'How should you troubleshoot unexpected link counts or missing CSV rows?',
+        directAnswer:
+          'Missing links usually come from client-side JavaScript rendering, the 80-row table/CSV cap, active scope or search filters, or bot-protection responses blocking the server fetch. Check more than one possible cause before changing your site templates.',
+        paragraphs: [
+          'Use the matrix below when extracted counts or exported CSV rows do not match what you see visually in your browser:',
+        ],
+        tableData: {
+          caption: 'Troubleshooting Webpage Link Extraction & CSV Exports',
+          headers: ['Problem', 'Possible Cause', 'What to Check', 'Recommended Solution'],
+          rows: [
+            ['Fewer rows in CSV than Unique Links counter', 'Page has more than 80 unique HTTP links, or a scope/search filter is active', 'Compare `Unique Links` counter with CSV row count and verify `all` tab + empty search box', 'Reset filters before exporting; for >80 links, inspect in browser DevTools or a desktop crawler'],
+            ['Important SPA/menu links missing completely', 'Links are rendered by JavaScript after initial HTML load', 'Check page HTML source (`view-source:`) for `<a href>` tags', 'Ensure critical links render in initial SSR/static HTML, or extract via DevTools Console'],
+            ['Subdomain links listed as External', 'Exact hostname comparison treats `blog.example.com` != `example.com`', 'Inspect the `URL` column for your own subdomains', 'Filter or tag subdomains separately inside your spreadsheet'],
+            ['Image links show `(no anchor text)`', 'Extractor reads text nodes (`$(el).text()`), ignoring `<img alt>` attributes', 'Inspect the actual `<a><img alt="..."></a>` HTML element', 'Confirm `alt` text exists for accessibility and SEO rather than assuming it is missing'],
+            ['Zero links or fetch error returned', 'Firewall/WAF challenge, login wall, timeout, or non-HTML response', 'Confirm the page returns HTTP 200 HTML publicly without login or bot blocks', 'Review server/WAF rules for crawlers, or inspect the rendered DOM locally'],
+          ],
+        },
+      },
+      {
+        heading: 'How does privacy differ between server-side fetching and browser CSV generation?',
+        directAnswer:
+          'Extracting links from a live URL requires sending that URL to the naviseo.org server so it can fetch the public HTML response. Once the link list returns to your browser, filtering, searching, and building `extracted-links.csv` happen inside your browser tab.',
+        paragraphs: [
+          'Because the extractor performs a server-side HTTP fetch (`usesServerFetch: true`), do not submit private staging URLs containing secret tokens, personal query parameters, or customer data. Loading the tool webpage itself also sends standard browser requests for HTML, scripts, and assets. This article makes no blanket claims about server log retention, anonymity, or regulatory compliance.',
+        ],
+      },
+      {
+        heading: 'How do you complete a reliable page-level link audit using the CSV?',
+        directAnswer:
+          'Turn the exported CSV into a short cleanup checklist: verify commercial outbound attributes, tighten vague anchors, confirm internal targets resolve cleanly without redirect chains, and check that key sibling pages link back to one another.',
+        paragraphs: [
+          'For pages with up to 80 unique HTML links, you can run this quick workflow in the [Internal & External Link Extractor](/en/tools/internal-external-link-extractor) and follow up with the [Canonical URL Checker](/en/tools/canonical-checker) and [Broken Link Checker](/en/tools/broken-link-checker) on priority landing pages. For pages with hundreds of links or site-wide crawl graphs, pair this spot-check with a full-site crawler or Google Search Console’s Links report.',
+          'When you want a deeper read on anchor-text hygiene and internal link equity, see our companion guide on [auditing internal and external links and rel="nofollow"](/en/blog/how-to-audit-internal-and-external-links-anchor-text-and-nofollow).',
+        ],
+        checklist: [
+          'Filter `Scope = External` and confirm paid, affiliate, or sponsored URLs carry `rel="sponsored"` (or `rel="nofollow"`).',
+          'Filter `Rel` for `nofollow` on `Scope = Internal` to verify important internal pages are not unintentionally marked `nofollow`.',
+          'Scan `Anchor Text` for generic labels ("click here," "here," "read more") and rewrite them with clear destination descriptions.',
+          'Inspect any `(no anchor text)` rows in HTML source to verify wrapped images include descriptive `alt` text.',
+          'Check top internal destination URLs with the [Redirect Checker](/en/tools/redirect-checker) and [Broken Link Checker](/en/tools/broken-link-checker) so links point directly to HTTP 200 canonical pages.',
+          'If your spreadsheet needs `sponsored` / `ugc` counts, filter the `Rel` column inside Google Sheets or Excel (since the tool UI only has a `nofollow` tab).',
+        ],
+      },
+    ],
+    externalSources: [
+      { label: 'Google Search Central: Link best practices for Google', url: 'https://developers.google.com/search/docs/crawling-indexing/links-crawlable' },
+      { label: 'Google Search Central: Qualify your outbound links to Google', url: 'https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links' },
+      { label: 'Google Search Central: JavaScript SEO basics', url: 'https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics' },
+      { label: 'MDN Web Docs: The Anchor element (<a>)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a' },
+      { label: 'IETF RFC 4180: Common Format and MIME Type for CSV Files', url: 'https://www.rfc-editor.org/rfc/rfc4180' },
+    ],
+    faqs: [
+      {
+        question: 'Does the CSV export include links added dynamically by JavaScript?',
+        answer: 'No. The server-side extractor parses the initial HTML response using Cheerio and does not run client-side JavaScript. Links rendered only after hydration must be inspected in browser DevTools or a rendering crawler.',
+      },
+      {
+        question: 'Why does the CSV stop at 80 rows when Unique Links shows a higher number?',
+        answer: 'Summary counters count every unique qualifying HTTP/HTTPS link found in the HTML response, while the detailed API link array—and therefore both the table and CSV download—is capped at the first 80 unique links.',
+      },
+      {
+        question: 'Does downloading the CSV respect my active filter and search text?',
+        answer: 'Yes. The Copy CSV and CSV download buttons serialize only the currently filtered rows matching your selected scope button (all, internal, external, or nofollow) and search input.',
+      },
+      {
+        question: 'Can I extract links from a page behind a login screen or containing private URLs?',
+        answer: 'No. The server-side fetch only inspects publicly reachable pages and rejects private or local network addresses. Avoid submitting URLs that contain secret tokens or personal data.',
+      },
+    ],
+    relatedToolIds: ['internal-external-link-extractor', 'broken-link-checker', 'redirect-checker', 'canonical-checker'],
+    relatedArticleSlugs: [
+      'how-to-audit-internal-and-external-links-anchor-text-and-nofollow',
+      'how-to-find-and-fix-broken-404-links-before-losing-rankings',
+      'how-to-find-broken-links',
+    ],
+  },
 ];
