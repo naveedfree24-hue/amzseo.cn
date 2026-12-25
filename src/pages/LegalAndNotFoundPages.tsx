@@ -137,7 +137,7 @@ export function NotFoundPage() {
         <p className="text-5xl font-extrabold text-[#3D2516] font-display tabular-nums">404</p>
         <h1 className="text-2xl font-bold text-[#2A1A10] font-display">Page Not Found</h1>
         <p className="text-sm text-[#5C4332]">
-          The page you requested does not exist or may have moved. Use our free SEO checker or browse our 31 dedicated tools (32 total SEO tools) below.
+          The page you requested does not exist or may have moved. Use our free SEO checker or browse our 32 dedicated tools (33 total SEO tools) below.
         </p>
         <div className="pt-2 flex items-center justify-center gap-3">
           <Link to={localePath('/')} className="px-5 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold">

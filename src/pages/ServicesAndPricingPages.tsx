@@ -173,7 +173,7 @@ export function PricingPage() {
                   <td className="px-6 py-3.5">Included</td>
                 </tr>
                 <tr>
-                  <td className="px-6 py-3.5 font-medium">Full SEO Checker + 31 Dedicated Tools (32 Total)</td>
+                  <td className="px-6 py-3.5 font-medium">Full SEO Checker + 32 Dedicated Tools (33 Total)</td>
                   <td className="px-6 py-3.5">Included</td>
                   <td className="px-6 py-3.5">Included</td>
                   <td className="px-6 py-3.5">Included</td>

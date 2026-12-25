@@ -682,7 +682,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
 ];
 
 export const BLOG_ARTICLES: BlogArticle[] = [
-  ...MASTER_BLOG_POSTS_BATCH_9,
+  ...MASTER_BLOG_POSTS_BATCH_9.slice().reverse(),
   ...MASTER_BLOG_POSTS_BATCH_8,
   ...MASTER_BLOG_POSTS_BATCH_7,
   ...MASTER_BLOG_POSTS_BATCH_6,
@@ -692,7 +692,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   ...MASTER_BLOG_POSTS_BATCH_2,
   ...MASTER_BLOG_POSTS_BATCH_1,
   ...LEGACY_BLOG_ARTICLES,
-];
+].sort((a, b) => {
+  const dateA = a.updatedAt || a.publishedAt || '';
+  const dateB = b.updatedAt || b.publishedAt || '';
+  return dateB.localeCompare(dateA);
+});
 
 export function getArticleBySlug(slug: string | undefined): BlogArticle | undefined {
   return BLOG_ARTICLES.find((a) => a.slug === slug);

@@ -132,7 +132,7 @@ export function ExtendedSeoToolsWorkspace({
   const [readabilityText, setReadabilityText] = useState(SAMPLE_READABILITY_TEXT);
 
   // 7. Open Graph Generator state
-  const [ogTitle, setOgTitle] = useState('32 Free Technical SEO Tools & Live Auditor | naviseo.org');
+  const [ogTitle, setOgTitle] = useState('33 Free Technical SEO Tools & Live Auditor | naviseo.org');
   const [ogDescription, setOgDescription] = useState(
     'Inspect live HTTP headers, meta robots, hreflang tags, schema markup, and keyword density free with zero API dependencies.'
   );
@@ -595,7 +595,7 @@ export function ExtendedSeoToolsWorkspace({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2 max-h-96 overflow-y-auto">
+                <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2 max-h-97 overflow-y-auto">
                   {headings.map((h, i) => {
                     const depth = Math.max(0, (Number(h.level.replace('H', '')) || 1) - 1);
                     const padClasses = ['ps-0', 'ps-4', 'ps-8', 'ps-12', 'ps-14', 'ps-16'][Math.min(5, depth)];
@@ -708,7 +708,7 @@ export function ExtendedSeoToolsWorkspace({
                   </div>
                 </div>
 
-                <div className="overflow-x-auto max-h-96 overflow-y-auto border border-[#6B442A] rounded-lg">
+                <div className="overflow-x-auto max-h-97 overflow-y-auto border border-[#6B442A] rounded-lg">
                   <table className="w-full text-left text-xs font-mono">
                     <thead className="bg-[#F3EAD9] border-b border-[#6B442A] sticky top-0">
                       <tr>

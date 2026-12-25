@@ -3,6 +3,7 @@ import pathNode from 'node:path';
 import { URL } from 'node:url';
 import { runFullSeoAudit } from '../../src/lib/seo/analyzer.ts';
 import { BacklinkHttpError, runBacklinkVerification } from '../../src/lib/seo/backlinkChecker.ts';
+import { runFullBacklinkAnalysis, type BacklinkScope } from '../../src/lib/seo/backlinkDiscovery.ts';
 import {
   buildRobotsTxt,
   buildSitemapXml,
@@ -236,6 +237,42 @@ export default async function handler(req: Request): Promise<Response> {
         return jsonResponse({ error: err.message }, err.status);
       }
       return jsonResponse({ error: err instanceof Error ? err.message : 'Backlink verification failed.' }, 422);
+    }
+  }
+
+  if (path === '/api/tools/backlink-analyze' && method === 'POST') {
+    const rl = checkRateLimit(`backlink-analyze:${clientIp}`, 20, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: `Backlink analysis rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    }
+
+    const targetUrl = sanitizePlainText(body.targetUrl, 2048);
+    const rawScope = sanitizePlainText(body.scope, 32);
+    const scope: BacklinkScope =
+      rawScope === 'exact_url' || rawScope === 'domain_exact' ? rawScope : 'domain_subdomains';
+    const rawCustom = Array.isArray(body.customReferringUrls) ? body.customReferringUrls.slice(0, 25) : [];
+    const customReferringUrls = rawCustom.map((u: unknown) => sanitizePlainText(u, 2048)).filter(Boolean);
+    const brandTerms = (Array.isArray(body.brandTerms) ? body.brandTerms.slice(0, 12) : [])
+      .map((b: unknown) => sanitizePlainText(b, 60))
+      .filter(Boolean);
+    const keywordTerms = (Array.isArray(body.keywordTerms) ? body.keywordTerms.slice(0, 20) : [])
+      .map((k: unknown) => sanitizePlainText(k, 80))
+      .filter(Boolean);
+
+    try {
+      const result = await runFullBacklinkAnalysis({
+        targetUrl,
+        scope,
+        customReferringUrls,
+        brandTerms,
+        keywordTerms,
+      });
+      return jsonResponse(result);
+    } catch (err) {
+      if (err instanceof BacklinkHttpError) {
+        return jsonResponse({ error: err.message }, err.status);
+      }
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Backlink analysis failed.' }, 422);
     }
   }
 

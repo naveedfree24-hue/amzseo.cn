@@ -481,7 +481,7 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   const rootRes = resolveRouteSeoResult(rawHtml, '/', origin);
   assert.equal(rootRes.status, 200);
   assert.equal(rootRes.indexable, true);
-  assert.equal(rootRes.html.match(/<title>([\s\S]*?)<\/title>/i)?.[1], 'Free SEO Checker &amp; 31 SEO Tools | Naviseo');
+  assert.equal(rootRes.html.match(/<title>([\s\S]*?)<\/title>/i)?.[1], 'Free SEO Checker &amp; 32 SEO Tools | Naviseo');
   assert.equal(rootRes.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1], 'Free SEO Checker: Find and Fix Website SEO Problems');
   assert.equal(
     rootRes.html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1],
@@ -593,7 +593,7 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.equal(robots.includes('Disallow: /en/audit'), false, 'robots.txt must not block Googlebot from reading noindex on /en/audit');
   assert.ok(robots.includes('Sitemap: https://naviseo.org/sitemap.xml'));
 
-  // 6. llms.txt & llms-full.txt completeness: must list all 31 tool URLs and all 96 blog guide URLs without stale Latest 49 copy
+  // 6. llms.txt & llms-full.txt completeness: must list all 32 tool URLs and all 97 blog guide URLs without stale Latest 49 copy
   const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public', 'llms.txt'), 'utf-8');
   const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public', 'llms-full.txt'), 'utf-8');
   assert.equal(llmsTxt.includes('Latest 49'), false, 'llms.txt still contains stale Latest 49 count');
@@ -607,7 +607,7 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
     assert.ok(llmsFullTxt.includes(`/en/blog/${article.slug}`), `llms-full.txt missing blog article ${article.slug}`);
   }
 
-  // 7. All 31 tools must have complete worked guide details & 3 FAQs
+  // 7. All 32 tools must have complete worked guide details & 3 FAQs
   for (const tool of SEO_TOOLS_CATALOG) {
     const details = getToolGuideDetails(tool);
     assert.ok(details.exampleInput.length > 10, `Missing exampleInput for ${tool.id}`);

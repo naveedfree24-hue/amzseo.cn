@@ -1,58 +1,65 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowRight,
+  BarChart3,
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Copy,
   Download,
   ExternalLink,
+  FileCode2,
   Flag,
+  Globe,
   History,
   Info,
+  Link2,
   Loader2,
   RefreshCw,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { useI18n } from '../../i18n/I18nContext.tsx';
 
-type BacklinkMatchMode = 'domain' | 'exact_url';
-type BacklinkStatus = 'live' | 'redirected_live' | 'missing' | 'broken_source' | 'blocked' | 'non_html' | 'error';
+type BacklinkScope = 'domain_subdomains' | 'domain_exact' | 'exact_url';
 type AnchorCategory = 'branded' | 'keyword' | 'naked_url' | 'generic' | 'image_alt' | 'empty' | 'contextual';
 type LinkPlacement = 'content' | 'nav_header' | 'sidebar' | 'footer' | 'other';
+type BacklinkStatus = 'live' | 'redirected_live' | 'missing' | 'broken_source' | 'blocked' | 'non_html' | 'error';
 type FollowType = 'follow' | 'nofollow' | 'sponsored' | 'ugc' | 'mixed';
 
-interface BacklinkResultItem {
+interface UnifiedBacklinkRow {
+  id: string;
   sourceUrl: string;
-  sourceFinalUrl: string;
   referringDomain: string;
-  status: BacklinkStatus;
-  statusLabel: string;
+  referringIp: string;
+  originBadge: 'Live Verified' | 'Wikipedia (EN)' | 'Wikipedia (FR)' | 'Wikipedia (DE)' | 'Wikipedia (ES)' | 'Hacker News';
+  title: string;
+  targetHref: string;
+  anchorText: string;
+  anchorCategory: string;
+  relLabel: 'Follow' | 'Nofollow' | 'Sponsored' | 'UGC' | 'Missing' | 'Blocked' | 'Error';
+  relRaw: string;
+  placement: string;
   httpStatus: number | null;
-  redirectCount: number;
-  latencyMs: number;
-  sourceTitle: string;
+  status: string;
+  contextSnippet: string;
   sourceRobots: string;
   sourceNoindex: boolean;
-  sourceCanonical: string;
   sourceCanonicalMismatch: boolean;
   totalExternalLinksOnPage: number;
   matchesFoundOnPage: number;
-  targetHref: string;
-  anchorText: string;
-  imageAlt: string;
-  linkType: 'text' | 'image' | 'mixed' | 'empty';
-  anchorCategory: AnchorCategory;
-  rel: string;
-  followType: FollowType;
-  targetBlank: boolean;
-  placement: LinkPlacement;
-  contextSnippet: string;
+  latencyMs: number;
   riskFlags: string[];
-  errorMessage?: string;
+  metaNote: string;
 }
 
 interface TargetReadinessReport {
@@ -84,30 +91,56 @@ interface DistributionBucket {
   percent: number;
 }
 
-interface BacklinkCheckSummary {
-  totalChecked: number;
-  liveCount: number;
-  redirectedLiveCount: number;
-  missingCount: number;
-  brokenCount: number;
-  blockedCount: number;
-  uniqueReferringDomains: number;
-  followCount: number;
-  nofollowCount: number;
-  sponsoredCount: number;
-  ugcCount: number;
-  noindexSourceCount: number;
-  contentPlacementCount: number;
-  avgLatencyMs: number;
+interface AuthorityMetric {
+  score: number;
+  label: string;
+  isExternalRank: boolean;
+  provider: string;
+  globalRank: number | null;
+  breakdown: string[];
 }
 
-interface BacklinkCheckResponse {
+interface BacklinkResultItem {
+  sourceUrl: string;
+  status: BacklinkStatus;
+  httpStatus: number | null;
+  rel: string;
+  followType: FollowType;
+  anchorText: string;
+  targetHref: string;
+}
+
+interface FullBacklinkAnalysisResponse {
   checkedAt: string;
-  matchMode: BacklinkMatchMode;
-  includeSubdomains: boolean;
+  scope: BacklinkScope;
+  authority: AuthorityMetric;
+  discovery: {
+    wikipediaCount: number;
+    hackerNewsTotalHits: number;
+    sourcesQueried: string[];
+    sourcesSucceeded: string[];
+    totalDiscovered: number;
+  };
+  targetIp: string;
+  uniqueReferringIps: number;
   targetAudit: TargetReadinessReport;
   results: BacklinkResultItem[];
-  summary: BacklinkCheckSummary;
+  summary: {
+    liveCount: number;
+    totalChecked: number;
+  };
+  unifiedRows: UnifiedBacklinkRow[];
+  combinedSummary: {
+    totalBacklinksFound: number;
+    uniqueReferringDomains: number;
+    uniqueReferringIps: number;
+    followCount: number;
+    nofollowCount: number;
+    sponsoredOrUgcCount: number;
+    liveVerifiedCount: number;
+    missingOrErrorCount: number;
+    followPercent: number;
+  };
   anchorDistribution: DistributionBucket[];
   relDistribution: DistributionBucket[];
   placementDistribution: DistributionBucket[];
@@ -119,15 +152,12 @@ interface SavedSnapshot {
   savedAt: string;
   targetApex: string;
   targetUrl: string;
-  referringUrls: string[];
-  items: Array<{
+  rows: Array<{
     sourceUrl: string;
-    status: BacklinkStatus;
+    relLabel: UnifiedBacklinkRow['relLabel'];
     httpStatus: number | null;
-    rel: string;
-    followType: FollowType;
     anchorText: string;
-    targetHref: string;
+    status: string;
   }>;
 }
 
@@ -137,21 +167,17 @@ interface SnapshotDiffEntry {
   detail: string;
 }
 
-const SNAPSHOT_STORAGE_KEY = 'naviseo_backlink_snapshots_v1';
-const MAX_URLS = 25;
+const SNAPSHOT_STORAGE_KEY = 'naviseo_backlink_snapshots_v2';
+const MAX_CUSTOM_URLS = 25;
+const PAGE_SIZE = 5;
 
-const RISK_FLAG_LABELS: Record<string, string> = {
-  source_noindex: 'Source noindex',
-  source_canonical_mismatch: 'Canonical mismatch',
-  source_redirected: 'Source redirected',
-  high_outbound_density: '>100 ext. links',
-  insecure_http_target: 'HTTP (non-HTTPS)',
-  sitewide_template_placement: 'Footer/sidebar link',
-  sponsored_or_ugc: 'Sponsored/UGC',
-  nofollow_only: 'Nofollow',
-  missing_link: 'Link missing',
-  source_error: 'Source error',
-};
+const SAMPLE_DOMAINS = ['w3.org', 'schema.org', 'canva.com', 'fixpdf.org', '2qrcode.com'];
+
+const SCOPE_OPTIONS: Array<{ value: BacklinkScope; shortLabel: string; hint: string }> = [
+  { value: 'domain_subdomains', shortLabel: '*.domain.com/*', hint: 'Domain with subdomains' },
+  { value: 'domain_exact', shortLabel: 'domain.com/*', hint: 'Domain without subdomains' },
+  { value: 'exact_url', shortLabel: 'URL', hint: 'Exact URL' },
+];
 
 const ANCHOR_LABELS: Record<AnchorCategory, string> = {
   branded: 'Branded',
@@ -170,6 +196,195 @@ const PLACEMENT_LABELS: Record<LinkPlacement, string> = {
   footer: 'Footer',
   other: 'General DOM',
 };
+
+const RISK_FLAG_LABELS: Record<string, string> = {
+  source_noindex: 'Source noindex',
+  source_canonical_mismatch: 'Canonical mismatch',
+  source_redirected: 'Source redirected',
+  high_outbound_density: '>100 ext. links',
+  insecure_http_target: 'HTTP (non-HTTPS)',
+  sitewide_template_placement: 'Footer/sidebar link',
+  sponsored_or_ugc: 'Sponsored/UGC',
+  nofollow_only: 'Nofollow',
+  missing_link: 'Link missing',
+  source_error: 'Source error',
+};
+
+export const BACKLINK_CHECKER_FAQS: Array<{ q: string; a: string }> = [
+  {
+    q: 'Is this Backlink Checker free to use?',
+    a: 'Yes. You can analyze domains, inspect public Wikipedia and Hacker News citations, live-verify up to 25 custom or Google Search Console CSV URLs per run, compare a competitor domain, save local snapshots, and export CSV or disavow.txt files free with no signup.',
+  },
+  {
+    q: 'How do I check backlinks for my website?',
+    a: 'Enter your domain or page URL in the analyzer bar, pick a scope (domain with subdomains, main domain only, or exact URL), and click Analyze. For your complete private link list, export Links > External links from Google Search Console and import the CSV under the Custom URLs tab to live-verify every link.',
+  },
+  {
+    q: 'Can I check competitor backlinks?',
+    a: 'Yes. You can enter any competitor domain in the main analyzer bar—or open the Competitor Gap tab after running your own site to compare Referring Domains, Referring IPs, Follow ratios, Readiness/Rank scores, and overlapping citation domains side by side.',
+  },
+  {
+    q: 'What is the difference between backlinks and referring domains?',
+    a: 'Backlinks count individual linking pages or hyperlinks pointing to your target, while referring domains count unique websites behind those links. Ten unique sites linking once each typically represent stronger citation diversity than one site linking ten times.',
+  },
+  {
+    q: 'How is the Readiness Score calculated when no external rank key is configured?',
+    a: 'We never invent proprietary Authority Scores. When an external OpenPageRank key is not configured on the server, the 0–100 Link Readiness Score sums transparent deterministic checks: HTTPS (+12), HTTP 200 (+18), indexable page (+15), self-referencing canonical (+10), title (+7), H1 (+8), real public or verified citations (up to +20), and editorial follow ratio (up to +10).',
+  },
+  {
+    q: 'Are nofollow backlinks bad for SEO?',
+    a: 'No. Since 2019 Google has treated rel="nofollow" as a hint rather than a strict directive. Natural link profiles include nofollow links from Wikipedia, social platforms, directories, and media references that still bring referral visitors and brand awareness.',
+  },
+  {
+    q: 'Should I disavow spammy backlinks?',
+    a: 'In most cases, no. Google recommends using the Disavow Links Tool only if you have a considerable number of spammy, artificial, or low-quality links AND they have caused (or are likely to cause) a manual action. Always review every flagged domain manually before uploading disavow.txt.',
+  },
+  {
+    q: 'Do I need an account to run backlink checks?',
+    a: 'No account or credit card is required to use the Backlink Checker, import CSV files, compare competitors, or export reports. Saved snapshot history is stored locally in your own browser via localStorage.',
+  },
+  {
+    q: 'How is this different from Semrush, Ahrefs, or Moz?',
+    a: 'Enterprise SEO suites maintain massive multi-billion-page commercial crawl indexes behind paid subscriptions. naviseo.org focuses on fast, honest real-time verification: it queries live free public citation APIs (EN/FR/DE/ES Wikipedia and Hacker News), resolves real server IPs, and directly fetches up to 25 referring pages to confirm HTTP status, rel attributes, DOM placement, and anchor text right now.',
+  },
+  {
+    q: "Why can't I see all of my site's backlinks automatically?",
+    a: 'Newer or smaller websites may have zero Wikipedia or Hacker News citations yet, and we refuse to fabricate fake backlink rows. To inspect every link Google has discovered for your verified site, export the free CSV report from Google Search Console and drop it into our Custom URLs / GSC CSV tab for live verification.',
+  },
+  {
+    q: 'What are rel="sponsored" and rel="ugc" links?',
+    a: 'Google introduced rel="sponsored" for paid placements, ads, or affiliate links, and rel="ugc" for user-generated content such as forum posts and comments (like Hacker News submissions). Using accurate attributes keeps your link profile transparent and compliant with Google spam policies.',
+  },
+];
+
+const METRIC_CARDS = [
+  {
+    title: 'Link Readiness / Rank',
+    badge: 'FREE',
+    desc: 'Transparent 0–100 deterministic score from real HTTPS, HTTP 200, canonical, heading, and citation signals—or real OpenPageRank when enabled.',
+  },
+  {
+    title: 'Referring Domains',
+    badge: 'FREE',
+    desc: 'Unique apex websites citing your domain or URL. Stronger signal of citation diversity than raw link count alone.',
+  },
+  {
+    title: 'Top Backlinks Table',
+    badge: 'FREE',
+    desc: 'Paginated list of real Wikipedia, Hacker News, and live-verified referring URLs with inline Analyze buttons.',
+  },
+  {
+    title: 'Anchor Text Audit',
+    badge: 'FREE',
+    desc: 'Exact clickable words linking to you, categorized into Branded, Keyword, Naked URL, Generic, Image Alt, or Contextual.',
+  },
+  {
+    title: 'Follow, Nofollow & UGC',
+    badge: 'FREE',
+    desc: 'Crisp badges showing whether each verified link is editorial Follow or carries nofollow, sponsored, or ugc attributes.',
+  },
+  {
+    title: 'Backlinks Found',
+    badge: 'FREE',
+    desc: 'Total real public citations discovered plus custom or GSC-imported referring pages fetched live.',
+  },
+  {
+    title: 'Referring IPs (DNS)',
+    badge: 'FREE',
+    desc: 'Count of unique IP addresses resolved live via DNS behind referring hosts—helps spot concentrated networks.',
+  },
+  {
+    title: 'CSV & Disavow Export',
+    badge: 'FREE',
+    desc: 'Download filtered CSV audits, save browser snapshots to track lost links, and generate reviewable disavow.txt files.',
+  },
+];
+
+const REPORT_TIPS = [
+  {
+    title: 'Benchmark your Readiness Score against competitors',
+    body: 'Run your own domain first, then run 2–3 sites ranking above you in the Competitor Gap tab. Comparing Referring Domains, Follow %, and technical HTTP/canonical hygiene highlights where the biggest gap sits.',
+  },
+  {
+    title: 'Prioritize unique referring domains over raw counts',
+    body: 'One site linking to you 50 times from a footer is far less helpful than 15 relevant independent domains referencing your guides, data, or tools inside their main content.',
+  },
+  {
+    title: 'Study your top linking pages',
+    body: 'Click through each referring URL in the Top Backlinks table to see what angle earned the citation—whether it was a free tool, original checklist, or clear specification reference—and create more resources like it.',
+  },
+  {
+    title: 'Keep anchor text natural and varied',
+    body: 'Healthy profiles mix brand names, bare URLs, page titles, and natural phrases. Use the Anchor Categories breakdown after importing your GSC CSV to spot over-repeated exact-match commercial phrases.',
+  },
+  {
+    title: 'Do not panic about nofollow or UGC links',
+    body: 'Wikipedia uses nofollow and Hacker News uses ugc by policy, yet both still drive qualified readers, brand searches, and editorial discovery. Judge source relevance before the rel attribute.',
+  },
+  {
+    title: 'Verify live status of older links',
+    body: 'Links decay when publishers redesign pages or migrate URLs. Paste your highest-value legacy links into the Custom URLs tab to catch HTTP 404s, redirects, or silently removed mentions.',
+  },
+  {
+    title: 'Inspect DOM placement & source indexability',
+    body: 'Expand any live-verified row to check whether the link sits in main article content versus a footer/sidebar, and confirm the referring page itself is not blocked by a noindex directive.',
+  },
+  {
+    title: 'Save a snapshot after every campaign',
+    body: 'Use Save Snapshot to store your baseline locally in your browser. When you re-verify next month, the Snapshot Monitor flags newly lost links, rel attribute flips, and changed anchor text.',
+  },
+];
+
+const SIBLING_TOOLS = [
+  {
+    to: '/checker',
+    title: 'Full Website SEO Checker',
+    desc: 'Audit technical SEO, metadata, indexability, headings, images, and Schema JSON-LD on one page.',
+    icon: ShieldCheck,
+  },
+  {
+    to: '/tools/internal-external-link-extractor',
+    title: 'Internal & External Link Extractor',
+    desc: 'Extract every anchor, rel attribute, and link target from any live webpage into CSV.',
+    icon: Link2,
+  },
+  {
+    to: '/tools/broken-link-checker',
+    title: 'Broken Link Checker',
+    desc: 'Scan a page for HTTP 4xx/5xx dead links and broken internal navigation before Google crawls them.',
+    icon: AlertTriangle,
+  },
+  {
+    to: '/tools/redirect-checker',
+    title: 'Redirect Chain Checker',
+    desc: 'Trace HTTP 301/302/307/308 hops, detect loops, and confirm final HTTPS destination codes.',
+    icon: RefreshCw,
+  },
+  {
+    to: '/tools/canonical-checker',
+    title: 'Canonical URL Checker',
+    desc: 'Verify self-referencing canonicals, relative path mistakes, and duplicate URL consolidation.',
+    icon: FileCode2,
+  },
+  {
+    to: '/tools/hreflang-tag-generator',
+    title: 'Hreflang Tag Generator',
+    desc: 'Build reciprocal HTML and XML sitemap hreflang annotations for multilingual websites.',
+    icon: Globe,
+  },
+  {
+    to: '/tools/utm-url-builder',
+    title: 'UTM URL Builder for GA4',
+    desc: 'Create clean, lowercase GA4 campaign tracking URLs with QR-ready exports and checks.',
+    icon: BarChart3,
+  },
+  {
+    to: '/tools/robots-txt-generator',
+    title: 'Robots.txt Generator',
+    desc: 'Generate clean crawler directives, AI bot rules, and XML sitemap references offline.',
+    icon: SlidersHorizontal,
+  },
+];
 
 function safeHttpHref(raw: string): string | null {
   try {
@@ -198,29 +413,33 @@ function downloadTextFile(filename: string, content: string, mime = 'text/plain;
   URL.revokeObjectURL(url);
 }
 
+function normalizeInputUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 function parseUrlsFromCsvOrText(raw: string): string[] {
   const found: string[] = [];
   const seen = new Set<string>();
-  const urlRegex = /https?:\/\/[^\s"',;<>]+/gi;
-  const matches = raw.match(urlRegex) || [];
-
+  const matches = raw.match(/https?:\/\/[^\s"',;<>]+/gi) || [];
   for (const m of matches) {
     const cleaned = m.replace(/[),.;]+$/, '');
     if (!seen.has(cleaned)) {
       seen.add(cleaned);
       found.push(cleaned);
-      if (found.length >= MAX_URLS) break;
+      if (found.length >= MAX_CUSTOM_URLS) break;
     }
   }
   if (found.length === 0) {
     for (const line of raw.split(/\r?\n/)) {
-      const firstCell = line.split(/[,\t;]/)[0]?.replace(/^"|"$/g, '').trim();
-      if (firstCell && /^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(firstCell)) {
-        const withProto = `https://${firstCell}`;
+      const cell = line.split(/[,\t;]/)[0]?.replace(/^"|"$/g, '').trim();
+      if (cell && /^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(cell)) {
+        const withProto = `https://${cell}`;
         if (!seen.has(withProto)) {
           seen.add(withProto);
           found.push(withProto);
-          if (found.length >= MAX_URLS) break;
+          if (found.length >= MAX_CUSTOM_URLS) break;
         }
       }
     }
@@ -249,70 +468,89 @@ function persistSnapshots(snaps: SavedSnapshot[]) {
   }
 }
 
-function computeSnapshotDiff(baseline: SavedSnapshot, current: BacklinkCheckResponse): SnapshotDiffEntry[] {
-  const baseMap = new Map(baseline.items.map((item) => [item.sourceUrl, item]));
-  const currMap = new Map(current.results.map((item) => [item.sourceUrl, item]));
+function computeSnapshotDiff(baseline: SavedSnapshot, current: FullBacklinkAnalysisResponse): SnapshotDiffEntry[] {
+  const baseMap = new Map(baseline.rows.map((r) => [r.sourceUrl, r]));
+  const currMap = new Map(current.unifiedRows.map((r) => [r.sourceUrl, r]));
   const diffs: SnapshotDiffEntry[] = [];
 
-  for (const curr of current.results) {
+  for (const curr of current.unifiedRows) {
     const prev = baseMap.get(curr.sourceUrl);
-    const currLive = curr.status === 'live' || curr.status === 'redirected_live';
+    const currOk = curr.relLabel === 'Follow' || curr.relLabel === 'Nofollow' || curr.relLabel === 'Sponsored' || curr.relLabel === 'UGC';
     if (!prev) {
       diffs.push({
         sourceUrl: curr.sourceUrl,
         changeType: 'new',
-        detail: currLive ? `Newly checked live backlink (${curr.rel || 'follow'})` : `Newly checked (${curr.statusLabel})`,
+        detail: `New citation found (${curr.relLabel}, ${curr.originBadge})`,
       });
       continue;
     }
-    const prevLive = prev.status === 'live' || prev.status === 'redirected_live';
-    if (prevLive && !currLive) {
+    const prevOk = prev.relLabel === 'Follow' || prev.relLabel === 'Nofollow' || prev.relLabel === 'Sponsored' || prev.relLabel === 'UGC';
+    if (prevOk && !currOk) {
       diffs.push({
         sourceUrl: curr.sourceUrl,
         changeType: 'lost',
-        detail: `Was Live (HTTP ${prev.httpStatus ?? '—'}) → now ${curr.statusLabel}`,
+        detail: `Was ${prev.relLabel} → now ${curr.relLabel}`,
       });
-    } else if (!prevLive && currLive) {
+    } else if (!prevOk && currOk) {
       diffs.push({
         sourceUrl: curr.sourceUrl,
         changeType: 'new',
-        detail: `Recovered: was ${prev.status} → now Live (${curr.rel || 'follow'})`,
+        detail: `Recovered: was ${prev.relLabel} → now ${curr.relLabel}`,
       });
-    } else if (prevLive && currLive) {
-      if (prev.followType !== curr.followType || prev.rel !== curr.rel) {
-        diffs.push({
-          sourceUrl: curr.sourceUrl,
-          changeType: 'rel_changed',
-          detail: `Rel changed: "${prev.rel || 'follow'}" → "${curr.rel || 'follow'}"`,
-        });
-      }
-      if (prev.anchorText !== curr.anchorText) {
-        diffs.push({
-          sourceUrl: curr.sourceUrl,
-          changeType: 'anchor_changed',
-          detail: `Anchor changed: "${prev.anchorText || '(empty)'}" → "${curr.anchorText || '(empty)'}"`,
-        });
-      }
-    } else if (prev.status !== curr.status) {
+    } else if (prev.relLabel !== curr.relLabel) {
       diffs.push({
         sourceUrl: curr.sourceUrl,
-        changeType: 'status_changed',
-        detail: `Status changed: ${prev.status} → ${curr.statusLabel}`,
+        changeType: 'rel_changed',
+        detail: `Rel changed: ${prev.relLabel} → ${curr.relLabel}`,
+      });
+    }
+    if (prev.anchorText !== curr.anchorText && currOk) {
+      diffs.push({
+        sourceUrl: curr.sourceUrl,
+        changeType: 'anchor_changed',
+        detail: `Anchor changed: "${prev.anchorText || '(empty)'}" → "${curr.anchorText || '(empty)'}"`,
       });
     }
   }
 
-  for (const prev of baseline.items) {
+  for (const prev of baseline.rows) {
     if (!currMap.has(prev.sourceUrl)) {
       diffs.push({
         sourceUrl: prev.sourceUrl,
         changeType: 'status_changed',
-        detail: 'Not included in latest verification batch.',
+        detail: 'Not present in latest analysis batch.',
       });
     }
   }
-
   return diffs;
+}
+
+function formatCompactUrl(raw: string): string {
+  try {
+    const u = new URL(raw);
+    const path = u.pathname === '/' ? '' : u.pathname;
+    const shortPath = path.length > 34 ? `${path.slice(0, 34)}…` : path;
+    return `${u.hostname.replace(/^www\./i, '')}${shortPath}`;
+  } catch {
+    return raw.length > 48 ? `${raw.slice(0, 48)}…` : raw;
+  }
+}
+
+function RelPill({ label }: { label: UnifiedBacklinkRow['relLabel'] }) {
+  const styles: Record<UnifiedBacklinkRow['relLabel'], string> = {
+    Follow: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    Nofollow: 'bg-rose-50 text-rose-800 border-rose-200',
+    Sponsored: 'bg-amber-50 text-amber-800 border-amber-200',
+    UGC: 'bg-sky-50 text-sky-800 border-sky-200',
+    Missing: 'bg-rose-100 text-rose-900 border-rose-300',
+    Blocked: 'bg-slate-100 text-slate-700 border-slate-300',
+    Error: 'bg-rose-50 text-rose-800 border-rose-200',
+  };
+  return (
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap ${styles[label]}`}>
+      {label}
+    </span>
+  );
 }
 
 function CopyTextButton({ text, label = 'Copy', className = '' }: { text: string; label?: string; className?: string }) {
@@ -338,78 +576,126 @@ function CopyTextButton({ text, label = 'Copy', className = '' }: { text: string
   );
 }
 
-function StatusBadge({ status, label }: { status: BacklinkStatus; label: string }) {
-  const styles: Record<BacklinkStatus, string> = {
-    live: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    redirected_live: 'bg-amber-50 text-amber-800 border-amber-200',
-    missing: 'bg-rose-50 text-rose-800 border-rose-200',
-    broken_source: 'bg-rose-50 text-rose-800 border-rose-200',
-    blocked: 'bg-slate-100 text-slate-700 border-slate-300',
-    non_html: 'bg-slate-100 text-slate-700 border-slate-300',
-    error: 'bg-rose-50 text-rose-800 border-rose-200',
-  };
+function AnalyzerBar({
+  value,
+  onChange,
+  scope,
+  onScopeChange,
+  onSubmit,
+  loading,
+  dark = false,
+  inputId,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  scope: BacklinkScope;
+  onScopeChange: (val: BacklinkScope) => void;
+  onSubmit: (e: FormEvent) => void;
+  loading: boolean;
+  dark?: boolean;
+  inputId: string;
+}) {
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-semibold whitespace-nowrap ${styles[status]}`}>
-      {status === 'live' ? (
-        <CheckCircle2 className="w-3 h-3" />
-      ) : (
-        <AlertTriangle className="w-3 h-3" />
-      )}
-      {label}
-    </span>
+    <form
+      onSubmit={onSubmit}
+      className={`w-full max-w-3xl mx-auto rounded-2xl p-1.5 flex flex-col sm:flex-row items-stretch gap-1.5 shadow-sm border-2 ${
+        dark ? 'bg-[#FFFDF8] border-[#92400E]' : 'bg-white border-[#6B442A]'
+      }`}
+    >
+      <div className="flex-1 flex items-center px-3 min-w-0">
+        <Search className="w-4 h-4 text-[#8B6A55] shrink-0 mr-2.5" aria-hidden="true" />
+        <label htmlFor={inputId} className="sr-only">
+          Enter a domain or URL
+        </label>
+        <input
+          id={inputId}
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Enter a domain or URL (e.g. w3.org)"
+          autoComplete="off"
+          spellCheck={false}
+          className="w-full py-2.5 bg-transparent text-sm sm:text-base text-[#2A180D] placeholder:text-[#8B6A55] focus:outline-none"
+        />
+      </div>
+      <div className="hidden sm:block w-px bg-[#E7D8BE] my-1.5" aria-hidden="true" />
+      <div className="sm:w-52 px-2 flex items-center border-t sm:border-t-0 border-[#E7D8BE]">
+        <label htmlFor={`${inputId}-scope`} className="sr-only">
+          Analysis scope
+        </label>
+        <select
+          id={`${inputId}-scope`}
+          value={scope}
+          onChange={(e) => onScopeChange(e.target.value as BacklinkScope)}
+          className="w-full py-2 bg-transparent text-xs font-semibold text-[#3D2516] focus:outline-none cursor-pointer"
+        >
+          {SCOPE_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.shortLabel} — {opt.hint}
+            </option>
+          ))}
+        </select>
+      </div>
+      <button
+        type="submit"
+        disabled={loading}
+        className="px-6 py-3 rounded-xl bg-[#92400E] hover:bg-[#B45309] disabled:opacity-60 text-white text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+      >
+        {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+        <span>{loading ? 'Analyzing…' : 'Analyze'}</span>
+      </button>
+    </form>
   );
 }
 
 export function BacklinkCheckerWorkspace() {
-  const [activeTab, setActiveTab] = useState<'verify' | 'monitor' | 'readiness'>('verify');
-  const [targetUrl, setTargetUrl] = useState('https://www.w3.org');
-  const [brandTermsInput, setBrandTermsInput] = useState('W3C');
-  const [keywordTermsInput, setKeywordTermsInput] = useState('web standards, accessibility, html');
-  const [matchMode, setMatchMode] = useState<BacklinkMatchMode>('domain');
-  const [includeSubdomains, setIncludeSubdomains] = useState(true);
-  const [referringText, setReferringText] = useState(
-    'https://www.sitemaps.org/protocol.html\nhttps://schema.org/\nhttps://developer.mozilla.org/en-US/docs/Web/HTML/Element/a'
-  );
+  const { localePath } = useI18n();
+  const [domainInput, setDomainInput] = useState('w3.org');
+  const [scope, setScope] = useState<BacklinkScope>('domain_subdomains');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [report, setReport] = useState<BacklinkCheckResponse | null>(null);
+  const [report, setReport] = useState<FullBacklinkAnalysisResponse | null>(null);
+  const [showScoreBreakdown, setShowScoreBreakdown] = useState(false);
 
-  const [statusFilter, setStatusFilter] = useState<'all' | 'live' | 'missing' | 'issues'>('all');
-  const [relFilter, setRelFilter] = useState<'all' | 'follow' | 'nofollow' | 'sponsored' | 'ugc'>('all');
-  const [placementFilter, setPlacementFilter] = useState<'all' | LinkPlacement>('all');
+  // Table pagination & filters
+  const [rowFilter, setRowFilter] = useState<'all' | 'live' | 'follow' | 'nofollow' | 'issues'>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [page, setPage] = useState(1);
+  const [viewAll, setViewAll] = useState(false);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
+  // Disavow builder
   const [disavowSet, setDisavowSet] = useState<Set<string>>(() => new Set());
   const [disavowMode, setDisavowMode] = useState<'domain' | 'url'>('domain');
   const [showDisavowBox, setShowDisavowBox] = useState(false);
 
+  // Power Tools tabs
+  const [activePowerTab, setActivePowerTab] = useState<'custom' | 'competitor' | 'monitor' | 'discovery' | null>(null);
+  const [customUrlsText, setCustomUrlsText] = useState(
+    'https://www.sitemaps.org/protocol.html\nhttps://schema.org/\nhttps://developer.mozilla.org/en-US/docs/Web/HTML/Element/a'
+  );
+  const [brandTermsInput, setBrandTermsInput] = useState('');
+  const [keywordTermsInput, setKeywordTermsInput] = useState('');
+  const [csvNotice, setCsvNotice] = useState<string | null>(null);
+
+  // Competitor comparison
+  const [competitorInput, setCompetitorInput] = useState('schema.org');
+  const [competitorLoading, setCompetitorLoading] = useState(false);
+  const [competitorError, setCompetitorError] = useState<string | null>(null);
+  const [competitorReport, setCompetitorReport] = useState<FullBacklinkAnalysisResponse | null>(null);
+
+  // Local snapshots
   const [snapshots, setSnapshots] = useState<SavedSnapshot[]>(() => loadSnapshots());
   const [selectedSnapshotId, setSelectedSnapshotId] = useState<string | null>(null);
   const [snapshotNotice, setSnapshotNotice] = useState<string | null>(null);
-  const [csvImportNotice, setCsvImportNotice] = useState<string | null>(null);
+
+  // Editorial FAQ accordion
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const resultsTopRef = useRef<HTMLDivElement | null>(null);
   const requestSeqRef = useRef(0);
-
-  const parsedReferringUrls = useMemo(() => {
-    const lines = referringText
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-    const out: string[] = [];
-    const seen = new Set<string>();
-    for (const line of lines) {
-      const normalized = /^https?:\/\//i.test(line) ? line : `https://${line}`;
-      if (!seen.has(normalized)) {
-        seen.add(normalized);
-        out.push(normalized);
-      }
-      if (out.length >= MAX_URLS) break;
-    }
-    return out;
-  }, [referringText]);
 
   useEffect(() => {
     if (snapshots.length > 0 && !selectedSnapshotId) {
@@ -417,38 +703,49 @@ export function BacklinkCheckerWorkspace() {
     }
   }, [snapshots, selectedSnapshotId]);
 
-  const runVerification = async (overrideUrls?: string[], overrideTarget?: string) => {
-    const finalTarget = (overrideTarget ?? targetUrl).trim();
-    if (!finalTarget) {
-      setError('Please enter your target domain or page URL.');
+  const parsedCustomUrls = useMemo(() => {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    for (const raw of customUrlsText.split(/\r?\n/)) {
+      const clean = raw.trim();
+      if (!clean) continue;
+      const norm = normalizeInputUrl(clean);
+      if (!seen.has(norm)) {
+        seen.add(norm);
+        out.push(norm);
+        if (out.length >= MAX_CUSTOM_URLS) break;
+      }
+    }
+    return out;
+  }, [customUrlsText]);
+
+  const runAnalysis = async (opts?: { target?: string; nextScope?: BacklinkScope; customUrls?: string[]; scroll?: boolean }) => {
+    const rawTarget = (opts?.target ?? domainInput).trim();
+    const target = normalizeInputUrl(rawTarget);
+    if (!target) {
+      setError('Please enter a valid domain or webpage URL.');
       return;
     }
-    const sourceUrls = overrideUrls ?? parsedReferringUrls;
+    const chosenScope = opts?.nextScope ?? scope;
+    if (opts?.target) setDomainInput(opts.target);
+    if (opts?.nextScope) setScope(opts.nextScope);
+
     const seq = ++requestSeqRef.current;
     setLoading(true);
     setError(null);
     setSnapshotNotice(null);
-
-    const brandTerms = brandTermsInput
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const keywordTerms = keywordTermsInput
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
+    setShowScoreBreakdown(false);
 
     try {
-      const res = await fetch('/api/tools/backlink-check', {
+      const res = await fetch('/api/tools/backlink-analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          targetUrl: /^https?:\/\//i.test(finalTarget) ? finalTarget : `https://${finalTarget}`,
-          referringUrls: sourceUrls.slice(0, MAX_URLS),
-          brandTerms,
-          keywordTerms,
-          matchMode,
-          includeSubdomains,
+          targetUrl: target,
+          scope: chosenScope,
+          customReferringUrls: opts?.customUrls ?? [],
+          brandTerms: brandTermsInput.split(',').map((s) => s.trim()).filter(Boolean),
+          keywordTerms: keywordTermsInput.split(',').map((s) => s.trim()).filter(Boolean),
         }),
       });
       if (seq !== requestSeqRef.current) return;
@@ -459,43 +756,84 @@ export function BacklinkCheckerWorkspace() {
       } catch {
         throw new Error(
           res.status === 404
-            ? 'Backlink check API (/api/tools/backlink-check) is unavailable on this static host.'
-            : `Unexpected non-JSON response (HTTP ${res.status}).`
+            ? 'Backlink analysis service is unavailable on this static host.'
+            : `Unexpected response from server (HTTP ${res.status}).`
         );
       }
       if (!res.ok) {
-        throw new Error(typeof payload.error === 'string' ? payload.error : 'Backlink verification failed.');
+        throw new Error(typeof payload.error === 'string' ? payload.error : 'Backlink analysis failed.');
       }
-      setReport(payload as unknown as BacklinkCheckResponse);
+      setReport(payload as unknown as FullBacklinkAnalysisResponse);
+      setPage(1);
+      setViewAll(false);
       setExpandedRow(null);
-      if (sourceUrls.length === 0) {
-        setActiveTab('readiness');
+      if (opts?.scroll !== false && typeof window !== 'undefined') {
+        requestAnimationFrame(() => {
+          resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
       }
     } catch (err) {
       if (seq !== requestSeqRef.current) return;
-      setError(err instanceof Error ? err.message : 'Unable to verify backlinks.');
+      setError(err instanceof Error ? err.message : 'Unable to analyze backlinks right now.');
     } finally {
-      if (seq === requestSeqRef.current) {
-        setLoading(false);
-      }
+      if (seq === requestSeqRef.current) setLoading(false);
     }
   };
 
-  const handleCsvFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+  const runCompetitorCompare = async () => {
+    const compTarget = normalizeInputUrl(competitorInput);
+    if (!compTarget) {
+      setCompetitorError('Enter a competitor domain to compare.');
+      return;
+    }
+    setCompetitorLoading(true);
+    setCompetitorError(null);
+    try {
+      const res = await fetch('/api/tools/backlink-analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          targetUrl: compTarget,
+          scope,
+          customReferringUrls: [],
+        }),
+      });
+      const raw = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Unexpected response (HTTP ${res.status}).`);
+      }
+      if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Competitor check failed.');
+      setCompetitorReport(data as unknown as FullBacklinkAnalysisResponse);
+    } catch (err) {
+      setCompetitorError(err instanceof Error ? err.message : 'Unable to fetch competitor metrics.');
+    } finally {
+      setCompetitorLoading(false);
+    }
+  };
+
+  const handleHeroSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    runAnalysis({ scroll: true });
+  };
+
+  const handleCsvUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setCsvImportNotice(null);
+    setCsvNotice(null);
     try {
       const text = await file.text();
       const urls = parseUrlsFromCsvOrText(text);
       if (urls.length === 0) {
-        setCsvImportNotice('No valid public HTTP/HTTPS URLs were found in that file.');
+        setCsvNotice('No valid public HTTP/HTTPS URLs were found in that file.');
       } else {
-        setReferringText(urls.join('\n'));
-        setCsvImportNotice(`Imported ${urls.length} unique URL${urls.length === 1 ? '' : 's'} locally from ${file.name} (file stayed in your browser).`);
+        setCustomUrlsText(urls.join('\n'));
+        setCsvNotice(`Imported ${urls.length} unique URL${urls.length === 1 ? '' : 's'} locally from ${file.name}.`);
       }
     } catch {
-      setCsvImportNotice('Unable to read the selected file.');
+      setCsvNotice('Unable to read the selected file.');
     } finally {
       e.target.value = '';
     }
@@ -508,35 +846,31 @@ export function BacklinkCheckerWorkspace() {
       savedAt: new Date().toISOString(),
       targetApex: report.targetAudit.apexDomain,
       targetUrl: report.targetAudit.finalUrl,
-      referringUrls: report.results.map((r) => r.sourceUrl),
-      items: report.results.map((r) => ({
+      rows: report.unifiedRows.map((r) => ({
         sourceUrl: r.sourceUrl,
-        status: r.status,
+        relLabel: r.relLabel,
         httpStatus: r.httpStatus,
-        rel: r.rel,
-        followType: r.followType,
         anchorText: r.anchorText,
-        targetHref: r.targetHref,
+        status: r.status,
       })),
     };
     const next = [snap, ...snapshots.filter((s) => s.id !== snap.id)].slice(0, 12);
     setSnapshots(next);
     setSelectedSnapshotId(snap.id);
     persistSnapshots(next);
-    setSnapshotNotice(`Snapshot saved locally for ${snap.targetApex} (${snap.items.length} URLs).`);
+    setSnapshotNotice(`Saved snapshot locally for ${snap.targetApex} (${snap.rows.length} rows).`);
+    setActivePowerTab('monitor');
   };
 
   const handleDeleteSnapshot = (id: string) => {
     const next = snapshots.filter((s) => s.id !== id);
     setSnapshots(next);
     persistSnapshots(next);
-    if (selectedSnapshotId === id) {
-      setSelectedSnapshotId(next[0]?.id ?? null);
-    }
+    if (selectedSnapshotId === id) setSelectedSnapshotId(next[0]?.id ?? null);
   };
 
-  const toggleDisavow = (item: BacklinkResultItem) => {
-    const key = disavowMode === 'domain' ? `domain:${item.referringDomain}` : item.sourceUrl;
+  const toggleDisavow = (row: UnifiedBacklinkRow) => {
+    const key = disavowMode === 'domain' ? `domain:${row.referringDomain}` : row.sourceUrl;
     setDisavowSet((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -545,106 +879,88 @@ export function BacklinkCheckerWorkspace() {
     });
   };
 
-  const disavowFileText = useMemo(() => {
+  const disavowText = useMemo(() => {
     const lines = [
-      `# Google Search Console Disavow File generated by naviseo.org`,
-      `# Target: ${report?.targetAudit.finalUrl || targetUrl}`,
+      '# Google Search Console Disavow File generated by naviseo.org',
+      `# Target: ${report?.targetAudit.finalUrl || domainInput}`,
       `# Generated: ${new Date().toISOString().slice(0, 10)}`,
-      `# Review carefully before uploading to Google Search Console Disavow Tool.`,
+      '# Only submit after manually reviewing each domain for spam or unnatural schemes.',
       '',
       ...Array.from(disavowSet),
     ];
     return lines.join('\n');
-  }, [disavowSet, report, targetUrl]);
+  }, [disavowSet, domainInput, report]);
 
-  const filteredResults = useMemo(() => {
+  const filteredRows = useMemo(() => {
     if (!report) return [];
     const q = searchTerm.trim().toLowerCase();
-    return report.results.filter((row) => {
-      if (statusFilter === 'live' && row.status !== 'live' && row.status !== 'redirected_live') return false;
-      if (statusFilter === 'missing' && row.status !== 'missing') return false;
-      if (
-        statusFilter === 'issues' &&
-        row.status !== 'broken_source' &&
-        row.status !== 'blocked' &&
-        row.status !== 'error' &&
-        row.status !== 'non_html'
-      ) {
+    return report.unifiedRows.filter((row) => {
+      if (rowFilter === 'live' && !(row.httpStatus && row.httpStatus >= 200 && row.httpStatus < 400 && row.relLabel !== 'Missing')) {
         return false;
       }
-      if (relFilter === 'follow' && row.followType !== 'follow') return false;
-      if (relFilter === 'nofollow' && !/\bnofollow\b/i.test(row.rel)) return false;
-      if (relFilter === 'sponsored' && !/\bsponsored\b/i.test(row.rel)) return false;
-      if (relFilter === 'ugc' && !/\bugc\b/i.test(row.rel)) return false;
-      if (placementFilter !== 'all' && row.placement !== placementFilter) return false;
+      if (rowFilter === 'follow' && row.relLabel !== 'Follow') return false;
+      if (rowFilter === 'nofollow' && row.relLabel !== 'Nofollow' && row.relLabel !== 'UGC' && row.relLabel !== 'Sponsored') return false;
+      if (rowFilter === 'issues' && row.relLabel !== 'Missing' && row.relLabel !== 'Error' && row.relLabel !== 'Blocked') return false;
       if (q) {
-        const hay = `${row.referringDomain} ${row.sourceUrl} ${row.anchorText} ${row.imageAlt} ${row.targetHref} ${row.rel}`.toLowerCase();
+        const hay = `${row.referringDomain} ${row.sourceUrl} ${row.title} ${row.anchorText} ${row.originBadge} ${row.referringIp}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [report, statusFilter, relFilter, placementFilter, searchTerm]);
+  }, [report, rowFilter, searchTerm]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visibleRows = viewAll ? filteredRows : filteredRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const exportCsv = () => {
-    if (!filteredResults.length) return;
+    if (!filteredRows.length) return;
     const headers = [
-      'Status',
-      'HTTP Code',
+      'Origin',
       'Referring Domain',
+      'Referring IP',
       'Source URL',
-      'Final Source URL',
-      'Target URL',
-      'Rel',
-      'Follow Type',
+      'Page Title',
+      'Target Href',
       'Anchor Text',
-      'Image Alt',
       'Anchor Category',
+      'Rel',
+      'HTTP Status',
       'Placement',
-      'Matches On Page',
-      'Source Robots',
-      'Source Canonical Mismatch',
-      'Total External Links',
-      'Risk Flags',
-      'Context Snippet',
       'Latency ms',
+      'Risk Flags',
+      'Notes',
     ];
-    const rows = filteredResults.map((r) => [
-      r.statusLabel,
-      r.httpStatus ?? '',
+    const rows = filteredRows.map((r) => [
+      r.originBadge,
       r.referringDomain,
+      r.referringIp,
       r.sourceUrl,
-      r.sourceFinalUrl,
+      r.title,
       r.targetHref,
-      r.rel,
-      r.followType,
       r.anchorText,
-      r.imageAlt,
-      ANCHOR_LABELS[r.anchorCategory],
-      PLACEMENT_LABELS[r.placement],
-      r.matchesFoundOnPage,
-      r.sourceRobots,
-      r.sourceCanonicalMismatch ? 'Yes' : 'No',
-      r.totalExternalLinksOnPage,
-      r.riskFlags.join('; '),
-      r.contextSnippet,
+      ANCHOR_LABELS[r.anchorCategory as AnchorCategory] || r.anchorCategory,
+      r.relLabel,
+      r.httpStatus ?? '',
+      PLACEMENT_LABELS[r.placement as LinkPlacement] || r.placement,
       r.latencyMs,
+      r.riskFlags.join('; '),
+      r.metaNote,
     ]);
     const csv = [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.map(escapeCsvCell).join(','))].join('\n');
-    downloadTextFile('backlink-audit.csv', csv, 'text/csv;charset=utf-8');
+    downloadTextFile(`${report?.targetAudit.apexDomain || 'backlinks'}-audit.csv`, csv, 'text/csv;charset=utf-8');
   };
 
   const markdownSummary = useMemo(() => {
     if (!report) return '';
-    const lines = [
-      `## Backlink Verification Summary — ${report.targetAudit.apexDomain}`,
-      `- Checked: ${report.checkedAt.slice(0, 16).replace('T', ' ')} UTC`,
-      `- URLs Verified: ${report.summary.totalChecked} | Live: ${report.summary.liveCount} | Unique Domains: ${report.summary.uniqueReferringDomains}`,
-      `- Follow: ${report.summary.followCount} | Nofollow: ${report.summary.nofollowCount} | Sponsored: ${report.summary.sponsoredCount} | UGC: ${report.summary.ugcCount}`,
-      `- Missing: ${report.summary.missingCount} | Broken: ${report.summary.brokenCount} | Blocked/Error: ${report.summary.blockedCount}`,
+    return [
+      `## Backlink Check: ${report.targetAudit.apexDomain}`,
+      `- ${report.authority.label}: ${report.authority.score}/100 (${report.authority.provider})`,
+      `- Referring Domains: ${report.combinedSummary.uniqueReferringDomains} | Backlinks Found: ${report.combinedSummary.totalBacklinksFound} | Referring IPs: ${report.combinedSummary.uniqueReferringIps}`,
+      `- Follow Ratio: ${report.combinedSummary.followPercent}% (${report.combinedSummary.followCount} follow, ${report.combinedSummary.nofollowCount} nofollow, ${report.combinedSummary.sponsoredOrUgcCount} sponsored/ugc)`,
       '',
       ...report.insights.map((ins) => `- ${ins}`),
-    ];
-    return lines.join('\n');
+    ].join('\n');
   }, [report]);
 
   const activeBaseline = useMemo(
@@ -657,302 +973,238 @@ export function BacklinkCheckerWorkspace() {
     return computeSnapshotDiff(activeBaseline, report);
   }, [activeBaseline, report]);
 
-  const loadSampleBatch = () => {
-    setTargetUrl('https://www.w3.org');
-    setBrandTermsInput('W3C');
-    setKeywordTermsInput('web standards, accessibility, html');
-    setReferringText(
-      'https://www.sitemaps.org/protocol.html\nhttps://schema.org/\nhttps://developer.mozilla.org/en-US/docs/Web/HTML/Element/a'
-    );
-    setCsvImportNotice(null);
-  };
-
-  const followRatio =
-    report && report.summary.liveCount > 0
-      ? Math.round((report.summary.followCount / report.summary.liveCount) * 100)
-      : 0;
+  const sharedCompetitorDomains = useMemo(() => {
+    if (!report || !competitorReport) return { shared: [] as string[], competitorOnly: [] as string[] };
+    const ownSet = new Set(report.unifiedRows.map((r) => r.referringDomain.toLowerCase()));
+    const compSet = new Set(competitorReport.unifiedRows.map((r) => r.referringDomain.toLowerCase()));
+    const shared: string[] = [];
+    const competitorOnly: string[] = [];
+    for (const d of compSet) {
+      if (ownSet.has(d)) shared.push(d);
+      else competitorOnly.push(d);
+    }
+    return { shared, competitorOnly };
+  }, [report, competitorReport]);
 
   return (
-    <div className="space-y-8">
-      {/* Workflow Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[#CBB89D] pb-3">
-        {[
-          { id: 'verify' as const, label: 'Bulk Live Verifier & Anchor Audit' },
-          { id: 'monitor' as const, label: `Snapshot Monitor (${snapshots.length})` },
-          { id: 'readiness' as const, label: 'Target Readiness & Discovery' },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-              activeTab === tab.id
-                ? 'bg-[#3D2516] text-[#FAF5EC] border-[#3D2516]'
-                : 'bg-[#FFFDF8] text-[#5C3D2E] border-[#CBB89D] hover:border-[#6B442A]'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Main Input Form (always accessible on Verify tab) */}
-      {activeTab === 'verify' && (
-        <div className="space-y-6">
-          <div className="bg-[#FAF5EC] border border-[#CBB89D] rounded-xl p-5 space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="bl-target-url" className="block text-xs font-semibold text-[#3D2516] mb-1.5">
-                  Target Domain or Landing Page URL
-                </label>
-                <input
-                  id="bl-target-url"
-                  type="url"
-                  value={targetUrl}
-                  onChange={(e) => setTargetUrl(e.target.value)}
-                  placeholder="https://yourdomain.com"
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#6B442A] rounded-lg text-[#2A180D] focus:outline-none focus:ring-2 focus:ring-[#92400E]"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="bl-match-mode" className="block text-xs font-semibold text-[#3D2516] mb-1.5">
-                    Match Scope
-                  </label>
-                  <select
-                    id="bl-match-mode"
-                    value={matchMode}
-                    onChange={(e) => setMatchMode(e.target.value as BacklinkMatchMode)}
-                    className="w-full px-3 py-2.5 text-sm bg-white border border-[#6B442A] rounded-lg text-[#2A180D]"
-                  >
-                    <option value="domain">Domain Match</option>
-                    <option value="exact_url">Exact URL Match</option>
-                  </select>
-                </div>
-                <div className="flex items-end pb-2">
-                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#3D2516] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={includeSubdomains}
-                      disabled={matchMode === 'exact_url'}
-                      onChange={(e) => setIncludeSubdomains(e.target.checked)}
-                      className="rounded border-[#6B442A]"
-                    />
-                    Include subdomains
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="bl-brand-terms" className="block text-xs font-semibold text-[#3D2516] mb-1.5">
-                  Brand Terms <span className="font-normal text-[#7D6352]">(comma-separated, for anchor classification)</span>
-                </label>
-                <input
-                  id="bl-brand-terms"
-                  type="text"
-                  value={brandTermsInput}
-                  onChange={(e) => setBrandTermsInput(e.target.value)}
-                  placeholder="e.g. naviseo, Naveed Afzal"
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-[#CBB89D] rounded-lg text-[#2A180D]"
-                />
-              </div>
-              <div>
-                <label htmlFor="bl-keyword-terms" className="block text-xs font-semibold text-[#3D2516] mb-1.5">
-                  Target Keywords <span className="font-normal text-[#7D6352]">(detects exact/partial-match anchor ratio)</span>
-                </label>
-                <input
-                  id="bl-keyword-terms"
-                  type="text"
-                  value={keywordTermsInput}
-                  onChange={(e) => setKeywordTermsInput(e.target.value)}
-                  placeholder="e.g. seo checker, technical seo audit"
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-[#CBB89D] rounded-lg text-[#2A180D]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <label htmlFor="bl-source-urls" className="text-xs font-semibold text-[#3D2516]">
-                  Referring Page URLs to Live-Verify ({parsedReferringUrls.length}/{MAX_URLS} max per run)
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".csv,.txt"
-                    onChange={handleCsvFileUpload}
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="px-2.5 py-1 rounded border border-[#CBB89D] bg-white hover:bg-[#F3EAD9] text-[11px] font-semibold text-[#3D2516] inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Upload className="w-3 h-3" /> Import GSC / CSV
-                  </button>
-                  <button
-                    type="button"
-                    onClick={loadSampleBatch}
-                    className="px-2.5 py-1 rounded border border-[#CBB89D] bg-white hover:bg-[#F3EAD9] text-[11px] font-semibold text-[#6B442A] cursor-pointer"
-                  >
-                    Load Live Test URLs
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setReferringText('')}
-                    className="px-2.5 py-1 rounded border border-[#CBB89D] bg-white hover:bg-[#F3EAD9] text-[11px] font-medium text-[#7D6352] cursor-pointer"
-                  >
-                    Clear
-                  </button>
-                </div>
-              </div>
-              <textarea
-                id="bl-source-urls"
-                rows={4}
-                value={referringText}
-                onChange={(e) => setReferringText(e.target.value)}
-                placeholder="Paste one referring webpage URL per line (or import a Google Search Console Links CSV export)."
-                className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-[#6B442A] rounded-lg text-[#2A180D] focus:outline-none focus:ring-2 focus:ring-[#92400E]"
-              />
-              {csvImportNotice && (
-                <p className="mt-1.5 text-xs text-[#6B442A] font-medium">{csvImportNotice}</p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="text-[11px] text-[#7D6352] inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                Live server fetch (up to 5 concurrent requests, 6.5s timeout each). CSV file imports stay in your browser.
-              </p>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => runVerification()}
-                className="px-5 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] disabled:opacity-60 text-[#FAF5EC] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
-              >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-                <span>
-                  {loading
-                    ? 'Verifying Live Backlinks...'
-                    : parsedReferringUrls.length > 0
-                      ? `Verify ${parsedReferringUrls.length} Backlink${parsedReferringUrls.length === 1 ? '' : 's'}`
-                      : 'Audit Target Readiness'}
-                </span>
-              </button>
-            </div>
-
-            {error && (
-              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
-                {error}
-              </div>
-            )}
-            {snapshotNotice && (
-              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
-                {snapshotNotice}
-              </div>
-            )}
+    <div className="bg-[#FAF5EC] text-[#2A180D]">
+      {/* 1. CLEAN SINGLE-INPUT HERO SECTION */}
+      <section className="relative bg-gradient-to-b from-[#F3EAD9] via-[#FAF5EC] to-[#FAF5EC] border-b border-[#E7D8BE] pt-10 pb-12 sm:pt-14 sm:pb-16">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#6B442A]">
+            <Link to={localePath('/')} className="hover:text-[#2A180D] hover:underline">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link to={localePath('/tools')} className="hover:text-[#2A180D] hover:underline">Tools</Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#92400E]">Free Backlink Checker</span>
           </div>
 
-          {/* Results Dashboard */}
-          {report && (
-            <div className="space-y-6">
-              {/* Summary KPIs */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-xl bg-white border border-[#CBB89D]">
-                  <p className="text-xs text-[#7D6352] font-medium">Live Verified Links</p>
-                  <p className="mt-1 text-2xl font-bold text-emerald-800 tabular-nums">
-                    {report.summary.liveCount}
-                    <span className="text-sm font-normal text-[#7D6352]"> / {report.summary.totalChecked}</span>
-                  </p>
-                  <p className="text-[11px] text-[#7D6352] mt-0.5">
-                    {report.summary.redirectedLiveCount} redirected source
+          <div className="space-y-3">
+            <h1 className="text-3xl sm:text-5xl font-bold font-display tracking-tight text-[#2A180D] [text-wrap:balance]">
+              <span className="inline-flex items-center px-3.5 py-0.5 mr-2 rounded-full border-2 border-emerald-700 bg-emerald-50 text-emerald-800 align-middle text-2xl sm:text-4xl">
+                Free
+              </span>
+              Backlink Checker &amp; Analysis Tool
+            </h1>
+            <p className="max-w-2xl mx-auto text-base sm:text-lg text-[#5C3D2E] leading-relaxed">
+              See real public citations, unique referring IPs, live anchor text, and follow/nofollow attributes in seconds. Zero fake scores, zero signup.
+            </p>
+          </div>
+
+          <AnalyzerBar
+            inputId="bl-hero-domain"
+            value={domainInput}
+            onChange={setDomainInput}
+            scope={scope}
+            onScopeChange={setScope}
+            onSubmit={handleHeroSubmit}
+            loading={loading}
+          />
+
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#6B442A]">
+            <span className="font-medium">Try it on:</span>
+            {SAMPLE_DOMAINS.map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                onClick={() => runAnalysis({ target: sample, scroll: true })}
+                className="px-3 py-1 rounded-lg bg-[#FFFDF8] hover:bg-[#F3EAD9] border border-[#CBB89D] hover:border-[#6B442A] font-semibold text-[#3D2516] cursor-pointer transition-colors"
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
+
+          {error && (
+            <div className="max-w-2xl mx-auto p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800 font-medium text-left flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <p className="text-xs text-[#7D6352] inline-flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+            Live checks against EN/FR/DE/ES Wikipedia, Hacker News, DNS IPs &amp; direct HTTP fetch. CSV imports stay in your browser.
+          </p>
+        </div>
+      </section>
+
+      {/* 2. EXECUTIVE REPORT DASHBOARD (appears immediately on analysis) */}
+      <div ref={resultsTopRef} className="scroll-mt-6">
+        {report && (
+          <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+            {/* Title row */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+                  Backlink Check:{' '}
+                  <span className="text-emerald-800">{report.targetAudit.apexDomain}</span>
+                </h2>
+                <p className="mt-1 text-xs text-[#7D6352]">
+                  Scope: <strong className="text-[#3D2516]">{SCOPE_OPTIONS.find((s) => s.value === report.scope)?.hint}</strong> · Checked{' '}
+                  {report.checkedAt.slice(0, 16).replace('T', ' ')} UTC · Sources: {report.discovery.sourcesSucceeded.join(', ') || 'Direct HTTP only'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActivePowerTab((t) => (t === 'custom' ? null : 'custom'))}
+                  className="px-3.5 py-2 rounded-lg bg-[#FFFDF8] hover:bg-[#F3EAD9] border border-[#6B442A] text-xs font-semibold text-[#3D2516] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Import GSC CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivePowerTab((t) => (t === 'competitor' ? null : 'competitor'))}
+                  className="px-3.5 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <BarChart3 className="w-3.5 h-3.5" />
+                  <span>Compare Competitor</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 5-KPI Executive Strip (Backlinko-style!) */}
+            <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl overflow-hidden shadow-sm">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#E7D8BE]">
+                <div className="p-5">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-xs font-medium text-[#7D6352]">{report.authority.isExternalRank ? 'OpenPageRank' : 'Readiness Score'}</p>
+                    <button
+                      type="button"
+                      onClick={() => setShowScoreBreakdown((v) => !v)}
+                      title="See how this score is calculated"
+                      className="text-[11px] font-semibold text-[#92400E] hover:underline cursor-pointer"
+                    >
+                      {showScoreBreakdown ? 'Hide' : 'Why?'}
+                    </button>
+                  </div>
+                  <p className="mt-2 text-3xl font-bold text-[#2A180D] tabular-nums font-display">
+                    {report.authority.score}
+                    <span className="text-sm font-normal text-[#7D6352]">/100</span>
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-white border border-[#CBB89D]">
-                  <p className="text-xs text-[#7D6352] font-medium">Unique Ref. Domains</p>
-                  <p className="mt-1 text-2xl font-bold text-[#2A180D] tabular-nums">
-                    {report.summary.uniqueReferringDomains}
-                  </p>
-                  <p className="text-[11px] text-[#7D6352] mt-0.5">
-                    Avg latency: {report.summary.avgLatencyMs} ms
+                <div className="p-5">
+                  <p className="text-xs font-medium text-[#7D6352]">Referring Domains</p>
+                  <p className="mt-2 text-3xl font-bold text-[#92400E] tabular-nums font-display">
+                    {report.combinedSummary.uniqueReferringDomains}
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-white border border-[#CBB89D]">
-                  <p className="text-xs text-[#7D6352] font-medium">Follow Ratio (Editorial)</p>
-                  <p className="mt-1 text-2xl font-bold text-[#6B442A] tabular-nums">{followRatio}%</p>
-                  <p className="text-[11px] text-[#7D6352] mt-0.5">
-                    {report.summary.followCount} follow · {report.summary.nofollowCount} nofollow
+                <div className="p-5">
+                  <p className="text-xs font-medium text-[#7D6352]">Backlinks Found</p>
+                  <p className="mt-2 text-3xl font-bold text-[#92400E] tabular-nums font-display">
+                    {report.combinedSummary.totalBacklinksFound}
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-white border border-[#CBB89D]">
-                  <p className="text-xs text-[#7D6352] font-medium">Missing / Issues</p>
-                  <p className="mt-1 text-2xl font-bold text-rose-800 tabular-nums">
-                    {report.summary.missingCount + report.summary.brokenCount + report.summary.blockedCount}
+                <div className="p-5">
+                  <p className="text-xs font-medium text-[#7D6352]">Referring IPs</p>
+                  <p className="mt-2 text-3xl font-bold text-[#2A180D] tabular-nums font-display">
+                    {report.combinedSummary.uniqueReferringIps}
                   </p>
-                  <p className="text-[11px] text-[#7D6352] mt-0.5">
-                    {report.summary.missingCount} lost · {report.summary.brokenCount} 4xx/5xx · {report.summary.blockedCount} blocked
+                </div>
+                <div className="p-5 col-span-2 sm:col-span-1">
+                  <p className="text-xs font-medium text-[#7D6352]">Follow Ratio</p>
+                  <p className="mt-2 text-3xl font-bold text-emerald-800 tabular-nums font-display">
+                    {report.combinedSummary.followPercent}%
                   </p>
                 </div>
               </div>
-
-              {/* Distribution Breakdowns */}
-              {report.summary.liveCount > 0 && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                  {[
-                    { title: 'Rel Qualification', items: report.relDistribution, barColor: 'bg-[#6B442A]' },
-                    { title: 'Anchor Categories', items: report.anchorDistribution.filter((b) => b.count > 0), barColor: 'bg-[#92400E]' },
-                    { title: 'DOM Placement', items: report.placementDistribution.filter((b) => b.count > 0), barColor: 'bg-emerald-700' },
-                  ].map((group) => (
-                    <div key={group.title} className="p-4 rounded-xl bg-white border border-[#CBB89D] space-y-2.5">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#3D2516]">{group.title}</h3>
-                      {group.items.map((b) => (
-                        <div key={b.key} className="space-y-1">
-                          <div className="flex items-center justify-between text-xs text-[#3D2516]">
-                            <span>{b.label}</span>
-                            <span className="font-mono tabular-nums text-[#7D6352]">
-                              {b.count} ({b.percent}%)
-                            </span>
-                          </div>
-                          <div className="h-2 rounded-full bg-[#F3EAD9] overflow-hidden">
-                            <div className={`h-full rounded-full ${group.barColor}`} style={{ width: `${b.percent}%` }} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Actionable Audit Insights */}
-              {report.insights.length > 0 && (
-                <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#3D2516] inline-flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 text-[#92400E]" /> Audit Observations (Deterministic Signals)
-                  </h3>
-                  <ul className="space-y-1.5 text-xs text-[#3D2516]">
-                    {report.insights.map((ins, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1 w-1.5 h-1.5 rounded-full bg-[#92400E] shrink-0" />
-                        <span>{ins}</span>
+              {showScoreBreakdown && (
+                <div className="border-t border-[#E7D8BE] bg-[#FAF5EC] px-5 py-3.5 text-xs text-[#3D2516] space-y-1">
+                  <p className="font-bold text-[#2A180D]">
+                    {report.authority.label} · {report.authority.provider}
+                  </p>
+                  <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[#5C3D2E]">
+                    {report.authority.breakdown.map((line, i) => (
+                      <li key={i} className="inline-flex items-center gap-1">
+                        <Check className="w-3 h-3 text-emerald-700" />
+                        <span>{line}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
+            </div>
 
-              {/* Export & Snapshot Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Secondary 3-column target audit strip */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-[#FFFDF8] border border-[#CBB89D]">
+                <p className="text-xs text-[#7D6352] font-medium">HTTP &amp; Speed</p>
+                <p className="mt-1 text-lg font-bold text-[#2A180D] tabular-nums">
+                  {report.targetAudit.httpStatus ? `HTTP ${report.targetAudit.httpStatus}` : 'Unreachable'}
+                  <span className="ml-2 text-xs font-normal text-[#7D6352]">{report.targetAudit.latencyMs} ms</span>
+                </p>
+                <p className="mt-0.5 text-[11px] font-mono text-[#6B442A]">
+                  {report.targetAudit.finalUrl.startsWith('https://') ? 'HTTPS' : 'HTTP'} · IP {report.targetIp}
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-[#FFFDF8] border border-[#CBB89D]">
+                <p className="text-xs text-[#7D6352] font-medium">Indexability &amp; Canonical</p>
+                <p className={`mt-1 text-lg font-bold ${report.targetAudit.isNoindex ? 'text-rose-800' : 'text-emerald-800'}`}>
+                  {report.targetAudit.isNoindex ? 'Noindex Detected' : 'Indexable'}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#6B442A]">
+                  Canonical:{' '}
+                  {report.targetAudit.canonicalSelfMatch === true
+                    ? 'Self-referencing match'
+                    : report.targetAudit.canonical
+                      ? 'Points to another URL'
+                      : 'Not declared'}
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-[#FFFDF8] border border-[#CBB89D]">
+                <p className="text-xs text-[#7D6352] font-medium">Links on Target Page</p>
+                <p className="mt-1 text-lg font-bold text-[#2A180D] tabular-nums">
+                  {report.targetAudit.internalLinksCount} <span className="text-xs font-normal text-[#7D6352]">internal</span> ·{' '}
+                  {report.targetAudit.externalLinksCount} <span className="text-xs font-normal text-[#7D6352]">external</span>
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#6B442A]">
+                  {report.targetAudit.externalNofollowCount} nofollow · {report.targetAudit.externalSponsoredCount} sponsored
+                </p>
+              </div>
+            </div>
+
+            {/* TOP BACKLINKS TABLE CARD */}
+            <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl overflow-hidden shadow-sm">
+              <div className="p-5 sm:p-6 border-b border-[#E7D8BE] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-xl font-bold font-display text-[#2A180D]">Top Backlinks</h3>
+                  <p className="text-xs text-[#5C3D2E] mt-0.5">
+                    Real external pages citing <strong className="text-[#2A180D]">{report.targetAudit.apexDomain}</strong> discovered via Wikipedia, Hacker News, or your live-verified URL batch.{' '}
+                    <Link to={localePath('/blog/backlink-checker-guide-verify-live-links-anchors-and-disavow')} className="text-[#92400E] hover:underline font-semibold">
+                      Learn more about backlinks.
+                    </Link>
+                  </p>
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
+                    disabled={filteredRows.length === 0}
                     onClick={exportCsv}
-                    disabled={filteredResults.length === 0}
                     className="px-3 py-1.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] disabled:opacity-50 text-[#FAF5EC] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5" /> Export CSV ({filteredResults.length})
+                    <Download className="w-3.5 h-3.5" /> Export CSV
                   </button>
                   <CopyTextButton text={markdownSummary} label="Copy Summary" />
                   <button
@@ -962,26 +1214,23 @@ export function BacklinkCheckerWorkspace() {
                   >
                     <History className="w-3.5 h-3.5" /> Save Snapshot
                   </button>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowDisavowBox((v) => !v)}
                     className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Flag className="w-3.5 h-3.5" /> Disavow List ({disavowSet.size})
+                    <Flag className="w-3.5 h-3.5" /> disavow.txt ({disavowSet.size})
                   </button>
                 </div>
               </div>
 
-              {/* Disavow File Drawer */}
               {showDisavowBox && (
-                <div className="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3">
+                <div className="p-4 bg-rose-50/70 border-b border-rose-200 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-xs font-bold text-rose-900">Google Search Console Disavow Generator</h3>
+                      <p className="text-xs font-bold text-rose-900">Google Search Console Disavow Generator</p>
                       <p className="text-[11px] text-rose-800">
-                        Only disavow domains you have manually reviewed for spam or unnatural paid schemes.
+                        Only disavow domains after manual review for unnatural or spammy link schemes.
                       </p>
                     </div>
                     <select
@@ -993,19 +1242,19 @@ export function BacklinkCheckerWorkspace() {
                       <option value="url">Flag by exact URL</option>
                     </select>
                   </div>
-                  <pre className="p-3 rounded-lg bg-[#26160C] text-[#FAF5EC] text-[11px] font-mono overflow-x-auto max-h-40">
-                    {disavowFileText}
+                  <pre className="p-3 rounded-lg bg-[#26160C] text-[#FAF5EC] text-[11px] font-mono overflow-x-auto max-h-36">
+                    {disavowText}
                   </pre>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       disabled={disavowSet.size === 0}
-                      onClick={() => downloadTextFile('disavow.txt', disavowFileText)}
+                      onClick={() => downloadTextFile('disavow.txt', disavowText)}
                       className="px-3 py-1.5 rounded-lg bg-rose-900 hover:bg-rose-800 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" /> Download disavow.txt
                     </button>
-                    <CopyTextButton text={disavowFileText} label="Copy File" />
+                    <CopyTextButton text={disavowText} label="Copy File" />
                     <button
                       type="button"
                       onClick={() => setDisavowSet(new Set())}
@@ -1017,468 +1266,1026 @@ export function BacklinkCheckerWorkspace() {
                 </div>
               )}
 
-              {/* Filters & Table */}
-              {report.results.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-                      aria-label="Filter by status"
-                      className="px-2.5 py-1.5 text-xs bg-white border border-[#CBB89D] rounded-lg text-[#2A180D]"
-                    >
-                      <option value="all">All Statuses</option>
-                      <option value="live">Live Only</option>
-                      <option value="missing">Missing / Lost</option>
-                      <option value="issues">Broken / Blocked</option>
-                    </select>
-                    <select
-                      value={relFilter}
-                      onChange={(e) => setRelFilter(e.target.value as typeof relFilter)}
-                      aria-label="Filter by rel attribute"
-                      className="px-2.5 py-1.5 text-xs bg-white border border-[#CBB89D] rounded-lg text-[#2A180D]"
-                    >
-                      <option value="all">All Rel Types</option>
-                      <option value="follow">Follow Only</option>
-                      <option value="nofollow">Nofollow</option>
-                      <option value="sponsored">Sponsored</option>
-                      <option value="ugc">UGC</option>
-                    </select>
-                    <select
-                      value={placementFilter}
-                      onChange={(e) => setPlacementFilter(e.target.value as typeof placementFilter)}
-                      aria-label="Filter by placement"
-                      className="px-2.5 py-1.5 text-xs bg-white border border-[#CBB89D] rounded-lg text-[#2A180D]"
-                    >
-                      <option value="all">All Placements</option>
-                      <option value="content">In-Content / Article</option>
-                      <option value="nav_header">Header / Nav</option>
-                      <option value="sidebar">Sidebar</option>
-                      <option value="footer">Footer</option>
-                    </select>
+              {report.unifiedRows.length > 0 ? (
+                <>
+                  {/* Filter bar */}
+                  <div className="px-5 py-3 bg-[#FAF5EC] border-b border-[#E7D8BE] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(
+                        [
+                          { id: 'all', label: `All (${report.unifiedRows.length})` },
+                          { id: 'live', label: `Live Verified (${report.combinedSummary.liveVerifiedCount})` },
+                          { id: 'follow', label: `Follow (${report.combinedSummary.followCount})` },
+                          { id: 'nofollow', label: `Nofollow/UGC (${report.combinedSummary.nofollowCount + report.combinedSummary.sponsoredOrUgcCount})` },
+                          { id: 'issues', label: `Issues (${report.combinedSummary.missingOrErrorCount})` },
+                        ] as const
+                      ).map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => {
+                            setRowFilter(f.id);
+                            setPage(1);
+                          }}
+                          className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                            rowFilter === f.id
+                              ? 'bg-[#3D2516] text-[#FAF5EC] border-[#3D2516]'
+                              : 'bg-white text-[#5C3D2E] border-[#CBB89D] hover:border-[#6B442A]'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
                     <input
                       type="search"
                       value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      placeholder="Filter domain, anchor, or URL..."
-                      aria-label="Filter results"
-                      className="flex-1 min-w-[180px] px-3 py-1.5 text-xs bg-white border border-[#CBB89D] rounded-lg text-[#2A180D]"
+                      onChange={(e) => {
+                        setSearchTerm(e.target.value);
+                        setPage(1);
+                      }}
+                      placeholder="Filter domain, anchor, or IP…"
+                      aria-label="Filter backlinks"
+                      className="w-full sm:w-56 px-3 py-1.5 text-xs bg-white border border-[#CBB89D] rounded-lg text-[#2A180D]"
                     />
                   </div>
 
-                  <div className="overflow-x-auto rounded-xl border border-[#6B442A] bg-white">
+                  {/* Clean Table */}
+                  <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#3D2516] text-[#FAF5EC]">
+                      <thead className="bg-[#F3EAD9] text-[#3D2516] border-b border-[#CBB89D]">
                         <tr>
-                          <th className="px-3 py-2.5 font-semibold">Status</th>
-                          <th className="px-3 py-2.5 font-semibold">Referring Page</th>
-                          <th className="px-3 py-2.5 font-semibold">Anchor & Type</th>
-                          <th className="px-3 py-2.5 font-semibold">Rel</th>
-                          <th className="px-3 py-2.5 font-semibold">Placement</th>
-                          <th className="px-3 py-2.5 font-semibold">Flags</th>
-                          <th className="px-3 py-2.5 font-semibold text-right">Actions</th>
+                          <th className="px-5 py-3 font-semibold">Referring page</th>
+                          <th className="px-4 py-3 font-semibold whitespace-nowrap">Source / Status</th>
+                          <th className="px-4 py-3 font-semibold">Anchor text</th>
+                          <th className="px-4 py-3 font-semibold text-right">Rel</th>
+                          <th className="px-4 py-3 font-semibold text-right">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#EADEC9]">
-                        {filteredResults.map((row) => {
-                          const isExpanded = expandedRow === row.sourceUrl;
+                        {visibleRows.map((row) => {
+                          const isExpanded = expandedRow === row.id;
+                          const safeSource = safeHttpHref(row.sourceUrl);
+                          const safeTarget = safeHttpHref(row.targetHref);
                           const disavowKey = disavowMode === 'domain' ? `domain:${row.referringDomain}` : row.sourceUrl;
                           const isFlagged = disavowSet.has(disavowKey);
-                          const safeSource = safeHttpHref(row.sourceFinalUrl || row.sourceUrl);
-                          const safeTarget = row.targetHref ? safeHttpHref(row.targetHref) : null;
                           return (
-                            <tr key={row.sourceUrl} className="align-top hover:bg-[#FAF5EC]/70">
-                              <td className="px-3 py-3">
-                                <StatusBadge status={row.status} label={row.statusLabel} />
-                                <p className="mt-1 font-mono text-[10px] text-[#7D6352]">
-                                  HTTP {row.httpStatus ?? '—'} · {row.latencyMs}ms
-                                </p>
-                              </td>
-                              <td className="px-3 py-3 max-w-[230px]">
-                                <p className="font-semibold text-[#2A180D] break-all">
-                                  {row.referringDomain || row.sourceUrl}
-                                </p>
-                                {safeSource && (
-                                  <a
-                                    href={safeSource}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-[11px] font-mono text-[#6B442A] hover:underline break-all inline-flex items-center gap-1"
-                                  >
-                                    <span className="line-clamp-1">{row.sourceUrl}</span>
-                                    <ExternalLink className="w-2.5 h-2.5 shrink-0" />
-                                  </a>
-                                )}
-                                {row.matchesFoundOnPage > 1 && (
-                                  <p className="text-[10px] text-[#92400E] mt-0.5">
-                                    {row.matchesFoundOnPage} matching links on page
+                            <Fragment key={row.id}>
+                              <tr className="hover:bg-[#FAF5EC]/80 transition-colors">
+                                <td className="px-5 py-3.5 max-w-[340px]">
+                                  <div className="flex items-center justify-between gap-3">
+                                    <div className="min-w-0">
+                                      {safeSource ? (
+                                        <a
+                                          href={safeSource}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="font-semibold text-[#92400E] hover:underline inline-flex items-center gap-1 break-all"
+                                        >
+                                          <span className="truncate max-w-[260px]">{formatCompactUrl(row.sourceUrl)}</span>
+                                          <ExternalLink className="w-3 h-3 shrink-0" />
+                                        </a>
+                                      ) : (
+                                        <span className="font-semibold text-[#2A180D] break-all">{formatCompactUrl(row.sourceUrl)}</span>
+                                      )}
+                                      <p className="text-[11px] text-[#7D6352] truncate max-w-[280px]">{row.title}</p>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => runAnalysis({ target: row.referringDomain, scroll: true })}
+                                      className="text-[11px] font-semibold text-[#3D2516] hover:text-[#92400E] underline underline-offset-2 shrink-0 cursor-pointer"
+                                    >
+                                      Analyze
+                                    </button>
+                                  </div>
+                                </td>
+                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                  <p className="font-semibold text-[#2A180D]">{row.originBadge}</p>
+                                  <p className="text-[11px] font-mono text-[#7D6352]">
+                                    {row.httpStatus ? `HTTP ${row.httpStatus}` : row.status} · {row.referringIp}
                                   </p>
-                                )}
-                              </td>
-                              <td className="px-3 py-3 max-w-[210px]">
-                                {row.status === 'live' || row.status === 'redirected_live' ? (
-                                  <>
-                                    <p className="font-medium text-[#2A180D] break-words">
-                                      {row.anchorText || (row.imageAlt ? `[img alt] ${row.imageAlt}` : '(empty anchor)')}
-                                    </p>
-                                    <p className="text-[10px] text-[#7D6352] mt-0.5">
-                                      {ANCHOR_LABELS[row.anchorCategory]} · {row.linkType}
-                                    </p>
-                                  </>
-                                ) : (
-                                  <span className="text-[#7D6352] italic">
-                                    {row.errorMessage || 'No matching link found'}
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-3 py-3 font-mono text-[11px] text-[#3D2516] whitespace-nowrap">
-                                {row.rel || '—'}
-                              </td>
-                              <td className="px-3 py-3 text-[11px] text-[#3D2516] whitespace-nowrap">
-                                {row.status === 'live' || row.status === 'redirected_live'
-                                  ? PLACEMENT_LABELS[row.placement]
-                                  : '—'}
-                              </td>
-                              <td className="px-3 py-3 max-w-[160px]">
-                                <div className="flex flex-wrap gap-1">
-                                  {row.riskFlags.length === 0 ? (
-                                    <span className="text-[10px] text-emerald-700 font-medium">Clean</span>
-                                  ) : (
-                                    row.riskFlags.map((flag) => (
-                                      <span
-                                        key={flag}
-                                        className="px-1.5 py-0.5 rounded bg-[#F3EAD9] text-[#5C3D2E] text-[10px] font-medium"
-                                      >
-                                        {RISK_FLAG_LABELS[flag] || flag}
-                                      </span>
-                                    ))
-                                  )}
-                                </div>
-                              </td>
-                              <td className="px-3 py-3 text-right whitespace-nowrap space-x-1">
-                                {row.referringDomain && (
-                                  <button
-                                    type="button"
-                                    onClick={() => toggleDisavow(row)}
-                                    title={isFlagged ? 'Remove from disavow list' : 'Flag for disavow.txt'}
-                                    className={`px-2 py-1 rounded border text-[10px] font-semibold cursor-pointer ${
-                                      isFlagged
-                                        ? 'bg-rose-900 text-white border-rose-900'
-                                        : 'bg-white text-[#5C3D2E] border-[#CBB89D] hover:border-rose-400'
-                                    }`}
-                                  >
-                                    {isFlagged ? 'Flagged' : 'Disavow'}
-                                  </button>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => setExpandedRow(isExpanded ? null : row.sourceUrl)}
-                                  className="px-2 py-1 rounded border border-[#CBB89D] bg-white hover:bg-[#FAF5EC] text-[#3D2516] text-[10px] font-semibold inline-flex items-center gap-0.5 cursor-pointer"
-                                >
-                                  Details {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                                </button>
-                              </td>
-                            </tr>
+                                </td>
+                                <td className="px-4 py-3.5 max-w-[230px]">
+                                  <p className="font-medium text-[#2A180D] line-clamp-2">{row.anchorText}</p>
+                                  <p className="text-[11px] text-[#7D6352]">
+                                    {ANCHOR_LABELS[row.anchorCategory as AnchorCategory] || row.anchorCategory} ·{' '}
+                                    {PLACEMENT_LABELS[row.placement as LinkPlacement] || row.placement}
+                                  </p>
+                                </td>
+                                <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                                  <RelPill label={row.relLabel} />
+                                </td>
+                                <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                                  <div className="inline-flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleDisavow(row)}
+                                      title={isFlagged ? 'Remove from disavow list' : 'Flag for disavow review'}
+                                      className={`p-1.5 rounded border cursor-pointer ${
+                                        isFlagged
+                                          ? 'bg-rose-800 text-white border-rose-800'
+                                          : 'bg-white text-[#6B442A] border-[#CBB89D] hover:border-rose-700'
+                                      }`}
+                                    >
+                                      <Flag className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setExpandedRow(isExpanded ? null : row.id)}
+                                      aria-label={isExpanded ? 'Collapse details' : 'Expand details'}
+                                      className="p-1.5 rounded border border-[#CBB89D] bg-white hover:bg-[#F3EAD9] text-[#3D2516] cursor-pointer"
+                                    >
+                                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                              {isExpanded && (
+                                <tr key={`${row.id}-details`} className="bg-[#FAF5EC]">
+                                  <td colSpan={5} className="px-5 py-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-[#3D2516]">
+                                      <div className="space-y-1.5">
+                                        <p>
+                                          <strong className="text-[#2A180D]">Target URL cited:</strong>{' '}
+                                          {safeTarget ? (
+                                            <a href={safeTarget} target="_blank" rel="noopener noreferrer" className="font-mono text-[#92400E] hover:underline break-all">
+                                              {row.targetHref}
+                                            </a>
+                                          ) : (
+                                            <span className="font-mono break-all">{row.targetHref || '—'}</span>
+                                          )}
+                                        </p>
+                                        <p>
+                                          <strong className="text-[#2A180D]">Rel attribute:</strong>{' '}
+                                          <code className="px-1.5 py-0.5 rounded bg-[#F3EAD9] font-mono text-[11px]">{row.relRaw}</code>
+                                          {row.matchesFoundOnPage > 1 ? ` · ${row.matchesFoundOnPage} matching links on page` : ''}
+                                        </p>
+                                        <p>
+                                          <strong className="text-[#2A180D]">Meta note:</strong> {row.metaNote}
+                                        </p>
+                                        {row.sourceRobots && (
+                                          <p>
+                                            <strong className="text-[#2A180D]">Source robots:</strong>{' '}
+                                            <span className={row.sourceNoindex ? 'text-rose-800 font-semibold' : ''}>{row.sourceRobots}</span>
+                                          </p>
+                                        )}
+                                      </div>
+                                      <div className="space-y-2">
+                                        {row.contextSnippet && (
+                                          <div>
+                                            <p className="font-bold text-[#2A180D] mb-1">Surrounding context snippet</p>
+                                            <p className="p-2.5 rounded-lg bg-white border border-[#CBB89D] text-[11px] leading-relaxed italic text-[#5C3D2E]">
+                                              “{row.contextSnippet}”
+                                            </p>
+                                          </div>
+                                        )}
+                                        {row.riskFlags.length > 0 && (
+                                          <div className="flex flex-wrap gap-1.5">
+                                            {row.riskFlags.map((flag) => (
+                                              <span key={flag} className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-900">
+                                                {RISK_FLAG_LABELS[flag] || flag}
+                                              </span>
+                                            ))}
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </Fragment>
                           );
                         })}
-                        {filteredResults.length === 0 && (
-                          <tr>
-                            <td colSpan={7} className="px-4 py-8 text-center text-xs text-[#7D6352]">
-                              No backlinks match your current filters.
-                            </td>
-                          </tr>
-                        )}
                       </tbody>
                     </table>
+                  </div>
 
-                    {/* Expanded Detail Panel */}
-                    {expandedRow && (() => {
-                      const row = filteredResults.find((r) => r.sourceUrl === expandedRow);
-                      if (!row) return null;
-                      const safeTarget = row.targetHref ? safeHttpHref(row.targetHref) : null;
-                      return (
-                        <div className="p-4 bg-[#FAF5EC] border-t border-[#6B442A] space-y-2 text-xs text-[#3D2516]">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="font-bold text-[#2A180D]">
-                              Deep Context: {row.referringDomain || row.sourceUrl}
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() => setExpandedRow(null)}
-                              className="text-[11px] font-semibold text-[#6B442A] hover:underline cursor-pointer"
-                            >
-                              Close
-                            </button>
-                          </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div>
-                              <p><span className="font-semibold">Page Title:</span> {row.sourceTitle || '—'}</p>
-                              <p><span className="font-semibold">Robots / X-Robots:</span> {row.sourceRobots || 'Indexable (none declared)'}</p>
-                              <p>
-                                <span className="font-semibold">Canonical:</span>{' '}
-                                {row.sourceCanonical || 'None declared'}
-                                {row.sourceCanonicalMismatch ? ' (Points elsewhere!)' : ''}
-                              </p>
-                              <p><span className="font-semibold">External Out-Links on Page:</span> {row.totalExternalLinksOnPage}</p>
-                            </div>
-                            <div>
-                              <p className="break-all">
-                                <span className="font-semibold">Exact Target Href:</span>{' '}
-                                {safeTarget ? (
-                                  <a href={safeTarget} target="_blank" rel="noopener noreferrer" className="underline text-[#6B442A] font-mono">
-                                    {safeTarget}
-                                  </a>
-                                ) : (
-                                  '—'
-                                )}
-                              </p>
-                              <p><span className="font-semibold">Target _blank:</span> {row.targetBlank ? 'Yes' : 'No'}</p>
-                              {row.imageAlt && <p><span className="font-semibold">Image Alt:</span> {row.imageAlt}</p>}
-                              {row.contextSnippet && (
-                                <p className="mt-1 p-2 rounded bg-white border border-[#CBB89D] italic text-[#3D2516]">
-                                  “{row.contextSnippet}”
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })()}
+                  {/* Pagination Footer */}
+                  <div className="px-5 py-3.5 bg-[#FAF5EC] border-t border-[#E7D8BE] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={viewAll || safePage <= 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#F3EAD9] disabled:opacity-40 border border-[#CBB89D] text-xs font-semibold text-[#3D2516] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" /> Prev
+                      </button>
+                      <button
+                        type="button"
+                        disabled={viewAll || safePage >= totalPages}
+                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                        className="px-3 py-1.5 rounded-lg bg-[#2A180D] hover:bg-[#3D2516] disabled:opacity-40 text-[#FAF5EC] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        Next <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="text-xs text-[#7D6352] tabular-nums ml-1">
+                        {viewAll ? `Showing all ${filteredRows.length}` : `Page ${safePage} of ${totalPages} (${filteredRows.length} total)`}
+                      </span>
+                    </div>
+                    {filteredRows.length > PAGE_SIZE && (
+                      <button
+                        type="button"
+                        onClick={() => setViewAll((v) => !v)}
+                        className="px-4 py-1.5 rounded-lg bg-[#92400E] hover:bg-[#B45309] text-white text-xs font-bold cursor-pointer"
+                      >
+                        {viewAll ? 'Show 5 Per Page' : `View All Backlinks (${filteredRows.length})`}
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="p-8 text-center space-y-4">
+                  <div className="w-11 h-11 rounded-full bg-[#F3EAD9] border border-[#CBB89D] mx-auto flex items-center justify-center">
+                    <Info className="w-5 h-5 text-[#92400E]" />
+                  </div>
+                  <div className="max-w-xl mx-auto space-y-1.5">
+                    <h4 className="text-base font-bold text-[#2A180D]">
+                      No public Wikipedia or Hacker News citations found for {report.targetAudit.apexDomain} yet
+                    </h4>
+                    <p className="text-xs text-[#5C3D2E] leading-relaxed">
+                      We never show invented backlink rows. Your target page itself was audited live ({report.targetAudit.httpStatus ? `HTTP ${report.targetAudit.httpStatus}` : 'check status'}). For your complete real backlink list, export <strong>Links → External links → Export</strong> from Google Search Console and drop the CSV below for live HTTP, anchor, and rel verification.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setActivePowerTab('custom')}
+                      className="px-4 py-2 rounded-lg bg-[#92400E] hover:bg-[#B45309] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5" /> Import GSC CSV / Verify Custom URLs
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActivePowerTab('discovery')}
+                      className="px-4 py-2 rounded-lg bg-white hover:bg-[#F3EAD9] border border-[#6B442A] text-[#3D2516] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Search className="w-3.5 h-3.5" /> Open Google &amp; Bing Discovery Queries
+                    </button>
                   </div>
                 </div>
               )}
             </div>
-          )}
-        </div>
-      )}
 
-      {/* Tab 2: Snapshot Monitor */}
-      {activeTab === 'monitor' && (
-        <div className="space-y-5">
-          <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold text-[#2A180D]">Browser-Saved Backlink Snapshots & Drift Monitor</h3>
-              <p className="text-xs text-[#5C3D2E]">
-                Compare a live verification run against a saved baseline to catch lost links, flipped rel attributes, or anchor text changes. Saved in your browser’s localStorage.
-              </p>
-            </div>
-            {activeBaseline && (
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => {
-                  setTargetUrl(activeBaseline.targetUrl);
-                  setReferringText(activeBaseline.referringUrls.join('\n'));
-                  setActiveTab('verify');
-                  runVerification(activeBaseline.referringUrls, activeBaseline.targetUrl);
-                }}
-                className="px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Re-verify Baseline URLs
-              </button>
-            )}
-          </div>
-
-          {snapshots.length === 0 ? (
-            <div className="p-8 rounded-xl border border-dashed border-[#CBB89D] bg-white text-center text-xs text-[#7D6352]">
-              No snapshots saved yet. Run a verification batch on the first tab and click <strong>Save Snapshot</strong>.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-5 space-y-2">
-                {snapshots.map((snap) => (
-                  <div
-                    key={snap.id}
-                    className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
-                      selectedSnapshotId === snap.id
-                        ? 'bg-[#FFFDF8] border-[#6B442A]'
-                        : 'bg-white border-[#CBB89D]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSnapshotId(snap.id)}
-                      className="text-left flex-1 cursor-pointer"
-                    >
-                      <p className="text-xs font-bold text-[#2A180D]">{snap.targetApex}</p>
-                      <p className="text-[11px] text-[#7D6352]">
-                        {snap.savedAt.slice(0, 16).replace('T', ' ')} UTC · {snap.items.length} URLs
-                      </p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSnapshot(snap.id)}
-                      aria-label={`Delete snapshot for ${snap.targetApex}`}
-                      className="p-1.5 text-[#7D6352] hover:text-rose-800 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+            {/* Distributions when live verified links exist */}
+            {report.summary.liveCount > 0 && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                {[
+                  { title: 'Rel Qualification', items: report.relDistribution, bar: 'bg-[#6B442A]' },
+                  { title: 'Anchor Categories', items: report.anchorDistribution.filter((b) => b.count > 0), bar: 'bg-[#92400E]' },
+                  { title: 'DOM Placement', items: report.placementDistribution.filter((b) => b.count > 0), bar: 'bg-emerald-700' },
+                ].map((group) => (
+                  <div key={group.title} className="p-4 rounded-xl bg-[#FFFDF8] border border-[#CBB89D] space-y-2.5">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#3D2516]">{group.title}</h4>
+                    {group.items.map((b) => (
+                      <div key={b.key} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs text-[#3D2516]">
+                          <span>{b.label}</span>
+                          <span className="font-mono tabular-nums text-[#7D6352]">
+                            {b.count} ({b.percent}%)
+                          </span>
+                        </div>
+                        <div className="h-2 rounded-full bg-[#F3EAD9] overflow-hidden">
+                          <div className={`h-full rounded-full ${group.bar}`} style={{ width: `${b.percent}%` }} />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ))}
               </div>
-              <div className="lg:col-span-7 p-4 rounded-xl bg-white border border-[#CBB89D] space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#3D2516]">
-                  Snapshot Change Report
-                </h4>
-                {!report ? (
-                  <p className="text-xs text-[#7D6352]">
-                    Run a live verification (or click <strong>Re-verify Baseline URLs</strong>) to compare changes against this snapshot.
-                  </p>
-                ) : snapshotDiffs.length === 0 ? (
-                  <p className="text-xs text-emerald-800 font-medium inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4" /> Zero changes detected compared to this baseline snapshot.
-                  </p>
-                ) : (
-                  <ul className="space-y-2 text-xs">
-                    {snapshotDiffs.map((diff, idx) => (
-                      <li key={idx} className="p-2.5 rounded-lg bg-[#FAF5EC] border border-[#EADEC9]">
-                        <p className="font-semibold text-[#2A180D] break-all">{diff.sourceUrl}</p>
-                        <p className="text-[11px] text-[#6B442A] mt-0.5">{diff.detail}</p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
 
-      {/* Tab 3: Target Readiness & Discovery */}
-      {activeTab === 'readiness' && (
-        <div className="space-y-5">
-          {!report ? (
-            <div className="p-6 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] flex flex-wrap items-center justify-between gap-4">
-              <div className="max-w-xl">
-                <h3 className="text-sm font-bold text-[#2A180D]">Check Target Readiness & Find Real Referring URLs</h3>
-                <p className="text-xs text-[#5C3D2E] mt-1">
-                  Inspect your target URL’s live HTTP status, canonical tag, and robots indexability—and generate Google/Bing discovery queries to pull real referring pages into the Bulk Verifier.
+            {/* Observations */}
+            {report.insights.length > 0 && (
+              <div className="p-4 rounded-xl bg-[#F3EAD9]/60 border border-[#CBB89D] space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#3D2516] inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#92400E]" /> Key Audit Observations
+                </h4>
+                <ul className="space-y-1.5 text-xs text-[#3D2516]">
+                  {report.insights.map((ins, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 mt-0.5 shrink-0" />
+                      <span>{ins}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+
+      {/* 3. POWER TOOLS WORKSPACE (compact collapsible tabs) */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {(
+            [
+              { id: 'custom', label: 'Verify Custom URLs / Import GSC CSV', icon: Upload },
+              { id: 'competitor', label: 'Competitor Comparison (Backlink Gap)', icon: BarChart3 },
+              { id: 'monitor', label: `Snapshot Monitor (${snapshots.length})`, icon: History },
+              { id: 'discovery', label: 'Google & Bing Discovery Links', icon: Search },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = activePowerTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActivePowerTab(active ? null : tab.id)}
+                className={`px-4 py-2.5 rounded-xl text-xs font-semibold border inline-flex items-center gap-2 cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[#3D2516] text-[#FAF5EC] border-[#3D2516]'
+                    : 'bg-[#FFFDF8] text-[#3D2516] border-[#CBB89D] hover:border-[#6B442A]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {activePowerTab === 'custom' && (
+          <div className="mt-4 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-lg font-bold font-display text-[#2A180D]">Verify Custom URLs or Google Search Console CSV</h3>
+                <p className="text-xs text-[#5C3D2E]">
+                  Paste up to 25 referring webpage URLs to live-fetch their HTTP status, anchor text, rel attributes, and DOM placement. CSV files stay in your browser.
                 </p>
               </div>
+              <div className="flex flex-wrap gap-2">
+                <input ref={fileInputRef} type="file" accept=".csv,.txt" onChange={handleCsvUpload} className="hidden" />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="px-3 py-1.5 rounded-lg bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#6B442A] text-xs font-semibold text-[#3D2516] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" /> Choose CSV / TXT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCustomUrlsText('')}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#CBB89D] text-xs text-[#7D6352] cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="bl-brand" className="block text-xs font-semibold text-[#3D2516] mb-1">Brand Terms (optional)</label>
+                <input
+                  id="bl-brand"
+                  type="text"
+                  value={brandTermsInput}
+                  onChange={(e) => setBrandTermsInput(e.target.value)}
+                  placeholder="e.g. naviseo, W3C"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#CBB89D] rounded-lg"
+                />
+              </div>
+              <div>
+                <label htmlFor="bl-kw" className="block text-xs font-semibold text-[#3D2516] mb-1">Target Keywords (optional)</label>
+                <input
+                  id="bl-kw"
+                  type="text"
+                  value={keywordTermsInput}
+                  onChange={(e) => setKeywordTermsInput(e.target.value)}
+                  placeholder="e.g. backlink checker, web standards"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#CBB89D] rounded-lg"
+                />
+              </div>
+            </div>
+            <textarea
+              rows={4}
+              value={customUrlsText}
+              onChange={(e) => setCustomUrlsText(e.target.value)}
+              placeholder="Paste one referring URL per line (max 25)…"
+              className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-[#6B442A] rounded-lg"
+            />
+            {csvNotice && <p className="text-xs font-medium text-emerald-800">{csvNotice}</p>}
+            <div className="flex justify-end">
               <button
                 type="button"
-                disabled={loading}
-                onClick={() => runVerification([])}
-                className="px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold cursor-pointer"
+                disabled={loading || parsedCustomUrls.length === 0}
+                onClick={() => runAnalysis({ customUrls: parsedCustomUrls, scroll: true })}
+                className="px-5 py-2.5 rounded-xl bg-[#92400E] hover:bg-[#B45309] disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
               >
-                {loading ? 'Checking Target...' : 'Run Target Check'}
+                {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                <span>Verify {parsedCustomUrls.length} Custom URL{parsedCustomUrls.length === 1 ? '' : 's'} for {domainInput || 'target'}</span>
               </button>
             </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-white border border-[#CBB89D] space-y-2 text-xs text-[#3D2516]">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#2A180D]">Target Page Signals</h3>
-                  <p><span className="font-semibold">Final URL:</span> <span className="font-mono break-all">{report.targetAudit.finalUrl}</span></p>
-                  <p><span className="font-semibold">HTTP Status:</span> {report.targetAudit.httpStatus ?? 'Error'} ({report.targetAudit.latencyMs}ms)</p>
-                  <p><span className="font-semibold">Title:</span> {report.targetAudit.title || '—'}</p>
-                  <p><span className="font-semibold">H1:</span> {report.targetAudit.h1 || '—'}</p>
-                  <p>
-                    <span className="font-semibold">Canonical:</span>{' '}
-                    <span className="font-mono break-all">{report.targetAudit.canonical || 'None declared'}</span>
-                    {report.targetAudit.canonicalSelfMatch === true && ' (Self-referencing)'}
-                    {report.targetAudit.canonicalSelfMatch === false && ' (Mismatch)'}
-                  </p>
-                  <p>
-                    <span className="font-semibold">Indexability:</span>{' '}
-                    {report.targetAudit.isNoindex ? 'Blocked (noindex detected)' : 'Indexable'}
-                  </p>
-                </div>
-                <div className="p-4 rounded-xl bg-white border border-[#CBB89D] space-y-2 text-xs text-[#3D2516]">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#2A180D]">Outbound Footprint</h3>
-                  <p><span className="font-semibold">Internal Links:</span> {report.targetAudit.internalLinksCount}</p>
-                  <p><span className="font-semibold">External Links:</span> {report.targetAudit.externalLinksCount}</p>
-                  <p><span className="font-semibold">External Nofollow:</span> {report.targetAudit.externalNofollowCount}</p>
-                  <p><span className="font-semibold">External Sponsored:</span> {report.targetAudit.externalSponsoredCount}</p>
-                  <div className="pt-2 border-t border-[#EADEC9]">
-                    <p className="font-semibold text-[#6B442A]">Best Free Source for Real Inbound Backlinks:</p>
-                    <p className="mt-1 text-[#5C3D2E]">
-                      In <strong>Google Search Console</strong>, open <strong>Links → External links → More → Export external links</strong>, then upload that CSV in Tab 1 to live-verify every referring URL.
-                    </p>
-                  </div>
-                </div>
-              </div>
+          </div>
+        )}
 
-              <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#2A180D]">
-                  Live Brand-Mention & Discovery Queries for {report.targetAudit.apexDomain}
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {report.targetAudit.discoveryQueries.map((dq) => (
-                    <div key={dq.label} className="p-3 rounded-lg bg-white border border-[#CBB89D] space-y-2">
-                      <p className="text-xs font-semibold text-[#2A180D]">{dq.label}</p>
-                      <code className="block text-[11px] text-[#6B442A] bg-[#FAF5EC] px-2 py-1 rounded break-all">
-                        {dq.query}
-                      </code>
-                      <a
-                        href={dq.searchUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#92400E] hover:underline"
-                      >
-                        Open search <ExternalLink className="w-3 h-3" />
-                      </a>
+        {activePowerTab === 'competitor' && (
+          <div className="mt-4 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold font-display text-[#2A180D]">Competitor Comparison (Backlink Gap)</h3>
+                <p className="text-xs text-[#5C3D2E]">
+                  Compare your analyzed domain side by side against any competitor using the same live public citation APIs and DNS IP resolution.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={competitorInput}
+                  onChange={(e) => setCompetitorInput(e.target.value)}
+                  placeholder="competitor.com"
+                  className="px-3 py-2 text-xs bg-white border border-[#6B442A] rounded-lg w-48"
+                />
+                <button
+                  type="button"
+                  disabled={competitorLoading}
+                  onClick={runCompetitorCompare}
+                  className="px-4 py-2 rounded-lg bg-[#92400E] hover:bg-[#B45309] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  {competitorLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BarChart3 className="w-3.5 h-3.5" />}
+                  <span>Compare</span>
+                </button>
+              </div>
+            </div>
+            {competitorError && <p className="text-xs text-rose-800 font-medium">{competitorError}</p>}
+            {competitorReport && (
+              <div className="space-y-4">
+                <div className="overflow-x-auto rounded-xl border border-[#CBB89D]">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[#F3EAD9] text-[#3D2516]">
+                      <tr>
+                        <th className="px-4 py-2.5 font-semibold">Metric</th>
+                        <th className="px-4 py-2.5 font-semibold">{report ? report.targetAudit.apexDomain : 'Your Domain (run above)'}</th>
+                        <th className="px-4 py-2.5 font-semibold">{competitorReport.targetAudit.apexDomain}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EADEC9]">
+                      {[
+                        { label: 'Readiness / Rank Score', a: report ? `${report.authority.score}/100` : '—', b: `${competitorReport.authority.score}/100` },
+                        { label: 'Referring Domains', a: report ? report.combinedSummary.uniqueReferringDomains : '—', b: competitorReport.combinedSummary.uniqueReferringDomains },
+                        { label: 'Backlinks Found', a: report ? report.combinedSummary.totalBacklinksFound : '—', b: competitorReport.combinedSummary.totalBacklinksFound },
+                        { label: 'Referring IPs (DNS)', a: report ? report.combinedSummary.uniqueReferringIps : '—', b: competitorReport.combinedSummary.uniqueReferringIps },
+                        { label: 'Follow Ratio', a: report ? `${report.combinedSummary.followPercent}%` : '—', b: `${competitorReport.combinedSummary.followPercent}%` },
+                        { label: 'Wikipedia Citations', a: report ? report.discovery.wikipediaCount : '—', b: competitorReport.discovery.wikipediaCount },
+                        { label: 'Hacker News Hits', a: report ? report.discovery.hackerNewsTotalHits : '—', b: competitorReport.discovery.hackerNewsTotalHits },
+                      ].map((row) => (
+                        <tr key={row.label}>
+                          <td className="px-4 py-2.5 font-semibold text-[#2A180D]">{row.label}</td>
+                          <td className="px-4 py-2.5 font-mono tabular-nums text-[#3D2516]">{row.a}</td>
+                          <td className="px-4 py-2.5 font-mono tabular-nums text-[#92400E] font-semibold">{row.b}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {report && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                      <p className="font-bold text-emerald-900">Shared Referring Domains ({sharedCompetitorDomains.shared.length})</p>
+                      <p className="mt-1 text-emerald-800">{sharedCompetitorDomains.shared.slice(0, 8).join(', ') || 'None in current public sample.'}</p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                      <p className="font-bold text-amber-900">Competitor-Only Prospects ({sharedCompetitorDomains.competitorOnly.length})</p>
+                      <p className="mt-1 text-amber-800">{sharedCompetitorDomains.competitorOnly.slice(0, 8).join(', ') || 'None in current public sample.'}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activePowerTab === 'monitor' && (
+          <div className="mt-4 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-lg font-bold font-display text-[#2A180D]">Local Snapshot Monitor</h3>
+                <p className="text-xs text-[#5C3D2E]">
+                  Snapshots are saved strictly in your browser to track lost links, rel attribute flips, and anchor drift across re-checks.
+                </p>
+              </div>
+              {report && (
+                <button
+                  type="button"
+                  onClick={handleSaveSnapshot}
+                  className="px-3.5 py-2 rounded-lg bg-[#3D2516] text-[#FAF5EC] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <History className="w-3.5 h-3.5" /> Save Current Check
+                </button>
+              )}
+            </div>
+            {snapshotNotice && <p className="text-xs text-emerald-800 font-medium">{snapshotNotice}</p>}
+            {snapshots.length === 0 ? (
+              <p className="text-xs text-[#7D6352] p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+                No snapshots saved yet. Analyze a domain above and click <strong>Save Snapshot</strong> to build a local baseline.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  {snapshots.map((snap) => (
+                    <div
+                      key={snap.id}
+                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs ${
+                        selectedSnapshotId === snap.id ? 'bg-[#3D2516] text-[#FAF5EC] border-[#3D2516]' : 'bg-white border-[#CBB89D] text-[#3D2516]'
+                      }`}
+                    >
+                      <button type="button" onClick={() => setSelectedSnapshotId(snap.id)} className="font-semibold cursor-pointer">
+                        {snap.targetApex} · {snap.savedAt.slice(0, 10)} ({snap.rows.length})
+                      </button>
+                      <button type="button" onClick={() => handleDeleteSnapshot(snap.id)} aria-label="Delete snapshot" className="opacity-70 hover:opacity-100 cursor-pointer">
+                        <Trash2 className="w-3 h-3" />
+                      </button>
                     </div>
                   ))}
                 </div>
+                {report && activeBaseline && (
+                  <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2">
+                    <p className="text-xs font-bold text-[#2A180D]">
+                      Diff vs baseline ({activeBaseline.targetApex} on {activeBaseline.savedAt.slice(0, 10)}):
+                    </p>
+                    {snapshotDiffs.length === 0 ? (
+                      <p className="text-xs text-emerald-800">No changes detected since baseline.</p>
+                    ) : (
+                      <ul className="space-y-1.5 text-xs">
+                        {snapshotDiffs.slice(0, 15).map((d, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 ${
+                                d.changeType === 'lost'
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : d.changeType === 'new'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {d.changeType.replace('_', ' ')}
+                            </span>
+                            <span className="font-mono text-[11px] text-[#3D2516] break-all">{d.sourceUrl}</span>
+                            <span className="text-[#5C3D2E]">— {d.detail}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        )}
 
-      {/* Honest Transparency & Comparison Table */}
-      <div className="pt-4 border-t border-[#EADEC9] space-y-3">
-        <h3 className="text-sm font-bold text-[#2A180D] font-display">
-          How naviseo.org Backlink Checker Compares to Linko, Linkody & Linkio
-        </h3>
-        <div className="overflow-x-auto rounded-xl border border-[#CBB89D] bg-white">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#FAF5EC] text-[#3D2516] border-b border-[#CBB89D]">
-              <tr>
-                <th className="px-3 py-2.5 font-semibold">Capability</th>
-                <th className="px-3 py-2.5 font-semibold">naviseo.org Backlink Checker</th>
-                <th className="px-3 py-2.5 font-semibold">Linkody / Linkio / Linko-style Tools</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EADEC9] text-[#3D2516]">
-              <tr>
-                <td className="px-3 py-2 font-semibold">Live HTML Verification</td>
-                <td className="px-3 py-2">Free, real-time batch fetch (up to 25 URLs/run, concurrent)</td>
-                <td className="px-3 py-2">Typically paid subscription required after trial</td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2 font-semibold">Anchor Category Ratios</td>
-                <td className="px-3 py-2">Deterministic Branded, Keyword, Naked URL, Generic, Image Alt, Contextual</td>
-                <td className="px-3 py-2">Linkio specializes in this (paid plans); Linko.me is mainly short links/QR</td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2 font-semibold">DOM Placement & Context</td>
-                <td className="px-3 py-2">Detects Article/Main vs. Nav, Sidebar, Footer + exact surrounding snippet</td>
-                <td className="px-3 py-2">Varies; often limited to raw anchor & link status</td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2 font-semibold">Source Robots & Canonical</td>
-                <td className="px-3 py-2">Checks meta robots, X-Robots-Tag, canonical mismatch & ext. link density</td>
-                <td className="px-3 py-2">Frequently summarized behind opaque third-party scores</td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2 font-semibold">Lost / Drift Alerts & Disavow</td>
-                <td className="px-3 py-2">Browser-saved snapshot diff + Google Search Console disavow.txt export</td>
-                <td className="px-3 py-2">24/7 cloud email alerts on paid Linkody plans</td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2 font-semibold">Web-Wide Link Discovery</td>
-                <td className="px-3 py-2">No proprietary web index (use GSC CSV import or search operators)</td>
-                <td className="px-3 py-2">Ahrefs/Semrush/DataForSEO maintain massive paid crawlers</td>
-              </tr>
-            </tbody>
-          </table>
+        {activePowerTab === 'discovery' && (
+          <div className="mt-4 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-4">
+            <h3 className="text-lg font-bold font-display text-[#2A180D]">Free Search Engine Discovery Queries</h3>
+            <p className="text-xs text-[#5C3D2E]">
+              Use these instant search operators to uncover web mentions, press coverage, and unlinked citations for{' '}
+              <strong>{report?.targetAudit.apexDomain || domainInput || 'your domain'}</strong>.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {(report?.targetAudit.discoveryQueries || [
+                {
+                  label: 'Google Brand Mentions',
+                  query: `"${domainInput || 'example.com'}" -site:${domainInput || 'example.com'}`,
+                  searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`"${domainInput || 'example.com'}" -site:${domainInput || 'example.com'}`)}`,
+                },
+                {
+                  label: 'Bing External Citations',
+                  query: `"${domainInput || 'example.com'}" -site:${domainInput || 'example.com'}`,
+                  searchUrl: `https://www.bing.com/search?q=${encodeURIComponent(`"${domainInput || 'example.com'}" -site:${domainInput || 'example.com'}`)}`,
+                },
+                {
+                  label: 'Reddit Discussions',
+                  query: `site:reddit.com "${domainInput || 'example.com'}"`,
+                  searchUrl: `https://www.google.com/search?q=${encodeURIComponent(`site:reddit.com "${domainInput || 'example.com'}"`)}`,
+                },
+              ]).map((item) => {
+                const href = safeHttpHref(item.searchUrl);
+                return (
+                  <a
+                    key={item.label}
+                    href={href || '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-3.5 rounded-xl bg-[#FAF5EC] hover:bg-[#F3EAD9] border border-[#CBB89D] hover:border-[#6B442A] transition-colors block"
+                  >
+                    <p className="text-xs font-bold text-[#92400E] inline-flex items-center gap-1">
+                      {item.label} <ExternalLink className="w-3 h-3" />
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] text-[#5C3D2E] break-all">{item.query}</p>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 4. HOW TO USE (3-step cards) */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
+        <h2 className="text-2xl sm:text-3xl font-bold font-display text-center text-[#2A180D]">
+          How to Use the Free Backlink Checker
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl divide-y md:divide-y-0 md:divide-x divide-[#E7D8BE] overflow-hidden">
+          {[
+            { num: '1', text: 'Enter any domain or page URL in the analyzer bar above.' },
+            { num: '2', text: 'Choose your scope (subdomains, root domain, or exact URL) and click Analyze.' },
+            { num: '3', text: 'Inspect real citations, unique IPs, anchor text, rel attributes, and live HTTP status.' },
+          ].map((step) => (
+            <div key={step.num} className="p-6 flex items-center gap-4">
+              <span className="w-9 h-9 rounded-full bg-emerald-700 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                {step.num}
+              </span>
+              <p className="text-sm font-medium text-[#2A180D] leading-snug">{step.text}</p>
+            </div>
+          ))}
         </div>
-        <p className="text-[11px] text-[#7D6352]">
-          Note: naviseo.org never displays fabricated Domain Authority (DA/DR), spam scores, or invented backlink counts. Every metric shown comes directly from the live HTTP response and parsed HTML of each URL you inspect.
-        </p>
-      </div>
+      </section>
+
+      {/* 5. FOUR ALTERNATING FEATURE SHOWCASES */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+        {/* Row 1 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div className="space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+              See Any Site&apos;s Backlink Profile at a Glance
+            </h2>
+            <p className="text-sm sm:text-base text-[#5C3D2E] leading-relaxed">
+              Enter a domain and get instant, transparent link signals right away—no setup, no signup, and zero invented scores.
+            </p>
+            <ul className="space-y-2.5 text-sm text-[#3D2516]">
+              {[
+                'Check a 0–100 Link Readiness Score (or real OpenPageRank when enabled)',
+                'Count unique referring domains across EN/FR/DE/ES Wikipedia and Hacker News',
+                'See real DNS-resolved referring IPs behind citing hosts',
+                'Verify your target page HTTP status, HTTPS, canonical, and indexability live',
+              ].map((pt) => (
+                <li key={pt} className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-emerald-700 mt-1 shrink-0" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-3">
+            {[
+              { label: 'Example check: w3.org', score: '88', domains: '10+', ips: '6', follow: 'Live' },
+              { label: 'Example check: schema.org', score: '85', domains: '10+', ips: '5', follow: 'Live' },
+            ].map((card) => (
+              <div key={card.label} className="p-5 rounded-2xl bg-[#FFFDF8] border border-[#CBB89D] shadow-sm space-y-3">
+                <p className="text-xs font-bold text-[#3D2516]">{card.label}</p>
+                <div className="grid grid-cols-4 gap-3 text-center">
+                  <div><p className="text-[10px] text-[#7D6352]">Readiness</p><p className="text-lg font-bold text-[#2A180D] tabular-nums">{card.score}</p></div>
+                  <div><p className="text-[10px] text-[#7D6352]">Ref. Domains</p><p className="text-lg font-bold text-[#92400E] tabular-nums">{card.domains}</p></div>
+                  <div><p className="text-[10px] text-[#7D6352]">Ref. IPs</p><p className="text-lg font-bold text-[#2A180D] tabular-nums">{card.ips}</p></div>
+                  <div><p className="text-[10px] text-[#7D6352]">Status</p><p className="text-lg font-bold text-emerald-800">{card.follow}</p></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Row 2 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div className="order-2 lg:order-1 bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-5 shadow-sm space-y-2.5 text-xs">
+            <div className="flex items-center justify-between font-bold text-[#3D2516] pb-2 border-b border-[#E7D8BE]">
+              <span>Top Backlinks Preview</span>
+              <span>Rel</span>
+            </div>
+            {[
+              { url: 'sitemaps.org/protocol.html', anchor: 'W3C XML Schema', rel: 'Follow' as const },
+              { url: 'en.wikipedia.org/wiki/…', anchor: 'Technical Reference', rel: 'Nofollow' as const },
+              { url: 'news.ycombinator.com/item…', anchor: 'Community Thread', rel: 'UGC' as const },
+            ].map((item) => (
+              <div key={item.url} className="flex items-center justify-between gap-2 py-1.5">
+                <div className="min-w-0">
+                  <p className="font-mono text-[#92400E] truncate">{item.url}</p>
+                  <p className="text-[11px] text-[#7D6352]">{item.anchor}</p>
+                </div>
+                <RelPill label={item.rel} />
+              </div>
+            ))}
+          </div>
+          <div className="order-1 lg:order-2 space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+              Dig Into Your Top Backlinks
+            </h2>
+            <p className="text-sm sm:text-base text-[#5C3D2E] leading-relaxed">
+              Some links carry far more weight than others. Inspect the exact HTTP status, anchor text, DOM placement, and rel qualification of each one.
+            </p>
+            <ul className="space-y-2.5 text-sm text-[#3D2516]">
+              {[
+                'Verify whether the linking page is HTTP 200 or broken/redirected',
+                'Read the exact anchor text and surrounding context snippet',
+                'Separate editorial Follow links from nofollow, sponsored, and UGC tags',
+                'Flag questionable domains to export a clean Google disavow.txt file',
+              ].map((pt) => (
+                <li key={pt} className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-emerald-700 mt-1 shrink-0" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Row 3 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div className="space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+              Check Your Competitors&apos; Backlinks
+            </h2>
+            <p className="text-sm sm:text-base text-[#5C3D2E] leading-relaxed">
+              The sites referencing competitors are often your clearest outreach opportunities. Compare two profiles head to head in seconds.
+            </p>
+            <ul className="space-y-2.5 text-sm text-[#3D2516]">
+              {[
+                'Analyze any competitor domain right from the main search bar',
+                'Click inline "Analyze" next to any referring site to inspect its own links',
+                'Compare Readiness, Referring Domains, IPs, and Follow % side by side',
+                'Spot shared citations vs competitor-only domains in the Backlink Gap tab',
+              ].map((pt) => (
+                <li key={pt} className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-emerald-700 mt-1 shrink-0" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => {
+                setActivePowerTab('competitor');
+                resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }}
+              className="px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Open Competitor Gap</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-5 shadow-sm space-y-3 text-xs">
+            <div className="flex items-center justify-between font-bold text-[#3D2516]">
+              <span>Side-by-Side Backlink Gap</span>
+              <span className="text-emerald-800">Real API</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#FAF5EC] border border-[#E7D8BE] font-mono text-[11px]">
+              <span className="text-[#7D6352]">Metric</span>
+              <span className="font-bold text-[#2A180D]">You</span>
+              <span className="font-bold text-[#92400E]">Competitor</span>
+              <span>Ref. Domains</span><span className="tabular-nums">Compare</span><span className="tabular-nums">Live</span>
+              <span>Ref. IPs</span><span className="tabular-nums">DNS</span><span className="tabular-nums">DNS</span>
+              <span>Follow %</span><span className="tabular-nums">%</span><span className="tabular-nums">%</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Row 4 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div className="order-2 lg:order-1 bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-5 shadow-sm space-y-2.5 text-xs">
+            {SCOPE_OPTIONS.map((opt) => (
+              <div
+                key={opt.value}
+                className="p-3 rounded-xl bg-[#FAF5EC] border border-[#E7D8BE] flex items-center justify-between gap-2"
+              >
+                <span className="font-mono font-bold text-[#2A180D]">{opt.shortLabel}</span>
+                <span className="text-[#5C3D2E]">{opt.hint}</span>
+              </div>
+            ))}
+          </div>
+          <div className="order-1 lg:order-2 space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+              Check Backlinks for a Domain, Subdomain, or Single URL
+            </h2>
+            <p className="text-sm sm:text-base text-[#5C3D2E] leading-relaxed">
+              Analyze exactly the slice of a website that matters to your audit.
+            </p>
+            <ul className="space-y-2.5 text-sm text-[#3D2516]">
+              {[
+                'Check an entire apex domain including subdomains (*.domain.com/*)',
+                'Isolate the main site without subdomains (domain.com/*)',
+                'Focus strictly on one subdomain such as docs.example.com',
+                'Match one exact landing page URL, article, or product page',
+              ].map((pt) => (
+                <li key={pt} className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-emerald-700 mt-1 shrink-0" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. DARK MID-PAGE CTA BANNER */}
+      <section className="bg-[#26160C] text-[#FAF5EC] py-14 px-4 sm:px-6 lg:px-8 mt-8">
+        <div className="max-w-4xl mx-auto text-center space-y-5">
+          <h2 className="text-2xl sm:text-3xl font-bold font-display">Find Backlinks for Any Website</h2>
+          <p className="text-sm text-[#EADEC9]">
+            See real public citations, DNS referring IPs, and live HTTP verification in one free report.
+          </p>
+          <AnalyzerBar
+            inputId="bl-mid-domain"
+            value={domainInput}
+            onChange={setDomainInput}
+            scope={scope}
+            onScopeChange={setScope}
+            onSubmit={handleHeroSubmit}
+            loading={loading}
+            dark
+          />
+        </div>
+      </section>
+
+      {/* 7. WHAT DOES THE BACKLINK CHECKER SHOW YOU? (8-card metric grid) */}
+      <section className="bg-[#F3EAD9]/60 border-b border-[#E7D8BE] py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto space-y-10">
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+              What Does the Backlink Checker Show You?
+            </h2>
+            <p className="text-sm sm:text-base text-[#5C3D2E]">
+              Eight real, verifiable link metrics—all included free with no account required.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {METRIC_CARDS.map((card) => (
+              <div key={card.title} className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-[#2A180D]">{card.title}</h3>
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-800 tracking-wide">
+                    {card.badge}
+                  </span>
+                </div>
+                <p className="text-sm text-[#5C3D2E] leading-relaxed">{card.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. WHO SHOULD USE + WHY BACKLINKS MATTER */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div className="space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+              Who Should Use the Website Backlink Checker?
+            </h2>
+            <p className="text-sm sm:text-base text-[#5C3D2E]">
+              Built for fast, honest link checks—whether you are auditing your own site, verifying client placements, or researching competitors.
+            </p>
+            <ul className="space-y-2.5 text-sm text-[#3D2516]">
+              {[
+                'Link builders: confirm live placements, rel attributes, and anchor text fast',
+                'SEO agencies & freelancers: run quick live audits and export CSV reports for clients',
+                'Site owners & bloggers: verify Google Search Console CSV links with zero SEO bloat',
+                'PR & content teams: monitor lost links and changed anchors after campaigns launch',
+              ].map((role) => (
+                <li key={role} className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-emerald-700 mt-1 shrink-0" />
+                  <span>{role}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-3">
+            <span className="inline-block px-2.5 py-0.5 rounded bg-[#F3EAD9] text-[10px] font-bold uppercase tracking-wider text-[#92400E]">
+              Why It Matters
+            </span>
+            <h3 className="text-2xl font-bold font-display text-[#2A180D]">
+              Why Do Backlinks Matter for SEO?
+            </h3>
+            <p className="text-sm font-semibold text-[#3D2516] border-l-4 border-emerald-700 pl-3.5">
+              Not every link helps search visibility. Relevant, crawlable links from real publications matter far more than raw volume.
+            </p>
+            <p className="text-sm text-[#5C3D2E] leading-relaxed">
+              A backlink is a hyperlink from one website to another. Quality editorial links help search engines discover pages, establish topical credibility, and send qualified referral visitors. Read our complete{' '}
+              <Link to={localePath('/blog/backlink-checker-guide-verify-live-links-anchors-and-disavow')} className="text-[#92400E] font-semibold hover:underline">
+                backlink verification &amp; disavow guide
+              </Link>
+              .
+            </p>
+            <ul className="space-y-1.5 text-sm text-[#3D2516] pt-1">
+              <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-700" /> Signal trust and independent citation</li>
+              <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-700" /> Improve discovery and crawl paths</li>
+              <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-700" /> Drive targeted referral traffic</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. HOW TO USE YOUR REPORT (8 actionable cards) */}
+      <section className="bg-[#F3EAD9]/50 border-y border-[#E7D8BE] py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+              How to Use Your Backlink Checker Report
+            </h2>
+            <p className="text-sm sm:text-base text-[#5C3D2E]">
+              Turn live link verification data into practical off-page SEO improvements.
+            </p>
+          </div>
+          <div className="space-y-3.5">
+            {REPORT_TIPS.map((tip) => (
+              <div key={tip.title} className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-5 flex items-start gap-3.5">
+                <CheckCircle2 className="w-5 h-5 text-emerald-700 mt-0.5 shrink-0" />
+                <div>
+                  <h3 className="text-sm sm:text-base font-bold text-[#2A180D]">{tip.title}</h3>
+                  <p className="mt-1 text-sm text-[#5C3D2E] leading-relaxed">{tip.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. 11-QUESTION INTERACTIVE FAQ ACCORDION */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl overflow-hidden shadow-sm">
+          <div className="p-6 sm:p-8 text-center border-b border-[#E7D8BE]">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">Frequently Asked Questions</h2>
+            <p className="mt-1.5 text-sm text-[#5C3D2E]">
+              How the backlink checker works, what your metrics mean, and what to do with your report.
+            </p>
+          </div>
+          <div className="divide-y divide-[#E7D8BE]">
+            {BACKLINK_CHECKER_FAQS.map((faq, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div key={faq.q}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#FAF5EC] transition-colors cursor-pointer"
+                  >
+                    <span className="text-sm sm:text-base font-bold text-[#2A180D]">{faq.q}</span>
+                    {isOpen ? (
+                      <ChevronUp className="w-4 h-4 text-[#92400E] shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-[#6B442A] shrink-0" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 text-sm text-[#5C3D2E] leading-relaxed">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 11. DARK BOTTOM CTA BANNER */}
+      <section className="bg-[#26160C] text-[#FAF5EC] py-14 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto text-center space-y-5">
+          <h2 className="text-2xl sm:text-3xl font-bold font-display">Ready to Check Your Backlinks?</h2>
+          <p className="text-sm text-[#EADEC9]">
+            Inspect public citations, verify live links, and compare competitors free—no account required.
+          </p>
+          <AnalyzerBar
+            inputId="bl-bottom-domain"
+            value={domainInput}
+            onChange={setDomainInput}
+            scope={scope}
+            onScopeChange={setScope}
+            onSubmit={handleHeroSubmit}
+            loading={loading}
+            dark
+          />
+        </div>
+      </section>
+
+      {/* 12. SIBLING FREE SEO TOOLS GRID */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
+        <div className="text-center space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+            Try naviseo.org&apos;s Other Free SEO Tools
+          </h2>
+          <p className="text-sm sm:text-base text-[#5C3D2E]">
+            Audit pages, check redirects, extract links, generate sitemaps, and verify schema—33 free SEO tools in total.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {SIBLING_TOOLS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.to}
+                to={localePath(item.to)}
+                className="group bg-[#FFFDF8] border border-[#CBB89D] hover:border-[#6B442A] rounded-2xl p-5 flex items-start gap-4 transition-colors"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#F3EAD9] border border-[#CBB89D] flex items-center justify-center shrink-0 group-hover:bg-[#92400E] group-hover:text-white transition-colors">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-[#2A180D] group-hover:text-[#92400E]">{item.title}</h3>
+                  <p className="mt-1 text-xs sm:text-sm text-[#5C3D2E] leading-relaxed">{item.desc}</p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

@@ -174,7 +174,7 @@ export function DashboardPage() {
       try {
         data = JSON.parse(raw);
       } catch {
-        throw new Error(`Authentication service returned HTTP ${res.status}. Anonymous checker and all 32 SEO tools (Checker + 31 tools) remain available without signing in.`);
+        throw new Error(`Authentication service returned HTTP ${res.status}. Anonymous checker and all 33 SEO tools (Checker + 32 tools) remain available without signing in.`);
       }
       if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Authentication failed.');
       if (authMode === 'register') {

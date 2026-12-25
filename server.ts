@@ -28,6 +28,7 @@ import {
 } from './src/lib/database/db.ts';
 import { runFullSeoAudit } from './src/lib/seo/analyzer.ts';
 import { BacklinkHttpError, runBacklinkVerification } from './src/lib/seo/backlinkChecker.ts';
+import { runFullBacklinkAnalysis, type BacklinkScope } from './src/lib/seo/backlinkDiscovery.ts';
 import { generateAuditPdfBytes } from './src/lib/reports/pdfGenerator.ts';
 import { checkRateLimit, isValidEmail, sanitizePlainText } from './src/lib/security/rateLimit.ts';
 import { safePublicFetch, validatePublicUrlSyntax } from './src/lib/security/ssrf.ts';
@@ -335,6 +336,46 @@ async function startServer() {
         return;
       }
       res.status(422).json({ error: err instanceof Error ? err.message : 'Backlink verification failed.' });
+    }
+  });
+
+  // Full instant Backlink Analysis (public discovery + live HTML verification + unique IPs + readiness)
+  app.post('/api/tools/backlink-analyze', async (req: Request, res: Response) => {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`backlink-analyze:${ip}`, 20, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Backlink analysis rate limit reached. Retry in ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+
+    const targetUrl = sanitizePlainText(req.body?.targetUrl, 2048);
+    const rawScope = sanitizePlainText(req.body?.scope, 32);
+    const scope: BacklinkScope =
+      rawScope === 'exact_url' || rawScope === 'domain_exact' ? rawScope : 'domain_subdomains';
+    const rawCustom = Array.isArray(req.body?.customReferringUrls) ? req.body.customReferringUrls.slice(0, 25) : [];
+    const customReferringUrls = rawCustom.map((u: unknown) => sanitizePlainText(u, 2048)).filter(Boolean);
+    const brandTerms = (Array.isArray(req.body?.brandTerms) ? req.body.brandTerms.slice(0, 12) : [])
+      .map((b: unknown) => sanitizePlainText(b, 60))
+      .filter(Boolean);
+    const keywordTerms = (Array.isArray(req.body?.keywordTerms) ? req.body.keywordTerms.slice(0, 20) : [])
+      .map((k: unknown) => sanitizePlainText(k, 80))
+      .filter(Boolean);
+
+    try {
+      const result = await runFullBacklinkAnalysis({
+        targetUrl,
+        scope,
+        customReferringUrls,
+        brandTerms,
+        keywordTerms,
+      });
+      res.json(result);
+    } catch (err) {
+      if (err instanceof BacklinkHttpError) {
+        res.status(err.status).json({ error: err.message });
+        return;
+      }
+      res.status(422).json({ error: err instanceof Error ? err.message : 'Backlink analysis failed.' });
     }
   });
 

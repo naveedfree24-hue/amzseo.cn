@@ -9,7 +9,7 @@ import { translateToolCategory } from '../i18n/locales.ts';
 import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
 import { KeywordDensityWorkspace } from '../components/tools/KeywordDensityWorkspace.tsx';
 import { ExtendedSeoToolsWorkspace, type ToolInspectMode } from '../components/tools/ExtendedSeoToolsWorkspace.tsx';
-import { BacklinkCheckerWorkspace } from '../components/tools/BacklinkCheckerWorkspace.tsx';
+import { BACKLINK_CHECKER_FAQS, BacklinkCheckerWorkspace } from '../components/tools/BacklinkCheckerWorkspace.tsx';
 
 function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -1463,11 +1463,11 @@ export function ToolsPage() {
           </p>
         </div>
 
-        {/* Flagship Full-Page Website SEO Audit Checker Banner (Tool #1 of 32) */}
+        {/* Flagship Full-Page Website SEO Audit Checker Banner (Tool #1 of 33) */}
         <div className="mt-8 bg-[#3D2516] text-[#FAF5EC] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm">
           <div className="space-y-1.5 max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-wider text-[#F3EAD9]">
-              Flagship Full-Site Analyzer · Included Free (Tool 01 of 32)
+              Flagship Full-Site Analyzer · Included Free (Tool 01 of 33)
             </p>
             <h2 className="text-xl sm:text-2xl font-bold font-display">
               Full Website SEO Audit Checker + Prioritized Action Plan
@@ -1603,7 +1603,7 @@ export function ToolDetailPage() {
         ]),
         {
           '@type': 'FAQPage',
-          mainEntity: guideDetails.faqs.map((faq) => ({
+          mainEntity: (tool.id === 'backlink-checker' ? BACKLINK_CHECKER_FAQS : guideDetails.faqs).map((faq) => ({
             '@type': 'Question',
             name: faq.q,
             acceptedAnswer: { '@type': 'Answer', text: faq.a },
@@ -1615,7 +1615,7 @@ export function ToolDetailPage() {
 
   usePageSeoMeta({
     title: tool ? tool.metaTitle : 'SEO Tool Not Found',
-    description: tool ? tool.metaDescription : 'Explore 32 free SEO tools (SEO Checker + 31 dedicated tools) on naviseo.org.',
+    description: tool ? tool.metaDescription : 'Explore 33 free SEO tools (SEO Checker + 32 dedicated tools) on naviseo.org.',
     noindex: !tool,
     jsonLd: toolDetailJsonLd,
   });
@@ -1641,6 +1641,10 @@ export function ToolDetailPage() {
   const companions = tool.companionToolIds
     .map((id) => getToolById(id))
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+  if (tool.id === 'backlink-checker') {
+    return <BacklinkCheckerWorkspace />;
+  }
 
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-10 sm:py-14">

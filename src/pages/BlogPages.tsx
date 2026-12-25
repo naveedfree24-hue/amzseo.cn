@@ -155,7 +155,7 @@ export function BlogHomePage() {
     jsonLd: blogHomeJsonLd,
   });
 
-  const featured = BLOG_ARTICLES.find((a) => a.featured) ?? BLOG_ARTICLES[0];
+  const featured = BLOG_ARTICLES[0];
   const popular = BLOG_ARTICLES.filter((a) => a.popular).slice(0, 5);
 
   const filtered = useMemo(() => {
@@ -210,7 +210,7 @@ export function BlogHomePage() {
         <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-sm">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#6B442A]">
-              {totalGuides} Technical Guides · Author: Naveed Afzal · Updated 2026-12-15
+              {totalGuides} Technical Guides · Author: Naveed Afzal · Updated {BLOG_ARTICLES[0]?.updatedAt || '2026-12-25'}
             </p>
             <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
               {t.sections.blogTitle}

@@ -66,7 +66,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       status: 200,
       locale: 'en',
       dir: 'ltr',
-      title: 'Free SEO Checker & 31 SEO Tools | Naviseo',
+      title: 'Free SEO Checker & 32 SEO Tools | Naviseo',
       description: t.hero.subheadline,
       canonicalUrl: `${cleanOrigin}/`,
       subPath: '',
@@ -379,7 +379,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
             links: [
               ...otherCats.map((c) => ({ label: `${c.name} Guides`, href: `/en/blog/category/${c.slug}` })),
               { label: 'Free SEO Checker', href: '/en/checker' },
-              { label: 'All 31 Dedicated SEO Tools', href: '/en/tools' },
+              { label: 'All 32 Dedicated SEO Tools', href: '/en/tools' },
             ],
           },
         ],
@@ -515,7 +515,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       dir: localeMeta.dir,
       title:
         locale === 'en'
-          ? 'Free SEO Checker & 31 SEO Tools | Naviseo'
+          ? 'Free SEO Checker & 32 SEO Tools | Naviseo'
           : `${localeMeta.nativeName}: ${t.hero.headline} | Naviseo`,
       description: t.hero.subheadline,
       canonicalUrl,
@@ -635,7 +635,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
               'Structured Data & Social (15%): JSON-LD validation, Open Graph, Twitter Card tags',
             ],
             links: [
-              { label: 'Explore 31 Dedicated SEO Tools', href: '/en/tools' },
+              { label: 'Explore 32 Dedicated SEO Tools', href: '/en/tools' },
               { label: 'Read How to Run a Complete Page Audit', href: '/en/blog/free-seo-checker-complete-page-audit-guide' },
             ],
           },
@@ -780,11 +780,11 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         sections: [
           {
             heading: 'Transparent Workspace Plans',
-            body: 'All live single-page audits, PDF exports, and 31 SEO tools are free. Upgrade workspace storage only when managing larger website portfolios.',
+            body: 'All live single-page audits, PDF exports, and 32 SEO tools are free. Upgrade workspace storage only when managing larger website portfolios.',
             items: [
-              'Free Plan (€0 forever): Up to 10 saved websites, full single-page audits, PDF exports, all 31 SEO tools.',
-              'Pro Plan (€9.99/month): Up to 100 saved websites, expanded client dashboard history, all 31 SEO tools.',
-              'Unlimited Plan (€29/month): Unlimited saved websites, agency-scale tracking, all 31 SEO tools.',
+              'Free Plan (€0 forever): Up to 10 saved websites, full single-page audits, PDF exports, all 32 SEO tools.',
+              'Pro Plan (€9.99/month): Up to 100 saved websites, expanded client dashboard history, all 32 SEO tools.',
+              'Unlimited Plan (€29/month): Unlimited saved websites, agency-scale tracking, all 32 SEO tools.',
               'Human-Reviewed Audits (From €99): Manual technical review, developer tickets, and remediation walkthrough by Naveed Afzal.',
             ],
             links: [
@@ -1008,7 +1008,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
             items: faqs.map((item) => `${item.q} — ${item.a}`),
             links: [
               { label: 'Launch Free SEO Checker', href: '/en/checker' },
-              { label: 'Browse All 31 Dedicated SEO Tools', href: '/en/tools' },
+              { label: 'Browse All 32 Dedicated SEO Tools', href: '/en/tools' },
             ],
           },
         ],
@@ -1154,7 +1154,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
     sections: [
       {
         heading: 'Explore Verified Platform Pages',
-        body: 'Return to the homepage, launch the live SEO checker, or pick any of the 31 dedicated SEO tools.',
+        body: 'Return to the homepage, launch the live SEO checker, or pick any of the 32 dedicated SEO tools.',
         links: [
           { label: t.nav.home, href: '/' },
           { label: t.nav.checker, href: '/en/checker' },

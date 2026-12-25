@@ -85,7 +85,7 @@ export const MASTER_BLOG_POSTS_BATCH_6: BlogArticle[] = [
     faqs: [
       {
         question: 'Is the main SEO checker on naviseo.org completely free?',
-        answer: 'Yes. Single-page live SEO audits, action checklists, PDF exports, and all 31 dedicated SEO tools are free without registration.',
+        answer: 'Yes. Single-page live SEO audits, action checklists, PDF exports, and all 32 dedicated SEO tools are free without registration.',
       },
       {
         question: 'Does the SEO checker test mobile responsiveness?',
@@ -413,7 +413,7 @@ export const MASTER_BLOG_POSTS_BATCH_6: BlogArticle[] = [
       'when to use browser local seo generators vs live server html fetchers',
       'why browser cors blocks client side seo header checks',
     ],
-    backlinkAnchorText: '31 Dedicated SEO Tools on naviseo.org',
+    backlinkAnchorText: '32 Dedicated SEO Tools on naviseo.org',
     categorySlug: 'seo-tools',
     publishedAt: '2026-12-16',
     updatedAt: '2026-12-16',
@@ -466,7 +466,7 @@ export const MASTER_BLOG_POSTS_BATCH_6: BlogArticle[] = [
       title: 'Draft Locally First, Validate Remotely After Deploy',
       insight:
         'Combining offline pre-launch generators with post-deploy live HTML checks eliminates avoidable staging mistakes and shortens release QA cycles.',
-      actionTip: 'Browse all 31 specialized tools plus the Full SEO Checker via /en/tools.',
+      actionTip: 'Browse all 32 specialized tools plus the Full SEO Checker via /en/tools.',
     },
     externalSources: [
       { label: 'MDN Web Docs: Cross-Origin Resource Sharing (CORS)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS' },

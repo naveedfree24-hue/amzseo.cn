@@ -327,7 +327,7 @@ export function HomePage() {
   );
 
   usePageSeoMeta({
-    title: 'Free SEO Checker & 31 SEO Tools | Naviseo',
+    title: 'Free SEO Checker & 32 SEO Tools | Naviseo',
     description: t.hero.subheadline,
     jsonLd: homeJsonLd,
   });
@@ -356,7 +356,7 @@ export function HomePage() {
       title: 'Freelance SEOs & Developers',
       summary: 'Validate titles, canonicals, redirects, robots.txt, and structured data across launches and migrations in seconds.',
       points: [
-        '31 dedicated diagnostic tools plus the unified live checker',
+        '32 dedicated diagnostic tools plus the unified live checker',
         'SSRF-hardened server fetches paired with private offline analyzers',
         'Pro workspace supports up to 100 websites for €9.99/month',
       ],
@@ -380,7 +380,7 @@ export function HomePage() {
       cadence: t.pricingUi.freeCadence,
       limit: 'Up to 10 saved websites',
       summary: 'Ideal for site owners and solo projects getting started with technical SEO.',
-      items: ['Live single-page SEO checker', 'All 31 dedicated SEO tools', 'PDF audit report exports', 'Persistent history for 10 sites'],
+      items: ['Live single-page SEO checker', 'All 32 dedicated SEO tools', 'PDF audit report exports', 'Persistent history for 10 sites'],
       to: localePath('/dashboard?plan=free'),
       cta: 'Start Free',
       featured: false,
@@ -554,7 +554,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 3. INTERACTIVE GROUPED SEO TOOLS DIRECTORY (ALL 31 REAL TOOLS) */}
+      {/* 3. INTERACTIVE GROUPED SEO TOOLS DIRECTORY (ALL 32 REAL TOOLS) */}
       <section className="py-16 sm:py-24 bg-[#FFFDF8] border-b border-[#DFD2BE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">

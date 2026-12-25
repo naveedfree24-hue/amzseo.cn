@@ -44,7 +44,7 @@ for (const loc of SUPPORTED_LOCALE_CODES) {
   }
 }
 
-// 4. Prerender EN & FR editorial pages (blog index, 31 tools, 10 blog categories, 96 blog articles)
+// 4. Prerender EN & FR editorial pages (blog index, 32 tools, 10 blog categories, 97 blog articles)
 for (const loc of ['en', 'fr'] as const) {
   writeRouteSnapshot(`/${loc}/blog`, path.join(loc, 'blog.html'));
   count++;
