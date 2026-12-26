@@ -62,7 +62,7 @@ export interface BlogArticle {
 
 export const EDITORIAL_AUTHOR: BlogAuthor = {
   name: 'Naveed Afzal',
-  role: 'Full Stack Developer & Technical SEO Architect (Paris, France)',
-  bio: 'Based in Issy-les-Moulineaux, Paris with 10+ years of experience working with IBM, Codra, and global web platforms (naviseo.org, 2QRCode, FixPDF). Bachelor’s Degree from Wah Degree College, Pakistan.',
+  role: 'Creator of naviseo.org · 15 Years Computer & Web Skills',
+  bio: '15 years of hands-on computer and web experience (JavaScript, Python, HTML/CSS, React, WordPress, SEO & Analytics). Speaks French, English, Italian, Urdu, Punjabi, and Turkish.',
   avatar: '/assets/aistudio/Portfolio_professionnel_parisien_en_bureau_moderne_200a94c4.png',
 };

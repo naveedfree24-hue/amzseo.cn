@@ -10,6 +10,12 @@ import {
   type TranslationStrings,
 } from './locales.ts';
 import { trackAnalyticsEvent } from '../lib/analytics/tracker.ts';
+import {
+  GEO_DETECTED_SESSION_KEY,
+  PREFERRED_LOCALE_STORAGE_KEY,
+  isSearchCrawlerUserAgent,
+  resolveLocaleFromBrowserLanguages,
+} from './geoLocale.ts';
 
 interface I18nContextValue {
   locale: LocaleCode;
@@ -21,13 +27,40 @@ interface I18nContextValue {
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
+function readSavedPreferredLocale(): LocaleCode | null {
+  try {
+    const saved = window.localStorage.getItem(PREFERRED_LOCALE_STORAGE_KEY);
+    return isSupportedLocale(saved ?? undefined) ? (saved as LocaleCode) : null;
+  } catch {
+    return null;
+  }
+}
+
+function readSessionGeoLocale(): LocaleCode | null {
+  try {
+    const saved = window.sessionStorage.getItem(GEO_DETECTED_SESSION_KEY);
+    return isSupportedLocale(saved ?? undefined) ? (saved as LocaleCode) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionGeoLocale(locale: LocaleCode) {
+  try {
+    window.sessionStorage.setItem(GEO_DETECTED_SESSION_KEY, locale);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
 
   const segments = location.pathname.split('/').filter(Boolean);
   const firstSeg = segments[0];
-  const locale: LocaleCode = isSupportedLocale(firstSeg) ? firstSeg : 'en';
+  const hasExplicitLocalePrefix = isSupportedLocale(firstSeg);
+  const locale: LocaleCode = hasExplicitLocalePrefix ? firstSeg : 'en';
   const localeMeta = getLocaleMeta(locale);
   const t = useMemo(() => getTranslations(locale), [locale]);
 
@@ -40,13 +73,102 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     trackAnalyticsEvent('page_view');
   }, [location.pathname]);
 
+  // Auto-apply saved manual language preference or detect visitor country/browser language
+  // when arriving at the bare root '/' path. Search crawlers are never redirected so
+  // canonical English indexing stays untouched.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isRootLanding = location.pathname === '/' || location.pathname === '';
+    if (!isRootLanding) return;
+    if (isSearchCrawlerUserAgent(window.navigator?.userAgent)) return;
+
+    const savedManual = readSavedPreferredLocale();
+    if (savedManual) {
+      if (savedManual !== 'en') {
+        navigate(`/${savedManual}${location.search}${location.hash}`, { replace: true });
+      }
+      return;
+    }
+
+    const cachedGeo = readSessionGeoLocale();
+    if (cachedGeo) {
+      if (cachedGeo !== 'en') {
+        navigate(`/${cachedGeo}${location.search}${location.hash}`, { replace: true });
+      }
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 2500);
+    let cancelled = false;
+
+    const applyDetected = (detected: LocaleCode) => {
+      if (cancelled) return;
+      // Re-check in case the user manually chose a language while the request was in flight
+      const manualNow = readSavedPreferredLocale();
+      if (manualNow) return;
+      writeSessionGeoLocale(detected);
+      if (detected !== 'en') {
+        navigate(`/${detected}${location.search}${location.hash}`, { replace: true });
+      }
+    };
+
+    const detectFallback = () => {
+      const browserLangs =
+        Array.isArray(window.navigator?.languages) && window.navigator.languages.length > 0
+          ? window.navigator.languages
+          : window.navigator?.language
+            ? [window.navigator.language]
+            : [];
+      return resolveLocaleFromBrowserLanguages(browserLangs) ?? 'en';
+    };
+
+    fetch('/api/geo-locale', {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as {
+          locale?: string;
+          source?: 'country' | 'accept-language' | 'default';
+        };
+        if (data?.source === 'country' && isSupportedLocale(data.locale)) {
+          applyDetected(data.locale);
+          return;
+        }
+        if (data?.source === 'accept-language' && isSupportedLocale(data.locale)) {
+          applyDetected(data.locale);
+          return;
+        }
+        applyDetected(detectFallback());
+      })
+      .catch(() => {
+        if (!cancelled) {
+          applyDetected(detectFallback());
+        }
+      })
+      .finally(() => {
+        window.clearTimeout(timeoutId);
+      });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [location.pathname, location.search, location.hash, navigate]);
+
   const switchLocale = (nextLocale: LocaleCode) => {
     try {
-      window.localStorage.setItem('naviseo_preferred_locale', nextLocale);
+      window.localStorage.setItem(PREFERRED_LOCALE_STORAGE_KEY, nextLocale);
+      window.sessionStorage.setItem(GEO_DETECTED_SESSION_KEY, nextLocale);
     } catch {
       // ignore storage quota errors
     }
-    const rest = isSupportedLocale(firstSeg) ? segments.slice(1) : segments;
+    const rest = hasExplicitLocalePrefix ? segments.slice(1) : segments;
     const nextPath =
       nextLocale === 'en' && rest.length === 0
         ? `/${location.search}`

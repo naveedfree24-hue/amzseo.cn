@@ -42,6 +42,7 @@ import {
   ToolInspectHttpError,
 } from './src/lib/seo/toolInspector.ts';
 import { resolveRouteSeoResult } from './src/lib/seo/routeHtmlShell.ts';
+import { resolveLocaleFromRequestHeaders } from './src/i18n/geoLocale.ts';
 import type { AuditResult, UserProfile } from './src/types/seo.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -129,6 +130,16 @@ async function startServer() {
 
   app.get('/api/plans', (_req: Request, res: Response) => {
     res.json({ plans: LIST_WORKSPACE_PLANS });
+  });
+
+  app.get('/api/geo-locale', (req: Request, res: Response) => {
+    const result = resolveLocaleFromRequestHeaders(req.headers);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader(
+      'Vary',
+      'Accept-Language, CF-IPCountry, X-NF-Country, X-Vercel-IP-Country, X-Country-Code, X-Geo-Country, X-NF-Geo'
+    );
+    res.json(result);
   });
 
   // Auth routes

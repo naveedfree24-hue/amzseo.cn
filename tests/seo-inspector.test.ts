@@ -450,6 +450,12 @@ test('naviseo.org root index.html and SSR route shells pass full SEO checks with
   assert.ok(toolAudit.overallScore >= 95, `Expected tool HTML score >= 95, got ${toolAudit.overallScore}`);
 });
 import { SUPPORTED_LOCALES, getTranslations } from '../src/i18n/locales.ts';
+import {
+  isSearchCrawlerUserAgent,
+  resolveLocaleFromAcceptLanguage,
+  resolveLocaleFromCountry,
+  resolveLocaleFromRequestHeaders,
+} from '../src/i18n/geoLocale.ts';
 
 test('Internationalization: 24 languages with country flags, RTL codes, and full UI dictionaries', () => {
   assert.equal(SUPPORTED_LOCALES.length, 24);
@@ -719,4 +725,53 @@ test('Backlink Checker engine classifies anchors, rel types, DOM placement, noin
   assert.equal(missing.sourceNoindex, true);
   assert.ok(missing.riskFlags.includes('source_noindex'));
   assert.ok(missing.riskFlags.includes('missing_link'));
+});
+
+test('Auto Geo-Locale Detection: country mapping, Accept-Language parsing, header priority, and crawler guard', () => {
+  assert.equal(resolveLocaleFromCountry('DE'), 'de');
+  assert.equal(resolveLocaleFromCountry('at'), 'de');
+  assert.equal(resolveLocaleFromCountry('FR'), 'fr');
+  assert.equal(resolveLocaleFromCountry('IT'), 'it');
+  assert.equal(resolveLocaleFromCountry('ES'), 'es');
+  assert.equal(resolveLocaleFromCountry('BR'), 'pt');
+  assert.equal(resolveLocaleFromCountry('NL'), 'nl');
+  assert.equal(resolveLocaleFromCountry('TR'), 'tr');
+  assert.equal(resolveLocaleFromCountry('PK'), 'ur');
+  assert.equal(resolveLocaleFromCountry('IN'), 'hi');
+  assert.equal(resolveLocaleFromCountry('BD'), 'bn');
+  assert.equal(resolveLocaleFromCountry('JP'), 'ja');
+  assert.equal(resolveLocaleFromCountry('XX'), null);
+  assert.equal(resolveLocaleFromCountry(null), null);
+
+  assert.equal(resolveLocaleFromAcceptLanguage('de-DE,de;q=0.9,en;q=0.8'), 'de');
+  assert.equal(resolveLocaleFromAcceptLanguage('en;q=0.2, fr-FR;q=0.9'), 'fr');
+  assert.equal(resolveLocaleFromAcceptLanguage('zh-Hans-CN,en;q=0.5'), 'zh');
+  assert.equal(resolveLocaleFromAcceptLanguage('de;q=0, fr;q=0.7'), 'fr');
+  assert.equal(resolveLocaleFromAcceptLanguage(''), null);
+
+  const byCountry = resolveLocaleFromRequestHeaders({
+    'cf-ipcountry': 'DE',
+    'accept-language': 'en-US,en;q=0.9',
+  });
+  assert.deepEqual(byCountry, { locale: 'de', countryCode: 'DE', source: 'country' });
+
+  const byNetlifyGeo = resolveLocaleFromRequestHeaders({
+    'x-nf-geo': JSON.stringify({ country: { code: 'FR' } }),
+    'accept-language': 'en-US',
+  });
+  assert.deepEqual(byNetlifyGeo, { locale: 'fr', countryCode: 'FR', source: 'country' });
+
+  const byAcceptHeader = resolveLocaleFromRequestHeaders({
+    'cf-ipcountry': 'XX',
+    'accept-language': 'it-IT,it;q=0.9,en;q=0.5',
+  });
+  assert.deepEqual(byAcceptHeader, { locale: 'it', countryCode: null, source: 'accept-language' });
+
+  const fallback = resolveLocaleFromRequestHeaders({});
+  assert.deepEqual(fallback, { locale: 'en', countryCode: null, source: 'default' });
+
+  assert.equal(isSearchCrawlerUserAgent('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'), true);
+  assert.equal(isSearchCrawlerUserAgent('Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)'), true);
+  assert.equal(isSearchCrawlerUserAgent('PerplexityBot/1.0'), true);
+  assert.equal(isSearchCrawlerUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36'), false);
 });

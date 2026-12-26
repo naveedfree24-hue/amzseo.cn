@@ -12,14 +12,11 @@ naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) pl
 - Unlimited Plan (€29/month): Unlimited saved website projects, full historical SQLite audit archive, and priority audit workflow.
 - Human-Reviewed Audits (From €99): Direct technical review and custom optimization by Naveed Afzal.
 
-## Founder & Architect Portfolio
-- Name: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
-- Role: Full Stack Developer, Technical SEO Specialist & Freelance Consultant (10+ years experience)
-- Background: Worked with IBM and Codra; Freelancer & Founder
-- Education: Bachelor's Degree, Wah Degree College, Pakistan
+## Author Profile
+- Name: Naveed Afzal
+- Experience: 15 years of practical computer and web skills
 - Stack: JavaScript (JS), Python, CSS/HTML, React/Next.js, WordPress, SEO & Digital Marketing, Analytics & Data, Project Management, UI/UX Design
 - Spoken Languages: French, English, Italian, Urdu, Punjabi, Turkish
-- Flagship Platforms: naviseo.org, 2QRCode (https://2qrcode.com), FixPDF (https://fixpdf.org/make)
 
 ## Dedicated Tool Catalog & Direct Impact
 1. /en/tools/meta-title-checker — Verify live <title> uniqueness, early key terms, and editorial display-width estimates (no fixed Google character limit).

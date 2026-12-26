@@ -17,6 +17,7 @@ import { checkRateLimit, isValidEmail, sanitizePlainText } from '../../src/lib/s
 import { validatePublicUrlSyntax } from '../../src/lib/security/ssrf.ts';
 import { SEO_TOOLS_CATALOG } from '../../src/content/toolsCatalog.ts';
 import { BLOG_ARTICLES } from '../../src/content/blogData.ts';
+import { resolveLocaleFromRequestHeaders } from '../../src/i18n/geoLocale.ts';
 import type { AuditResult } from '../../src/types/seo.ts';
 
 const FALLBACK_HTML_SHELL = `<!doctype html>
@@ -147,6 +148,19 @@ export default async function handler(req: Request): Promise<Response> {
         { id: 'pro', label: 'Pro Plan', priceEurMonth: 9.99, maxProjects: 100 },
         { id: 'unlimited', label: 'Unlimited Plan', priceEurMonth: 29, maxProjects: null },
       ],
+    });
+  }
+
+  if (path === '/api/geo-locale' && method === 'GET') {
+    const result = resolveLocaleFromRequestHeaders(req.headers);
+    return new Response(JSON.stringify(result), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-store',
+        Vary: 'Accept-Language, CF-IPCountry, X-NF-Country, X-Vercel-IP-Country, X-Country-Code, X-Geo-Country, X-NF-Geo',
+      },
     });
   }
 

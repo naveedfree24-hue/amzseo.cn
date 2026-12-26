@@ -853,7 +853,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         status: 200,
         locale,
         dir: localeMeta.dir,
-        title: 'Naveed Afzal — Full Stack Developer & Technical SEO Portfolio | naviseo.org',
+        title: 'About Naveed Afzal — 15 Years Computer Skills & Languages | naviseo.org',
         description: t.about.heroBio,
         canonicalUrl,
         subPath,
@@ -870,10 +870,9 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
                   mainEntity: {
                     '@type': 'Person',
                     name: 'Naveed Afzal',
-                    jobTitle: 'Full Stack Developer, Technical SEO Specialist & Freelance Consultant',
+                    jobTitle: t.about.heroRole,
                     worksFor: { '@type': 'Organization', name: 'naviseo.org', url: `${cleanOrigin}/` },
-                    alumniOf: 'Wah Degree College, Pakistan',
-                    address: { '@type': 'PostalAddress', addressLocality: 'Issy-les-Moulineaux, Paris', addressCountry: 'FR' },
+                    knowsLanguage: ['French', 'English', 'Italian', 'Urdu', 'Punjabi', 'Turkish'],
                   },
                 },
                 breadcrumbLd([
@@ -886,22 +885,22 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         lead: `${t.about.heroRole} — ${t.about.heroBio}`,
         heroImage: {
           src: '/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png',
-          alt: 'Naveed Afzal, Technical SEO Architect in Paris',
+          alt: 'Naveed Afzal — naviseo.org',
         },
         breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.about }],
         sections: [
           {
-            heading: t.about.experienceHeading,
+            heading: t.about.skillsHeading,
             body: t.about.experienceDetail,
             items: [
-              'Education: ' + t.about.educationDetail,
-              'Flagship Platforms: naviseo.org, 2QRCode (https://2qrcode.com), FixPDF (https://fixpdf.org/make)',
-              'Engineering Principles: Verifiable evidence only, open HTML/W3C/Schema.org standards, zero fake metrics, browser-local privacy.',
+              'JavaScript (JS), Python, CSS / HTML, React / Next.js, WordPress',
+              'SEO & Digital Marketing, Analytics & Data, Project Management, UI/UX Design',
             ],
           },
           {
-            heading: 'Audit Methodology, Limitations & Data Handling',
-            body: 'Live checks score HTML and HTTP headers across 5 weighted categories, label unreachable checks transparently as Unverified, and never store raw target HTML on disk.',
+            heading: t.about.languagesHeading,
+            body: 'Communication and support available across six spoken languages.',
+            items: ['French (Fluent)', 'English (Fluent)', 'Italian (Fluent)', 'Urdu (Native)', 'Punjabi (Native)', 'Turkish (Conversational)'],
             links: [
               { label: 'Run a Free Website SEO Audit', href: '/en/checker' },
               { label: `Browse All ${BLOG_ARTICLES.length} Technical SEO Guides`, href: '/en/blog' },
