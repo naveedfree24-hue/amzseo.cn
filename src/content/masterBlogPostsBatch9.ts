@@ -892,4 +892,173 @@ Source 2: https://notes.example.net/removed-post
       'how-to-check-title-tag-pixel-width-for-high-ctr-search-snippets',
     ],
   },
+  {
+    slug: 'how-to-structure-blog-posts-for-google-ai-overviews-and-clicks',
+    title: 'How to Structure Blog Posts for Google AI Overviews, AI Mode & More Clicks',
+    frTitle: 'Comment structurer vos articles pour les AI Overviews, AI Mode et obtenir plus de clics Google',
+    metaTitle: 'Structure Blog Posts for Google AI Overviews & Clicks',
+    metaDescription:
+      'Use Google’s Generative AI performance report (Search) to structure blog posts for AI Overviews, AI Mode, clean canonical URLs, and stronger organic clicks.',
+    frMetaDescription:
+      'Utilisez le rapport de performances IA générative de Google Search Console pour structurer vos articles, vérifier les URL canoniques et améliorer vos clics.',
+    primaryKeyword: 'how to structure blog posts for google ai overviews and clicks',
+    categorySlug: 'content-optimization',
+    publishedAt: '2026-12-26',
+    updatedAt: '2026-12-26',
+    readingTimeMinutes: 11,
+    featured: true,
+    popular: true,
+    coverImage: '/src/assets/images/blog_technical_seo_1797029964142.jpg',
+    author: EDITORIAL_AUTHOR,
+    frIntro:
+      'Depuis le 31 août 2026, Google Search Console déploie le rapport de performances IA générative (Search) dans le monde entier. Ce guide explique ce que Google mesure réellement dans AI Overviews et AI Mode, comment organiser un article pour donner envie de cliquer, et comment auditer vos URL canoniques, vos balises robots et vos images avec les outils gratuits de naviseo.org.',
+    sections: [
+      {
+        heading: 'What does Google’s Generative AI performance report actually measure?',
+        directAnswer:
+          'Google’s Generative AI performance report (Search), rolled out worldwide as of August 31, 2026, tracks clicks, impressions, and CTR for your site inside AI Overviews and AI Mode on Google Search—grouped by canonical URL, country, device, date (Pacific Time), and text vs. multimodal search.',
+        paragraphs: [
+          'If your goal is earning real **clicks and traffic** from blog posts rather than guessing what Google wants, start with the official data Google gives you. In Search Console Help (answer 16984139), Google documents what is included in the Generative AI performance report—and just as importantly, what is excluded.',
+          'The report tracks **AI Overviews** and **AI Mode** inside Google Search. It does **not** include Search Labs experiments currently in active development, and it does **not** include data from the Gemini app or other non-Search Google products. Google Discover has its own separate Generative AI performance report.',
+          'If you do not see the report in Search Console yet, Google notes two common reasons: your property has not yet accumulated enough impressions in generative AI features on Google Search, or your property has been excluded from Search generative AI features. Confirm eligibility before rewriting content.',
+        ],
+        tableData: {
+          caption: 'Key Metrics, Dimensions, and Search Types in Google’s Report',
+          headers: ['Setting', 'Available Options', 'What It Means for Your Blog'],
+          rows: [
+            ['Metrics', 'Clicks, Impressions, CTR', 'Impressions show how often links to your site appeared in AI Overviews or AI Mode; CTR equals clicks divided by impressions'],
+            ['Pages dimension', 'Final canonical URL after redirects', 'Google credits the canonical URL, not duplicate query-string or redirected URLs'],
+            ['Countries & Devices', 'Origin country; desktop, tablet, mobile', 'Shows which regions and screen sizes drive your AI Search visibility'],
+            ['Dates', 'Days, weeks, or months (Pacific Time)', 'All reporting dates align to PT; dotted lines mark preliminary recent data'],
+            ['Search type: Web text-based', 'Standard Google search bar queries', 'Measures classic typed questions and long-tail searches'],
+            ['Search type: Web multimodal', 'Camera, Google Lens, Circle to Search, uploaded & Chrome images', 'Rewards original diagrams, screenshots, and clear image alt text'],
+          ],
+        },
+      },
+      {
+        heading: 'How should you organize a blog post so readers actually click?',
+        directAnswer:
+          'Give a direct, factual answer near the top so Google and readers confirm relevance quickly, then follow it with actionable depth—original checklists, comparison tables, worked examples, and interactive workflows—that cannot be fully replaced by a short summary.',
+        paragraphs: [
+          'When a blog post only repeats generic definitions, a short AI summary satisfies the entire search and few visitors click through. To earn clicks from AI Overviews, AI Mode, and standard organic results together, structure every guide in clear layers that serve both quick answers and deeper action:',
+        ],
+        checklist: [
+          'Lead with one clear H1 matching the exact problem your reader searched, paired with a specific, natural title tag and meta description.',
+          'Open the first section with a concise 2–3 sentence direct answer so readers immediately see the page solves their question accurately.',
+          'Build deeper, click-worthy assets right underneath: step-by-step checklists, troubleshooting tables, real screenshots, original templates, or a direct workflow using a free tool.',
+          'Use descriptive H2 headings phrased like real follow-up questions so both human scanners and search systems can map each section cleanly.',
+          'Add original, helpful visuals (diagrams, step captures, or interface screenshots) with accurate alt text to stay visible for Web: multimodal searches such as Google Lens and Circle to Search.',
+          'End with a practical next step linking to one genuinely relevant tool or companion guide on your site.',
+        ],
+      },
+      {
+        heading: 'Why does every blog post need clean canonicals, redirects, and indexability first?',
+        directAnswer:
+          'Because Google’s Generative AI performance report attributes page performance to the final canonical URL after redirects—meaning redirect chains, conflicting canonical tags, or accidental noindex and nosnippet directives can split data or hide your posts from AI Search entirely.',
+        paragraphs: [
+          'Before writing new posts or tweaking headlines for higher CTR, verify the technical foundation of every published article. If a post redirects through multiple hops or points a canonical tag to the wrong page, you lose clarity on which URL earns impressions and clicks.',
+          'You can audit an existing or newly published blog post in under three minutes using free tools on naviseo.org:',
+        ],
+        checklist: [
+          'Step 1 — Check final URL consolidation with the [Canonical URL Checker](/en/tools/canonical-checker). Confirm each blog post has a self-referencing canonical pointing to the exact clean HTTPS URL you want Google to report and index.',
+          'Step 2 — Verify redirect behavior with the [Redirect Checker](/en/tools/redirect-checker). Eliminate unnecessary 301/302 redirect chains so Google links straight to your final article URL.',
+          'Step 3 — Confirm eligibility with the [Meta Robots & Indexability Checker](/en/tools/meta-robots-checker) and [HTTP Header Checker](/en/tools/http-header-checker). Watch for unintended noindex, nofollow, or nosnippet rules in HTML meta tags or X-Robots-Tag response headers.',
+          'Step 4 — Audit visual assets for Web: multimodal search using the [Image Alt Text Checker](/en/tools/image-alt-checker) so screenshots, diagrams, and charts carry descriptive alt text instead of empty attributes.',
+          'Step 5 — Preview how your clickable headline and summary read on desktop and mobile with the [SERP Snippet Preview](/en/tools/serp-snippet-preview) and [Meta Title Checker](/en/tools/meta-title-checker), or run all checks together inside the [Website SEO Checker](/en/checker).',
+        ],
+      },
+      {
+        heading: 'What blog post template works best for both AI visibility and organic clicks?',
+        directAnswer:
+          'Use a predictable, reader-first outline: promise the concrete outcome in the H1, answer the core question directly under the first H2, deliver unique comparison tables or step-by-step instructions in the middle, address real edge cases and mistakes, and close with concise FAQs.',
+        paragraphs: [
+          'This layout avoids fluff while giving readers a clear reason to visit the page rather than stopping at a brief summary. Below is a practical section-by-section blueprint you can reuse for new tutorials and tool guides:',
+        ],
+        codeExample: `# H1: Specific Outcome + Real Reader Problem
+Short 2-sentence intro explaining who the guide helps and what they will finish with.
+
+## H2: Direct Answer (Main Question)
+2-3 clear sentences answering the core question honestly, with no filler.
+
+## H2: Step-by-Step Workflow (Original Value Worth Clicking)
+Concrete steps, screenshots, exact settings, or a free tool walkthrough.
+
+## H2: Common Mistakes & Troubleshooting Table
+Side-by-side table showing Issue | Cause | Exact Fix.
+
+## H2: Evidence, Limits & Practical Caveats
+State what works, what does not, and any conditions readers should verify.
+
+## H2: Frequently Asked Questions
+3-5 concise answers to real follow-up questions.`,
+      },
+      {
+        heading: 'How do you read and export Search Console data without making wrong decisions?',
+        directAnswer:
+          'Account for property-vs-page aggregation, Pacific Time date boundaries, preliminary dotted-line hours, the 1,000-row table limit, and the fact that exported CSV or spreadsheet files convert unavailable (~ or -) values into zeros.',
+        paragraphs: [
+          'One of the easiest ways to waste time on SEO updates is misreading report quirks as traffic crashes or wins. Google’s documentation highlights four reporting behaviors every publisher should know before editing a blog post:',
+        ],
+        tableData: {
+          caption: 'Common Reporting Caveats and How to Handle Them',
+          headers: ['What You See', 'Why It Happens', 'Smart Editorial Action'],
+          rows: [
+            ['Chart totals differ from Pages table totals', 'Chart aggregates by property (2 links from 1 site = 1 impression); Pages table aggregates by page', 'Apply a URL filter when comparing one article so the chart switches to URL aggregation'],
+            ['Newest hours look low or jump later', 'Preliminary data is still collecting and marked with a dotted line on the graph', 'Wait until dates stabilize (remembering all dates use Pacific Time) before evaluating changes'],
+            ['Exported spreadsheet shows sudden zeros', 'Unavailable or not-a-number cells shown as ~ or - in the UI become 0 on export', 'Cross-check exported zeros against the live table before deleting or rewriting a post'],
+            ['Missing tail queries or pages', 'Standard Search Console 1,000-row table limit and date range caps apply', 'Filter by specific subfolder or page prefix to inspect deeper articles'],
+          ],
+        },
+      },
+      {
+        heading: 'How should you turn low-CTR impressions into real visits?',
+        directAnswer:
+          'Filter for pages with solid impressions but weak CTR in the Generative AI performance report, verify their canonical and snippet alignment, and upgrade the page with sharper outcomes, stronger visual examples, and a more specific title and meta description—without promising guaranteed rankings.',
+        paragraphs: [
+          'Start with articles that already earn impressions inside AI Overviews, AI Mode, or classic Search. A page receiving steady impressions with very few clicks usually signals one of three gaps: the answer is so simple that nothing draws the reader onward, the title or snippet sounds vague or generic, or the post lacks an interactive asset (like a checklist, table, or free tool) that justifies opening the link.',
+          'Document your baseline clicks, impressions, and CTR in a spreadsheet before making changes, then update one article cleanly—tightening the opening answer, refreshing the title tag for clarity, adding original visuals with alt text, and ensuring clean canonical/indexability signals. Compare matching date ranges after Google recrawls the updated URL. No structural change guarantees specific rankings, AI citations, or traffic spikes, so let real post-update Search Console data guide your next edits.',
+          'For related reading, explore our guides on [optimizing title tags and meta descriptions for long-tail keywords](/en/blog/optimize-title-tags-and-meta-descriptions-for-long-tail-keywords), [fixing duplicate URL canonical conflicts](/en/blog/how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat), [auditing meta robots noindex tags for SEO and AI crawlers](/en/blog/how-to-audit-meta-robots-noindex-tags-for-seo-and-ai-crawlers), [improving Flesch readability for AI Overviews](/en/blog/how-to-improve-flesch-readability-score-for-seo-and-ai-overviews), and [fixing missing image alt text and CLS dimensions](/en/blog/how-to-fix-missing-image-alt-text-and-cls-dimensions-seo).',
+        ],
+      },
+      {
+        heading: 'How does data handling work when auditing your pages on naviseo.org?',
+        directAnswer:
+          'Tools that inspect a live URL—including the Website SEO Checker, Canonical URL Checker, Redirect Checker, Meta Robots Checker, and Image Alt Text Checker—fetch that public page through the naviseo.org server, while draft editing in SERP Snippet Preview runs locally in your browser.',
+        paragraphs: [
+          'Only submit public URLs when running live checks. Avoid pasting private staging links, internal addresses, or URLs containing passwords or session tokens. Normal web requests occur whenever any public page is fetched, and no blanket guarantee is made about external server or analytics retention.',
+        ],
+      },
+    ],
+    externalSources: [
+      { label: 'Google Search Console Help: Generative AI performance report (Search)', url: 'https://support.google.com/webmasters/answer/16984139' },
+      { label: 'Google Search Central: Creating helpful, reliable, people-first content', url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content' },
+      { label: 'Google Search Central: AI features and your website', url: 'https://developers.google.com/search/docs/appearance/ai-features' },
+      { label: 'Google Search Central: Consolidate duplicate URLs with canonical tags', url: 'https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls' },
+    ],
+    faqs: [
+      {
+        question: 'When did Google roll out the Generative AI performance report for Search?',
+        answer: 'According to Google Search Console Help documentation (answer 16984139), Google rolled out the Generative AI performance report for Search to all properties worldwide as of August 31, 2026.',
+      },
+      {
+        question: 'Why is the Generative AI performance report not showing in my Search Console?',
+        answer: 'Google notes two common reasons: your property has not yet received enough impressions in generative AI features on Google Search, or your property is excluded from Search generative AI features.',
+      },
+      {
+        question: 'Does the report include Gemini app or Search Labs traffic?',
+        answer: 'No. The report tracks AI Overviews and AI Mode on Google Search only. It excludes Search Labs experiments in active development as well as the Gemini app and other non-Search Google products. Google Discover has a separate report.',
+      },
+      {
+        question: 'Why do exported CSV numbers show zero when the report showed ~ or -?',
+        answer: 'Google converts values displayed as ~ or - (not available or not a number) into zeros inside downloaded export files, so verify sudden zeros against the Search Console table before acting. Also note that no page structure or checklist can guarantee rankings, AI Overview citations, or click-through lifts.',
+      },
+    ],
+    relatedToolIds: ['canonical-checker', 'meta-robots-checker', 'redirect-checker', 'image-alt-checker', 'serp-snippet-preview'],
+    relatedArticleSlugs: [
+      'optimize-title-tags-and-meta-descriptions-for-long-tail-keywords',
+      'how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat',
+      'how-to-audit-meta-robots-noindex-tags-for-seo-and-ai-crawlers',
+      'how-to-improve-flesch-readability-score-for-seo-and-ai-overviews',
+    ],
+  },
 ];
