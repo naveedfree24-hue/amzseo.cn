@@ -242,7 +242,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['h1-checker', 'content-outline-generator', 'meta-title-checker'],
-    relatedArticleSlugs: ['how-to-structure-h1-h2-h3-headings', 'how-to-fix-truncated-meta-title-tags-in-google-search-results'],
+    relatedArticleSlugs: ['how-to-optimize-h1-h6-heading-hierarchy-for-google-and-llm-extraction', 'how-to-fix-truncated-meta-title-tags-in-google-search-results'],
   },
   {
     slug: 'how-to-check-keyword-density-without-over-optimizing-blog-articles',
@@ -321,7 +321,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['keyword-density', 'word-counter', 'keyword-tracking-template'],
-    relatedArticleSlugs: ['how-to-structure-h1-h2-h3-headings', 'how-to-write-155-character-meta-descriptions-without-truncation'],
+    relatedArticleSlugs: ['how-to-optimize-h1-h6-heading-hierarchy-for-google-and-llm-extraction', 'how-to-write-155-character-meta-descriptions-without-truncation'],
   },
   {
     slug: 'how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl',
@@ -558,7 +558,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['canonical-checker', 'utm-url-builder', 'redirect-checker'],
-    relatedArticleSlugs: ['utm-url-builder-complete-ga4-and-seo-guide', 'what-is-a-canonical-url'],
+    relatedArticleSlugs: ['utm-url-builder-complete-ga4-and-seo-guide', 'how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat'],
   },
   {
     slug: 'how-to-fix-missing-open-graph-preview-images-on-linkedin-and-x',
@@ -637,7 +637,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['open-graph-checker', 'image-alt-checker', 'serp-snippet-preview'],
-    relatedArticleSlugs: ['how-to-fix-missing-image-alt-text', 'how-to-write-155-character-meta-descriptions-without-truncation'],
+    relatedArticleSlugs: ['how-to-fix-missing-image-alt-text-and-cls-dimensions-seo', 'how-to-write-155-character-meta-descriptions-without-truncation'],
   },
   {
     slug: 'how-to-validate-json-ld-schema-markup-syntax-errors-before-launch',

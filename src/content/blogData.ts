@@ -8,6 +8,7 @@ import { MASTER_BLOG_POSTS_BATCH_6 } from './masterBlogPostsBatch6.ts';
 import { MASTER_BLOG_POSTS_BATCH_7 } from './masterBlogPostsBatch7.ts';
 import { MASTER_BLOG_POSTS_BATCH_8 } from './masterBlogPostsBatch8.ts';
 import { MASTER_BLOG_POSTS_BATCH_9 } from './masterBlogPostsBatch9.ts';
+import { MASTER_BLOG_POSTS_BATCH_10 } from './masterBlogPostsBatch10.ts';
 
 export type { BlogArticle, BlogCategory, BlogSection };
 
@@ -81,94 +82,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['meta-title-checker', 'broken-link-checker', 'schema-validator'],
-    relatedArticleSlugs: ['how-to-check-website-seo-for-free', 'technical-seo-checklist-for-beginners'],
-  },
-  {
-    slug: 'how-to-check-website-seo-for-free',
-    title: 'How to Check Website SEO for Free',
-    frTitle: 'Comment vérifier le SEO d’un site web gratuitement',
-    metaDescription: 'Learn how to inspect any public webpage using free browser and server-side tools without paid subscriptions.',
-    frMetaDescription: 'Apprenez à inspecter gratuitement n’importe quelle page web avec des outils fiables et sans abonnement payant.',
-    categorySlug: 'seo-tools',
-    publishedAt: '2026-10-18',
-    updatedAt: '2026-11-22',
-    readingTimeMinutes: 6,
-    popular: true,
-    coverImage: '/src/assets/images/blog_onpage_seo_1797029964536.jpg',
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Vous n’avez pas besoin d’abonnements coûteux pour diagnostiquer les erreurs SEO critiques d’une page. L’analyse directe du DOM HTML, des en-têtes HTTP et du fichier robots.txt couvre l’essentiel.',
-    sections: [
-      {
-        heading: 'What Free HTML Inspection Can Reliably Measure',
-        paragraphs: [
-          'A server-side HTML analyzer fetches the exact markup returned to search crawlers and measures title tags, meta descriptions, canonical declarations, robots directives, heading hierarchy, image alt coverage, and JSON-LD syntax.',
-          'Unlike proprietary third-party estimates that guess search traffic, direct HTML inspection reports verifiable facts present in your live code.',
-        ],
-      },
-      {
-        heading: 'Combining Automated Checks with Manual Review',
-        paragraphs: [
-          'Use an automated checker to catch technical regressions quickly, then preview your SERP snippet, inspect mobile layout legibility, and confirm your primary call-to-action matches visitor intent.',
-        ],
-        checklist: [
-          'Run a single-URL technical inspection on your homepage and key landing pages',
-          'Inspect /robots.txt and /sitemap.xml accessibility',
-          'Preview search snippet truncation with a SERP Snippet Preview tool',
-        ],
-      },
-    ],
-    faqs: [
-      {
-        question: 'Why do some tools require registration before showing results?',
-        answer: 'Many platforms gate basic checks for lead generation. naviseo.org lets you run single-page inspections immediately with zero registration.',
-      },
-    ],
-    relatedToolIds: ['serp-snippet-preview', 'robots-txt-viewer', 'xml-sitemap-viewer'],
-    relatedArticleSlugs: ['how-to-perform-complete-website-seo-audit', 'technical-seo-checklist-for-beginners'],
-  },
-  {
-    slug: 'technical-seo-checklist-for-beginners',
-    title: 'Technical SEO Checklist for Beginners',
-    frTitle: 'Liste de contrôle SEO technique pour débutants',
-    metaDescription: 'A plain-language technical SEO checklist covering HTTPS, mobile viewports, canonical URLs, sitemaps, and clean status codes.',
-    frMetaDescription: 'Une checklist claire pour débutants : HTTPS, viewport mobile, URLs canoniques, sitemaps XML et codes de statut HTTP.',
-    categorySlug: 'technical-seo',
-    publishedAt: '2026-10-20',
-    updatedAt: '2026-11-19',
-    readingTimeMinutes: 7,
-    popular: true,
-    coverImage: '/src/assets/images/blog_web_performance_1797029965094.jpg',
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Le SEO technique garantit que les moteurs de recherche peuvent explorer, comprendre et indexer votre site sans obstacle.',
-    sections: [
-      {
-        heading: 'Essential Technical Foundations',
-        paragraphs: [
-          'Technical SEO focuses on how your website is delivered and structured rather than the prose on the page. Five foundational checks resolve the majority of beginner issues.',
-        ],
-        checklist: [
-          'Serve every page over HTTPS with valid TLS certificates',
-          'Include <meta name="viewport" content="width=device-width, initial-scale=1.0">',
-          'Declare a self-referencing canonical URL on every indexable page',
-          'Publish an XML sitemap and reference it inside robots.txt',
-          'Eliminate 404 internal links and multi-hop redirect chains',
-        ],
-      },
-      {
-        heading: 'Keep Crawl Paths Simple',
-        paragraphs: [
-          'Every important page should be reachable via standard <a href> links within a few clicks from your homepage rather than hidden behind JavaScript-only click handlers.',
-        ],
-      },
-    ],
-    faqs: [
-      {
-        question: 'Do beginners need to edit server configuration files?',
-        answer: 'Most modern hosts and CMS platforms handle HTTPS and basic redirects automatically, while robots.txt and metadata can be managed cleanly through templates or configuration.',
-      },
-    ],
-    relatedToolIds: ['canonical-checker', 'redirect-checker', 'robots-txt-generator'],
-    relatedArticleSlugs: ['how-to-perform-complete-website-seo-audit', 'what-is-a-canonical-url'],
+    relatedArticleSlugs: ['free-seo-checker-complete-page-audit-guide', 'seo-website-check-before-publishing-any-new-page'],
   },
   {
     slug: 'how-to-write-seo-friendly-titles',
@@ -198,154 +112,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['meta-title-checker', 'serp-snippet-preview'],
-    relatedArticleSlugs: ['how-to-write-effective-meta-descriptions', 'how-to-fix-duplicate-title-tags'],
-  },
-  {
-    slug: 'how-to-write-effective-meta-descriptions',
-    title: 'How to Write Effective Meta Descriptions',
-    frTitle: 'Comment rédiger des méta-descriptions efficaces',
-    metaDescription: 'Craft accurate 120–160 character meta descriptions that summarize page value and encourage qualified clicks.',
-    frMetaDescription: 'Rédigez des méta-descriptions précises de 120 à 160 caractères résumant la valeur réelle de votre page.',
-    categorySlug: 'on-page-seo',
-    publishedAt: '2026-10-24',
-    updatedAt: '2026-11-12',
-    readingTimeMinutes: 5,
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Bien qu’elle ne soit pas un facteur de classement direct, une méta-description précise aide l’internaute à comprendre pourquoi votre page répond à sa question.',
-    sections: [
-      {
-        heading: 'Summarize What the Visitor Actually Gets',
-        paragraphs: [
-          'Treat the meta description as an honest two-sentence summary. State what the page covers, who it helps, and what action the reader can take, staying within 120 to 160 characters.',
-        ],
-      },
-    ],
-    faqs: [
-      {
-        question: 'Why does Google sometimes rewrite my meta description?',
-        answer: 'Search engines dynamically generate snippets from page text when a query targets a specific subsection not covered by the static meta description.',
-      },
-    ],
-    relatedToolIds: ['meta-description-checker', 'serp-snippet-preview'],
-    relatedArticleSlugs: ['how-to-write-seo-friendly-titles', 'how-to-structure-h1-h2-h3-headings'],
-  },
-  {
-    slug: 'what-is-a-canonical-url',
-    title: 'What Is a Canonical URL?',
-    frTitle: 'Qu’est-ce qu’une URL canonique ?',
-    metaDescription: 'Understand how <link rel="canonical"> prevents duplicate content across query parameters, trailing slashes, and HTTP/HTTPS variants.',
-    frMetaDescription: 'Comprenez comment la balise <link rel="canonical"> évite la duplication entre paramètres URL et variantes HTTP/HTTPS.',
-    categorySlug: 'technical-seo',
-    publishedAt: '2026-10-26',
-    updatedAt: '2026-11-18',
-    readingTimeMinutes: 6,
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Une URL canonique indique aux moteurs de recherche quelle adresse doit être considérée comme la version principale d’une page.',
-    sections: [
-      {
-        heading: 'Why Duplicate URLs Happen Naturally',
-        paragraphs: [
-          'Tracking parameters (?utm_source=...), sorting filters, and trailing slash differences create multiple URLs serving identical content. A self-referencing canonical tag consolidates indexing signals onto one clean URL.',
-        ],
-        codeExample: `<link rel="canonical" href="https://example.com/pricing" />`,
-      },
-    ],
-    faqs: [
-      {
-        question: 'Can a page have more than one canonical tag?',
-        answer: 'No. Multiple canonical tags create conflicting instructions and may cause crawlers to ignore them.',
-      },
-    ],
-    relatedToolIds: ['canonical-checker', 'utm-url-builder'],
-    relatedArticleSlugs: ['technical-seo-checklist-for-beginners', 'technical-seo-for-online-stores'],
-  },
-  {
-    slug: 'how-to-find-broken-links',
-    title: 'How to Find Broken Links',
-    frTitle: 'Comment trouver et réparer les liens cassés',
-    metaDescription: 'Detect 404 and 410 broken links across your pages and learn how to distinguish confirmed errors from bot-protected endpoints.',
-    frMetaDescription: 'Détectez les liens en erreur 404 ou 410 sur vos pages et distinguez les vraies pannes des protections anti-bot.',
-    categorySlug: 'technical-seo',
-    publishedAt: '2026-10-28',
-    updatedAt: '2026-11-20',
-    readingTimeMinutes: 6,
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Les liens cassés dégradent l’expérience utilisateur et gaspillent l’exploration des robots.',
-    sections: [
-      {
-        heading: 'Confirmed Broken Links vs Unverified Responses',
-        paragraphs: [
-          'When checking external links programmatically, some websites return HTTP 403 or time out to automated HEAD requests even though browsers load them fine. Good audit tools clearly separate confirmed 404/410/5xx failures from unverified responses.',
-        ],
-      },
-    ],
-    faqs: [
-      {
-        question: 'Should I delete a broken external link or replace it?',
-        answer: 'If an updated URL exists, update the href; otherwise remove the stale link or cite an active authoritative reference.',
-      },
-    ],
-    relatedToolIds: ['broken-link-checker', 'redirect-checker'],
-    relatedArticleSlugs: ['how-to-perform-complete-website-seo-audit', 'how-to-find-technical-seo-errors'],
-  },
-  {
-    slug: 'how-to-fix-missing-image-alt-text',
-    title: 'How to Fix Missing Image Alt Text',
-    frTitle: 'Comment corriger les attributs alt manquants sur les images',
-    metaDescription: 'Write helpful image alt attributes for accessibility and image SEO, and know when to use an empty alt="" for decorative graphics.',
-    frMetaDescription: 'Rédigez des textes alternatifs utiles pour l’accessibilité et le SEO, et sachez quand utiliser alt="" pour les visuels décoratifs.',
-    categorySlug: 'on-page-seo',
-    publishedAt: '2026-10-30',
-    updatedAt: '2026-11-16',
-    readingTimeMinutes: 5,
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'L’attribut alt décrit une image aux lecteurs d’écran et aide les moteurs de recherche à en comprendre le contexte.',
-    sections: [
-      {
-        heading: 'Informative vs Decorative Images',
-        paragraphs: [
-          'Describe what the image shows concisely without stuffing keywords. For purely decorative icons or dividers, use an explicit empty alt="" attribute so screen readers skip them cleanly.',
-        ],
-        codeExample: `<!-- Informative image -->\n<img src="/chart.png" alt="Quarterly organic traffic breakdown by category" width="800" height="450" />\n\n<!-- Purely decorative graphic -->\n<img src="/divider.svg" alt="" width="40" height="4" />`,
-      },
-    ],
-    faqs: [
-      {
-        question: 'Is missing alt attribute different from alt=""?',
-        answer: 'Yes. Missing alt causes screen readers to read the raw image filename aloud, whereas alt="" intentionally marks the image as decorative.',
-      },
-    ],
-    relatedToolIds: ['image-alt-checker'],
-    relatedArticleSlugs: ['how-to-perform-complete-website-seo-audit', 'improve-website-loading-performance'],
-  },
-  {
-    slug: 'how-to-fix-duplicate-title-tags',
-    title: 'How to Fix Duplicate Title Tags',
-    frTitle: 'Comment corriger les balises title en double',
-    metaDescription: 'Eliminate duplicate page titles caused by pagination, archive templates, and parameterized URLs.',
-    frMetaDescription: 'Éliminez les balises title dupliquées causées par la pagination, les archives et les paramètres URL.',
-    categorySlug: 'on-page-seo',
-    publishedAt: '2026-11-01',
-    updatedAt: '2026-11-21',
-    readingTimeMinutes: 5,
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Les titres identiques sur plusieurs URLs rendent plus difficile la distinction entre vos pages dans les résultats de recherche.',
-    sections: [
-      {
-        heading: 'Common Sources of Duplicate Titles',
-        paragraphs: [
-          'Paginated category pages (/blog?page=2), print views, and tag archives frequently reuse the exact same title template. Append page numbers or category qualifiers dynamically in your layout template.',
-        ],
-      },
-    ],
-    faqs: [
-      {
-        question: 'Do paginated pages need unique titles?',
-        answer: 'Yes—adding "Page 2" to the title tag clarifies page identity for both users and crawlers.',
-      },
-    ],
-    relatedToolIds: ['meta-title-checker', 'canonical-checker'],
-    relatedArticleSlugs: ['how-to-write-seo-friendly-titles', 'what-is-a-canonical-url'],
+    relatedArticleSlugs: ['how-to-write-155-character-meta-descriptions-without-truncation', 'check-meta-title-duplicates-rewrites-and-missing-guide'],
   },
   {
     slug: 'check-whether-google-can-index-website',
@@ -374,67 +141,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['robots-txt-viewer', 'canonical-checker'],
-    relatedArticleSlugs: ['how-to-fix-common-robots-txt-problems', 'what-is-an-xml-sitemap'],
-  },
-  {
-    slug: 'what-is-an-xml-sitemap',
-    title: 'What Is an XML Sitemap?',
-    frTitle: 'Qu’est-ce qu’un sitemap XML ?',
-    metaDescription: 'Learn how XML sitemaps list canonical URLs for search crawlers and how to structure clean sitemap.xml files.',
-    frMetaDescription: 'Découvrez comment un sitemap XML liste vos URLs canoniques et facilite la découverte de vos pages.',
-    categorySlug: 'technical-seo',
-    publishedAt: '2026-11-05',
-    updatedAt: '2026-11-24',
-    readingTimeMinutes: 5,
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Un sitemap XML fournit aux moteurs de recherche une liste propre et à jour des URLs publiques que vous souhaitez voir indexées.',
-    sections: [
-      {
-        heading: 'Include Only Clean, Indexable Canonical URLs',
-        paragraphs: [
-          'Never include 404 pages, 301 redirect URLs, or noindex pages inside sitemap.xml. Every <loc> entry should return HTTP 200 OK and match its canonical tag.',
-        ],
-        codeExample: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>https://example.com/en</loc>\n    <changefreq>weekly</changefreq>\n  </url>\n</urlset>`,
-      },
-    ],
-    faqs: [
-      {
-        question: 'Where should I declare my sitemap URL?',
-        answer: 'Reference it at the bottom of your robots.txt file with "Sitemap: https://yourdomain.com/sitemap.xml".',
-      },
-    ],
-    relatedToolIds: ['xml-sitemap-viewer', 'xml-sitemap-generator'],
-    relatedArticleSlugs: ['how-to-fix-common-robots-txt-problems', 'check-whether-google-can-index-website'],
-  },
-  {
-    slug: 'how-to-fix-common-robots-txt-problems',
-    title: 'How to Fix Common Robots.txt Problems',
-    frTitle: 'Comment corriger les erreurs courantes du fichier robots.txt',
-    metaDescription: 'Avoid accidental sitewide crawl blocks, invalid syntax, and missing sitemap directives in robots.txt.',
-    frMetaDescription: 'Évitez les blocages globaux accidentels, les erreurs de syntaxe et les sitemaps absents dans robots.txt.',
-    categorySlug: 'technical-seo',
-    publishedAt: '2026-11-07',
-    updatedAt: '2026-11-23',
-    readingTimeMinutes: 5,
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Une seule ligne mal configurée dans robots.txt peut bloquer l’exploration de tout un site web.',
-    sections: [
-      {
-        heading: 'Clean Baseline Robots.txt Pattern',
-        paragraphs: [
-          'Keep robots.txt focused on blocking internal search results, private dashboards, and API endpoints—never block CSS or JavaScript assets required to render your layout.',
-        ],
-        codeExample: `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /dashboard/\nSitemap: https://example.com/sitemap.xml`,
-      },
-    ],
-    faqs: [
-      {
-        question: 'Is robots.txt a security mechanism for private files?',
-        answer: 'No. robots.txt is publicly readable and only advises compliant crawlers. Protect private endpoints with authentication.',
-      },
-    ],
-    relatedToolIds: ['robots-txt-viewer', 'robots-txt-generator'],
-    relatedArticleSlugs: ['what-is-an-xml-sitemap', 'check-whether-google-can-index-website'],
+    relatedArticleSlugs: ['how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl', 'how-to-audit-xml-sitemaps-for-clean-indexation-and-zero-404s'],
   },
   {
     slug: 'improve-website-loading-performance',
@@ -463,36 +170,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['redirect-checker', 'image-alt-checker'],
-    relatedArticleSlugs: ['technical-seo-checklist-for-beginners', 'how-to-fix-missing-image-alt-text'],
-  },
-  {
-    slug: 'how-to-structure-h1-h2-h3-headings',
-    title: 'How to Structure H1, H2 and H3 Headings',
-    frTitle: 'Comment structurer les titres H1, H2 et H3',
-    metaDescription: 'Build logical, accessible document outlines using sequential H1, H2, and H3 headings without skipping hierarchy levels.',
-    frMetaDescription: 'Construisez une hiérarchie documentaire logique et accessible avec des balises H1, H2 et H3 séquentielles.',
-    categorySlug: 'content-optimization',
-    publishedAt: '2026-11-11',
-    updatedAt: '2026-11-22',
-    readingTimeMinutes: 5,
-    author: EDITORIAL_AUTHOR,
-    frIntro: 'Une hiérarchie de titres claire facilite la lecture rapide des visiteurs et la structuration sémantique des moteurs.',
-    sections: [
-      {
-        heading: 'Treat Headings as an Outline, Not Font Styling',
-        paragraphs: [
-          'Never choose an H3 instead of an H2 simply because you want smaller text—use CSS classes for visual size and keep semantic HTML levels strictly ordered.',
-        ],
-      },
-    ],
-    faqs: [
-      {
-        question: 'How many H1 tags should a page have?',
-        answer: 'Use one clear H1 for the primary page topic, then use H2 for major sections and H3 for subsections.',
-      },
-    ],
-    relatedToolIds: ['h1-checker', 'content-outline-generator'],
-    relatedArticleSlugs: ['how-to-write-seo-friendly-titles', 'how-to-perform-complete-website-seo-audit'],
+    relatedArticleSlugs: ['seo-website-check-before-publishing-any-new-page', 'how-to-fix-missing-image-alt-text-and-cls-dimensions-seo'],
   },
   {
     slug: 'how-to-find-technical-seo-errors',
@@ -521,7 +199,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['schema-validator', 'redirect-checker', 'broken-link-checker'],
-    relatedArticleSlugs: ['how-to-perform-complete-website-seo-audit', 'how-to-find-broken-links'],
+    relatedArticleSlugs: ['how-to-perform-complete-website-seo-audit', 'how-to-find-and-fix-broken-404-links-before-losing-rankings'],
   },
   {
     slug: 'wordpress-technical-seo-checklist',
@@ -555,7 +233,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['slug-generator', 'open-graph-checker'],
-    relatedArticleSlugs: ['technical-seo-checklist-for-beginners', 'how-to-fix-duplicate-title-tags'],
+    relatedArticleSlugs: ['seo-website-check-before-publishing-any-new-page', 'check-meta-title-duplicates-rewrites-and-missing-guide'],
   },
   {
     slug: 'technical-seo-for-online-stores',
@@ -584,7 +262,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['canonical-checker', 'schema-validator'],
-    relatedArticleSlugs: ['what-is-a-canonical-url', 'how-to-perform-complete-website-seo-audit'],
+    relatedArticleSlugs: ['how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat', 'how-to-perform-complete-website-seo-audit'],
   },
   {
     slug: 'local-seo-guide-for-small-businesses',
@@ -613,7 +291,7 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['schema-validator', 'meta-description-checker'],
-    relatedArticleSlugs: ['how-to-structure-h1-h2-h3-headings', 'how-to-write-seo-friendly-titles'],
+    relatedArticleSlugs: ['how-to-optimize-h1-h6-heading-hierarchy-for-google-and-llm-extraction', 'how-to-write-seo-friendly-titles'],
   },
   {
     slug: 'how-to-audit-website-before-buying',
@@ -677,11 +355,12 @@ const LEGACY_BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['redirect-checker', 'xml-sitemap-viewer', 'broken-link-checker'],
-    relatedArticleSlugs: ['how-to-perform-complete-website-seo-audit', 'what-is-a-canonical-url'],
+    relatedArticleSlugs: ['how-to-perform-complete-website-seo-audit', 'how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat'],
   },
 ];
 
 export const BLOG_ARTICLES: BlogArticle[] = [
+  ...MASTER_BLOG_POSTS_BATCH_10.slice().reverse(),
   ...MASTER_BLOG_POSTS_BATCH_9.slice().reverse(),
   ...MASTER_BLOG_POSTS_BATCH_8,
   ...MASTER_BLOG_POSTS_BATCH_7,

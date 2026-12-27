@@ -10,6 +10,7 @@ import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcr
 import { KeywordDensityWorkspace } from '../components/tools/KeywordDensityWorkspace.tsx';
 import { ExtendedSeoToolsWorkspace, type ToolInspectMode } from '../components/tools/ExtendedSeoToolsWorkspace.tsx';
 import { BACKLINK_CHECKER_FAQS, BacklinkCheckerWorkspace } from '../components/tools/BacklinkCheckerWorkspace.tsx';
+import { ADVANCED_TOOL_IDS, AdvancedSeoToolsWorkspace } from '../components/tools/AdvancedSeoToolsWorkspace.tsx';
 
 function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -1390,6 +1391,8 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
 
       {activeTool.id === 'backlink-checker' ? (
         <BacklinkCheckerWorkspace />
+      ) : ADVANCED_TOOL_IDS.has(activeTool.id) ? (
+        <AdvancedSeoToolsWorkspace toolId={activeTool.id} />
       ) : (
         <ExtendedSeoToolsWorkspace
           toolId={activeTool.id}
@@ -1463,11 +1466,11 @@ export function ToolsPage() {
           </p>
         </div>
 
-        {/* Flagship Full-Page Website SEO Audit Checker Banner (Tool #1 of 33) */}
+        {/* Flagship Full-Page Website SEO Audit Checker Banner (Tool #1 of 45) */}
         <div className="mt-8 bg-[#3D2516] text-[#FAF5EC] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm">
           <div className="space-y-1.5 max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-wider text-[#F3EAD9]">
-              Flagship Full-Site Analyzer · Included Free (Tool 01 of 33)
+              Flagship Full-Site Analyzer · Included Free (Tool 01 of 45)
             </p>
             <h2 className="text-xl sm:text-2xl font-bold font-display">
               Full Website SEO Audit Checker + Prioritized Action Plan
@@ -1615,7 +1618,7 @@ export function ToolDetailPage() {
 
   usePageSeoMeta({
     title: tool ? tool.metaTitle : 'SEO Tool Not Found',
-    description: tool ? tool.metaDescription : 'Explore 33 free SEO tools (SEO Checker + 32 dedicated tools) on naviseo.org.',
+    description: tool ? tool.metaDescription : 'Explore 45 free SEO tools (SEO Checker + 44 dedicated tools) on naviseo.org.',
     noindex: !tool,
     jsonLd: toolDetailJsonLd,
   });
@@ -1724,6 +1727,28 @@ export function ToolDetailPage() {
             </ul>
           </section>
         </div>
+
+        {/* Who Can Use This Tool */}
+        <section className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-4">
+          <h2 className="text-xl font-bold text-[#2A180D] font-display">
+            Who Can Use {tool.name}?
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-[#3D2516]">
+            {(tool.whoCanUse && tool.whoCanUse.length > 0
+              ? tool.whoCanUse
+              : [
+                  'Website owners & bloggers running quick self-service checks without paid suites.',
+                  'Technical SEO specialists verifying live page signals before and after deployments.',
+                  'Developers auditing templates, status codes, and semantic HTML directly.',
+                  'Agencies & freelancers preparing clear client audit summaries and next steps.',
+                ]
+            ).map((audience, idx) => (
+              <div key={idx} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] leading-relaxed">
+                {audience}
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Example Input, Common Problems, Solutions & Limitations */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -1850,6 +1875,28 @@ export function ToolDetailPage() {
             </section>
           )}
         </div>
+
+        {/* Companion Sister Platform Backlink */}
+        <section className="bg-[#FAF5EC] border border-[#CBB89D] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-[#92400E]">Sister Platform</p>
+            <p className="mt-1 text-sm font-bold text-[#2A180D]">
+              Need free static QR codes for your URLs, menus, GPS locations, or campaigns?
+            </p>
+            <p className="mt-0.5 text-xs text-[#5C3D2E]">
+              Visit 2QRCode, our companion free QR code generator for clean, permanent SVG and PNG codes.
+            </p>
+          </div>
+          <a
+            href="https://2qrcode.com"
+            target="_blank"
+            rel="noopener"
+            className="px-4 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 self-start sm:self-center"
+          >
+            <span>Open 2QRCode.com</span>
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </section>
 
         {/* Seamless Prev / Next Tool Navigation */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">

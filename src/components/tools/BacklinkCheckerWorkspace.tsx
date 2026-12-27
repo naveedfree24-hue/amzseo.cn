@@ -2262,7 +2262,7 @@ export function BacklinkCheckerWorkspace() {
             Try naviseo.org&apos;s Other Free SEO Tools
           </h2>
           <p className="text-sm sm:text-base text-[#5C3D2E]">
-            Audit pages, check redirects, extract links, generate sitemaps, and verify schema—33 free SEO tools in total.
+            Audit pages, check redirects, extract links, generate sitemaps, and verify schema—45 free SEO tools in total.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

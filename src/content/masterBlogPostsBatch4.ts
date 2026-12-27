@@ -265,7 +265,7 @@ export const MASTER_BLOG_POSTS_BATCH_4: BlogArticle[] = [
     relatedToolIds: ['hreflang-checker', 'hreflang-tag-generator', 'canonical-checker'],
     relatedArticleSlugs: [
       'how-to-generate-clean-hreflang-html-tags-and-xml-sitemap-blocks',
-      'what-is-a-canonical-url',
+      'how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat',
     ],
   },
   {
@@ -353,7 +353,7 @@ export const MASTER_BLOG_POSTS_BATCH_4: BlogArticle[] = [
     ],
     relatedToolIds: ['heading-hierarchy-checker', 'h1-checker', 'content-outline-generator'],
     relatedArticleSlugs: [
-      'how-to-structure-h1-h2-h3-headings',
+      'how-to-optimize-h1-h6-heading-hierarchy-for-google-and-llm-extraction',
       'how-to-build-an-seo-content-outline-using-h1-h2-h3-hierarchy',
     ],
   },
@@ -442,7 +442,6 @@ export const MASTER_BLOG_POSTS_BATCH_4: BlogArticle[] = [
     relatedToolIds: ['internal-external-link-extractor', 'broken-link-checker', 'redirect-checker'],
     relatedArticleSlugs: [
       'how-to-find-and-fix-broken-404-links-before-losing-rankings',
-      'how-to-find-broken-links',
     ],
   },
   {

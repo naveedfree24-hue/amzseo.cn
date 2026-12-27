@@ -79,7 +79,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['broken-link-checker', 'redirect-checker', 'xml-sitemap-viewer'],
-    relatedArticleSlugs: ['how-to-find-broken-links', 'how-to-find-and-eliminate-301-redirect-chains-slowing-page-speed'],
+    relatedArticleSlugs: ['how-to-find-and-fix-broken-404-links-before-losing-rankings', 'how-to-find-and-eliminate-301-redirect-chains-slowing-page-speed'],
   },
   {
     slug: 'how-to-fix-missing-image-alt-text-and-cls-dimensions-seo',
@@ -159,7 +159,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['image-alt-checker', 'open-graph-checker', 'meta-description-checker'],
-    relatedArticleSlugs: ['how-to-fix-missing-image-alt-text', 'improve-website-loading-performance'],
+    relatedArticleSlugs: ['how-to-fix-missing-image-alt-text-and-cls-dimensions-seo', 'improve-website-loading-performance'],
   },
   {
     slug: 'how-to-check-seo-word-count-and-track-keywords-with-csv',
@@ -317,7 +317,7 @@ export const MASTER_BLOG_POSTS_BATCH_2: BlogArticle[] = [
       },
     ],
     relatedToolIds: ['content-outline-generator', 'h1-checker', 'word-counter'],
-    relatedArticleSlugs: ['how-to-structure-h1-h2-h3-headings', 'how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages'],
+    relatedArticleSlugs: ['how-to-optimize-h1-h6-heading-hierarchy-for-google-and-llm-extraction', 'how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages'],
   },
   {
     slug: 'how-to-create-a-valid-xml-sitemap-and-robots-txt-from-scratch',

@@ -177,7 +177,7 @@ https://example.com/pricing?utm_source=monthly_newsletter&amp;utm_medium=email&a
     relatedArticleSlugs: [
       'how-to-fix-duplicate-query-string-urls-using-self-referencing-canonicals',
       'how-to-fix-301-302-redirect-chains-without-losing-link-equity',
-      'what-is-a-canonical-url',
+      'how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat',
     ],
   },
   {
@@ -360,7 +360,7 @@ https://example.com/pricing?utm_source=monthly_newsletter&amp;utm_medium=email&a
     relatedArticleSlugs: [
       'how-to-audit-hreflang-tags-and-x-default-for-international-seo',
       'how-to-generate-clean-hreflang-html-tags-and-xml-sitemap-blocks',
-      'what-is-a-canonical-url',
+      'how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat',
     ],
   },
   {
@@ -544,7 +544,6 @@ https://example.com/pricing?utm_source=monthly_newsletter&amp;utm_medium=email&a
     relatedArticleSlugs: [
       'how-to-audit-internal-and-external-links-anchor-text-and-nofollow',
       'how-to-find-and-fix-broken-404-links-before-losing-rankings',
-      'how-to-find-broken-links',
     ],
   },
   {
@@ -723,7 +722,7 @@ Source 2: https://notes.example.net/removed-post
     relatedArticleSlugs: [
       'how-to-extract-all-links-from-a-webpage-to-csv',
       'how-to-audit-internal-and-external-links-anchor-text-and-nofollow',
-      'how-to-find-broken-links',
+      'how-to-find-and-fix-broken-404-links-before-losing-rankings',
     ],
   },
   {

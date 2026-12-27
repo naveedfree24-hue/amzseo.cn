@@ -283,15 +283,17 @@ import { MASTER_BLOG_POSTS_BATCH_6 } from '../src/content/masterBlogPostsBatch6.
 import { MASTER_BLOG_POSTS_BATCH_7 } from '../src/content/masterBlogPostsBatch7.ts';
 import { MASTER_BLOG_POSTS_BATCH_8 } from '../src/content/masterBlogPostsBatch8.ts';
 import { MASTER_BLOG_POSTS_BATCH_9 } from '../src/content/masterBlogPostsBatch9.ts';
+import { MASTER_BLOG_POSTS_BATCH_10 } from '../src/content/masterBlogPostsBatch10.ts';
 
 import { buildRobotsTxt, buildSitemapXml } from '../src/lib/seo/toolInspector.ts';
 import { renderSeoHtmlShell, resolveRouteSeoResult } from '../src/lib/seo/routeHtmlShell.ts';
 import { getToolGuideDetails } from '../src/content/toolDetailsGuide.ts';
+import { classifyKeywordIntent, normalizeCleanDomain } from '../src/lib/seo/advancedTools.ts';
 
-test('Catalog and blog integrity: 32 unique tools, 99 unique blog articles, zero broken links, and 79 AEO/GEO guides verified', () => {
-  assert.equal(SEO_TOOLS_CATALOG.length, 32);
+test('Catalog and blog integrity: 44 unique tools, 101 unique blog articles, zero broken links, and 91 AEO/GEO guides verified', () => {
+  assert.equal(SEO_TOOLS_CATALOG.length, 44);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
-  assert.equal(toolIds.size, 32);
+  assert.equal(toolIds.size, 44);
   const densityChecker = SEO_TOOLS_CATALOG.find((t) => t.id === 'keyword-density-checker');
   assert.ok(densityChecker, 'Missing keyword-density-checker catalog entry');
   assert.equal(densityChecker.usesServerFetch, false);
@@ -308,6 +310,18 @@ test('Catalog and blog integrity: 32 unique tools, 99 unique blog articles, zero
     'readability-checker',
     'open-graph-generator',
     'backlink-checker',
+    'page-speed-checker',
+    'core-web-vitals-checker',
+    'google-autocomplete-keyword-generator',
+    'people-also-ask-finder',
+    'keyword-cluster-generator',
+    'ai-meta-title-generator',
+    'ai-meta-description-generator',
+    'dns-lookup',
+    'domain-age-checker',
+    'llms-txt-generator',
+    'keyword-research-tool',
+    'keyword-search-volume-checker',
   ];
   for (const newId of expectedNewTools) {
     assert.ok(toolIds.has(newId), `Missing expected new tool ${newId}`);
@@ -336,12 +350,13 @@ test('Catalog and blog integrity: 32 unique tools, 99 unique blog articles, zero
     ...MASTER_BLOG_POSTS_BATCH_7,
     ...MASTER_BLOG_POSTS_BATCH_8,
     ...MASTER_BLOG_POSTS_BATCH_9,
+    ...MASTER_BLOG_POSTS_BATCH_10,
   ]) {
     assert.ok(sitemapXml.includes(`/en/blog/${post.slug}`), `Sitemap missing /en/blog/${post.slug}`);
   }
 
-  assert.equal(BLOG_ARTICLES.length, 99);
-  assert.equal(blogSlugs.size, 99);
+  assert.equal(BLOG_ARTICLES.length, 101);
+  assert.equal(blogSlugs.size, 101);
 
   const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));
   for (const article of BLOG_ARTICLES) {
@@ -363,6 +378,7 @@ test('Catalog and blog integrity: 32 unique tools, 99 unique blog articles, zero
   assert.equal(MASTER_BLOG_POSTS_BATCH_7.length, 6);
   assert.equal(MASTER_BLOG_POSTS_BATCH_8.length, 10);
   assert.equal(MASTER_BLOG_POSTS_BATCH_9.length, 6);
+  assert.equal(MASTER_BLOG_POSTS_BATCH_10.length, 12);
   const aeoGuides = [
     ...MASTER_BLOG_POSTS_BATCH_1,
     ...MASTER_BLOG_POSTS_BATCH_2,
@@ -373,9 +389,10 @@ test('Catalog and blog integrity: 32 unique tools, 99 unique blog articles, zero
     ...MASTER_BLOG_POSTS_BATCH_7,
     ...MASTER_BLOG_POSTS_BATCH_8,
     ...MASTER_BLOG_POSTS_BATCH_9,
+    ...MASTER_BLOG_POSTS_BATCH_10,
   ];
   const primaryKeywords = new Set(aeoGuides.map((g) => g.primaryKeyword));
-  assert.equal(primaryKeywords.size, 79);
+  assert.equal(primaryKeywords.size, 91);
   for (const post of aeoGuides) {
     assert.equal(post.author.name, 'Naveed Afzal');
     assert.ok(post.sections.length >= 3);
@@ -487,7 +504,7 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   const rootRes = resolveRouteSeoResult(rawHtml, '/', origin);
   assert.equal(rootRes.status, 200);
   assert.equal(rootRes.indexable, true);
-  assert.equal(rootRes.html.match(/<title>([\s\S]*?)<\/title>/i)?.[1], 'Free SEO Checker &amp; 32 SEO Tools | Naviseo');
+  assert.equal(rootRes.html.match(/<title>([\s\S]*?)<\/title>/i)?.[1], 'Free SEO Checker &amp; 44 SEO Tools | Naviseo');
   assert.equal(rootRes.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1], 'Free SEO Checker: Find and Fix Website SEO Problems');
   assert.equal(
     rootRes.html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1],
@@ -549,8 +566,8 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.equal(sitemapXml.includes('/fr/'), false, 'Sitemap must exclude partial-translation /fr/ clones');
   assert.equal(sitemapXml.includes('/de/'), false, 'Sitemap must exclude partial-translation /de/ clones');
   const locMatches = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 154, `Expected 154 canonical sitemap URLs, got ${locMatches.length}`);
-  assert.equal(new Set(locMatches).size, 154, 'Sitemap contains duplicate <loc> URLs');
+  assert.equal(locMatches.length, 168, `Expected 168 canonical sitemap URLs, got ${locMatches.length}`);
+  assert.equal(new Set(locMatches).size, 168, 'Sitemap contains duplicate <loc> URLs');
 
   // Exhaustive check across ALL 150 sitemap URLs: every URL returns 200, indexable=true, unique title, unique description, unique H1, exact self-canonical, and zero broken /src/assets/images/ SSR paths
   const allTitles = new Map<string, string>();
@@ -581,8 +598,8 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.ok(auditGuideHtml.includes('<pre'), 'Expected SSR code example on blog article');
   assert.ok(auditGuideHtml.includes('/en/tools/meta-title-checker'), 'Expected tool backlink in SSR blog HTML');
 
-  // Verify Batch 7 & Batch 8 SSR depth & zero broken dev-only asset paths
-  for (const post of [...MASTER_BLOG_POSTS_BATCH_7, ...MASTER_BLOG_POSTS_BATCH_8, ...MASTER_BLOG_POSTS_BATCH_9]) {
+  // Verify Batch 7, Batch 8, Batch 9 & Batch 10 SSR depth & zero broken dev-only asset paths
+  for (const post of [...MASTER_BLOG_POSTS_BATCH_7, ...MASTER_BLOG_POSTS_BATCH_8, ...MASTER_BLOG_POSTS_BATCH_9, ...MASTER_BLOG_POSTS_BATCH_10]) {
     const postHtml = resolveRouteSeoResult(rawHtml, `/en/blog/${post.slug}`, origin).html;
     assert.ok(postHtml.includes('<table'), `Expected SSR table on ${post.slug}`);
     assert.ok(postHtml.includes('FAQPage'), `Expected FAQPage JSON-LD on ${post.slug}`);
@@ -599,7 +616,7 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.equal(robots.includes('Disallow: /en/audit'), false, 'robots.txt must not block Googlebot from reading noindex on /en/audit');
   assert.ok(robots.includes('Sitemap: https://naviseo.org/sitemap.xml'));
 
-  // 6. llms.txt & llms-full.txt completeness: must list all 32 tool URLs and all 98 blog guide URLs without stale Latest 49 copy
+  // 6. llms.txt & llms-full.txt completeness: must list all 44 tool URLs and all 101 blog guide URLs without stale Latest 49 copy
   const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public', 'llms.txt'), 'utf-8');
   const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public', 'llms-full.txt'), 'utf-8');
   assert.equal(llmsTxt.includes('Latest 49'), false, 'llms.txt still contains stale Latest 49 count');
@@ -613,7 +630,7 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
     assert.ok(llmsFullTxt.includes(`/en/blog/${article.slug}`), `llms-full.txt missing blog article ${article.slug}`);
   }
 
-  // 7. All 32 tools must have complete worked guide details & 3 FAQs
+  // 7. All 44 tools must have complete worked guide details & 3 FAQs
   for (const tool of SEO_TOOLS_CATALOG) {
     const details = getToolGuideDetails(tool);
     assert.ok(details.exampleInput.length > 10, `Missing exampleInput for ${tool.id}`);
@@ -622,6 +639,10 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
     assert.ok(details.limitations.length >= 1 && details.limitations[0].length > 20, `Missing limitations for ${tool.id}`);
     assert.equal(details.faqs.length, 3, `Expected 3 FAQs for ${tool.id}`);
   }
+  assert.equal(normalizeCleanDomain('https://www.Example.COM/path?x=1'), 'www.example.com');
+  assert.equal(normalizeCleanDomain('naviseo.org.'), 'naviseo.org');
+  assert.equal(classifyKeywordIntent('how to fix dns records'), 'Informational');
+  assert.equal(classifyKeywordIntent('best free seo tool vs'), 'Comparison');
 });
 
 import {

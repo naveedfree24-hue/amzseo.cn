@@ -776,7 +776,7 @@ done`,
     relatedToolIds: ['meta-title-checker', 'canonical-checker', 'xml-sitemap-viewer'],
     relatedArticleSlugs: [
       'meta-title-checker-complete-audit-workflow-guide',
-      'how-to-fix-duplicate-title-tags',
+      'check-meta-title-duplicates-rewrites-and-missing-guide',
     ],
   },
   {

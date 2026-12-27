@@ -991,6 +991,402 @@ const TOOL_SPECIFIC_GUIDES: Record<string, ToolRichGuide> = {
       },
     ],
   },
+  'page-speed-checker': {
+    exampleInput: 'URL: https://www.w3.org | Strategy: Mobile',
+    exampleOutputExplanation:
+      'Live-fetches the public HTML response to measure TTFB, raw HTML weight (KB), Content-Encoding (br/gzip), Cache-Control, redirect hops, render-blocking head scripts, stylesheet count, and image dimension/lazy-load hints. When Google PageSpeed Insights v5 responds within timeout, Lighthouse/CrUX metrics appear alongside the live server diagnostics.',
+    commonProblems: [
+      {
+        problem: 'TTFB exceeds 800 ms on the main landing page.',
+        solution: 'Enable full-page HTML caching at your CDN or reverse proxy, remove unnecessary redirect hops, and optimize slow database queries before first byte.',
+      },
+      {
+        problem: 'Uncompressed HTML response or missing Cache-Control header.',
+        solution: 'Enable Brotli (br) or gzip compression on text/html and set sensible Cache-Control max-age or s-maxage directives.',
+      },
+    ],
+    limitations: [
+      'Static HTML fetch measures server TTFB, headers, and markup hints directly—it does not execute client-side JavaScript in a headless Chrome instance unless Google PageSpeed Insights v5 returns lab data.',
+      'Google PageSpeed Insights public API quota is shared and may time out or throttle during peak hours; live naviseo.org server diagnostics always run independently.',
+    ],
+    faqs: [
+      {
+        q: 'Does Page Speed Checker work without a paid Google API key?',
+        a: 'Yes. Every run performs a direct live server measurement of TTFB, HTML weight, compression, caching, redirect hops, and DOM asset hints. Google PageSpeed Insights v5 data is added automatically when the public API responds.',
+      },
+      {
+        q: 'What is a good Time to First Byte (TTFB) score?',
+        a: 'Google Web Vitals guidance classifies TTFB of 800 ms or less as Good, 800 ms to 1,800 ms as Needs Improvement, and above 1,800 ms as Poor.',
+      },
+      {
+        q: 'Why does a fast TTFB not always equal a fast page for visitors?',
+        a: 'TTFB only tracks the initial server response. Large images, unoptimized fonts, and heavy client-side JavaScript bundles can still delay visual rendering after HTML arrives.',
+      },
+    ],
+  },
+  'core-web-vitals-checker': {
+    exampleInput: 'URL: https://www.w3.org | Strategy: Mobile',
+    exampleOutputExplanation:
+      'Checks LCP, CLS, and INP readiness against official Google thresholds (LCP ≤ 2.5s, CLS ≤ 0.1, INP ≤ 200ms). Combines optional Google CrUX/PSI field & lab metrics with live HTML risk checks for missing image width/height attributes, render-blocking scripts, preload hints, and TTFB.',
+    commonProblems: [
+      {
+        problem: 'CLS fails or triggers layout shift warnings on mobile.',
+        solution: 'Add explicit width and height attributes (or CSS aspect-ratio) to every <img>, video, and ad/embed container so space is reserved before assets load.',
+      },
+      {
+        problem: 'INP exceeds 200 ms after clicking buttons or opening menus.',
+        solution: 'Break up long JavaScript tasks, defer non-essential third-party tags, and trim unused script bundles competing on the main thread.',
+      },
+    ],
+    limitations: [
+      'Real user CrUX field data requires sufficient eligible Chrome traffic; newer or low-traffic pages will show HTML readiness signals instead of field scores.',
+      'We never fabricate LCP, CLS, or INP numbers when Google CrUX/PSI data is unavailable—verify long-term field status inside Google Search Console.',
+    ],
+    faqs: [
+      {
+        q: 'What are the official Good thresholds for Core Web Vitals?',
+        a: 'Google defines Good as LCP at or below 2.5 seconds, CLS at or below 0.1, and INP at or below 200 milliseconds across the 75th percentile of real visits.',
+      },
+      {
+        q: 'Did INP replace FID as a Core Web Vital?',
+        a: 'Yes. Interaction to Next Paint (INP) officially replaced First Input Delay (FID) in March 2024 to measure responsiveness across the entire page visit.',
+      },
+      {
+        q: 'Why does a page show no CrUX field data?',
+        a: 'Google Chrome User Experience Report only publishes field metrics for URLs and origins with enough real-world public visits. Use the live HTML readiness checks and Lighthouse lab testing until traffic builds.',
+      },
+    ],
+  },
+  'google-autocomplete-keyword-generator': {
+    exampleInput: 'Seed: "seo audit" | Language: en | Country: us | Mode: A–Z Expansion',
+    exampleOutputExplanation:
+      'Queries live Google Autocomplete predictions for your seed keyword across Basic, A–Z alphabet prefixes, or Question modifiers, returning deduplicated real phrases ready for filtering, copying, or CSV export.',
+    commonProblems: [
+      {
+        problem: 'Too few suggestions appear for a very long seed phrase.',
+        solution: 'Shorten your seed to 1–3 broad words and switch to A–Z Expansion or Question Modifiers to unlock more real query predictions.',
+      },
+      {
+        problem: 'Suggestions look mismatched to your target market.',
+        solution: 'Adjust the Language (hl) and Country (gl) selectors before running the query again so predictions reflect your audience region.',
+      },
+    ],
+    limitations: [
+      'Google Autocomplete returns live query predictions, not monthly search volume counts or ad CPC bids.',
+      'A–Z mode sends multiple sequential suggestion queries and may return fewer rows if upstream rate limits are encountered.',
+    ],
+    faqs: [
+      {
+        q: 'Are these suggestions pulled live from Google Autocomplete?',
+        a: 'Yes. Each search queries Google’s live suggest endpoint using your selected seed, language, and country code.',
+      },
+      {
+        q: 'Does the tool invent search volume numbers for each keyword?',
+        a: 'No. Autocomplete does not publish monthly search volumes. Use Keyword Search Volume Checker or your Google Search Console / Keyword Planner exports for demand data.',
+      },
+      {
+        q: 'Can I export generated keywords to a spreadsheet?',
+        a: 'Yes. Click Export CSV or Copy All to move your list directly into Excel, Google Sheets, or Keyword Cluster Generator.',
+      },
+    ],
+  },
+  'people-also-ask-finder': {
+    exampleInput: 'Topic: "robots txt" | Language: en | Country: us',
+    exampleOutputExplanation:
+      'Expands live Google Autocomplete queries with question starters (what, how, why, when, where, can, is, which, best, vs), deduplicates questions, classifies basic intent, and generates a starter FAQPage JSON-LD block.',
+    commonProblems: [
+      {
+        problem: 'Exported FAQPage JSON-LD contains placeholder answers.',
+        solution: 'Replace every draft answer with concise, verified facts that appear visibly on your page before deploying structured data.',
+      },
+      {
+        problem: 'Very niche jargon yields few question predictions.',
+        solution: 'Test a slightly broader parent term (for example "domain dns" instead of a specific internal product acronym).',
+      },
+    ],
+    limitations: [
+      'This tool expands live Google Autocomplete question prefixes—it does not scrape rendered Google SERP People Also Ask accordions, which vary by device, personalization, and location.',
+      'FAQ rich results in Google Search are restricted primarily to well-known authoritative government and health sites, though clear Q&A formatting still helps readers and AI extraction.',
+    ],
+    faqs: [
+      {
+        q: 'How is this different from scraped Google SERP PAA boxes?',
+        a: 'It uses live question-prefix Autocomplete expansion so it stays reliable and transparent without brittle SERP scraping or fake question lists.',
+      },
+      {
+        q: 'Should every question become its own blog post?',
+        a: 'No. Group closely related questions under one thorough guide using H2 headings, and create a separate post only when a question deserves distinct depth and intent.',
+      },
+      {
+        q: 'Can I validate the exported FAQPage JSON-LD?',
+        a: 'Yes. Replace placeholder answers with real visible page copy and paste the JSON-LD into naviseo.org Schema Markup Validator.',
+      },
+    ],
+  },
+  'keyword-cluster-generator': {
+    exampleInput: 'Paste 15–200 keywords (one per line), set Similarity Threshold to 0.35, and click Cluster Keywords.',
+    exampleOutputExplanation:
+      'Tokenizes each phrase locally in browser memory, strips common English stop words, applies lightweight stemming, and groups related phrases via Jaccard stem overlap into named clusters with suggested search intent and CSV export.',
+    commonProblems: [
+      {
+        problem: 'Unrelated keywords merge into one huge cluster.',
+        solution: 'Raise the Similarity Threshold slider (for example from 0.25 to 0.45) to require stronger shared stem overlap before grouping.',
+      },
+      {
+        problem: 'Clearly similar phrases end up in separate singleton clusters.',
+        solution: 'Lower the Similarity Threshold slightly or trim redundant brand modifiers and test again.',
+      },
+    ],
+    limitations: [
+      'Uses deterministic lexical stem overlap (Jaccard similarity) rather than live SERP URL-overlap crawling or paid semantic embeddings.',
+      'Review final clusters manually before publishing—synonyms without shared word stems (such as "car" and "automobile") may remain in separate groups.',
+    ],
+    faqs: [
+      {
+        q: 'Are my pasted or uploaded keyword lists sent to any server?',
+        a: 'No. Keyword Cluster Generator runs 100% locally inside your browser memory with zero uploads.',
+      },
+      {
+        q: 'Why does clustering prevent keyword cannibalization?',
+        a: 'Grouping near-duplicate phrases reveals when five keywords belong on one focused page instead of five competing thin posts.',
+      },
+      {
+        q: 'How should I choose the similarity threshold?',
+        a: 'Start around 0.30–0.40 for balanced topic groups. Slide higher for strict exact-topic sub-pages or lower for broad pillar hubs.',
+      },
+    ],
+  },
+  'ai-meta-title-generator': {
+    exampleInput: 'Keyword: "free dns lookup tool" | Brand: "naviseo.org" | Tone: Clear | Optional URL: https://naviseo.org/en/tools/dns-lookup',
+    exampleOutputExplanation:
+      'Optionally fetches the live page title and H1 for context, then generates multiple natural, unique <title> tag variations with estimated desktop pixel widths and character counts.',
+    commonProblems: [
+      {
+        problem: 'Generated title looks truncated beyond ~580 px.',
+        solution: 'Tighten filler adjectives, move the most descriptive phrase toward the front, and trim redundant brand suffixes.',
+      },
+      {
+        problem: 'A generated option sounds too generic for a specialized article.',
+        solution: 'Provide your specific outcome or page summary in the optional context field so suggestions stay concrete and accurate.',
+      },
+    ],
+    limitations: [
+      'Uses Gemini on the server when GEMINI_API_KEY is configured, and falls back to a deterministic rule-based SEO copy engine otherwise. The active engine is always labeled.',
+      'Google has no fixed title character limit and may still rewrite titles that do not match the page H1 or user query.',
+    ],
+    faqs: [
+      {
+        q: 'Is there a fixed Google character limit for meta titles?',
+        a: 'No. Google truncates titles based on available display width (~580–600 px on desktop). Use character counts only as practical editorial guidance.',
+      },
+      {
+        q: 'Does using AI Meta Title Generator guarantee higher rankings or CTR?',
+        a: 'No. It speeds up drafting clear, natural, unique titles. Always review suggestions so they match visible page content accurately.',
+      },
+      {
+        q: 'Which engine runs if no AI API key is configured?',
+        a: 'The tool automatically switches to a deterministic SEO copywriting template engine and displays "rule-based" truthfully in the result header.',
+      },
+    ],
+  },
+  'ai-meta-description-generator': {
+    exampleInput: 'Keyword: "domain age checker" | Brand: "naviseo.org" | Summary: "Check live RDAP registration date, age, expiry, and nameservers."',
+    exampleOutputExplanation:
+      'Generates distinct, natural meta description options sized for comfortable desktop and mobile readability, complete with character counts and ready-to-copy escaped HTML <meta name="description"> tags.',
+    commonProblems: [
+      {
+        problem: 'Draft description exceeds 160 characters and cuts off mid-sentence.',
+        solution: 'Shorten secondary clauses and aim for 120–158 characters so the core takeaway stays intact across devices.',
+      },
+      {
+        problem: 'Google displays different text than the meta description you added.',
+        solution: 'Google rewrites snippets whenever body text matches a user query more closely than your summary. Ensure your description reflects real page content.',
+      },
+    ],
+    limitations: [
+      'Uses Gemini when configured server-side, or a transparent deterministic rule-based fallback engine.',
+      'Meta descriptions are not a direct Google ranking factor; their job is clear communication inside search snippets.',
+    ],
+    faqs: [
+      {
+        q: 'How long should a meta description be?',
+        a: 'Around 120 to 158 characters is a practical target so most of the summary remains visible on desktop and mobile.',
+      },
+      {
+        q: 'Can I pull context from an existing live webpage?',
+        a: 'Yes. Paste a public URL into the optional context field to extract its current H1, title, and intro snippet before generating fresh options.',
+      },
+      {
+        q: 'Should every URL have a unique meta description?',
+        a: 'Yes. Unique summaries help readers tell similar product, tool, or blog pages apart on search results pages.',
+      },
+    ],
+  },
+  'dns-lookup': {
+    exampleInput: 'Domain: naviseo.org',
+    exampleOutputExplanation:
+      'Queries live public DNS via Node.js node:dns/promises and returns real A, AAAA, MX, TXT, NS, CNAME, SOA, CAA, SPF, and _dmarc records in clean grouped tables with copy/export options.',
+    commonProblems: [
+      {
+        problem: 'No SPF or _dmarc TXT record appears for a business domain.',
+        solution: 'Add a single valid v=spf1 TXT record authorizing your email providers and a _dmarc TXT record (starting with p=none for monitoring) to protect mail deliverability.',
+      },
+      {
+        problem: 'New A or CNAME changes do not show immediately.',
+        solution: 'DNS caches honor the previous record TTL. Wait until the TTL window expires (often 5 minutes to 24 hours) and run the lookup again.',
+      },
+    ],
+    limitations: [
+      'Queries the server’s live DNS resolver rather than checking dozens of global regional DNS servers simultaneously.',
+      'Some DNS providers return empty arrays for optional record types (such as AAAA or CAA) when those records are not configured.',
+    ],
+    faqs: [
+      {
+        q: 'Does DNS Lookup show real live DNS records?',
+        a: 'Yes. It executes real Node.js DNS queries (A, AAAA, MX, TXT, NS, CNAME, SOA, CAA, SPF, and _dmarc) against public DNS on every lookup.',
+      },
+      {
+        q: 'Why can a root domain show no CNAME record?',
+        a: 'Per DNS standards, apex/root domains generally use A/AAAA (or provider ALIAS/ANAME flattening) instead of a standard CNAME record.',
+      },
+      {
+        q: 'How does DNS health affect SEO?',
+        a: 'Broken A/AAAA/NS records cause crawl failures and downtime, while healthy SPF/DMARC protects domain email reputation and user trust.',
+      },
+    ],
+  },
+  'domain-age-checker': {
+    exampleInput: 'Domain: w3.org',
+    exampleOutputExplanation:
+      'Queries the public RDAP registry via rdap.org to retrieve real registration and expiration timestamps, computes exact domain age (years, months, days), and lists registrar, nameservers, and EPP status codes.',
+    commonProblems: [
+      {
+        problem: 'Some country-code TLDs (.fr, .de, .co.uk, etc.) omit registration dates or limit RDAP output.',
+        solution: 'Certain national registries restrict public RDAP fields for privacy or rate-limit requests. Check the registry’s official public lookup page directly when needed.',
+      },
+      {
+        problem: 'A domain shows clientTransferProhibited in EPP status.',
+        solution: 'This is a healthy security lock preventing unauthorized domain transfers—not an error or penalty.',
+      },
+    ],
+    limitations: [
+      'Relies on public RDAP availability via rdap.org; a few legacy TLDs do not yet publish complete RDAP records.',
+      'Shows current active registration date from the registry—not necessarily the date a website first launched or changed owners.',
+    ],
+    faqs: [
+      {
+        q: 'Is domain age a direct Google ranking factor?',
+        a: 'No. Google engineers have repeatedly stated that raw domain age by itself is not a ranking boost. Content usefulness, links, and site quality matter far more.',
+      },
+      {
+        q: 'What is RDAP and why use it instead of WHOIS?',
+        a: 'RDAP (Registration Data Access Protocol) is the standardized JSON replacement for legacy port-43 WHOIS, offering structured dates, statuses, and better privacy handling.',
+      },
+      {
+        q: 'Why does a renewed domain keep its original creation date?',
+        a: 'Renewing an active domain extends its expiration date without resetting registration. Only dropping and re-registering resets the creation date.',
+      },
+    ],
+  },
+  'llms-txt-generator': {
+    exampleInput: 'Site Name: "naviseo.org" | Summary: "Free SEO checker and 44 practical web utilities." | Optional Sitemap: https://naviseo.org/sitemap.xml',
+    exampleOutputExplanation:
+      'Generates clean Markdown formatted per the llmstxt.org proposal (H1 title, blockquote summary, optional notes, and H2 bullet link lists). Includes optional live sitemap XML import and one-click llms.txt download.',
+    commonProblems: [
+      {
+        problem: 'Importing an entire huge sitemap creates a noisy 500-line file.',
+        solution: 'Curate only your highest-value canonical guides, documentation indexes, and core tools so AI readers can orient quickly.',
+      },
+      {
+        problem: 'Using relative paths instead of full HTTPS URLs.',
+        solution: 'Always list absolute https:// canonical URLs so parsers outside your domain can resolve every link cleanly.',
+      },
+    ],
+    limitations: [
+      'llms.txt is a voluntary community proposal (llmstxt.org), not a mandatory web standard or guaranteed Google ranking/AI Overview signal.',
+      'Does not replace robots.txt (crawl directives) or sitemap.xml (search engine URL discovery).',
+    ],
+    faqs: [
+      {
+        q: 'Where should I upload the generated llms.txt file?',
+        a: 'Upload it to your website root directory so it resolves cleanly at https://yourdomain.com/llms.txt with HTTP 200 status and UTF-8 encoding.',
+      },
+      {
+        q: 'Does Google require an llms.txt file to index or show AI Overviews?',
+        a: 'No. Standard crawlability, robots.txt, canonical URLs, sitemap.xml, and helpful HTML content remain the primary foundations for Google Search.',
+      },
+      {
+        q: 'Can I import URLs from my existing XML sitemap?',
+        a: 'Yes. Enter your public sitemap URL to fetch real <loc> entries and curate them into concise Markdown sections.',
+      },
+    ],
+  },
+  'keyword-research-tool': {
+    exampleInput: 'Seed: "technical seo" | Language: en | Country: us',
+    exampleOutputExplanation:
+      'Collects live Google Autocomplete suggestions across core, modifier, question, and comparison buckets, labels deterministic search intent (Informational, Commercial, Transactional, Navigational), counts words (short-tail vs. long-tail), and adds transparent heuristic complexity proxies.',
+    commonProblems: [
+      {
+        problem: 'Too many similar variations appear in the results table.',
+        solution: 'Export the CSV and drop it into Keyword Cluster Generator to merge overlapping phrasing into clean one-URL topic hubs.',
+      },
+      {
+        problem: 'Mistaking the heuristic complexity label for an exact Keyword Difficulty score.',
+        solution: 'Treat complexity hints as quick specificity guides only—always inspect the real Google search results page to judge competition.',
+      },
+    ],
+    limitations: [
+      'Does not query paid third-party keyword databases for monthly search volume, CPC, or proprietary KD scores.',
+      'Heuristic intent and complexity labels are deterministic rule-based guides—review target SERPs manually for critical commercial terms.',
+    ],
+    faqs: [
+      {
+        q: 'Where do the keyword ideas come from?',
+        a: 'From live multi-bucket Google Autocomplete queries matching your seed, language, and country code.',
+      },
+      {
+        q: 'Does this tool replace Google Search Console or Keyword Planner?',
+        a: 'No—it complements them. Use it for fast live topic discovery, then pair with Search Console impressions and Keyword Planner volume ranges.',
+      },
+      {
+        q: 'How should I separate informational and commercial keywords?',
+        a: 'Filter by Intent: send informational/how-to terms to blog guides and commercial/transactional phrases to product, service, or tool pages.',
+      },
+    ],
+  },
+  'keyword-search-volume-checker': {
+    exampleInput: 'Keywords: "seo checker", "robots txt", "core web vitals" | Optional: Upload Google Search Console or Keyword Planner CSV',
+    exampleOutputExplanation:
+      'Measures real public demand signals without fabricating monthly Google Ads counts: live Google Autocomplete exact-match rank & breadth plus public Wikimedia 30-day article pageviews, paired with a browser-local uploader for your real GSC or Keyword Planner CSV.',
+    commonProblems: [
+      {
+        problem: 'Wikimedia 30-day pageviews show N/A for a niche commercial phrase.',
+        solution: 'Wikipedia only has articles for established encyclopedic concepts. Check Autocomplete rank/breadth and load your own Search Console or Keyword Planner CSV.',
+      },
+      {
+        problem: 'Expecting exact monthly search counts for long-tail queries.',
+        solution: 'Exact Google Ads volumes are private to authenticated Google Ads accounts. Upload a Keyword Planner CSV export locally to view real numbers beside public signals.',
+      },
+    ],
+    limitations: [
+      'Never fabricates or guesses Google Ads monthly search volume numbers or cost-per-click bids.',
+      'Processes up to 12 keywords per live batch to keep Autocomplete and Wikimedia requests responsive and polite.',
+    ],
+    faqs: [
+      {
+        q: 'Why does naviseo.org not show invented monthly search volume numbers?',
+        a: 'Private Google Ads monthly volumes are unavailable without paid/authenticated Ads access. Showing live Autocomplete signals, Wikimedia 30-day pageviews, and your real CSV exports keeps decisions honest.',
+      },
+      {
+        q: 'Is my uploaded Search Console or Keyword Planner CSV kept private?',
+        a: 'Yes. CSV parsing runs 100% locally inside your browser—your spreadsheet never leaves your device.',
+      },
+      {
+        q: 'What does Wikimedia 30-day pageviews tell me?',
+        a: 'It reveals real public reader interest for topics that have an English Wikipedia article, offering a transparent evergreen demand baseline.',
+      },
+    ],
+  },
 };
 
 export function getToolGuideDetails(tool: SeoToolDef): ToolRichGuide {
@@ -1016,7 +1412,7 @@ export function getToolGuideDetails(tool: SeoToolDef): ToolRichGuide {
       },
       {
         q: `Does ${tool.name} require a paid account or external API?`,
-        a: 'No. All 32 dedicated tools run free on naviseo.org with zero third-party paid SEO APIs.',
+        a: 'No. All 44 dedicated tools run free on naviseo.org with zero third-party paid SEO APIs.',
       },
       {
         q: `When should I use ${tool.name}?`,

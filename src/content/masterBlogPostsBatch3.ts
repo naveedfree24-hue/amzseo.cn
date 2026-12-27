@@ -328,7 +328,6 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     relatedToolIds: ['meta-description-checker', 'serp-snippet-preview', 'open-graph-checker'],
     relatedArticleSlugs: [
       'how-to-write-155-character-meta-descriptions-without-truncation',
-      'how-to-write-effective-meta-descriptions',
     ],
   },
   {
@@ -410,7 +409,7 @@ export const MASTER_BLOG_POSTS_BATCH_3: BlogArticle[] = [
     relatedToolIds: ['canonical-checker', 'redirect-checker', 'xml-sitemap-viewer'],
     relatedArticleSlugs: [
       'how-to-fix-duplicate-query-string-urls-using-self-referencing-canonicals',
-      'what-is-a-canonical-url',
+      'how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat',
     ],
   },
   {

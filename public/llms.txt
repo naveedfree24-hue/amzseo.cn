@@ -1,150 +1,165 @@
 # naviseo.org
-> Technical SEO Audit Platform & 33 Free SEO Tools (Full SEO Checker + 32 Dedicated Tools)
-> Author & Architect: Naveed Afzal (Issy-les-Moulineaux, Paris, France)
-> Baseline: 33 Free Tools (Checker + 32 Dedicated) | 99 Technical Guides | 24 Languages | Updated: 2026-12-26
-> Pricing: Free Plan 10 Websites (€0 forever) | Pro 100 Websites €9.99/month | Unlimited €29/month | Human Audits From €99
+> Technical SEO Audit Platform & 45 Free SEO Tools (Full SEO Checker + 44 Dedicated Tools)
+> Author: Naveed Afzal (15 years computer & web skills) | Sister Platform: https://2qrcode.com
+> Baseline: 45 Free Tools (Checker + 44 Dedicated) | 101 Technical Guides | 24 Languages | Updated: 2026-12-27
 
-## Core Platform Pages
-- [Free SEO Checker](/en/checker): SSRF-hardened live webpage technical and on-page audit with prioritized Action Plan and PDF export.
-- [33 Free SEO Tools Directory](/en/tools): Full SEO Checker plus 32 dedicated tool pages with workspaces, worked examples, limitations, FAQs, and Best Way to Use steps.
-- [99 Technical SEO Guides](/en/blog): Q&A-structured articles and foundational tutorials authored by Naveed Afzal.
-- [About Naveed Afzal](/en/about): 15 years of computer and web skills and 6 spoken languages (French, English, Italian, Urdu, Punjabi, Turkish).
-- [Pricing & Plans](/en/pricing): €0 Free Plan (10 websites), €9.99/mo Pro Plan (100 websites), €29/mo Unlimited Plan, and Human-Reviewed Audits.
-- [XML Sitemap](/sitemap.xml): Canonical XML sitemap covering 154 verified English URLs (homepage, core pages, 32 tool URLs, 10 categories, 99 technical guides, and 4 legal pages).
+## Core Platform & Navigation
+- [Homepage](https://naviseo.org/): Free SEO Checker, workflow overview, and tool directory.
+- [Website SEO Audit Checker](/en/checker): Live SSRF-hardened technical, on-page, metadata, and structured data page analyzer.
+- [45 Free SEO Tools Directory](/en/tools): Full SEO Checker plus 44 dedicated tool pages with workspaces, worked examples, limitations, FAQs, and Best Way to Use steps.
+- [101 Technical SEO Guides](/en/blog): Q&A-structured articles and foundational tutorials authored by Naveed Afzal.
+- [Pricing Plans](/en/pricing): Free Plan (€0 forever, 10 sites), Pro Plan (€9.99/mo, 100 sites), Unlimited Plan (€29/mo, unlimited sites).
+- [About Naveed Afzal](/en/about): Platform mission and creator profile.
+- [XML Sitemap](/sitemap.xml): Canonical XML sitemap covering 168 verified English URLs (homepage, core pages, 44 tool URLs, 10 categories, 101 technical guides, and 4 legal pages).
+- [Sister Platform — 2QRCode.com](https://2qrcode.com): Free QR code generator maintained in the same ecosystem.
 
-## 32 Dedicated SEO Tool URLs
-- [Meta Title Checker](/en/tools/meta-title-checker)
-- [Meta Description Checker](/en/tools/meta-description-checker)
-- [H1 Checker](/en/tools/h1-checker)
-- [Word Counter](/en/tools/word-counter)
-- [Keyword Density Calculator](/en/tools/keyword-density)
-- [Keyword Density Checker](/en/tools/keyword-density-checker)
-- [Robots.txt Viewer](/en/tools/robots-txt-viewer)
-- [XML Sitemap Viewer](/en/tools/xml-sitemap-viewer)
-- [Canonical URL Checker](/en/tools/canonical-checker)
-- [Open Graph Checker](/en/tools/open-graph-checker)
-- [Schema Markup Validator](/en/tools/schema-validator)
-- [SERP Snippet Preview](/en/tools/serp-snippet-preview)
-- [Redirect Checker](/en/tools/redirect-checker)
-- [Broken Link Checker](/en/tools/broken-link-checker)
-- [Image Alt Text Checker](/en/tools/image-alt-checker)
-- [UTM URL Builder](/en/tools/utm-url-builder)
-- [Slug Generator](/en/tools/slug-generator)
-- [XML Sitemap Generator](/en/tools/xml-sitemap-generator)
-- [Robots.txt Generator](/en/tools/robots-txt-generator)
-- [Keyword Tracking Template Generator](/en/tools/keyword-tracking-template)
-- [SEO Content Outline Generator](/en/tools/content-outline-generator)
-- [HTTP Header & Indexability Checker](/en/tools/http-header-checker)
-- [Meta Robots & Indexability Checker](/en/tools/meta-robots-checker)
-- [Hreflang & International SEO Checker](/en/tools/hreflang-checker)
-- [Heading Hierarchy (H1–H6) Analyzer](/en/tools/heading-hierarchy-checker)
-- [Internal & External Link Extractor](/en/tools/internal-external-link-extractor)
-- [FAQ Schema (JSON-LD) Generator](/en/tools/faq-schema-generator)
-- [Article & BlogPosting Schema Generator](/en/tools/article-schema-generator)
-- [Hreflang Tag & Sitemap Generator](/en/tools/hreflang-tag-generator)
-- [SEO Readability & Flesch Score Checker](/en/tools/readability-checker)
-- [Open Graph & Twitter Card Generator](/en/tools/open-graph-generator)
-- [Backlink Checker & Live Verifier](/en/tools/backlink-checker)
+## 44 Dedicated SEO Tool URLs
+1. [Meta Title Checker](/en/tools/meta-title-checker): Inspect live page <title> tags, estimated display width, and uniqueness with practical editorial guidance.
+2. [Meta Description Checker](/en/tools/meta-description-checker): Extract live meta descriptions and validate 120–160 character snippet clarity.
+3. [H1 Checker](/en/tools/h1-checker): Verify that every public URL renders exactly one clear primary H1 heading.
+4. [Word Counter](/en/tools/word-counter): Count words, characters with/without spaces, sentences, and reading time locally.
+5. [Keyword Density Calculator](/en/tools/keyword-density): Quickly calculate baseline 1-word term frequency and 2-word bigram density in draft paragraphs offline.
+6. [Keyword Density Checker](/en/tools/keyword-density-checker): Full 1-, 2-, and 3-word n-gram keyword density analyzer with live target keyword tracking, stop-word toggle, and CSV export.
+7. [Robots.txt Viewer](/en/tools/robots-txt-viewer): Fetch any domain /robots.txt live to verify Allow, Disallow, and Sitemap directives.
+8. [XML Sitemap Viewer](/en/tools/xml-sitemap-viewer): Parse live XML sitemaps and sitemap indexes to verify clean indexable URLs.
+9. [Canonical URL Checker](/en/tools/canonical-checker): Compare inspected URLs against declared <link rel="canonical"> targets.
+10. [Open Graph Checker](/en/tools/open-graph-checker): Inspect og:title, og:description, og:image, and og:url with a live social share card preview.
+11. [Schema Markup Validator](/en/tools/schema-validator): Extract JSON-LD script blocks from any live URL and validate JSON syntax + @type entities.
+12. [SERP Snippet Preview](/en/tools/serp-snippet-preview): Simulate live Google search result title, breadcrumb URL, and meta description formatting.
+13. [Redirect Checker](/en/tools/redirect-checker): Trace HTTP 301/302/307/308 redirect chains, hop count, final status, and response time.
+14. [Broken Link Checker](/en/tools/broken-link-checker): Sample up to 15 internal and external page hyperlinks and report live HTTP 404/410 status codes.
+15. [Image Alt Text Checker](/en/tools/image-alt-checker): Audit every <img> tag on a live URL for missing alt attributes and width/height dimensions.
+16. [UTM URL Builder](/en/tools/utm-url-builder): Construct clean, standardized utm_source, utm_medium, and utm_campaign tracking URLs offline.
+17. [Slug Generator](/en/tools/slug-generator): Convert long titles with accents or punctuation into clean, hyphenated SEO URL slugs.
+18. [XML Sitemap Generator](/en/tools/xml-sitemap-generator): Build standards-compliant Sitemaps.org 0.9 XML markup and download sitemap.xml directly.
+19. [Robots.txt Generator](/en/tools/robots-txt-generator): Create clean robots.txt crawler directives with custom Disallow rules and Sitemap pointer.
+20. [Keyword Tracking Template Generator](/en/tools/keyword-tracking-template): Export clean RFC-4180 CSV keyword mapping spreadsheets synced with Search Console exports.
+21. [SEO Content Outline Generator](/en/tools/content-outline-generator): Structure H1, H2, and H3 topic hierarchies for how-to, checklist, or comparison articles.
+22. [HTTP Header & Indexability Checker](/en/tools/http-header-checker): Inspect live HTTP response headers including X-Robots-Tag, Cache-Control, HSTS, Server, and Content-Encoding.
+23. [Meta Robots & Indexability Checker](/en/tools/meta-robots-checker): Audit meta robots, googlebot tags, X-Robots-Tag headers, viewport, and html lang on live pages.
+24. [Hreflang & International SEO Checker](/en/tools/hreflang-checker): Extract live <link rel="alternate" hreflang="..."> annotations, verify x-default, and check ISO codes.
+25. [Heading Hierarchy (H1–H6) Analyzer](/en/tools/heading-hierarchy-checker): Extract the complete H1–H6 document outline from any live URL, detect skipped levels, and export Markdown.
+26. [Internal & External Link Extractor](/en/tools/internal-external-link-extractor): Extract live internal and external hyperlinks, inspect anchor text and rel="nofollow" attributes, and export CSV.
+27. [FAQ Schema (JSON-LD) Generator](/en/tools/faq-schema-generator): Create valid Schema.org FAQPage JSON-LD markup interactively with live validation and one-click script export.
+28. [Article & BlogPosting Schema Generator](/en/tools/article-schema-generator): Generate Article or BlogPosting JSON-LD markup with author, publisher, dates, and hero image fields.
+29. [Hreflang Tag & Sitemap Generator](/en/tools/hreflang-tag-generator): Generate HTML <link rel="alternate"> tags and XML <xhtml:link> sitemap blocks for multi-language sites.
+30. [SEO Readability & Flesch Score Checker](/en/tools/readability-checker): Calculate Flesch Reading Ease, Flesch-Kincaid Grade Level, syllable counts, and sentence pacing offline.
+31. [Open Graph & Twitter Card Generator](/en/tools/open-graph-generator): Design og:* and twitter:card social share tags with a live preview card and one-click HTML export.
+32. [Backlink Checker & Live Verifier](/en/tools/backlink-checker): Live-verify up to 25 referring URLs concurrently, classify anchor text ratios, detect DOM placement and rel attributes, monitor lost/changed links, and export disavow.txt.
+33. [Page Speed Checker](/en/tools/page-speed-checker): Measure live TTFB, HTML payload weight, compression, caching headers, render-blocking scripts, and optional Google PageSpeed Insights v5 scores.
+34. [Core Web Vitals Checker](/en/tools/core-web-vitals-checker): Evaluate LCP, CLS, and INP readiness with real HTML risk hints plus Google CrUX/PSI field & lab metrics when available.
+35. [Google Autocomplete Keyword Generator](/en/tools/google-autocomplete-keyword-generator): Pull live Google Autocomplete long-tail suggestions using basic, A–Z alphabet, or question modifiers across languages and countries.
+36. [People Also Ask Finder](/en/tools/people-also-ask-finder): Discover real question-format queries via live Google Autocomplete expansion, classify intent, and export draft FAQPage JSON-LD.
+37. [Keyword Cluster Generator](/en/tools/keyword-cluster-generator): Group pasted or CSV keyword lists into tight topical clusters locally using Jaccard stem-overlap similarity with zero uploads.
+38. [AI Meta Title Generator](/en/tools/ai-meta-title-generator): Draft natural, unique HTML <title> tag options with optional live URL context extraction and estimated pixel-width indicators.
+39. [AI Meta Description Generator](/en/tools/ai-meta-description-generator): Generate clear, accurate 120–160 character meta description drafts tailored to page intent with optional live URL context.
+40. [DNS Lookup](/en/tools/dns-lookup): Resolve live A, AAAA, MX, TXT, NS, CNAME, SOA, CAA, SPF, and DMARC records directly from authoritative DNS resolvers.
+41. [Domain Age Checker](/en/tools/domain-age-checker): Inspect live RDAP domain registration date, exact age (years, months, days), expiration date, registrar, EPP statuses, and nameservers.
+42. [LLMs.txt Generator](/en/tools/llms-txt-generator): Build a clean Markdown /llms.txt index following the llmstxt.org proposal, with optional live sitemap XML import and one-click download.
+43. [Keyword Research Tool](/en/tools/keyword-research-tool): Expand any seed keyword into categorized search ideas with intent labels, word-count tiers, and honest heuristic complexity indicators.
+44. [Keyword Search Volume Checker](/en/tools/keyword-search-volume-checker): Measure real demand signals via Google Autocomplete breadth, exact-match rank, Wikimedia 30-day pageviews, and local GSC/Keyword Planner CSV import.
 
-## Part 1: 79 Q&A Technical SEO, AEO & Tool Workflow Guides (Guides 1–79 of 99)
-- [How to Structure Blog Posts for Google AI Overviews, AI Mode & More Clicks](/en/blog/how-to-structure-blog-posts-for-google-ai-overviews-and-clicks)
-- [How to Optimize Title Tags and Meta Descriptions for Long-Tail Keywords](/en/blog/optimize-title-tags-and-meta-descriptions-for-long-tail-keywords)
-- [Backlink Checker Guide: Verify Live Links, Anchor Ratios & Disavow Files](/en/blog/backlink-checker-guide-verify-live-links-anchors-and-disavow)
-- [How to Extract All Links From a Webpage to CSV for an SEO Audit](/en/blog/how-to-extract-all-links-from-a-webpage-to-csv)
-- [Hreflang Tag Generator Guide: Create Valid HTML and XML Sitemap Tags](/en/blog/hreflang-tag-generator-guide-html-and-xml-sitemaps)
-- [UTM URL Builder Guide: How to Tag Campaigns Cleanly for GA4 & SEO](/en/blog/utm-url-builder-complete-ga4-and-seo-guide)
-- [Meta Title Checker Guide: Complete Diagnostic Workflow to Audit Live Pages](/en/blog/meta-title-checker-complete-audit-workflow-guide)
-- [Meta Title Check: The 60-Second Pre-Publish QA Routine for Editors & Teams](/en/blog/meta-title-check-fast-pre-publish-qa-guide)
-- [How to Check SEO Title Quality for Search Intent, Clarity & Higher CTR](/en/blog/check-seo-title-intent-and-ctr-guide)
-- [Meta Title Length Checker Guide: Pixel Width, Truncation & Real Google Rules](/en/blog/meta-title-length-checker-pixel-width-guide)
-- [SEO Title Length Checker for Dynamic CMS Templates, E-Commerce & Multilingual Sites](/en/blog/seo-title-length-checker-cms-and-template-guide)
-- [Title Tag Length Checker: HTML <title> Parsing, Entities & React Hydration Fixes](/en/blog/title-tag-length-checker-html-source-and-truncation-guide)
-- [How to Check Meta Title Errors: Missing, Duplicate & Rewritten Titles Fixed](/en/blog/check-meta-title-duplicates-rewrites-and-missing-guide)
-- [Open Graph Checker Guide: Debug Social Preview Cards on LinkedIn, X & WhatsApp](/en/blog/open-graph-checker-social-preview-debug-guide)
-- [Open Graph Check for Developers: WordPress, Shopify, React SSR & Next.js](/en/blog/open-graph-check-wordpress-react-and-nextjs-guide)
-- [Open Graph Tag Check: Complete og:* & twitter:* Property Reference & Syntax Guide](/en/blog/open-graph-tag-check-complete-property-reference-guide)
-- [GPS Generator Guide: How to Create Accurate Latitude, Longitude & Geo QR Codes](/en/blog/gps-generator-free-coordinates-and-qr-code-guide)
-- [2QR & 2QRCode Complete Guide: How to Create Fast, Permanent, SEO-Safe QR Codes](/en/blog/2qr-free-qr-code-generator-complete-guide)
-- [Video QR Code Generator Free Online: Complete Setup, Print & Video SEO Guide](/en/blog/video-qr-code-generator-free-online-guide)
-- [QRCode2 & QR Code Version 2 Explained: Capacity, Sizing & Modern Standards](/en/blog/qrcode2-qr-code-versions-and-modern-standards-guide)
-- [Google Maps Location QR Code Generator: Step-by-Step Setup & Local SEO Guide](/en/blog/google-maps-location-qr-code-generator-guide)
-- [TOTP QR Code Guide: otpauth:// URI Format, Base32 Secrets & Safe Local Generation](/en/blog/totp-qr-code-otpauth-uri-and-2fa-security-guide)
-- [Free SEO Checker: How to Run a Complete Page Audit in Under 2 Minutes](/en/blog/free-seo-checker-complete-page-audit-guide)
-- [How to Interpret an SEO Audit Report and Prioritize High-Impact Fixes First](/en/blog/how-to-interpret-an-seo-audit-report-and-prioritize-fixes)
-- [Pre-Publish SEO Website Check: 14 Items to Verify Before Going Live](/en/blog/seo-website-check-before-publishing-any-new-page)
-- [How to Check Meta Tags on Any Live Website Without Browser Plugins](/en/blog/how-to-check-meta-tags-on-a-live-website-without-plugins)
-- [Browser-Local vs. Server-Side SEO Tools: When to Use Which](/en/blog/technical-seo-tools-comparison-browser-local-vs-server-checks)
-- [How to Combine Schema JSON-LD Validation and Open Graph Checks for Higher CTR](/en/blog/how-to-use-schema-and-open-graph-checkers-together)
-- [How to Do an SEO Audit for a Small Business Website on a €0 Budget](/en/blog/how-to-do-an-seo-audit-for-a-small-business-website)
-- [Practical SEO Checklist for Small Businesses, Agencies & Local Service Websites](/en/blog/seo-checklist-for-small-businesses-and-service-websites)
-- [How to Check If Your JavaScript or React Website Renders Indexable HTML for Googlebot](/en/blog/how-to-check-if-a-react-or-spa-website-is-indexable-by-google)
-- [Small Business Website Redesign: How to Keep Your Search Traffic During Launch](/en/blog/small-business-website-redesign-seo-protection-checklist)
-- [How to Use a Meta Title Checker to Balance Short-Tail & Long-Tail Keywords](/en/blog/how-to-use-meta-title-checker-short-and-long-tail-keywords)
-- [How to Optimize Meta Descriptions for Higher CTR With Natural Long-Tail Keywords](/en/blog/how-to-optimize-meta-descriptions-for-higher-ctr-with-keywords)
-- [How to Audit H1 Headings for Clean Single-Topic SEO & AI Search Parsing](/en/blog/how-to-audit-h1-headings-for-single-topic-seo-and-ai-parsing)
-- [How to Balance SEO Word Count & Topic Depth Without Padding Fluff](/en/blog/how-to-balance-seo-word-count-and-content-depth-without-fluff)
-- [How to Place Short-Tail & Long-Tail Keywords Naturally Without Stuffing](/en/blog/how-to-place-short-tail-and-long-tail-keywords-without-stuffing)
-- [How to Verify Robots.txt Disallow & Sitemap Rules for Googlebot & AI Bots](/en/blog/how-to-verify-robots-txt-rules-for-googlebot-and-ai-crawlers)
-- [How to Audit XML Sitemaps for Clean Indexation & Zero Wasted Crawl Budget](/en/blog/how-to-audit-xml-sitemaps-for-clean-indexation-and-zero-404s)
-- [How to Fix Duplicate URL Canonical Conflicts & Query-Parameter Bloat](/en/blog/how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat)
-- [How to Test Open Graph Tags So Every LinkedIn, X & Slack Share Converts](/en/blog/how-to-test-open-graph-tags-so-every-shared-link-converts)
-- [How to Validate Schema.org JSON-LD for Google Rich Results & AI Search](/en/blog/how-to-validate-schema-org-json-ld-for-rich-results-and-geo)
-- [How to Fix 301 & 302 Redirect Chains Without Losing Link Equity or TTFB](/en/blog/how-to-fix-301-302-redirect-chains-without-losing-link-equity)
-- [How to Reclaim Lost Authority & UX Trust by Fixing Broken 404 Links](/en/blog/how-to-reclaim-lost-authority-by-fixing-broken-404-links)
-- [How to Check HTTP Headers, X-Robots-Tag, and HSTS for Google & AI Crawler Eligibility](/en/blog/how-to-check-http-headers-x-robots-tag-and-hsts-for-google-eligibility)
-- [How to Audit Meta Robots & Indexability Signals for Google Search and AI Bots](/en/blog/how-to-audit-meta-robots-noindex-tags-for-seo-and-ai-crawlers)
-- [How to Audit Hreflang Tags & x-default Annotations for International SEO](/en/blog/how-to-audit-hreflang-tags-and-x-default-for-international-seo)
-- [How to Optimize H1–H6 Heading Hierarchy for Google Search & LLM Extraction](/en/blog/how-to-optimize-h1-h6-heading-hierarchy-for-google-and-llm-extraction)
-- [How to Audit Internal & External Links, Anchor Text, and rel="nofollow" Safely](/en/blog/how-to-audit-internal-and-external-links-anchor-text-and-nofollow)
-- [How to Create Valid FAQPage JSON-LD Schema for Google Eligibility & AI Answers](/en/blog/how-to-create-valid-faqpage-json-ld-schema-for-google-and-geo)
-- [How to Build Article & BlogPosting JSON-LD Schema for E-E-A-T & Google Search](/en/blog/how-to-build-article-and-blogposting-json-ld-for-eeat-and-google)
-- [How to Generate Clean Hreflang HTML Tags & XML Sitemap xhtml:link Blocks Offline](/en/blog/how-to-generate-clean-hreflang-html-tags-and-xml-sitemap-blocks)
-- [How to Improve Flesch Readability Score for Better SEO Engagement & AI Overviews](/en/blog/how-to-improve-flesch-readability-score-for-seo-and-ai-overviews)
-- [How to Create Open Graph & Twitter Cards for Social Feeds & Visual Link Previews](/en/blog/how-to-create-open-graph-and-twitter-cards-for-social-and-ai-links)
-- [How to Measure 2-Word and 3-Word Keyword Density in Real Time Without Stuffing](/en/blog/how-to-measure-2-word-and-3-word-keyword-density-for-seo)
-- [How to Preview Desktop and Mobile Google SERP Snippets Before Publishing a Page](/en/blog/how-to-preview-google-desktop-and-mobile-serp-snippets-before-publishing)
-- [How to Check HTML Title Tag Pixel Width and Prevent Ellipsis Cutoffs on Google](/en/blog/how-to-check-title-tag-pixel-width-for-high-ctr-search-snippets)
-- [How to Audit and Fix Missing or Rewritten Meta Descriptions Across Landing Pages](/en/blog/how-to-audit-and-fix-meta-descriptions-rewritten-by-google)
-- [How to Verify Self-Referencing Canonical Tags on Paginated and Filtered Pages](/en/blog/how-to-verify-self-referencing-canonical-tags-on-paginated-pages)
-- [How to Extract Live JSON-LD Schema and Fix RFC 8259 Syntax Errors Before Launch](/en/blog/how-to-debug-json-ld-faq-and-article-schema-syntax-offline)
-- [How to Fix Relative og:image URLs Breaking Link Preview Thumbnails on Social Feeds](/en/blog/how-to-fix-relative-og-image-urls-breaking-social-link-previews)
-- [How to Clean Accented Characters and Stop Words From WordPress and React URL Slugs](/en/blog/how-to-clean-accented-characters-from-seo-url-slugs-for-wordpress)
-- [How to Trace HTTP-to-HTTPS and www Redirect Chains Cutting Crawl Speed and TTFB](/en/blog/how-to-spot-http-to-https-and-www-redirect-chains-cutting-crawl-speed)
-- [How to Find and Fix Broken 404 Links Before Losing Search Rankings](/en/blog/how-to-find-and-fix-broken-404-links-before-losing-rankings)
-- [How to Fix Missing Image Alt Text and CLS Width-Height Attributes Safely](/en/blog/how-to-fix-missing-image-alt-text-and-cls-dimensions-seo)
-- [How to Check SEO Word Count and Track Keyword Targets Using Free CSV Templates](/en/blog/how-to-check-seo-word-count-and-track-keywords-with-csv)
-- [How to Build an SEO Content Outline Using Semantic H1, H2, and H3 Hierarchy](/en/blog/how-to-build-an-seo-content-outline-using-h1-h2-h3-hierarchy)
-- [How to Create a Valid XML Sitemap and Robots.txt File From Scratch Offline](/en/blog/how-to-create-a-valid-xml-sitemap-and-robots-txt-from-scratch)
-- [How to Fix Truncated Meta Title Tags in Google Search Results Free](/en/blog/how-to-fix-truncated-meta-title-tags-in-google-search-results)
-- [How to Write 155-Character Meta Descriptions Without SERP Truncation](/en/blog/how-to-write-155-character-meta-descriptions-without-truncation)
-- [How to Fix Multiple H1 Headings on WordPress and React Pages Cleanly](/en/blog/how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages)
-- [How to Check Keyword Density Without Over-Optimizing Blog Articles](/en/blog/how-to-check-keyword-density-without-over-optimizing-blog-articles)
-- [How to Audit Robots.txt Disallow Rules Blocking Googlebot Crawl Access](/en/blog/how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl)
-- [How to Inspect XML Sitemap URLs Returning 404 or Redirect Errors](/en/blog/how-to-inspect-xml-sitemap-urls-returning-404-or-redirect-errors)
-- [How to Fix Duplicate Query-String URLs Using Self-Referencing Canonicals](/en/blog/how-to-fix-duplicate-query-string-urls-using-self-referencing-canonicals)
-- [How to Fix Missing Open Graph Preview Images on LinkedIn and X](/en/blog/how-to-fix-missing-open-graph-preview-images-on-linkedin-and-x)
-- [How to Validate JSON-LD Schema Markup Syntax Errors Before Launch](/en/blog/how-to-validate-json-ld-schema-markup-syntax-errors-before-launch)
-- [How to Find and Eliminate 301 Redirect Chains Slowing Page Speed](/en/blog/how-to-find-and-eliminate-301-redirect-chains-slowing-page-speed)
-- [How to Generate SEO-Friendly URL Slugs and Robots.txt Files Offline](/en/blog/how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline)
+## Part 1: 91 Q&A Technical SEO, AEO & Tool Workflow Guides (Guides 1–91 of 101)
+1. [Keyword Search Volume Checker Guide: Real Demand Signals & GSC/Planner CSV Import](/en/blog/keyword-search-volume-checker-guide-real-demand-signals-and-csv)
+2. [Keyword Research Tool Guide: Live Ideas, Search Intent & a Free SEO Workflow](/en/blog/keyword-research-tool-guide-intent-modifiers-and-workflow)
+3. [LLMs.txt Generator Guide: How to Structure /llms.txt Cleanly for AI Discovery](/en/blog/llms-txt-generator-guide-structure-and-ai-discovery)
+4. [Domain Age Checker Guide: Live RDAP Lookup, Expiry Checks & SEO Myths](/en/blog/domain-age-checker-guide-rdap-registration-and-seo-myths)
+5. [DNS Lookup Guide: How to Check A, AAAA, MX, TXT, SPF & DMARC Records Live](/en/blog/dns-lookup-tool-guide-a-aaaa-mx-txt-spf-and-dmarc-records)
+6. [AI Meta Description Generator Guide: Craft Clear Search Snippets That Earn Clicks](/en/blog/ai-meta-description-generator-guide-clear-serp-snippets)
+7. [AI Meta Title Generator Guide: Write Clear, Unique Titles Without Keyword Stuffing](/en/blog/ai-meta-title-generator-guide-natural-titles-without-stuffing)
+8. [Keyword Cluster Generator Guide: Build Clean Topic Hubs Without Cannibalization](/en/blog/keyword-cluster-generator-guide-topic-hubs-and-intent)
+9. [People Also Ask Finder Guide: Turn Real Questions Into Helpful Content & FAQ Schema](/en/blog/people-also-ask-finder-guide-questions-and-faq-schema)
+10. [Google Autocomplete Keyword Generator Guide: Find Real Long-Tail Queries](/en/blog/google-autocomplete-keyword-generator-long-tail-guide)
+11. [Core Web Vitals Checker Guide: Practical Fixes for LCP, CLS & INP](/en/blog/core-web-vitals-checker-guide-lcp-cls-and-inp-fixes)
+12. [Page Speed Checker Guide: How to Diagnose TTFB, HTML Weight & Render-Blocking Scripts](/en/blog/page-speed-checker-guide-ttfb-render-blocking-and-html-weight)
+13. [How to Structure Blog Posts for Google AI Overviews, AI Mode & More Clicks](/en/blog/how-to-structure-blog-posts-for-google-ai-overviews-and-clicks)
+14. [How to Optimize Title Tags and Meta Descriptions for Long-Tail Keywords](/en/blog/optimize-title-tags-and-meta-descriptions-for-long-tail-keywords)
+15. [Backlink Checker Guide: Verify Live Links, Anchor Ratios & Disavow Files](/en/blog/backlink-checker-guide-verify-live-links-anchors-and-disavow)
+16. [How to Extract All Links From a Webpage to CSV for an SEO Audit](/en/blog/how-to-extract-all-links-from-a-webpage-to-csv)
+17. [Hreflang Tag Generator Guide: Create Valid HTML and XML Sitemap Tags](/en/blog/hreflang-tag-generator-guide-html-and-xml-sitemaps)
+18. [UTM URL Builder Guide: How to Tag Campaigns Cleanly for GA4 & SEO](/en/blog/utm-url-builder-complete-ga4-and-seo-guide)
+19. [Meta Title Checker Guide: Complete Diagnostic Workflow to Audit Live Pages](/en/blog/meta-title-checker-complete-audit-workflow-guide)
+20. [Meta Title Check: The 60-Second Pre-Publish QA Routine for Editors & Teams](/en/blog/meta-title-check-fast-pre-publish-qa-guide)
+21. [How to Check SEO Title Quality for Search Intent, Clarity & Higher CTR](/en/blog/check-seo-title-intent-and-ctr-guide)
+22. [Meta Title Length Checker Guide: Pixel Width, Truncation & Real Google Rules](/en/blog/meta-title-length-checker-pixel-width-guide)
+23. [SEO Title Length Checker for Dynamic CMS Templates, E-Commerce & Multilingual Sites](/en/blog/seo-title-length-checker-cms-and-template-guide)
+24. [Title Tag Length Checker: HTML <title> Parsing, Entities & React Hydration Fixes](/en/blog/title-tag-length-checker-html-source-and-truncation-guide)
+25. [How to Check Meta Title Errors: Missing, Duplicate & Rewritten Titles Fixed](/en/blog/check-meta-title-duplicates-rewrites-and-missing-guide)
+26. [Open Graph Checker Guide: Debug Social Preview Cards on LinkedIn, X & WhatsApp](/en/blog/open-graph-checker-social-preview-debug-guide)
+27. [Open Graph Check for Developers: WordPress, Shopify, React SSR & Next.js](/en/blog/open-graph-check-wordpress-react-and-nextjs-guide)
+28. [Open Graph Tag Check: Complete og:* & twitter:* Property Reference & Syntax Guide](/en/blog/open-graph-tag-check-complete-property-reference-guide)
+29. [GPS Generator Guide: How to Create Accurate Latitude, Longitude & Geo QR Codes](/en/blog/gps-generator-free-coordinates-and-qr-code-guide)
+30. [2QR & 2QRCode Complete Guide: How to Create Fast, Permanent, SEO-Safe QR Codes](/en/blog/2qr-free-qr-code-generator-complete-guide)
+31. [Video QR Code Generator Free Online: Complete Setup, Print & Video SEO Guide](/en/blog/video-qr-code-generator-free-online-guide)
+32. [QRCode2 & QR Code Version 2 Explained: Capacity, Sizing & Modern Standards](/en/blog/qrcode2-qr-code-versions-and-modern-standards-guide)
+33. [Google Maps Location QR Code Generator: Step-by-Step Setup & Local SEO Guide](/en/blog/google-maps-location-qr-code-generator-guide)
+34. [TOTP QR Code Guide: otpauth:// URI Format, Base32 Secrets & Safe Local Generation](/en/blog/totp-qr-code-otpauth-uri-and-2fa-security-guide)
+35. [Free SEO Checker: How to Run a Complete Page Audit in Under 2 Minutes](/en/blog/free-seo-checker-complete-page-audit-guide)
+36. [How to Interpret an SEO Audit Report and Prioritize High-Impact Fixes First](/en/blog/how-to-interpret-an-seo-audit-report-and-prioritize-fixes)
+37. [Pre-Publish SEO Website Check: 14 Items to Verify Before Going Live](/en/blog/seo-website-check-before-publishing-any-new-page)
+38. [How to Check Meta Tags on Any Live Website Without Browser Plugins](/en/blog/how-to-check-meta-tags-on-a-live-website-without-plugins)
+39. [Browser-Local vs. Server-Side SEO Tools: When to Use Which](/en/blog/technical-seo-tools-comparison-browser-local-vs-server-checks)
+40. [How to Combine Schema JSON-LD Validation and Open Graph Checks for Higher CTR](/en/blog/how-to-use-schema-and-open-graph-checkers-together)
+41. [How to Do an SEO Audit for a Small Business Website on a €0 Budget](/en/blog/how-to-do-an-seo-audit-for-a-small-business-website)
+42. [Practical SEO Checklist for Small Businesses, Agencies & Local Service Websites](/en/blog/seo-checklist-for-small-businesses-and-service-websites)
+43. [How to Check If Your JavaScript or React Website Renders Indexable HTML for Googlebot](/en/blog/how-to-check-if-a-react-or-spa-website-is-indexable-by-google)
+44. [Small Business Website Redesign: How to Keep Your Search Traffic During Launch](/en/blog/small-business-website-redesign-seo-protection-checklist)
+45. [How to Use a Meta Title Checker to Balance Short-Tail & Long-Tail Keywords](/en/blog/how-to-use-meta-title-checker-short-and-long-tail-keywords)
+46. [How to Check HTML Title Tag Pixel Width and Prevent Ellipsis Cutoffs on Google](/en/blog/how-to-check-title-tag-pixel-width-for-high-ctr-search-snippets)
+47. [How to Fix Truncated Meta Title Tags in Google Search Results Free](/en/blog/how-to-fix-truncated-meta-title-tags-in-google-search-results)
+48. [How to Optimize Meta Descriptions for Higher CTR With Natural Long-Tail Keywords](/en/blog/how-to-optimize-meta-descriptions-for-higher-ctr-with-keywords)
+49. [How to Audit H1 Headings for Clean Single-Topic SEO & AI Search Parsing](/en/blog/how-to-audit-h1-headings-for-single-topic-seo-and-ai-parsing)
+50. [How to Balance SEO Word Count & Topic Depth Without Padding Fluff](/en/blog/how-to-balance-seo-word-count-and-content-depth-without-fluff)
+51. [How to Place Short-Tail & Long-Tail Keywords Naturally Without Stuffing](/en/blog/how-to-place-short-tail-and-long-tail-keywords-without-stuffing)
+52. [How to Verify Robots.txt Disallow & Sitemap Rules for Googlebot & AI Bots](/en/blog/how-to-verify-robots-txt-rules-for-googlebot-and-ai-crawlers)
+53. [How to Audit XML Sitemaps for Clean Indexation & Zero Wasted Crawl Budget](/en/blog/how-to-audit-xml-sitemaps-for-clean-indexation-and-zero-404s)
+54. [How to Fix Duplicate URL Canonical Conflicts & Query-Parameter Bloat](/en/blog/how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat)
+55. [How to Test Open Graph Tags So Every LinkedIn, X & Slack Share Converts](/en/blog/how-to-test-open-graph-tags-so-every-shared-link-converts)
+56. [How to Validate Schema.org JSON-LD for Google Rich Results & AI Search](/en/blog/how-to-validate-schema-org-json-ld-for-rich-results-and-geo)
+57. [How to Fix 301 & 302 Redirect Chains Without Losing Link Equity or TTFB](/en/blog/how-to-fix-301-302-redirect-chains-without-losing-link-equity)
+58. [How to Reclaim Lost Authority & UX Trust by Fixing Broken 404 Links](/en/blog/how-to-reclaim-lost-authority-by-fixing-broken-404-links)
+59. [How to Check HTTP Headers, X-Robots-Tag, and HSTS for Google & AI Crawler Eligibility](/en/blog/how-to-check-http-headers-x-robots-tag-and-hsts-for-google-eligibility)
+60. [How to Audit Meta Robots & Indexability Signals for Google Search and AI Bots](/en/blog/how-to-audit-meta-robots-noindex-tags-for-seo-and-ai-crawlers)
+61. [How to Audit Hreflang Tags & x-default Annotations for International SEO](/en/blog/how-to-audit-hreflang-tags-and-x-default-for-international-seo)
+62. [How to Optimize H1–H6 Heading Hierarchy for Google Search & LLM Extraction](/en/blog/how-to-optimize-h1-h6-heading-hierarchy-for-google-and-llm-extraction)
+63. [How to Audit Internal & External Links, Anchor Text, and rel="nofollow" Safely](/en/blog/how-to-audit-internal-and-external-links-anchor-text-and-nofollow)
+64. [How to Create Valid FAQPage JSON-LD Schema for Google Eligibility & AI Answers](/en/blog/how-to-create-valid-faqpage-json-ld-schema-for-google-and-geo)
+65. [How to Build Article & BlogPosting JSON-LD Schema for E-E-A-T & Google Search](/en/blog/how-to-build-article-and-blogposting-json-ld-for-eeat-and-google)
+66. [How to Generate Clean Hreflang HTML Tags & XML Sitemap xhtml:link Blocks Offline](/en/blog/how-to-generate-clean-hreflang-html-tags-and-xml-sitemap-blocks)
+67. [How to Improve Flesch Readability Score for Better SEO Engagement & AI Overviews](/en/blog/how-to-improve-flesch-readability-score-for-seo-and-ai-overviews)
+68. [How to Create Open Graph & Twitter Cards for Social Feeds & Visual Link Previews](/en/blog/how-to-create-open-graph-and-twitter-cards-for-social-and-ai-links)
+69. [How to Measure 2-Word and 3-Word Keyword Density in Real Time Without Stuffing](/en/blog/how-to-measure-2-word-and-3-word-keyword-density-for-seo)
+70. [How to Preview Desktop and Mobile Google SERP Snippets Before Publishing a Page](/en/blog/how-to-preview-google-desktop-and-mobile-serp-snippets-before-publishing)
+71. [How to Audit and Fix Missing or Rewritten Meta Descriptions Across Landing Pages](/en/blog/how-to-audit-and-fix-meta-descriptions-rewritten-by-google)
+72. [How to Verify Self-Referencing Canonical Tags on Paginated and Filtered Pages](/en/blog/how-to-verify-self-referencing-canonical-tags-on-paginated-pages)
+73. [How to Extract Live JSON-LD Schema and Fix RFC 8259 Syntax Errors Before Launch](/en/blog/how-to-debug-json-ld-faq-and-article-schema-syntax-offline)
+74. [How to Fix Relative og:image URLs Breaking Link Preview Thumbnails on Social Feeds](/en/blog/how-to-fix-relative-og-image-urls-breaking-social-link-previews)
+75. [How to Clean Accented Characters and Stop Words From WordPress and React URL Slugs](/en/blog/how-to-clean-accented-characters-from-seo-url-slugs-for-wordpress)
+76. [How to Trace HTTP-to-HTTPS and www Redirect Chains Cutting Crawl Speed and TTFB](/en/blog/how-to-spot-http-to-https-and-www-redirect-chains-cutting-crawl-speed)
+77. [How to Find and Fix Broken 404 Links Before Losing Search Rankings](/en/blog/how-to-find-and-fix-broken-404-links-before-losing-rankings)
+78. [How to Fix Missing Image Alt Text and CLS Width-Height Attributes Safely](/en/blog/how-to-fix-missing-image-alt-text-and-cls-dimensions-seo)
+79. [How to Check SEO Word Count and Track Keyword Targets Using Free CSV Templates](/en/blog/how-to-check-seo-word-count-and-track-keywords-with-csv)
+80. [How to Build an SEO Content Outline Using Semantic H1, H2, and H3 Hierarchy](/en/blog/how-to-build-an-seo-content-outline-using-h1-h2-h3-hierarchy)
+81. [How to Create a Valid XML Sitemap and Robots.txt File From Scratch Offline](/en/blog/how-to-create-a-valid-xml-sitemap-and-robots-txt-from-scratch)
+82. [How to Write 155-Character Meta Descriptions Without SERP Truncation](/en/blog/how-to-write-155-character-meta-descriptions-without-truncation)
+83. [How to Fix Multiple H1 Headings on WordPress and React Pages Cleanly](/en/blog/how-to-fix-multiple-h1-headings-on-wordpress-and-react-pages)
+84. [How to Check Keyword Density Without Over-Optimizing Blog Articles](/en/blog/how-to-check-keyword-density-without-over-optimizing-blog-articles)
+85. [How to Audit Robots.txt Disallow Rules Blocking Googlebot Crawl Access](/en/blog/how-to-audit-robots-txt-disallow-rules-blocking-googlebot-crawl)
+86. [How to Inspect XML Sitemap URLs Returning 404 or Redirect Errors](/en/blog/how-to-inspect-xml-sitemap-urls-returning-404-or-redirect-errors)
+87. [How to Fix Duplicate Query-String URLs Using Self-Referencing Canonicals](/en/blog/how-to-fix-duplicate-query-string-urls-using-self-referencing-canonicals)
+88. [How to Fix Missing Open Graph Preview Images on LinkedIn and X](/en/blog/how-to-fix-missing-open-graph-preview-images-on-linkedin-and-x)
+89. [How to Validate JSON-LD Schema Markup Syntax Errors Before Launch](/en/blog/how-to-validate-json-ld-schema-markup-syntax-errors-before-launch)
+90. [How to Find and Eliminate 301 Redirect Chains Slowing Page Speed](/en/blog/how-to-find-and-eliminate-301-redirect-chains-slowing-page-speed)
+91. [How to Generate SEO-Friendly URL Slugs and Robots.txt Files Offline](/en/blog/how-to-generate-seo-friendly-url-slugs-and-robots-txt-offline)
 
-## Part 2: 20 Foundational Technical SEO Guides (Guides 80–99 of 99)
-- [How to Perform a Complete Website SEO Audit](/en/blog/how-to-perform-complete-website-seo-audit)
-- [How to Check Website SEO for Free](/en/blog/how-to-check-website-seo-for-free)
-- [Technical SEO Checklist for Beginners](/en/blog/technical-seo-checklist-for-beginners)
-- [How to Write SEO-Friendly Titles](/en/blog/how-to-write-seo-friendly-titles)
-- [How to Write Effective Meta Descriptions](/en/blog/how-to-write-effective-meta-descriptions)
-- [What Is a Canonical URL?](/en/blog/what-is-a-canonical-url)
-- [How to Find Broken Links](/en/blog/how-to-find-broken-links)
-- [How to Fix Missing Image Alt Text](/en/blog/how-to-fix-missing-image-alt-text)
-- [How to Fix Duplicate Title Tags](/en/blog/how-to-fix-duplicate-title-tags)
-- [How to Check Whether Google Can Index Your Website](/en/blog/check-whether-google-can-index-website)
-- [What Is an XML Sitemap?](/en/blog/what-is-an-xml-sitemap)
-- [How to Fix Common Robots.txt Problems](/en/blog/how-to-fix-common-robots-txt-problems)
-- [How to Improve Website Loading Performance](/en/blog/improve-website-loading-performance)
-- [How to Structure H1, H2 and H3 Headings](/en/blog/how-to-structure-h1-h2-h3-headings)
-- [How to Find Technical SEO Errors](/en/blog/how-to-find-technical-seo-errors)
-- [WordPress Technical SEO Checklist](/en/blog/wordpress-technical-seo-checklist)
-- [Technical SEO for Online Stores](/en/blog/technical-seo-for-online-stores)
-- [Local SEO Guide for Small Businesses](/en/blog/local-seo-guide-for-small-businesses)
-- [How to Audit a Website Before Buying It](/en/blog/how-to-audit-website-before-buying)
-- [How to Prepare a Website for an SEO Migration](/en/blog/prepare-website-for-seo-migration)
+## Part 2: 10 Foundational Technical SEO Guides (Guides 92–101 of 101)
+92. [How to Write SEO-Friendly Titles](/en/blog/how-to-write-seo-friendly-titles)
+93. [How to Prepare a Website for an SEO Migration](/en/blog/prepare-website-for-seo-migration)
+94. [How to Perform a Complete Website SEO Audit](/en/blog/how-to-perform-complete-website-seo-audit)
+95. [How to Audit a Website Before Buying It](/en/blog/how-to-audit-website-before-buying)
+96. [Technical SEO for Online Stores](/en/blog/technical-seo-for-online-stores)
+97. [Local SEO Guide for Small Businesses](/en/blog/local-seo-guide-for-small-businesses)
+98. [How to Find Technical SEO Errors](/en/blog/how-to-find-technical-seo-errors)
+99. [WordPress Technical SEO Checklist](/en/blog/wordpress-technical-seo-checklist)
+100. [How to Improve Website Loading Performance](/en/blog/improve-website-loading-performance)
+101. [How to Check Whether Google Can Index Your Website](/en/blog/check-whether-google-can-index-website)

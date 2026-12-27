@@ -5,6 +5,17 @@ import { runFullSeoAudit } from '../../src/lib/seo/analyzer.ts';
 import { BacklinkHttpError, runBacklinkVerification } from '../../src/lib/seo/backlinkChecker.ts';
 import { runFullBacklinkAnalysis, type BacklinkScope } from '../../src/lib/seo/backlinkDiscovery.ts';
 import {
+  AdvancedToolHttpError,
+  runAiMetaGenerate,
+  runDnsLookup,
+  runDomainAgeCheck,
+  runGoogleAutocomplete,
+  runKeywordResearch,
+  runKeywordVolumeSignals,
+  runPageSpeedCheck,
+  runPeopleAlsoAskFinder,
+} from '../../src/lib/seo/advancedTools.ts';
+import {
   buildRobotsTxt,
   buildSitemapXml,
   inspectSeoToolUrl,
@@ -287,6 +298,136 @@ export default async function handler(req: Request): Promise<Response> {
         return jsonResponse({ error: err.message }, err.status);
       }
       return jsonResponse({ error: err instanceof Error ? err.message : 'Backlink analysis failed.' }, 422);
+    }
+  }
+
+  const handleAdvErr = (err: unknown, fallback: string) => {
+    if (err instanceof AdvancedToolHttpError) {
+      return jsonResponse({ error: err.message }, err.status);
+    }
+    return jsonResponse({ error: err instanceof Error ? err.message : fallback }, 422);
+  };
+
+  if ((path === '/api/tools/page-speed' || path === '/api/tools/core-web-vitals') && method === 'POST') {
+    const rl = checkRateLimit(`speed:${clientIp}`, 25, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      const strategy = body.strategy === 'desktop' ? 'desktop' : 'mobile';
+      return jsonResponse(await runPageSpeedCheck(typeof body.url === 'string' ? body.url : '', strategy));
+    } catch (err) {
+      return handleAdvErr(err, 'Performance check failed.');
+    }
+  }
+
+  if (path === '/api/tools/autocomplete' && method === 'POST') {
+    const rl = checkRateLimit(`suggest:${clientIp}`, 40, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      const mode = body.mode === 'alpha' || body.mode === 'questions' ? body.mode : 'basic';
+      return jsonResponse(
+        await runGoogleAutocomplete(
+          sanitizePlainText(body.seed, 120),
+          sanitizePlainText(body.lang, 10) || 'en',
+          sanitizePlainText(body.country, 4) || 'us',
+          mode
+        )
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'Autocomplete lookup failed.');
+    }
+  }
+
+  if (path === '/api/tools/people-also-ask' && method === 'POST') {
+    const rl = checkRateLimit(`paa:${clientIp}`, 30, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      return jsonResponse(
+        await runPeopleAlsoAskFinder(
+          sanitizePlainText(body.seed, 120),
+          sanitizePlainText(body.lang, 10) || 'en',
+          sanitizePlainText(body.country, 4) || 'us'
+        )
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'People Also Ask lookup failed.');
+    }
+  }
+
+  if (path === '/api/tools/keyword-research' && method === 'POST') {
+    const rl = checkRateLimit(`kwres:${clientIp}`, 30, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      return jsonResponse(
+        await runKeywordResearch(
+          sanitizePlainText(body.seed, 120),
+          sanitizePlainText(body.lang, 10) || 'en',
+          sanitizePlainText(body.country, 4) || 'us'
+        )
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'Keyword research failed.');
+    }
+  }
+
+  if (path === '/api/tools/keyword-volume' && method === 'POST') {
+    const rl = checkRateLimit(`kwvol:${clientIp}`, 30, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      const keywords = Array.isArray(body.keywords)
+        ? body.keywords.slice(0, 12).map((k: unknown) => sanitizePlainText(k, 100)).filter(Boolean)
+        : [];
+      return jsonResponse(
+        await runKeywordVolumeSignals(
+          keywords,
+          sanitizePlainText(body.lang, 10) || 'en',
+          sanitizePlainText(body.country, 4) || 'us'
+        )
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'Keyword demand signal check failed.');
+    }
+  }
+
+  if (path === '/api/tools/dns-lookup' && method === 'POST') {
+    const rl = checkRateLimit(`dns:${clientIp}`, 50, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      return jsonResponse(await runDnsLookup(sanitizePlainText(body.domain, 253)));
+    } catch (err) {
+      return handleAdvErr(err, 'DNS lookup failed.');
+    }
+  }
+
+  if (path === '/api/tools/domain-age' && method === 'POST') {
+    const rl = checkRateLimit(`rdap:${clientIp}`, 35, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      return jsonResponse(await runDomainAgeCheck(sanitizePlainText(body.domain, 253)));
+    } catch (err) {
+      return handleAdvErr(err, 'Domain age check failed.');
+    }
+  }
+
+  if (path === '/api/tools/ai-meta' && method === 'POST') {
+    const rl = checkRateLimit(`aimeta:${clientIp}`, 40, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      const mode = body.mode === 'description' ? 'description' : 'title';
+      const tone =
+        body.tone === 'professional' || body.tone === 'friendly' || body.tone === 'technical' ? body.tone : 'direct';
+      return jsonResponse(
+        await runAiMetaGenerate({
+          mode,
+          topic: sanitizePlainText(body.topic, 200),
+          primaryKeyword: sanitizePlainText(body.primaryKeyword, 120),
+          brandName: sanitizePlainText(body.brandName, 80),
+          audience: sanitizePlainText(body.audience, 100),
+          tone,
+          url: typeof body.url === 'string' ? body.url.trim() : '',
+        })
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'Meta generation failed.');
     }
   }
 
