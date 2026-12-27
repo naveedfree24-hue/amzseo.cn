@@ -129,10 +129,12 @@ export interface TranslationStrings {
     directorySubtitle: string;
     searchPlaceholder: string;
     allCategories: string;
-    catMetadata: string;
+    catKeywordResearch: string;
+    catOnPage: string;
     catTechnical: string;
-    catContent: string;
-    catGenerators: string;
+    catBacklinkAuthority: string;
+    catAiGeo: string;
+    catContentWriting: string;
     browserLocalBadge: string;
     liveFetchBadge: string;
     bestWayToUseTitle: string;

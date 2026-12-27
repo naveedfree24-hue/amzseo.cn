@@ -1,3 +1,5 @@
+import type { ToolCategory } from '../i18n/locales.ts';
+
 export interface ToolSpecRow {
   metric: string;
   target: string;
@@ -7,7 +9,8 @@ export interface ToolSpecRow {
 export interface SeoToolDef {
   id: string;
   name: string;
-  category: 'Metadata' | 'Technical' | 'Content' | 'Generators';
+  category: ToolCategory;
+  secondaryCategories?: ToolCategory[];
   usesServerFetch: boolean;
   summary: string;
   metaTitle: string;
@@ -25,7 +28,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'meta-title-checker',
     name: 'Meta Title Checker',
-    category: 'Metadata',
+    category: 'On-Page SEO',
     usesServerFetch: true,
     summary: 'Inspect live page <title> tags, estimated display width, and uniqueness with practical editorial guidance.',
     metaTitle: 'Free Meta Title Checker & Length Tester | naviseo.org',
@@ -62,7 +65,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'meta-description-checker',
     name: 'Meta Description Checker',
-    category: 'Metadata',
+    category: 'On-Page SEO',
     usesServerFetch: true,
     summary: 'Extract live meta descriptions and validate 120–160 character snippet clarity.',
     metaTitle: 'Free Meta Description Checker & Tester | naviseo.org',
@@ -93,7 +96,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'h1-checker',
     name: 'H1 Checker',
-    category: 'Content',
+    category: 'On-Page SEO',
     usesServerFetch: true,
     summary: 'Verify that every public URL renders exactly one clear primary H1 heading.',
     metaTitle: 'Free H1 Heading Tag Checker | naviseo.org',
@@ -125,7 +128,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'word-counter',
     name: 'Word Counter',
-    category: 'Content',
+    category: 'Content & Writing',
     usesServerFetch: false,
     summary: 'Count words, characters with/without spaces, sentences, and reading time locally.',
     metaTitle: 'Free SEO Word & Character Counter | naviseo.org',
@@ -157,7 +160,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'keyword-density',
     name: 'Keyword Density Calculator',
-    category: 'Content',
+    category: 'On-Page SEO',
+    secondaryCategories: ['Content & Writing'],
     usesServerFetch: false,
     summary: 'Quickly calculate baseline 1-word term frequency and 2-word bigram density in draft paragraphs offline.',
     metaTitle: 'Keyword Density Calculator (1- & 2-Word Term Frequency) | naviseo.org',
@@ -187,7 +191,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'keyword-density-checker',
     name: 'Keyword Density Checker',
-    category: 'Content',
+    category: 'On-Page SEO',
+    secondaryCategories: ['Content & Writing'],
     usesServerFetch: false,
     summary: 'Full 1-, 2-, and 3-word n-gram keyword density analyzer with live target keyword tracking, stop-word toggle, and CSV export.',
     metaTitle: 'Free Keyword Density Checker (N-Gram & Target Tracker) | naviseo.org',
@@ -222,7 +227,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'robots-txt-viewer',
     name: 'Robots.txt Viewer',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Fetch any domain /robots.txt live to verify Allow, Disallow, and Sitemap directives.',
     metaTitle: 'Free Live Robots.txt Viewer & Inspector | naviseo.org',
@@ -253,7 +258,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'xml-sitemap-viewer',
     name: 'XML Sitemap Viewer',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Parse live XML sitemaps and sitemap indexes to verify clean indexable URLs.',
     metaTitle: 'Free Live XML Sitemap Viewer | naviseo.org',
@@ -285,7 +290,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'canonical-checker',
     name: 'Canonical URL Checker',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Compare inspected URLs against declared <link rel="canonical"> targets.',
     metaTitle: 'Free Canonical Tag URL Checker | naviseo.org',
@@ -318,7 +323,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'open-graph-checker',
     name: 'Open Graph Checker',
-    category: 'Metadata',
+    category: 'On-Page SEO',
     usesServerFetch: true,
     summary: 'Inspect og:title, og:description, og:image, and og:url with a live social share card preview.',
     metaTitle: 'Free Open Graph Tag Checker & Social Card Tester | naviseo.org',
@@ -350,7 +355,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'schema-validator',
     name: 'Schema Markup Validator',
-    category: 'Metadata',
+    category: 'On-Page SEO',
     usesServerFetch: true,
     summary: 'Extract JSON-LD script blocks from any live URL and validate JSON syntax + @type entities.',
     metaTitle: 'Free JSON-LD Schema Markup Validator | naviseo.org',
@@ -383,7 +388,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'serp-snippet-preview',
     name: 'SERP Snippet Preview',
-    category: 'Metadata',
+    category: 'On-Page SEO',
     usesServerFetch: false,
     summary: 'Simulate live Google search result title, breadcrumb URL, and meta description formatting.',
     metaTitle: 'Free Google SERP Snippet Preview Tool | naviseo.org',
@@ -415,7 +420,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'redirect-checker',
     name: 'Redirect Checker',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Trace HTTP 301/302/307/308 redirect chains, hop count, final status, and response time.',
     metaTitle: 'Free HTTP 301/302 Redirect Chain Checker | naviseo.org',
@@ -449,7 +454,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'broken-link-checker',
     name: 'Broken Link Checker',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Sample up to 15 internal and external page hyperlinks and report live HTTP 404/410 status codes.',
     metaTitle: 'Free Live Broken Link Checker (404 Finder) | naviseo.org',
@@ -483,7 +488,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'image-alt-checker',
     name: 'Image Alt Text Checker',
-    category: 'Technical',
+    category: 'On-Page SEO',
     usesServerFetch: true,
     summary: 'Audit every <img> tag on a live URL for missing alt attributes and width/height dimensions.',
     metaTitle: 'Free Image Alt Text & Dimensions Checker | naviseo.org',
@@ -513,7 +518,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'utm-url-builder',
     name: 'UTM URL Builder',
-    category: 'Generators',
+    category: 'Technical SEO',
     usesServerFetch: false,
     summary: 'Construct clean, standardized utm_source, utm_medium, and utm_campaign tracking URLs offline.',
     metaTitle: 'Free UTM Campaign URL Builder | naviseo.org',
@@ -543,7 +548,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'slug-generator',
     name: 'Slug Generator',
-    category: 'Generators',
+    category: 'On-Page SEO',
     usesServerFetch: false,
     summary: 'Convert long titles with accents or punctuation into clean, hyphenated SEO URL slugs.',
     metaTitle: 'Free SEO URL Slug Generator | naviseo.org',
@@ -573,7 +578,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'xml-sitemap-generator',
     name: 'XML Sitemap Generator',
-    category: 'Generators',
+    category: 'Technical SEO',
     usesServerFetch: false,
     summary: 'Build standards-compliant Sitemaps.org 0.9 XML markup and download sitemap.xml directly.',
     metaTitle: 'Free XML Sitemap Generator & Downloader | naviseo.org',
@@ -604,7 +609,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'robots-txt-generator',
     name: 'Robots.txt Generator',
-    category: 'Generators',
+    category: 'Technical SEO',
     usesServerFetch: false,
     summary: 'Create clean robots.txt crawler directives with custom Disallow rules and Sitemap pointer.',
     metaTitle: 'Free Robots.txt File Generator | naviseo.org',
@@ -635,7 +640,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'keyword-tracking-template',
     name: 'Keyword Tracking Template Generator',
-    category: 'Generators',
+    category: 'Keyword Research',
     usesServerFetch: false,
     summary: 'Export clean RFC-4180 CSV keyword mapping spreadsheets synced with Search Console exports.',
     metaTitle: 'Free Keyword Tracking CSV Template Generator | naviseo.org',
@@ -666,7 +671,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'content-outline-generator',
     name: 'SEO Content Outline Generator',
-    category: 'Content',
+    category: 'Content & Writing',
     usesServerFetch: false,
     summary: 'Structure H1, H2, and H3 topic hierarchies for how-to, checklist, or comparison articles.',
     metaTitle: 'Free SEO Content Outline Generator | naviseo.org',
@@ -697,7 +702,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'http-header-checker',
     name: 'HTTP Header & Indexability Checker',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Inspect live HTTP response headers including X-Robots-Tag, Cache-Control, HSTS, Server, and Content-Encoding.',
     metaTitle: 'Free HTTP Header & X-Robots-Tag Checker | naviseo.org',
@@ -731,7 +736,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'meta-robots-checker',
     name: 'Meta Robots & Indexability Checker',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Audit meta robots, googlebot tags, X-Robots-Tag headers, viewport, and html lang on live pages.',
     metaTitle: 'Free Meta Robots & Page Indexability Checker | naviseo.org',
@@ -765,7 +770,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'hreflang-checker',
     name: 'Hreflang & International SEO Checker',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Extract live <link rel="alternate" hreflang="..."> annotations, verify x-default, and check ISO codes.',
     metaTitle: 'Free Live Hreflang & International SEO Checker | naviseo.org',
@@ -797,7 +802,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'heading-hierarchy-checker',
     name: 'Heading Hierarchy (H1–H6) Analyzer',
-    category: 'Content',
+    category: 'On-Page SEO',
     usesServerFetch: true,
     summary: 'Extract the complete H1–H6 document outline from any live URL, detect skipped levels, and export Markdown.',
     metaTitle: 'Free H1–H6 Heading Hierarchy Analyzer | naviseo.org',
@@ -828,7 +833,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'internal-external-link-extractor',
     name: 'Internal & External Link Extractor',
-    category: 'Technical',
+    category: 'Backlink & Authority',
+    secondaryCategories: ['Technical SEO'],
     usesServerFetch: true,
     summary: 'Extract live internal and external hyperlinks, inspect anchor text and rel="nofollow" attributes, and export CSV.',
     metaTitle: 'Free Internal & External Link Extractor | naviseo.org',
@@ -860,7 +866,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'faq-schema-generator',
     name: 'FAQ Schema (JSON-LD) Generator',
-    category: 'Generators',
+    category: 'On-Page SEO',
+    secondaryCategories: ['AI SEO & GEO'],
     usesServerFetch: false,
     summary: 'Create valid Schema.org FAQPage JSON-LD markup interactively with live validation and one-click script export.',
     metaTitle: 'Free FAQ Schema (JSON-LD) Generator | naviseo.org',
@@ -891,7 +898,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'article-schema-generator',
     name: 'Article & BlogPosting Schema Generator',
-    category: 'Generators',
+    category: 'On-Page SEO',
+    secondaryCategories: ['Content & Writing'],
     usesServerFetch: false,
     summary: 'Generate Article or BlogPosting JSON-LD markup with author, publisher, dates, and hero image fields.',
     metaTitle: 'Free Article & BlogPosting JSON-LD Schema Generator | naviseo.org',
@@ -923,7 +931,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'hreflang-tag-generator',
     name: 'Hreflang Tag & Sitemap Generator',
-    category: 'Generators',
+    category: 'Technical SEO',
     usesServerFetch: false,
     summary: 'Generate HTML <link rel="alternate"> tags and XML <xhtml:link> sitemap blocks for multi-language sites.',
     metaTitle: 'Free Hreflang HTML & XML Sitemap Generator | naviseo.org',
@@ -956,7 +964,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'readability-checker',
     name: 'SEO Readability & Flesch Score Checker',
-    category: 'Content',
+    category: 'Content & Writing',
     usesServerFetch: false,
     summary: 'Calculate Flesch Reading Ease, Flesch-Kincaid Grade Level, syllable counts, and sentence pacing offline.',
     metaTitle: 'Free SEO Readability & Flesch-Kincaid Checker | naviseo.org',
@@ -988,7 +996,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'open-graph-generator',
     name: 'Open Graph & Twitter Card Generator',
-    category: 'Metadata',
+    category: 'On-Page SEO',
     usesServerFetch: false,
     summary: 'Design og:* and twitter:card social share tags with a live preview card and one-click HTML export.',
     metaTitle: 'Free Open Graph & Twitter Card Tag Generator | naviseo.org',
@@ -1020,7 +1028,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'backlink-checker',
     name: 'Backlink Checker & Live Verifier',
-    category: 'Technical',
+    category: 'Backlink & Authority',
+    secondaryCategories: ['AI SEO & GEO'],
     usesServerFetch: true,
     summary: 'Live-verify up to 25 referring URLs concurrently, classify anchor text ratios, detect DOM placement and rel attributes, monitor lost/changed links, and export disavow.txt.',
     metaTitle: 'Free Backlink Checker & Live Link Verifier | naviseo.org',
@@ -1054,7 +1063,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'page-speed-checker',
     name: 'Page Speed Checker',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Measure live TTFB, HTML payload weight, compression, caching headers, render-blocking scripts, and optional Google PageSpeed Insights v5 scores.',
     metaTitle: 'Free Page Speed Checker & TTFB Analyzer | naviseo.org',
@@ -1094,7 +1103,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'core-web-vitals-checker',
     name: 'Core Web Vitals Checker',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Evaluate LCP, CLS, and INP readiness with real HTML risk hints plus Google CrUX/PSI field & lab metrics when available.',
     metaTitle: 'Free Core Web Vitals Checker (LCP, CLS, INP) | naviseo.org',
@@ -1134,7 +1143,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'google-autocomplete-keyword-generator',
     name: 'Google Autocomplete Keyword Generator',
-    category: 'Content',
+    category: 'Keyword Research',
     usesServerFetch: true,
     summary: 'Pull live Google Autocomplete long-tail suggestions using basic, A–Z alphabet, or question modifiers across languages and countries.',
     metaTitle: 'Free Google Autocomplete Keyword Generator | naviseo.org',
@@ -1174,7 +1183,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'people-also-ask-finder',
     name: 'People Also Ask Finder',
-    category: 'Content',
+    category: 'Keyword Research',
+    secondaryCategories: ['AI SEO & GEO'],
     usesServerFetch: true,
     summary: 'Discover real question-format queries via live Google Autocomplete expansion, classify intent, and export draft FAQPage JSON-LD.',
     metaTitle: 'Free People Also Ask Finder & Question Tool | naviseo.org',
@@ -1214,7 +1224,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'keyword-cluster-generator',
     name: 'Keyword Cluster Generator',
-    category: 'Content',
+    category: 'Keyword Research',
+    secondaryCategories: ['Content & Writing'],
     usesServerFetch: false,
     summary: 'Group pasted or CSV keyword lists into tight topical clusters locally using Jaccard stem-overlap similarity with zero uploads.',
     metaTitle: 'Free Keyword Cluster Generator (Topic Groups) | naviseo.org',
@@ -1254,7 +1265,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'ai-meta-title-generator',
     name: 'AI Meta Title Generator',
-    category: 'Metadata',
+    category: 'AI SEO & GEO',
+    secondaryCategories: ['On-Page SEO'],
     usesServerFetch: true,
     summary: 'Draft natural, unique HTML <title> tag options with optional live URL context extraction and estimated pixel-width indicators.',
     metaTitle: 'Free AI Meta Title Generator & Width Tester | naviseo.org',
@@ -1294,7 +1306,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'ai-meta-description-generator',
     name: 'AI Meta Description Generator',
-    category: 'Metadata',
+    category: 'AI SEO & GEO',
+    secondaryCategories: ['On-Page SEO'],
     usesServerFetch: true,
     summary: 'Generate clear, accurate 120–160 character meta description drafts tailored to page intent with optional live URL context.',
     metaTitle: 'Free AI Meta Description Generator | naviseo.org',
@@ -1334,7 +1347,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'dns-lookup',
     name: 'DNS Lookup',
-    category: 'Technical',
+    category: 'Technical SEO',
     usesServerFetch: true,
     summary: 'Resolve live A, AAAA, MX, TXT, NS, CNAME, SOA, CAA, SPF, and DMARC records directly from authoritative DNS resolvers.',
     metaTitle: 'Free DNS Lookup Tool (A, AAAA, MX, TXT, SPF, DMARC) | naviseo.org',
@@ -1374,7 +1387,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'domain-age-checker',
     name: 'Domain Age Checker',
-    category: 'Technical',
+    category: 'Backlink & Authority',
+    secondaryCategories: ['Technical SEO'],
     usesServerFetch: true,
     summary: 'Inspect live RDAP domain registration date, exact age (years, months, days), expiration date, registrar, EPP statuses, and nameservers.',
     metaTitle: 'Free Domain Age Checker (Live RDAP Lookup) | naviseo.org',
@@ -1414,7 +1428,8 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'llms-txt-generator',
     name: 'LLMs.txt Generator',
-    category: 'Generators',
+    category: 'AI SEO & GEO',
+    secondaryCategories: ['Technical SEO'],
     usesServerFetch: true,
     summary: 'Build a clean Markdown /llms.txt index following the llmstxt.org proposal, with optional live sitemap XML import and one-click download.',
     metaTitle: 'Free LLMs.txt Generator & Markdown Builder | naviseo.org',
@@ -1454,7 +1469,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'keyword-research-tool',
     name: 'Keyword Research Tool',
-    category: 'Content',
+    category: 'Keyword Research',
     usesServerFetch: true,
     summary: 'Expand any seed keyword into categorized search ideas with intent labels, word-count tiers, and honest heuristic complexity indicators.',
     metaTitle: 'Free Keyword Research Tool (Live Ideas & Intent) | naviseo.org',
@@ -1494,7 +1509,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
   {
     id: 'keyword-search-volume-checker',
     name: 'Keyword Search Volume Checker',
-    category: 'Content',
+    category: 'Keyword Research',
     usesServerFetch: true,
     summary: 'Measure real demand signals via Google Autocomplete breadth, exact-match rank, Wikimedia 30-day pageviews, and local GSC/Keyword Planner CSV import.',
     metaTitle: 'Free Keyword Search Volume & Demand Signal Checker | naviseo.org',

@@ -41,7 +41,7 @@ interface UnifiedBacklinkRow {
   sourceUrl: string;
   referringDomain: string;
   referringIp: string;
-  originBadge: 'Live Verified' | 'Wikipedia (EN)' | 'Wikipedia (FR)' | 'Wikipedia (DE)' | 'Wikipedia (ES)' | 'Hacker News';
+  originBadge: string;
   title: string;
   targetHref: string;
   anchorText: string;
@@ -117,6 +117,10 @@ interface FullBacklinkAnalysisResponse {
   discovery: {
     wikipediaCount: number;
     hackerNewsTotalHits: number;
+    githubTotalHits?: number;
+    stackExchangeCount?: number;
+    wikidataCount?: number;
+    sourceStats?: Array<{ source: string; returnedCount: number; totalHits: number; ok: boolean }>;
     sourcesQueried: string[];
     sourcesSucceeded: string[];
     totalDiscovered: number;
@@ -169,7 +173,7 @@ interface SnapshotDiffEntry {
 
 const SNAPSHOT_STORAGE_KEY = 'naviseo_backlink_snapshots_v2';
 const MAX_CUSTOM_URLS = 25;
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 
 const SAMPLE_DOMAINS = ['w3.org', 'schema.org', 'canva.com', 'fixpdf.org', '2qrcode.com'];
 
@@ -619,7 +623,7 @@ function AnalyzerBar({
         />
       </div>
       <div className="hidden sm:block w-px bg-[#E7D8BE] my-1.5" aria-hidden="true" />
-      <div className="sm:w-52 px-2 flex items-center border-t sm:border-t-0 border-[#E7D8BE]">
+      <div className="sm:w-64 px-2 flex items-center border-t sm:border-t-0 border-[#E7D8BE]">
         <label htmlFor={`${inputId}-scope`} className="sr-only">
           Analysis scope
         </label>
@@ -1044,7 +1048,7 @@ export function BacklinkCheckerWorkspace() {
 
           <p className="text-xs text-[#7D6352] inline-flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-            Live checks against EN/FR/DE/ES Wikipedia, Hacker News, DNS IPs &amp; direct HTTP fetch. CSV imports stay in your browser.
+            Live checks against Wikipedia (10 languages), Wikidata, GitHub, Stack Exchange, Hacker News, DNS IPs &amp; direct HTTP fetch. CSV imports stay in your browser.
           </p>
         </div>
       </section>
@@ -1185,13 +1189,59 @@ export function BacklinkCheckerWorkspace() {
               </div>
             </div>
 
+            {/* LIVE PUBLIC DISCOVERY VOLUME STRIP */}
+            {Array.isArray(report.discovery.sourceStats) && report.discovery.sourceStats.length > 0 && (
+              <div className="rounded-2xl bg-[#FFFDF8] border border-[#CBB89D] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-[#2A180D] uppercase tracking-wider">
+                      Live Public Discovery Volume ({report.discovery.sourcesSucceeded.length}/{report.discovery.sourceStats.length} sources online)
+                    </p>
+                    <p className="text-[11px] text-[#5C3D2E] mt-0.5">
+                      Real citations fetched live without paid keys or invented Authority Scores. For your complete private link list (like Semrush/GSC), import your free Google Search Console CSV below.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActivePowerTab('custom');
+                      document.getElementById('backlink-power-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className="px-3 py-1.5 rounded-lg border border-[#92400E]/40 bg-[#FAF5EC] hover:bg-[#F3EAD9] text-[#92400E] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  >
+                    <Upload className="w-3.5 h-3.5" /> Import GSC CSV
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                  {report.discovery.sourceStats.map((st) => (
+                    <div
+                      key={st.source}
+                      className={`px-3 py-2 rounded-xl border text-xs ${
+                        st.totalHits > 0
+                          ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+                          : 'bg-[#FAF5EC] border-[#E7D8BE] text-[#5C3D2E]'
+                      }`}
+                    >
+                      <p className="text-[10px] font-semibold truncate">{st.source}</p>
+                      <p className="text-base font-bold font-mono tabular-nums mt-0.5">
+                        {st.ok ? st.totalHits.toLocaleString('en-US') : '—'}
+                      </p>
+                      <p className="text-[10px] opacity-80">
+                        {!st.ok ? 'Timeout' : st.totalHits > st.returnedCount ? `${st.returnedCount} shown` : 'real hits'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* TOP BACKLINKS TABLE CARD */}
             <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl overflow-hidden shadow-sm">
               <div className="p-5 sm:p-6 border-b border-[#E7D8BE] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-xl font-bold font-display text-[#2A180D]">Top Backlinks</h3>
                   <p className="text-xs text-[#5C3D2E] mt-0.5">
-                    Real external pages citing <strong className="text-[#2A180D]">{report.targetAudit.apexDomain}</strong> discovered via Wikipedia, Hacker News, or your live-verified URL batch.{' '}
+                    Real external pages citing <strong className="text-[#2A180D]">{report.targetAudit.apexDomain}</strong> discovered via Wikipedia (10 languages), Wikidata, GitHub, Stack Exchange, Hacker News, or your live-verified URL batch.{' '}
                     <Link to={localePath('/blog/backlink-checker-guide-verify-live-links-anchors-and-disavow')} className="text-[#92400E] hover:underline font-semibold">
                       Learn more about backlinks.
                     </Link>
@@ -1360,8 +1410,24 @@ export function BacklinkCheckerWorkspace() {
                                   </div>
                                 </td>
                                 <td className="px-4 py-3.5 whitespace-nowrap">
-                                  <p className="font-semibold text-[#2A180D]">{row.originBadge}</p>
-                                  <p className="text-[11px] font-mono text-[#7D6352]">
+                                  <span
+                                    className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-md border ${
+                                      row.originBadge.startsWith('GitHub')
+                                        ? 'bg-slate-100 border-slate-300 text-slate-800'
+                                        : row.originBadge.startsWith('Stack') || row.originBadge.startsWith('Super') || row.originBadge.startsWith('Server')
+                                          ? 'bg-amber-50 border-amber-300 text-amber-900'
+                                          : row.originBadge.startsWith('Hacker')
+                                            ? 'bg-orange-50 border-orange-300 text-orange-900'
+                                            : row.originBadge === 'Wikidata'
+                                              ? 'bg-sky-50 border-sky-300 text-sky-900'
+                                              : row.originBadge === 'Live Verified'
+                                                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                                                : 'bg-[#FAF5EC] border-[#CBB89D] text-[#3D2516]'
+                                    }`}
+                                  >
+                                    {row.originBadge}
+                                  </span>
+                                  <p className="text-[11px] font-mono text-[#7D6352] mt-1">
                                     {row.httpStatus ? `HTTP ${row.httpStatus}` : row.status} · {row.referringIp}
                                   </p>
                                 </td>
@@ -1576,7 +1642,7 @@ export function BacklinkCheckerWorkspace() {
       </div>
 
       {/* 3. POWER TOOLS WORKSPACE (compact collapsible tabs) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <section id="backlink-power-tabs" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 scroll-mt-20">
         <div className="flex flex-wrap items-center justify-center gap-2">
           {(
             [

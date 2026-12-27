@@ -695,7 +695,7 @@ export function BlogArticlePage() {
                 <p className="text-sm text-[#2A1A10] leading-relaxed">
                   {relatedTools[0].id === 'utm-url-builder'
                     ? 'Need to create a clean campaign URL? Use our free UTM URL Builder to generate encoded tracking links.'
-                    : relatedTools[0].category === 'Generators'
+                    : /-generator$|-builder$/.test(relatedTools[0].id)
                       ? `Ready to generate clean markup? Open our free ${relatedTools[0].name} to build your output in the browser.`
                       : `Want to apply this guide right away? Open our free ${relatedTools[0].name} to inspect your page.`}
                 </p>

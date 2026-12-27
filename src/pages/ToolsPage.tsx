@@ -5,7 +5,7 @@ import { getToolById, SEO_TOOLS_CATALOG, type SeoToolDef } from '../content/tool
 import { getToolGuideDetails } from '../content/toolDetailsGuide.ts';
 import { getArticleBySlug } from '../content/blogData.ts';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
-import { translateToolCategory } from '../i18n/locales.ts';
+import { TOOL_CATEGORY_ORDER, translateToolCategory, type ToolCategory } from '../i18n/locales.ts';
 import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
 import { KeywordDensityWorkspace } from '../components/tools/KeywordDensityWorkspace.tsx';
 import { ExtendedSeoToolsWorkspace, type ToolInspectMode } from '../components/tools/ExtendedSeoToolsWorkspace.tsx';
@@ -1406,9 +1406,23 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
 
 export function ToolsPage() {
   const { locale, t, localePath } = useI18n();
-  const [searchParams] = useSearchParams();
-  const [categoryFilter, setCategoryFilter] = useState<'All' | 'Metadata' | 'Technical' | 'Content' | 'Generators'>('All');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategoryParam = searchParams.get('category');
+  const validInitialCategory: 'All' | ToolCategory =
+    initialCategoryParam && TOOL_CATEGORY_ORDER.includes(initialCategoryParam as ToolCategory)
+      ? (initialCategoryParam as ToolCategory)
+      : 'All';
+  const [categoryFilter, setCategoryFilter] = useState<'All' | ToolCategory>(validInitialCategory);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const param = searchParams.get('category');
+    if (param && TOOL_CATEGORY_ORDER.includes(param as ToolCategory)) {
+      setCategoryFilter(param as ToolCategory);
+    } else if (!param) {
+      setCategoryFilter('All');
+    }
+  }, [searchParams]);
 
   const queryTool = searchParams.get('tool');
   if (queryTool && getToolById(queryTool)) {
@@ -1443,7 +1457,10 @@ export function ToolsPage() {
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const visibleCatalog = SEO_TOOLS_CATALOG.filter((item) => {
-    const matchesCat = categoryFilter === 'All' || item.category === categoryFilter;
+    const matchesCat =
+      categoryFilter === 'All' ||
+      item.category === categoryFilter ||
+      Boolean(item.secondaryCategories?.includes(categoryFilter));
     if (!matchesCat) return false;
     if (!normalizedQuery) return true;
     return (
@@ -1491,18 +1508,32 @@ export function ToolsPage() {
         {/* Smooth Search + Category Filter Bar */}
         <div className="mt-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F3EAD9] border border-[#CBB89D] rounded-xl w-fit">
-            {(['All', 'Metadata', 'Technical', 'Content', 'Generators'] as const).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategoryFilter(cat)}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  categoryFilter === cat ? 'bg-[#3D2516] text-[#FFFDF8] shadow-sm' : 'text-[#5C3D2E] hover:text-[#2A180D]'
-                }`}
-              >
-                {cat === 'All' ? t.toolsUi.allCategories : translateToolCategory(cat, t)}
-              </button>
-            ))}
+            {(['All', ...TOOL_CATEGORY_ORDER] as const).map((cat) => {
+              const count =
+                cat === 'All'
+                  ? SEO_TOOLS_CATALOG.length
+                  : SEO_TOOLS_CATALOG.filter(
+                      (item) => item.category === cat || Boolean(item.secondaryCategories?.includes(cat))
+                    ).length;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setCategoryFilter(cat);
+                    const next = new URLSearchParams(searchParams);
+                    if (cat === 'All') next.delete('category');
+                    else next.set('category', cat);
+                    setSearchParams(next, { replace: true });
+                  }}
+                  className={`px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                    categoryFilter === cat ? 'bg-[#3D2516] text-[#FFFDF8] shadow-sm' : 'text-[#5C3D2E] hover:text-[#2A180D]'
+                  }`}
+                >
+                  {cat === 'All' ? t.toolsUi.allCategories : `${translateToolCategory(cat, t)} (${count})`}
+                </button>
+              );
+            })}
           </div>
 
           <div className="relative w-full md:w-80">

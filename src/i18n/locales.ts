@@ -16,18 +16,36 @@ export function getTranslations(locale: LocaleCode): TranslationStrings {
   return translations[locale] ?? enBase;
 }
 
-export function translateToolCategory(
-  category: 'Metadata' | 'Technical' | 'Content' | 'Generators',
-  t: TranslationStrings
-): string {
+export type ToolCategory =
+  | 'Keyword Research'
+  | 'On-Page SEO'
+  | 'Technical SEO'
+  | 'Backlink & Authority'
+  | 'AI SEO & GEO'
+  | 'Content & Writing';
+
+export const TOOL_CATEGORY_ORDER: ToolCategory[] = [
+  'Keyword Research',
+  'On-Page SEO',
+  'Technical SEO',
+  'Backlink & Authority',
+  'AI SEO & GEO',
+  'Content & Writing',
+];
+
+export function translateToolCategory(category: ToolCategory, t: TranslationStrings): string {
   switch (category) {
-    case 'Metadata':
-      return t.toolsUi.catMetadata;
-    case 'Technical':
+    case 'Keyword Research':
+      return t.toolsUi.catKeywordResearch;
+    case 'On-Page SEO':
+      return t.toolsUi.catOnPage;
+    case 'Technical SEO':
       return t.toolsUi.catTechnical;
-    case 'Content':
-      return t.toolsUi.catContent;
-    case 'Generators':
-      return t.toolsUi.catGenerators;
+    case 'Backlink & Authority':
+      return t.toolsUi.catBacklinkAuthority;
+    case 'AI SEO & GEO':
+      return t.toolsUi.catAiGeo;
+    case 'Content & Writing':
+      return t.toolsUi.catContentWriting;
   }
 }

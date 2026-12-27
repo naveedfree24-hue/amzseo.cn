@@ -204,11 +204,13 @@ const FEATURE_ICONS = [
 
 type ToolGroupKey = 'all' | SeoToolDef['category'];
 
-const TOOL_GROUPS: Array<{ key: ToolGroupKey; label: string; desc: string }> = [
-  { key: 'Technical', label: 'Technical SEO', desc: 'Crawlability, indexability, status codes, links & hreflang' },
-  { key: 'Metadata', label: 'On-Page & Metadata', desc: 'Titles, descriptions, SERP previews, Open Graph & schema' },
-  { key: 'Content', label: 'Content & Readability', desc: 'Headings, word counts, keyword density & Flesch scores' },
-  { key: 'Generators', label: 'Generators & Schema', desc: 'XML sitemaps, robots.txt, JSON-LD, slugs & UTM builders' },
+const TOOL_GROUPS: Array<{ key: SeoToolDef['category']; label: string; desc: string }> = [
+  { key: 'Keyword Research', label: 'Keyword Research', desc: 'Keyword generator, search volume signals, clustering, autocomplete & PAA' },
+  { key: 'On-Page SEO', label: 'On-Page SEO', desc: 'Metadata, headings, schema, SERP previews, image alt & density checks' },
+  { key: 'Technical SEO', label: 'Technical SEO', desc: 'Page speed, Core Web Vitals, DNS, crawlability, redirects & sitemaps' },
+  { key: 'Backlink & Authority', label: 'Backlink & Authority', desc: 'Backlink checker, referring domains, domain age & link extraction' },
+  { key: 'AI SEO & GEO', label: 'AI SEO & GEO', desc: 'AI metadata generators, LLMs.txt builder, FAQ schema & citation signals' },
+  { key: 'Content & Writing', label: 'Content & Writing', desc: 'Article outlines, word counts, readability & keyword clustering' },
 ];
 
 const ILLUSTRATIVE_HISTORY = [
@@ -275,7 +277,7 @@ function IllustrativeMonitoringChart() {
 export function HomePage() {
   const { locale, t, localePath } = useI18n();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [activeToolGroup, setActiveToolGroup] = useState<ToolGroupKey>('Technical');
+  const [activeToolGroup, setActiveToolGroup] = useState<ToolGroupKey>('Keyword Research');
 
   const sampleAudit = useMemo(() => buildIllustrativeSampleAudit(), []);
 
@@ -335,7 +337,9 @@ export function HomePage() {
   const featuredPosts = BLOG_ARTICLES.slice(0, 3);
   const filteredTools = useMemo(() => {
     if (activeToolGroup === 'all') return SEO_TOOLS_CATALOG;
-    return SEO_TOOLS_CATALOG.filter((tool) => tool.category === activeToolGroup);
+    return SEO_TOOLS_CATALOG.filter(
+      (tool) => tool.category === activeToolGroup || Boolean(tool.secondaryCategories?.includes(activeToolGroup))
+    );
   }, [activeToolGroup]);
 
   const activeGroupMeta = TOOL_GROUPS.find((g) => g.key === activeToolGroup);
@@ -581,7 +585,9 @@ export function HomePage() {
           {/* Clean Category Underline Tabs */}
           <div role="tablist" aria-label="SEO Tool Categories" className="mt-8 flex flex-wrap items-center gap-1 border-b border-[#DFD2BE]">
             {TOOL_GROUPS.map((group) => {
-              const count = SEO_TOOLS_CATALOG.filter((item) => item.category === group.key).length;
+              const count = SEO_TOOLS_CATALOG.filter(
+                (item) => item.category === group.key || Boolean(item.secondaryCategories?.includes(group.key))
+              ).length;
               const isSelected = activeToolGroup === group.key;
               return (
                 <button

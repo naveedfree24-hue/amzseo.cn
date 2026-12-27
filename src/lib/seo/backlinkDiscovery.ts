@@ -16,21 +16,32 @@ export type BacklinkScope = 'domain_subdomains' | 'domain_exact' | 'exact_url';
 
 export interface DiscoveredCitation {
   sourceUrl: string;
-  sourceLabel: 'Wikipedia (EN)' | 'Wikipedia (FR)' | 'Wikipedia (DE)' | 'Wikipedia (ES)' | 'Hacker News';
-  sourceType: 'wikipedia' | 'hackernews';
+  sourceLabel: string;
+  sourceType: 'wikipedia' | 'wikidata' | 'hackernews' | 'github' | 'stackexchange';
   title: string;
   citedUrl: string;
   referringDomain: string;
   metaNote: string;
-  relHint: 'nofollow' | 'ugc';
+  relHint: 'nofollow' | 'ugc' | 'follow';
   points?: number;
   comments?: number;
+}
+
+export interface DiscoverySourceStat {
+  source: string;
+  returnedCount: number;
+  totalHits: number;
+  ok: boolean;
 }
 
 export interface DiscoveryResult {
   citations: DiscoveredCitation[];
   wikipediaCount: number;
   hackerNewsTotalHits: number;
+  githubTotalHits: number;
+  stackExchangeCount: number;
+  wikidataCount: number;
+  sourceStats: DiscoverySourceStat[];
   sourcesQueried: string[];
   sourcesSucceeded: string[];
 }
@@ -122,31 +133,78 @@ interface HnSearchResponse {
   nbHits?: number;
   hits?: Array<{
     objectID: string;
+    story_id?: number;
     title?: string;
+    story_title?: string;
     url?: string;
+    story_url?: string;
+    comment_text?: string;
     points?: number;
     num_comments?: number;
     created_at?: string;
   }>;
 }
 
+interface GitHubRepoSearchResponse {
+  total_count?: number;
+  items?: Array<{
+    full_name?: string;
+    html_url?: string;
+    description?: string | null;
+    homepage?: string | null;
+    stargazers_count?: number;
+    pushed_at?: string;
+  }>;
+}
+
+interface StackExchangeSearchResponse {
+  total?: number;
+  items?: Array<{
+    question_id?: number;
+    answer_id?: number;
+    item_type?: string;
+    title?: string;
+    score?: number;
+    is_answered?: boolean;
+    creation_date?: number;
+  }>;
+}
+
+type WikiLang = 'en' | 'fr' | 'de' | 'es' | 'it' | 'pt' | 'nl' | 'pl' | 'ru' | 'ja';
+
+const WIKI_LANG_LABELS: Record<WikiLang, string> = {
+  en: 'Wikipedia (EN)',
+  fr: 'Wikipedia (FR)',
+  de: 'Wikipedia (DE)',
+  es: 'Wikipedia (ES)',
+  it: 'Wikipedia (IT)',
+  pt: 'Wikipedia (PT)',
+  nl: 'Wikipedia (NL)',
+  pl: 'Wikipedia (PL)',
+  ru: 'Wikipedia (RU)',
+  ja: 'Wikipedia (JA)',
+};
+
 async function queryWikipediaLocale(
-  lang: 'en' | 'fr' | 'de' | 'es',
+  lang: WikiLang,
   queryHost: string,
   targetUrl: URL,
   scope: BacklinkScope
 ): Promise<{ ok: boolean; items: DiscoveredCitation[] }> {
-  const apiUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&list=exturlusage&euquery=${encodeURIComponent(queryHost)}&eulimit=10&eunamespace=0`;
-  const data = await fetchJsonWithTimeout<WikiExtUrlResponse>(apiUrl, DISCOVERY_TIMEOUT_MS);
+  const euQuery = scope === 'domain_subdomains' ? `*.${queryHost}` : queryHost;
+  const apiUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&list=exturlusage&euquery=${encodeURIComponent(euQuery)}&eulimit=25&eunamespace=0`;
+  let data = await fetchJsonWithTimeout<WikiExtUrlResponse>(apiUrl, DISCOVERY_TIMEOUT_MS);
+  let rawItems = data?.query?.exturlusage || [];
+  // Fallback without wildcard for MediaWiki instances that return empty on *.domain
+  if (scope === 'domain_subdomains' && (!data || rawItems.length === 0)) {
+    const fallbackUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&list=exturlusage&euquery=${encodeURIComponent(queryHost)}&eulimit=25&eunamespace=0`;
+    const fb = await fetchJsonWithTimeout<WikiExtUrlResponse>(fallbackUrl, DISCOVERY_TIMEOUT_MS);
+    if (fb) {
+      data = fb;
+      rawItems = fb.query?.exturlusage || [];
+    }
+  }
   if (!data) return { ok: false, items: [] };
-
-  const rawItems = data.query?.exturlusage || [];
-  const labelMap = {
-    en: 'Wikipedia (EN)',
-    fr: 'Wikipedia (FR)',
-    de: 'Wikipedia (DE)',
-    es: 'Wikipedia (ES)',
-  } as const;
 
   const items: DiscoveredCitation[] = [];
   for (const row of rawItems) {
@@ -155,7 +213,7 @@ async function queryWikipediaLocale(
     const slug = encodeURIComponent(row.title.replace(/ /g, '_'));
     items.push({
       sourceUrl: `https://${lang}.wikipedia.org/wiki/${slug}`,
-      sourceLabel: labelMap[lang],
+      sourceLabel: WIKI_LANG_LABELS[lang],
       sourceType: 'wikipedia',
       title: row.title,
       citedUrl: row.url,
@@ -167,17 +225,53 @@ async function queryWikipediaLocale(
   return { ok: true, items };
 }
 
+async function queryWikidata(
+  queryHost: string,
+  targetUrl: URL,
+  scope: BacklinkScope
+): Promise<{ ok: boolean; items: DiscoveredCitation[] }> {
+  const apiUrl = `https://www.wikidata.org/w/api.php?action=query&format=json&list=exturlusage&euquery=${encodeURIComponent(queryHost)}&eulimit=20`;
+  const data = await fetchJsonWithTimeout<WikiExtUrlResponse>(apiUrl, DISCOVERY_TIMEOUT_MS);
+  if (!data) return { ok: false, items: [] };
+
+  const items: DiscoveredCitation[] = [];
+  for (const row of data.query?.exturlusage || []) {
+    if (!row.title || !row.url) continue;
+    if (!matchesScope(row.url, targetUrl, scope)) continue;
+    const qSlug = encodeURIComponent(row.title.replace(/ /g, '_'));
+    items.push({
+      sourceUrl: `https://www.wikidata.org/wiki/${qSlug}`,
+      sourceLabel: 'Wikidata',
+      sourceType: 'wikidata',
+      title: `Wikidata item ${row.title}`,
+      citedUrl: row.url,
+      referringDomain: 'www.wikidata.org',
+      metaNote: 'Structured Wikidata entity citation (exturlusage API)',
+      relHint: 'nofollow',
+    });
+  }
+  return { ok: true, items };
+}
+
 async function queryHackerNews(
   queryHost: string,
   targetUrl: URL,
   scope: BacklinkScope
 ): Promise<{ ok: boolean; totalHits: number; items: DiscoveredCitation[] }> {
-  const apiUrl = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(queryHost)}&tags=story&restrictSearchableAttributes=url&hitsPerPage=12`;
-  const data = await fetchJsonWithTimeout<HnSearchResponse>(apiUrl, DISCOVERY_TIMEOUT_MS);
-  if (!data) return { ok: false, totalHits: 0, items: [] };
+  const [stories, comments] = await Promise.all([
+    fetchJsonWithTimeout<HnSearchResponse>(
+      `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(queryHost)}&tags=story&restrictSearchableAttributes=url&hitsPerPage=15`,
+      DISCOVERY_TIMEOUT_MS
+    ),
+    fetchJsonWithTimeout<HnSearchResponse>(
+      `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(queryHost)}&tags=comment&hitsPerPage=10`,
+      DISCOVERY_TIMEOUT_MS
+    ),
+  ]);
+  if (!stories && !comments) return { ok: false, totalHits: 0, items: [] };
 
   const items: DiscoveredCitation[] = [];
-  for (const hit of data.hits || []) {
+  for (const hit of stories?.hits || []) {
     if (!hit.objectID || !hit.url) continue;
     if (!matchesScope(hit.url, targetUrl, scope)) continue;
     const dateStr = hit.created_at ? hit.created_at.slice(0, 10) : '';
@@ -196,11 +290,99 @@ async function queryHackerNews(
       comments: cmts,
     });
   }
+  for (const hit of comments?.hits || []) {
+    if (!hit.objectID) continue;
+    const plain = (hit.comment_text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!plain.toLowerCase().includes(queryHost.toLowerCase())) continue;
+    const dateStr = hit.created_at ? hit.created_at.slice(0, 10) : '';
+    items.push({
+      sourceUrl: `https://news.ycombinator.com/item?id=${encodeURIComponent(hit.objectID)}`,
+      sourceLabel: 'Hacker News (Comment)',
+      sourceType: 'hackernews',
+      title: hit.story_title || `HN comment mentioning ${queryHost}`,
+      citedUrl: hit.story_url || `https://${queryHost}`,
+      referringDomain: 'news.ycombinator.com',
+      metaNote: `Discussion mention${dateStr ? ` · ${dateStr}` : ''}`,
+      relHint: 'ugc',
+    });
+  }
+
+  const totalHits =
+    (typeof stories?.nbHits === 'number' ? stories.nbHits : 0) +
+    (typeof comments?.nbHits === 'number' ? comments.nbHits : 0);
+
+  return { ok: true, totalHits: totalHits || items.length, items };
+}
+
+async function queryGitHubRepos(
+  queryHost: string
+): Promise<{ ok: boolean; totalHits: number; items: DiscoveredCitation[] }> {
+  const apiUrl = `https://api.github.com/search/repositories?q=${encodeURIComponent(queryHost)}&per_page=10&sort=stars&order=desc`;
+  const data = await fetchJsonWithTimeout<GitHubRepoSearchResponse>(apiUrl, DISCOVERY_TIMEOUT_MS, {
+    Accept: 'application/vnd.github+json',
+  });
+  if (!data) return { ok: false, totalHits: 0, items: [] };
+
+  const items: DiscoveredCitation[] = [];
+  for (const repo of data.items || []) {
+    if (!repo.html_url || !repo.full_name) continue;
+    const stars = typeof repo.stargazers_count === 'number' ? repo.stargazers_count : 0;
+    const pushed = repo.pushed_at ? repo.pushed_at.slice(0, 10) : '';
+    const desc = (repo.description || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+    items.push({
+      sourceUrl: repo.html_url,
+      sourceLabel: 'GitHub',
+      sourceType: 'github',
+      title: repo.full_name,
+      citedUrl: repo.homepage && /^https?:\/\//i.test(repo.homepage) ? repo.homepage : `https://${queryHost}`,
+      referringDomain: 'github.com',
+      metaNote: `${stars}★${pushed ? ` · Updated ${pushed}` : ''}${desc ? ` · ${desc}` : ''}`,
+      relHint: 'nofollow',
+      points: stars,
+    });
+  }
   return {
     ok: true,
-    totalHits: typeof data.nbHits === 'number' ? data.nbHits : items.length,
+    totalHits: typeof data.total_count === 'number' ? data.total_count : items.length,
     items,
   };
+}
+
+async function queryStackExchangeSite(
+  site: 'stackoverflow' | 'superuser' | 'serverfault',
+  label: string,
+  domain: string,
+  queryHost: string
+): Promise<{ ok: boolean; items: DiscoveredCitation[] }> {
+  const apiUrl = `https://api.stackexchange.com/2.3/search/excerpts?order=desc&sort=votes&q=${encodeURIComponent(queryHost)}&site=${site}&pagesize=8`;
+  const data = await fetchJsonWithTimeout<StackExchangeSearchResponse>(apiUrl, DISCOVERY_TIMEOUT_MS);
+  if (!data) return { ok: false, items: [] };
+
+  const items: DiscoveredCitation[] = [];
+  for (const row of data.items || []) {
+    if (!row.question_id || !row.title) continue;
+    const path = row.item_type === 'answer' && row.answer_id ? `a/${row.answer_id}` : `questions/${row.question_id}`;
+    const score = typeof row.score === 'number' ? row.score : 0;
+    const title = row.title
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .trim();
+    items.push({
+      sourceUrl: `https://${domain}/${path}`,
+      sourceLabel: label,
+      sourceType: 'stackexchange',
+      title,
+      citedUrl: `https://${queryHost}`,
+      referringDomain: domain,
+      metaNote: `Score ${score} · ${row.item_type === 'answer' ? 'Answer' : 'Question'} citing ${queryHost}`,
+      relHint: 'ugc',
+      points: score,
+    });
+  }
+  return { ok: true, items };
 }
 
 export async function discoverPublicBacklinks(targetUrl: URL, scope: BacklinkScope): Promise<DiscoveryResult> {
@@ -209,35 +391,69 @@ export async function discoverPublicBacklinks(targetUrl: URL, scope: BacklinkSco
       ? normalizeTargetHost(targetUrl.hostname)
       : extractApexDomain(targetUrl.hostname);
 
-  const sourcesQueried = ['Wikipedia (EN)', 'Wikipedia (FR)', 'Wikipedia (DE)', 'Wikipedia (ES)', 'Hacker News'];
+  const wikiLangs: WikiLang[] = ['en', 'fr', 'de', 'es', 'it', 'pt', 'nl', 'pl', 'ru', 'ja'];
+  const sourcesQueried = [
+    'Wikipedia (10 langs)',
+    'Wikidata',
+    'GitHub',
+    'Hacker News',
+    'Stack Overflow',
+    'Super User',
+    'Server Fault',
+  ];
+
   if (!isValidPublicHostForQuery(queryHost)) {
     return {
       citations: [],
       wikipediaCount: 0,
       hackerNewsTotalHits: 0,
+      githubTotalHits: 0,
+      stackExchangeCount: 0,
+      wikidataCount: 0,
+      sourceStats: [],
       sourcesQueried,
       sourcesSucceeded: [],
     };
   }
 
-  const [enRes, frRes, deRes, esRes, hnRes] = await Promise.all([
-    queryWikipediaLocale('en', queryHost, targetUrl, scope),
-    queryWikipediaLocale('fr', queryHost, targetUrl, scope),
-    queryWikipediaLocale('de', queryHost, targetUrl, scope),
-    queryWikipediaLocale('es', queryHost, targetUrl, scope),
+  const [wikiResults, wikidataRes, githubRes, hnRes, soRes, suRes, sfRes] = await Promise.all([
+    Promise.all(wikiLangs.map((lang) => queryWikipediaLocale(lang, queryHost, targetUrl, scope))),
+    queryWikidata(queryHost, targetUrl, scope),
+    queryGitHubRepos(queryHost),
     queryHackerNews(queryHost, targetUrl, scope),
+    queryStackExchangeSite('stackoverflow', 'Stack Overflow', 'stackoverflow.com', queryHost),
+    queryStackExchangeSite('superuser', 'Super User', 'superuser.com', queryHost),
+    queryStackExchangeSite('serverfault', 'Server Fault', 'serverfault.com', queryHost),
   ]);
 
-  const sourcesSucceeded: string[] = [];
-  if (enRes.ok) sourcesSucceeded.push('Wikipedia (EN)');
-  if (frRes.ok) sourcesSucceeded.push('Wikipedia (FR)');
-  if (deRes.ok) sourcesSucceeded.push('Wikipedia (DE)');
-  if (esRes.ok) sourcesSucceeded.push('Wikipedia (ES)');
-  if (hnRes.ok) sourcesSucceeded.push('Hacker News');
+  const wikiItems = wikiResults.flatMap((r) => r.items);
+  const wikiOk = wikiResults.some((r) => r.ok);
+
+  const sourceStats: DiscoverySourceStat[] = [
+    { source: 'Wikipedia (10 langs)', returnedCount: wikiItems.length, totalHits: wikiItems.length, ok: wikiOk },
+    { source: 'Wikidata', returnedCount: wikidataRes.items.length, totalHits: wikidataRes.items.length, ok: wikidataRes.ok },
+    { source: 'GitHub Repos', returnedCount: githubRes.items.length, totalHits: githubRes.totalHits, ok: githubRes.ok },
+    { source: 'Hacker News', returnedCount: hnRes.items.length, totalHits: hnRes.totalHits, ok: hnRes.ok },
+    { source: 'Stack Overflow', returnedCount: soRes.items.length, totalHits: soRes.items.length, ok: soRes.ok },
+    { source: 'Super User', returnedCount: suRes.items.length, totalHits: suRes.items.length, ok: suRes.ok },
+    { source: 'Server Fault', returnedCount: sfRes.items.length, totalHits: sfRes.items.length, ok: sfRes.ok },
+  ];
+
+  const sourcesSucceeded = sourceStats.filter((s) => s.ok).map((s) => s.source);
 
   const seen = new Set<string>();
   const citations: DiscoveredCitation[] = [];
-  const all = [...enRes.items, ...hnRes.items, ...frRes.items, ...deRes.items, ...esRes.items];
+  // Interleave diverse domains first so the top rows showcase real domain variety
+  const all = [
+    ...wikiItems.slice(0, 6),
+    ...githubRes.items,
+    ...soRes.items,
+    ...hnRes.items,
+    ...suRes.items,
+    ...wikidataRes.items,
+    ...sfRes.items,
+    ...wikiItems.slice(6),
+  ];
   for (const item of all) {
     if (!seen.has(item.sourceUrl)) {
       seen.add(item.sourceUrl);
@@ -245,13 +461,14 @@ export async function discoverPublicBacklinks(targetUrl: URL, scope: BacklinkSco
     }
   }
 
-  const wikipediaCount =
-    enRes.items.length + frRes.items.length + deRes.items.length + esRes.items.length;
-
   return {
     citations,
-    wikipediaCount,
+    wikipediaCount: wikiItems.length,
     hackerNewsTotalHits: hnRes.totalHits,
+    githubTotalHits: githubRes.totalHits,
+    stackExchangeCount: soRes.items.length + suRes.items.length + sfRes.items.length,
+    wikidataCount: wikidataRes.items.length,
+    sourceStats,
     sourcesQueried,
     sourcesSucceeded,
   };
@@ -401,7 +618,7 @@ export interface UnifiedBacklinkRow {
   sourceUrl: string;
   referringDomain: string;
   referringIp: string;
-  originBadge: 'Live Verified' | 'Wikipedia (EN)' | 'Wikipedia (FR)' | 'Wikipedia (DE)' | 'Wikipedia (ES)' | 'Hacker News';
+  originBadge: string;
   title: string;
   targetHref: string;
   anchorText: string;
@@ -428,6 +645,10 @@ export interface FullBacklinkAnalysisResponse extends BacklinkCheckResponse {
   discovery: {
     wikipediaCount: number;
     hackerNewsTotalHits: number;
+    githubTotalHits: number;
+    stackExchangeCount: number;
+    wikidataCount: number;
+    sourceStats: DiscoverySourceStat[];
     sourcesQueried: string[];
     sourcesSucceeded: string[];
     totalDiscovered: number;
@@ -647,11 +868,11 @@ export async function runFullBacklinkAnalysis(params: {
   const combinedInsights = [...baseReport.insights];
   if (discovery.citations.length === 0 && customUrls.length === 0) {
     combinedInsights.unshift(
-      `No public Wikipedia or Hacker News citations were found for ${apex} yet. Export your full real backlink list from Google Search Console (Links > External links > Export) and import it below for instant live verification.`
+      `No public Wikipedia, Wikidata, GitHub, Stack Exchange, or Hacker News citations were found for ${apex} yet. Export your full real backlink list from Google Search Console (Links > External links > Export) and import it below for instant live verification.`
     );
   } else if (discovery.citations.length > 0) {
     combinedInsights.unshift(
-      `Found ${discovery.citations.length} real public citation${discovery.citations.length === 1 ? '' : 's'} across ${discovery.sourcesSucceeded.length} public sources (${discovery.wikipediaCount} Wikipedia, ${discovery.hackerNewsTotalHits} total Hacker News story hits).`
+      `Found ${discovery.citations.length} real public citation${discovery.citations.length === 1 ? '' : 's'} across ${discovery.sourcesSucceeded.length} public sources (${discovery.wikipediaCount} Wikipedia, ${discovery.wikidataCount} Wikidata, ${discovery.githubTotalHits} GitHub repo hits, ${discovery.stackExchangeCount} Stack Exchange, ${discovery.hackerNewsTotalHits} Hacker News hits).`
     );
   }
 
@@ -662,6 +883,10 @@ export async function runFullBacklinkAnalysis(params: {
     discovery: {
       wikipediaCount: discovery.wikipediaCount,
       hackerNewsTotalHits: discovery.hackerNewsTotalHits,
+      githubTotalHits: discovery.githubTotalHits,
+      stackExchangeCount: discovery.stackExchangeCount,
+      wikidataCount: discovery.wikidataCount,
+      sourceStats: discovery.sourceStats,
       sourcesQueried: discovery.sourcesQueried,
       sourcesSucceeded: discovery.sourcesSucceeded,
       totalDiscovered: discovery.citations.length,
