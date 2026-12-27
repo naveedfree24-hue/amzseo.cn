@@ -177,7 +177,7 @@ const SNAPSHOT_STORAGE_KEY = 'naviseo_backlink_snapshots_v2';
 const MAX_CUSTOM_URLS = 25;
 const PAGE_SIZE = 10;
 
-const SAMPLE_DOMAINS = ['w3.org', 'schema.org', 'canva.com', 'fixpdf.org', '2qrcode.com'];
+const SAMPLE_DOMAINS = ['w3.org', 'schema.org', 'canva.com', 'sejda.com', 'pdf.org'];
 
 const SCOPE_OPTIONS: Array<{ value: BacklinkScope; shortLabel: string; hint: string }> = [
   { value: 'domain_subdomains', shortLabel: '*.domain.com/*', hint: 'Domain with subdomains' },
@@ -1611,7 +1611,7 @@ export function BacklinkCheckerWorkspace() {
                         onClick={() => setViewAll((v) => !v)}
                         className="px-4 py-1.5 rounded-lg bg-[#92400E] hover:bg-[#B45309] text-white text-xs font-bold cursor-pointer"
                       >
-                        {viewAll ? 'Show 5 Per Page' : `View All Backlinks (${filteredRows.length})`}
+                        {viewAll ? `Show ${PAGE_SIZE} Per Page` : `View All Backlinks (${filteredRows.length})`}
                       </button>
                     )}
                   </div>
@@ -1623,28 +1623,59 @@ export function BacklinkCheckerWorkspace() {
                   </div>
                   <div className="max-w-xl mx-auto space-y-1.5">
                     <h4 className="text-base font-bold text-[#2A180D]">
-                      No public Wikipedia or Hacker News citations found for {report.targetAudit.apexDomain} yet
+                      No exact-domain Wikipedia, Wikidata, GitHub, Stack Exchange, or Hacker News citations found for {report.targetAudit.apexDomain} yet
                     </h4>
                     <p className="text-xs text-[#5C3D2E] leading-relaxed">
-                      We never show invented backlink rows. Your target page itself was audited live ({report.targetAudit.httpStatus ? `HTTP ${report.targetAudit.httpStatus}` : 'check status'}). For your complete real backlink list, export <strong>Links → External links → Export</strong> from Google Search Console and drop the CSV below for live HTTP, anchor, and rel verification.
+                      We never invent fake backlinks. Newer or niche domains rarely appear in those 5 free public indexes yet—your target page itself was audited live ({report.targetAudit.httpStatus ? `HTTP ${report.targetAudit.httpStatus}` : 'check status'}). Import your Google Search Console CSV for your full real link list, or search live web mentions below.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setActivePowerTab('custom')}
+                      onClick={() => {
+                        setActivePowerTab('custom');
+                        document.getElementById('backlink-power-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
                       className="px-4 py-2 rounded-lg bg-[#92400E] hover:bg-[#B45309] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" /> Import GSC CSV / Verify Custom URLs
                     </button>
                     <button
                       type="button"
-                      onClick={() => setActivePowerTab('discovery')}
+                      onClick={() => {
+                        void runAnalysis({ target: 'w3.org', scroll: true });
+                      }}
+                      className="px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" /> Test Live Sample (w3.org)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePowerTab('discovery');
+                        document.getElementById('backlink-power-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
                       className="px-4 py-2 rounded-lg bg-white hover:bg-[#F3EAD9] border border-[#6B442A] text-[#3D2516] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Search className="w-3.5 h-3.5" /> Open Google &amp; Bing Discovery Queries
                     </button>
                   </div>
+                  {report.targetAudit.discoveryQueries?.length > 0 && (
+                    <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
+                      {report.targetAudit.discoveryQueries.slice(0, 3).map((dq) => (
+                        <a
+                          key={dq.label}
+                          href={dq.searchUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-lg bg-[#FAF5EC] hover:bg-[#F3EAD9] border border-[#CBB89D] text-[11px] font-semibold text-[#3D2516] inline-flex items-center gap-1"
+                        >
+                          <span>{dq.label}</span>
+                          <ExternalLink className="w-3 h-3 text-[#92400E]" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
