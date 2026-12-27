@@ -77,6 +77,38 @@ function normalizeUrlPath(raw: string): string {
   }
 }
 
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function stripHtmlTags(raw: string): string {
+  return raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function containsExactDomain(text: string, queryHost: string): boolean {
+  if (!text || !queryHost) return false;
+  const hostPattern = escapeRegex(queryHost.toLowerCase());
+  const re = new RegExp(`(?<![a-z0-9.-])${hostPattern}(?![a-z0-9.-])`, 'i');
+  return re.test(text);
+}
+
+function extractMatchedUrl(text: string, queryHost: string): string | null {
+  if (!text || !queryHost) return null;
+  const hostPattern = escapeRegex(queryHost.toLowerCase());
+  const re = new RegExp(`https?://(?:[a-z0-9-]+\\.)*${hostPattern}(?:/[^\\s"'<>)]*)?`, 'i');
+  const m = text.match(re);
+  if (!m) return null;
+  return m[0].replace(/[.,;:!?)]+$/, '');
+}
+
 function matchesScope(citedUrl: string, targetUrl: URL, scope: BacklinkScope): boolean {
   let parsed: URL;
   try {
@@ -164,6 +196,7 @@ interface StackExchangeSearchResponse {
     answer_id?: number;
     item_type?: string;
     title?: string;
+    excerpt?: string;
     score?: number;
     is_answered?: boolean;
     creation_date?: number;
@@ -192,12 +225,12 @@ async function queryWikipediaLocale(
   scope: BacklinkScope
 ): Promise<{ ok: boolean; items: DiscoveredCitation[] }> {
   const euQuery = scope === 'domain_subdomains' ? `*.${queryHost}` : queryHost;
-  const apiUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&list=exturlusage&euquery=${encodeURIComponent(euQuery)}&eulimit=25&eunamespace=0`;
+  const apiUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&list=exturlusage&euquery=${encodeURIComponent(euQuery)}&eulimit=50&eunamespace=0`;
   let data = await fetchJsonWithTimeout<WikiExtUrlResponse>(apiUrl, DISCOVERY_TIMEOUT_MS);
   let rawItems = data?.query?.exturlusage || [];
   // Fallback without wildcard for MediaWiki instances that return empty on *.domain
   if (scope === 'domain_subdomains' && (!data || rawItems.length === 0)) {
-    const fallbackUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&list=exturlusage&euquery=${encodeURIComponent(queryHost)}&eulimit=25&eunamespace=0`;
+    const fallbackUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&list=exturlusage&euquery=${encodeURIComponent(queryHost)}&eulimit=50&eunamespace=0`;
     const fb = await fetchJsonWithTimeout<WikiExtUrlResponse>(fallbackUrl, DISCOVERY_TIMEOUT_MS);
     if (fb) {
       data = fb;
@@ -290,34 +323,41 @@ async function queryHackerNews(
       comments: cmts,
     });
   }
+  let verifiedCommentHits = 0;
   for (const hit of comments?.hits || []) {
     if (!hit.objectID) continue;
-    const plain = (hit.comment_text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!plain.toLowerCase().includes(queryHost.toLowerCase())) continue;
+    const rawComment = hit.comment_text || '';
+    const plain = stripHtmlTags(rawComment);
+    if (!containsExactDomain(plain, queryHost)) continue;
+    const extractedUrl = extractMatchedUrl(plain, queryHost) || `https://${queryHost}`;
+    if (!matchesScope(extractedUrl, targetUrl, scope)) continue;
+    verifiedCommentHits += 1;
     const dateStr = hit.created_at ? hit.created_at.slice(0, 10) : '';
     items.push({
       sourceUrl: `https://news.ycombinator.com/item?id=${encodeURIComponent(hit.objectID)}`,
       sourceLabel: 'Hacker News (Comment)',
       sourceType: 'hackernews',
-      title: hit.story_title || `HN comment mentioning ${queryHost}`,
-      citedUrl: hit.story_url || `https://${queryHost}`,
+      title: hit.story_title || `HN comment citing ${queryHost}`,
+      citedUrl: extractedUrl,
       referringDomain: 'news.ycombinator.com',
-      metaNote: `Discussion mention${dateStr ? ` · ${dateStr}` : ''}`,
+      metaNote: `Verified domain mention${dateStr ? ` · ${dateStr}` : ''}`,
       relHint: 'ugc',
     });
   }
 
-  const totalHits =
-    (typeof stories?.nbHits === 'number' ? stories.nbHits : 0) +
-    (typeof comments?.nbHits === 'number' ? comments.nbHits : 0);
+  const storyCount = typeof stories?.nbHits === 'number' ? stories.nbHits : items.filter((i) => i.sourceLabel === 'Hacker News').length;
+  const totalHits = storyCount + verifiedCommentHits;
 
-  return { ok: true, totalHits: totalHits || items.length, items };
+  return { ok: true, totalHits: Math.max(totalHits, items.length), items };
 }
 
 async function queryGitHubRepos(
-  queryHost: string
+  queryHost: string,
+  targetUrl: URL,
+  scope: BacklinkScope
 ): Promise<{ ok: boolean; totalHits: number; items: DiscoveredCitation[] }> {
-  const apiUrl = `https://api.github.com/search/repositories?q=${encodeURIComponent(queryHost)}&per_page=10&sort=stars&order=desc`;
+  // Query quoted domain string, then strictly verify homepage or description contains the exact domain (eliminates fuzzy README/arXiv noise)
+  const apiUrl = `https://api.github.com/search/repositories?q=${encodeURIComponent(`"${queryHost}"`)}&per_page=20&sort=stars&order=desc`;
   const data = await fetchJsonWithTimeout<GitHubRepoSearchResponse>(apiUrl, DISCOVERY_TIMEOUT_MS, {
     Accept: 'application/vnd.github+json',
   });
@@ -326,24 +366,29 @@ async function queryGitHubRepos(
   const items: DiscoveredCitation[] = [];
   for (const repo of data.items || []) {
     if (!repo.html_url || !repo.full_name) continue;
+    const hp = (repo.homepage || '').trim();
+    const hpMatches = Boolean(hp && /^https?:\/\//i.test(hp) && matchesScope(hp, targetUrl, scope));
+    const desc = (repo.description || '').replace(/\s+/g, ' ').trim();
+    const descMatches = containsExactDomain(desc, queryHost);
+    if (!hpMatches && !descMatches) continue;
     const stars = typeof repo.stargazers_count === 'number' ? repo.stargazers_count : 0;
     const pushed = repo.pushed_at ? repo.pushed_at.slice(0, 10) : '';
-    const desc = (repo.description || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+    const citedUrl = hpMatches ? hp : extractMatchedUrl(desc, queryHost) || `https://${queryHost}`;
     items.push({
       sourceUrl: repo.html_url,
       sourceLabel: 'GitHub',
       sourceType: 'github',
       title: repo.full_name,
-      citedUrl: repo.homepage && /^https?:\/\//i.test(repo.homepage) ? repo.homepage : `https://${queryHost}`,
+      citedUrl,
       referringDomain: 'github.com',
-      metaNote: `${stars}★${pushed ? ` · Updated ${pushed}` : ''}${desc ? ` · ${desc}` : ''}`,
+      metaNote: `${stars}★${pushed ? ` · Updated ${pushed}` : ''}${desc ? ` · ${desc.slice(0, 85)}` : ''}`,
       relHint: 'nofollow',
       points: stars,
     });
   }
   return {
     ok: true,
-    totalHits: typeof data.total_count === 'number' ? data.total_count : items.length,
+    totalHits: items.length,
     items,
   };
 }
@@ -352,32 +397,33 @@ async function queryStackExchangeSite(
   site: 'stackoverflow' | 'superuser' | 'serverfault',
   label: string,
   domain: string,
-  queryHost: string
+  queryHost: string,
+  targetUrl: URL,
+  scope: BacklinkScope
 ): Promise<{ ok: boolean; items: DiscoveredCitation[] }> {
-  const apiUrl = `https://api.stackexchange.com/2.3/search/excerpts?order=desc&sort=votes&q=${encodeURIComponent(queryHost)}&site=${site}&pagesize=8`;
+  const apiUrl = `https://api.stackexchange.com/2.3/search/excerpts?order=desc&sort=votes&q=${encodeURIComponent(`url:"${queryHost}"`)}&site=${site}&pagesize=15`;
   const data = await fetchJsonWithTimeout<StackExchangeSearchResponse>(apiUrl, DISCOVERY_TIMEOUT_MS);
   if (!data) return { ok: false, items: [] };
 
   const items: DiscoveredCitation[] = [];
   for (const row of data.items || []) {
     if (!row.question_id || !row.title) continue;
+    const title = stripHtmlTags(row.title);
+    const excerpt = stripHtmlTags(row.excerpt || '');
+    // Strictly verify the exact domain appears in the excerpt or title (prevents wkhtmltopdf.org / partial-word noise)
+    if (!containsExactDomain(excerpt, queryHost) && !containsExactDomain(title, queryHost)) continue;
+    const citedUrl = extractMatchedUrl(excerpt, queryHost) || `https://${queryHost}`;
+    if (!matchesScope(citedUrl, targetUrl, scope)) continue;
     const path = row.item_type === 'answer' && row.answer_id ? `a/${row.answer_id}` : `questions/${row.question_id}`;
     const score = typeof row.score === 'number' ? row.score : 0;
-    const title = row.title
-      .replace(/&amp;/g, '&')
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .trim();
     items.push({
       sourceUrl: `https://${domain}/${path}`,
       sourceLabel: label,
       sourceType: 'stackexchange',
       title,
-      citedUrl: `https://${queryHost}`,
+      citedUrl,
       referringDomain: domain,
-      metaNote: `Score ${score} · ${row.item_type === 'answer' ? 'Answer' : 'Question'} citing ${queryHost}`,
+      metaNote: `Score ${score} · Verified ${row.item_type === 'answer' ? 'answer' : 'question'} citing ${queryHost}`,
       relHint: 'ugc',
       points: score,
     });
@@ -419,11 +465,11 @@ export async function discoverPublicBacklinks(targetUrl: URL, scope: BacklinkSco
   const [wikiResults, wikidataRes, githubRes, hnRes, soRes, suRes, sfRes] = await Promise.all([
     Promise.all(wikiLangs.map((lang) => queryWikipediaLocale(lang, queryHost, targetUrl, scope))),
     queryWikidata(queryHost, targetUrl, scope),
-    queryGitHubRepos(queryHost),
+    queryGitHubRepos(queryHost, targetUrl, scope),
     queryHackerNews(queryHost, targetUrl, scope),
-    queryStackExchangeSite('stackoverflow', 'Stack Overflow', 'stackoverflow.com', queryHost),
-    queryStackExchangeSite('superuser', 'Super User', 'superuser.com', queryHost),
-    queryStackExchangeSite('serverfault', 'Server Fault', 'serverfault.com', queryHost),
+    queryStackExchangeSite('stackoverflow', 'Stack Overflow', 'stackoverflow.com', queryHost, targetUrl, scope),
+    queryStackExchangeSite('superuser', 'Super User', 'superuser.com', queryHost, targetUrl, scope),
+    queryStackExchangeSite('serverfault', 'Server Fault', 'serverfault.com', queryHost, targetUrl, scope),
   ]);
 
   const wikiItems = wikiResults.flatMap((r) => r.items);
@@ -492,6 +538,190 @@ export async function fetchOptionalOpenPageRank(
   return {
     score,
     rank: Number.isFinite(rankNum) && rankNum > 0 ? rankNum : null,
+  };
+}
+
+interface DataForSeoSummaryResult {
+  rank?: number;
+  backlinks?: number;
+  referring_domains?: number;
+  referring_ips?: number;
+  referring_main_domains?: number;
+  broken_backlinks?: number;
+  referring_links_attributes?: {
+    nofollow?: number;
+    ugc?: number;
+    sponsored?: number;
+  };
+}
+
+interface DataForSeoBacklinkItem {
+  domain_from?: string;
+  url_from?: string;
+  url_to?: string;
+  domain_from_ip?: string;
+  page_from_title?: string;
+  page_from_status_code?: number;
+  anchor?: string;
+  dofollow?: boolean;
+  attributes?: string[];
+  item_type?: string;
+  rank?: number;
+}
+
+interface DataForSeoEnvelope<T> {
+  status_code?: number;
+  tasks?: Array<{
+    status_code?: number;
+    result?: T[];
+  }>;
+}
+
+interface DataForSeoFullResult {
+  summary: {
+    rankScore: number;
+    totalBacklinks: number;
+    referringDomains: number;
+    referringIps: number;
+    brokenBacklinks: number;
+    nofollowCount: number;
+    ugcOrSponsoredCount: number;
+    followCount: number;
+    followPercent: number;
+  };
+  rows: UnifiedBacklinkRow[];
+}
+
+async function fetchOptionalDataForSeoBacklinks(
+  targetUrl: URL,
+  scope: BacklinkScope
+): Promise<DataForSeoFullResult | null> {
+  const login = (process.env.DATAFORSEO_LOGIN || '').trim();
+  const password = (process.env.DATAFORSEO_PASSWORD || '').trim();
+  if (!login || !password) return null;
+
+  const target =
+    scope === 'exact_url'
+      ? targetUrl.toString()
+      : scope === 'domain_exact'
+        ? normalizeTargetHost(targetUrl.hostname)
+        : extractApexDomain(targetUrl.hostname);
+  const authHeader = `Basic ${Buffer.from(`${login}:${password}`).toString('base64')}`;
+
+  const postJson = async <T>(endpoint: string, body: unknown): Promise<T | null> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const res = await fetch(`https://api.dataforseo.com/v3/${endpoint}`, {
+        method: 'POST',
+        headers: {
+          Authorization: authHeader,
+          'Content-Type': 'application/json',
+          'User-Agent': UA,
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      return (await res.json()) as T;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const [sumEnv, listEnv] = await Promise.all([
+    postJson<DataForSeoEnvelope<DataForSeoSummaryResult>>('backlinks/summary/live', [
+      { target, include_subdomains: scope === 'domain_subdomains', internal_list_limit: 1 },
+    ]),
+    postJson<DataForSeoEnvelope<{ items?: DataForSeoBacklinkItem[] }>>('backlinks/backlinks/live', [
+      {
+        target,
+        include_subdomains: scope === 'domain_subdomains',
+        mode: 'one_per_domain',
+        limit: 50,
+        order_by: ['rank,desc'],
+      },
+    ]),
+  ]);
+
+  const sum = sumEnv?.tasks?.[0]?.result?.[0];
+  if (!sum || typeof sum.backlinks !== 'number') return null;
+
+  const totalBacklinks = Math.max(0, Math.round(sum.backlinks));
+  const referringDomains = Math.max(0, Math.round(sum.referring_domains || sum.referring_main_domains || 0));
+  const referringIps = Math.max(0, Math.round(sum.referring_ips || 0));
+  const brokenBacklinks = Math.max(0, Math.round(sum.broken_backlinks || 0));
+  const nofollowRaw = Math.max(0, Math.round(sum.referring_links_attributes?.nofollow || 0));
+  const ugcRaw = Math.max(0, Math.round(sum.referring_links_attributes?.ugc || 0));
+  const sponsoredRaw = Math.max(0, Math.round(sum.referring_links_attributes?.sponsored || 0));
+  const ugcOrSponsoredCount = ugcRaw + sponsoredRaw;
+  const followCount = Math.max(0, totalBacklinks - nofollowRaw - ugcOrSponsoredCount);
+  const followPercent = totalBacklinks > 0 ? Math.round((followCount / totalBacklinks) * 100) : 0;
+  // DataForSEO rank is 0..1000
+  const rankScore = Math.max(0, Math.min(100, Math.round((sum.rank || 0) / 10)));
+
+  const items = listEnv?.tasks?.[0]?.result?.[0]?.items || [];
+  const rows: UnifiedBacklinkRow[] = [];
+  for (const item of items) {
+    if (!item.url_from) continue;
+    const attrs = Array.isArray(item.attributes) ? item.attributes : [];
+    const relLabel: UnifiedBacklinkRow['relLabel'] = attrs.includes('sponsored')
+      ? 'Sponsored'
+      : attrs.includes('ugc')
+        ? 'UGC'
+        : item.dofollow === false || attrs.includes('nofollow')
+          ? 'Nofollow'
+          : 'Follow';
+    const anchor = (item.anchor || '').trim();
+    const anchorCategory = !anchor
+      ? 'empty'
+      : /^https?:\/\//i.test(anchor)
+        ? 'naked_url'
+        : item.item_type === 'image'
+          ? 'image_alt'
+          : 'contextual';
+    rows.push({
+      id: item.url_from,
+      sourceUrl: item.url_from,
+      referringDomain: item.domain_from || extractApexDomain(item.url_from),
+      referringIp: item.domain_from_ip || '—',
+      originBadge: 'DataForSEO Index',
+      title: item.page_from_title || item.domain_from || item.url_from,
+      targetHref: item.url_to || targetUrl.toString(),
+      anchorText: anchor || '(no anchor text)',
+      anchorCategory,
+      relLabel,
+      relRaw: attrs.join(' ') || (item.dofollow === false ? 'nofollow' : 'follow'),
+      placement: 'content',
+      httpStatus: typeof item.page_from_status_code === 'number' ? item.page_from_status_code : null,
+      status: item.page_from_status_code && item.page_from_status_code >= 400 ? 'Broken Source' : 'Indexed Live',
+      contextSnippet: '',
+      sourceRobots: '',
+      sourceNoindex: false,
+      sourceCanonicalMismatch: false,
+      totalExternalLinksOnPage: 0,
+      matchesFoundOnPage: 1,
+      latencyMs: 0,
+      riskFlags: [],
+      metaNote: `Full web index · Page Rank ${item.rank ?? 0}`,
+    });
+  }
+
+  return {
+    summary: {
+      rankScore,
+      totalBacklinks,
+      referringDomains,
+      referringIps,
+      brokenBacklinks,
+      nofollowCount: nofollowRaw,
+      ugcOrSponsoredCount,
+      followCount,
+      followPercent,
+    },
+    rows,
   };
 }
 
@@ -641,6 +871,8 @@ export interface UnifiedBacklinkRow {
 
 export interface FullBacklinkAnalysisResponse extends BacklinkCheckResponse {
   scope: BacklinkScope;
+  dataMode: 'full_web_index' | 'public_citations_sample';
+  dataProviderLabel: string;
   authority: AuthorityMetric;
   discovery: {
     wikipediaCount: number;
@@ -695,8 +927,9 @@ export async function runFullBacklinkAnalysis(params: {
     )
   ).slice(0, 25);
 
-  // Step 1: Discover real public citations + fetch optional OpenPageRank in parallel
-  const [discovery, openPageRank] = await Promise.all([
+  // Step 1: Query optional DataForSEO full-web index, free public citations, and optional OpenPageRank in parallel
+  const [dataForSeo, discovery, openPageRank] = await Promise.all([
+    fetchOptionalDataForSeoBacklinks(targetUrl, scope),
     discoverPublicBacklinks(targetUrl, scope),
     fetchOptionalOpenPageRank(apex),
   ]);
@@ -775,6 +1008,15 @@ export async function runFullBacklinkAnalysis(params: {
         riskFlags: r.riskFlags,
         metaNote: r.httpStatus ? `HTTP ${r.httpStatus} · ${r.latencyMs}ms` : r.errorMessage || 'Unreachable',
       });
+    }
+  }
+
+  // When full-web DataForSEO index is active, show top globally ranked referring domains first
+  if (dataForSeo && dataForSeo.rows.length > 0) {
+    for (const row of dataForSeo.rows) {
+      if (seenRowUrls.has(row.sourceUrl)) continue;
+      seenRowUrls.add(row.sourceUrl);
+      unifiedRows.push(row);
     }
   }
 
@@ -857,28 +1099,49 @@ export async function runFullBacklinkAnalysis(params: {
   const missingOrErrorCount = unifiedRows.filter((r) => r.relLabel === 'Missing' || r.relLabel === 'Error' || r.relLabel === 'Blocked').length;
   const activeCount = followCount + nofollowCount + sponsoredOrUgcCount;
 
-  const authority = computeAuthorityOrReadiness({
-    openPageRank,
-    targetAudit: baseReport.targetAudit,
-    liveResults: baseReport.results,
-    discoveredCount: discovery.citations.length,
-    uniqueDomains: refDomains.size,
-  });
+  const isFullWebIndex = Boolean(dataForSeo);
+  const authority: AuthorityMetric = isFullWebIndex && dataForSeo
+    ? {
+        score: dataForSeo.summary.rankScore,
+        label: 'Domain Rank (DataForSEO)',
+        isExternalRank: true,
+        provider: 'DataForSEO Backlinks Index',
+        globalRank: null,
+        breakdown: [
+          `Real full-web Backlink Rank (${dataForSeo.summary.rankScore}/100) from DataForSEO v3.`,
+          `${dataForSeo.summary.totalBacklinks.toLocaleString('en-US')} total backlinks across ${dataForSeo.summary.referringDomains.toLocaleString('en-US')} referring domains.`,
+        ],
+      }
+    : computeAuthorityOrReadiness({
+        openPageRank,
+        targetAudit: baseReport.targetAudit,
+        liveResults: baseReport.results,
+        discoveredCount: discovery.citations.length,
+        uniqueDomains: refDomains.size,
+      });
 
   const combinedInsights = [...baseReport.insights];
-  if (discovery.citations.length === 0 && customUrls.length === 0) {
+  if (isFullWebIndex && dataForSeo) {
     combinedInsights.unshift(
-      `No public Wikipedia, Wikidata, GitHub, Stack Exchange, or Hacker News citations were found for ${apex} yet. Export your full real backlink list from Google Search Console (Links > External links > Export) and import it below for instant live verification.`
+      `Full web index active (DataForSEO): ${dataForSeo.summary.totalBacklinks.toLocaleString('en-US')} total backlinks from ${dataForSeo.summary.referringDomains.toLocaleString('en-US')} referring domains and ${dataForSeo.summary.referringIps.toLocaleString('en-US')} unique IPs.`
+    );
+  } else if (discovery.citations.length === 0 && customUrls.length === 0) {
+    combinedInsights.unshift(
+      `No exact-domain public Wikipedia, Wikidata, GitHub, Stack Exchange, or Hacker News citations were found for ${apex}. Free public sources only cover a tiny fraction of the web—import your Google Search Console CSV for your full link list or enable server-side DataForSEO credentials for full-web counts.`
     );
   } else if (discovery.citations.length > 0) {
     combinedInsights.unshift(
-      `Found ${discovery.citations.length} real public citation${discovery.citations.length === 1 ? '' : 's'} across ${discovery.sourcesSucceeded.length} public sources (${discovery.wikipediaCount} Wikipedia, ${discovery.wikidataCount} Wikidata, ${discovery.githubTotalHits} GitHub repo hits, ${discovery.stackExchangeCount} Stack Exchange, ${discovery.hackerNewsTotalHits} Hacker News hits).`
+      `Found ${discovery.citations.length} verified exact-domain public citation${discovery.citations.length === 1 ? '' : 's'} across ${discovery.sourcesSucceeded.length} free public sources (${discovery.wikipediaCount} Wikipedia, ${discovery.wikidataCount} Wikidata, ${discovery.githubTotalHits} GitHub, ${discovery.stackExchangeCount} Stack Exchange, ${discovery.hackerNewsTotalHits} Hacker News). This is a public sample—not the full web total.`
     );
   }
 
   return {
     ...baseReport,
     scope,
+    dataMode: isFullWebIndex ? 'full_web_index' : 'public_citations_sample',
+    dataProviderLabel: isFullWebIndex
+      ? 'DataForSEO Full Web Index'
+      : 'Verified Free Public Citations (Sample)',
     authority,
     discovery: {
       wikipediaCount: discovery.wikipediaCount,
@@ -894,17 +1157,30 @@ export async function runFullBacklinkAnalysis(params: {
     targetIp: ipMap[baseReport.targetAudit.hostname.toLowerCase()] || uniqueIps[0] || '—',
     uniqueReferringIps: refIps.size,
     unifiedRows,
-    combinedSummary: {
-      totalBacklinksFound: unifiedRows.length,
-      uniqueReferringDomains: refDomains.size,
-      uniqueReferringIps: refIps.size,
-      followCount,
-      nofollowCount,
-      sponsoredOrUgcCount,
-      liveVerifiedCount,
-      missingOrErrorCount,
-      followPercent: activeCount > 0 ? Math.round((followCount / activeCount) * 100) : 0,
-    },
+    combinedSummary:
+      isFullWebIndex && dataForSeo
+        ? {
+            totalBacklinksFound: dataForSeo.summary.totalBacklinks,
+            uniqueReferringDomains: dataForSeo.summary.referringDomains,
+            uniqueReferringIps: dataForSeo.summary.referringIps,
+            followCount: dataForSeo.summary.followCount,
+            nofollowCount: dataForSeo.summary.nofollowCount,
+            sponsoredOrUgcCount: dataForSeo.summary.ugcOrSponsoredCount,
+            liveVerifiedCount,
+            missingOrErrorCount: dataForSeo.summary.brokenBacklinks,
+            followPercent: dataForSeo.summary.followPercent,
+          }
+        : {
+            totalBacklinksFound: unifiedRows.length,
+            uniqueReferringDomains: refDomains.size,
+            uniqueReferringIps: refIps.size,
+            followCount,
+            nofollowCount,
+            sponsoredOrUgcCount,
+            liveVerifiedCount,
+            missingOrErrorCount,
+            followPercent: activeCount > 0 ? Math.round((followCount / activeCount) * 100) : 0,
+          },
     insights: combinedInsights,
   };
 }

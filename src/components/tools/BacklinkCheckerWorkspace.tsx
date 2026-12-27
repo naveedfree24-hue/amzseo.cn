@@ -113,6 +113,8 @@ interface BacklinkResultItem {
 interface FullBacklinkAnalysisResponse {
   checkedAt: string;
   scope: BacklinkScope;
+  dataMode?: 'full_web_index' | 'public_citations_sample';
+  dataProviderLabel?: string;
   authority: AuthorityMetric;
   discovery: {
     wikipediaCount: number;
@@ -1060,10 +1062,23 @@ export function BacklinkCheckerWorkspace() {
             {/* Title row */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
-                  Backlink Check:{' '}
-                  <span className="text-emerald-800">{report.targetAudit.apexDomain}</span>
-                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2A180D]">
+                    Backlink Check:{' '}
+                    <span className="text-emerald-800">{report.targetAudit.apexDomain}</span>
+                  </h2>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                      report.dataMode === 'full_web_index'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                        : 'bg-amber-50 border-amber-300 text-amber-900'
+                    }`}
+                  >
+                    {report.dataMode === 'full_web_index'
+                      ? 'Full Web Index (DataForSEO Live)'
+                      : 'Public Citations Sample'}
+                  </span>
+                </div>
                 <p className="mt-1 text-xs text-[#7D6352]">
                   Scope: <strong className="text-[#3D2516]">{SCOPE_OPTIONS.find((s) => s.value === report.scope)?.hint}</strong> · Checked{' '}
                   {report.checkedAt.slice(0, 16).replace('T', ' ')} UTC · Sources: {report.discovery.sourcesSucceeded.join(', ') || 'Direct HTTP only'}
@@ -1072,7 +1087,10 @@ export function BacklinkCheckerWorkspace() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setActivePowerTab((t) => (t === 'custom' ? null : 'custom'))}
+                  onClick={() => {
+                    setActivePowerTab('custom');
+                    document.getElementById('backlink-power-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
                   className="px-3.5 py-2 rounded-lg bg-[#FFFDF8] hover:bg-[#F3EAD9] border border-[#6B442A] text-xs font-semibold text-[#3D2516] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
@@ -1080,7 +1098,10 @@ export function BacklinkCheckerWorkspace() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActivePowerTab((t) => (t === 'competitor' ? null : 'competitor'))}
+                  onClick={() => {
+                    setActivePowerTab('competitor');
+                    document.getElementById('backlink-power-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
                   className="px-3.5 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <BarChart3 className="w-3.5 h-3.5" />
@@ -1089,12 +1110,39 @@ export function BacklinkCheckerWorkspace() {
               </div>
             </div>
 
-            {/* 5-KPI Executive Strip (Backlinko-style!) */}
+            {report.dataMode !== 'full_web_index' && (
+              <div className="rounded-xl bg-amber-50/90 border border-amber-300 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950">
+                <div className="flex items-start gap-2.5">
+                  <Info className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />
+                  <p className="leading-relaxed">
+                    <strong>Why this count is smaller than Semrush/Backlinko:</strong> Sites like <span className="font-mono">sejda.com</span> (20K+) or <span className="font-mono">pdf.org</span> (7K+) have thousands of links across the private web. Free public APIs only expose verified exact-domain citations (Wikipedia, Wikidata, GitHub, Stack Exchange, Hacker News)—never random noise or fake numbers. For your complete link list, import your free <strong>Google Search Console CSV</strong> or connect a server-side <strong>DataForSEO</strong> backlink index key.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActivePowerTab('custom');
+                    document.getElementById('backlink-power-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FFFDF8] text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Import GSC CSV
+                </button>
+              </div>
+            )}
+
+            {/* 5-KPI Executive Strip */}
             <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl overflow-hidden shadow-sm">
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#E7D8BE]">
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-1">
-                    <p className="text-xs font-medium text-[#7D6352]">{report.authority.isExternalRank ? 'OpenPageRank' : 'Readiness Score'}</p>
+                    <p className="text-xs font-medium text-[#7D6352]">
+                      {report.dataMode === 'full_web_index'
+                        ? 'Domain Rank'
+                        : report.authority.isExternalRank
+                          ? 'OpenPageRank'
+                          : 'Readiness Score'}
+                    </p>
                     <button
                       type="button"
                       onClick={() => setShowScoreBreakdown((v) => !v)}
@@ -1110,21 +1158,27 @@ export function BacklinkCheckerWorkspace() {
                   </p>
                 </div>
                 <div className="p-5">
-                  <p className="text-xs font-medium text-[#7D6352]">Referring Domains</p>
+                  <p className="text-xs font-medium text-[#7D6352]">
+                    {report.dataMode === 'full_web_index' ? 'Referring Domains' : 'Public Domains'}
+                  </p>
                   <p className="mt-2 text-3xl font-bold text-[#92400E] tabular-nums font-display">
-                    {report.combinedSummary.uniqueReferringDomains}
+                    {report.combinedSummary.uniqueReferringDomains.toLocaleString('en-US')}
                   </p>
                 </div>
                 <div className="p-5">
-                  <p className="text-xs font-medium text-[#7D6352]">Backlinks Found</p>
+                  <p className="text-xs font-medium text-[#7D6352]">
+                    {report.dataMode === 'full_web_index' ? 'Total Backlinks' : 'Public Citations'}
+                  </p>
                   <p className="mt-2 text-3xl font-bold text-[#92400E] tabular-nums font-display">
-                    {report.combinedSummary.totalBacklinksFound}
+                    {report.combinedSummary.totalBacklinksFound.toLocaleString('en-US')}
                   </p>
                 </div>
                 <div className="p-5">
-                  <p className="text-xs font-medium text-[#7D6352]">Referring IPs</p>
+                  <p className="text-xs font-medium text-[#7D6352]">
+                    {report.dataMode === 'full_web_index' ? 'Referring IPs' : 'Verified IPs'}
+                  </p>
                   <p className="mt-2 text-3xl font-bold text-[#2A180D] tabular-nums font-display">
-                    {report.combinedSummary.uniqueReferringIps}
+                    {report.combinedSummary.uniqueReferringIps.toLocaleString('en-US')}
                   </p>
                 </div>
                 <div className="p-5 col-span-2 sm:col-span-1">
@@ -1412,17 +1466,19 @@ export function BacklinkCheckerWorkspace() {
                                 <td className="px-4 py-3.5 whitespace-nowrap">
                                   <span
                                     className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-md border ${
-                                      row.originBadge.startsWith('GitHub')
-                                        ? 'bg-slate-100 border-slate-300 text-slate-800'
-                                        : row.originBadge.startsWith('Stack') || row.originBadge.startsWith('Super') || row.originBadge.startsWith('Server')
-                                          ? 'bg-amber-50 border-amber-300 text-amber-900'
-                                          : row.originBadge.startsWith('Hacker')
-                                            ? 'bg-orange-50 border-orange-300 text-orange-900'
-                                            : row.originBadge === 'Wikidata'
-                                              ? 'bg-sky-50 border-sky-300 text-sky-900'
-                                              : row.originBadge === 'Live Verified'
-                                                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                                                : 'bg-[#FAF5EC] border-[#CBB89D] text-[#3D2516]'
+                                      row.originBadge === 'DataForSEO Index'
+                                        ? 'bg-emerald-100 border-emerald-400 text-emerald-950'
+                                        : row.originBadge.startsWith('GitHub')
+                                          ? 'bg-slate-100 border-slate-300 text-slate-800'
+                                          : row.originBadge.startsWith('Stack') || row.originBadge.startsWith('Super') || row.originBadge.startsWith('Server')
+                                            ? 'bg-amber-50 border-amber-300 text-amber-900'
+                                            : row.originBadge.startsWith('Hacker')
+                                              ? 'bg-orange-50 border-orange-300 text-orange-900'
+                                              : row.originBadge === 'Wikidata'
+                                                ? 'bg-sky-50 border-sky-300 text-sky-900'
+                                                : row.originBadge === 'Live Verified'
+                                                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                                                  : 'bg-[#FAF5EC] border-[#CBB89D] text-[#3D2516]'
                                     }`}
                                   >
                                     {row.originBadge}
