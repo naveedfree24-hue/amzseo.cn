@@ -131,6 +131,46 @@ export function validatePublicUrlSyntax(rawInput: string): URL {
   return parsed;
 }
 
+function isCloudflareWorkersRuntime(): boolean {
+  const g = globalThis as { WebSocketPair?: unknown; navigator?: { userAgent?: string } };
+  return (
+    g.navigator?.userAgent === 'Cloudflare-Workers' ||
+    typeof g.WebSocketPair !== 'undefined'
+  );
+}
+
+async function resolveRecordsViaDoH(
+  host: string,
+  timeoutMs = 5000
+): Promise<Array<{ address: string; family: 4 | 6 }>> {
+  const queryType = async (type: 'A' | 'AAAA', family: 4 | 6) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(
+        `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`,
+        {
+          headers: { Accept: 'application/dns-json' },
+          signal: controller.signal,
+        }
+      );
+      if (!res.ok) return [] as Array<{ address: string; family: 4 | 6 }>;
+      const data = (await res.json()) as { Answer?: Array<{ type?: number; data?: string }> };
+      const targetType = family === 4 ? 1 : 28;
+      return (data.Answer ?? [])
+        .filter((a) => a.type === targetType && typeof a.data === 'string' && net.isIP(a.data))
+        .map((a) => ({ address: String(a.data), family }));
+    } catch {
+      return [] as Array<{ address: string; family: 4 | 6 }>;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const [v4, v6] = await Promise.all([queryType('A', 4), queryType('AAAA', 6)]);
+  return [...v4, ...v6];
+}
+
 export async function resolveAndValidateDestination(rawOrUrl: string | URL): Promise<ValidatedDestination> {
   const parsed = typeof rawOrUrl === 'string' ? validatePublicUrlSyntax(rawOrUrl) : validatePublicUrlSyntax(rawOrUrl.toString());
   const host = parsed.hostname.toLowerCase();
@@ -149,10 +189,17 @@ export async function resolveAndValidateDestination(rawOrUrl: string | URL): Pro
   }
 
   let records: Array<{ address: string; family: number }>;
-  try {
-    records = await dns.lookup(host, { all: true, verbatim: true });
-  } catch {
-    throw new Error(`Could not resolve DNS for domain "${host}". Verify the domain exists and is publicly reachable.`);
+  if (isCloudflareWorkersRuntime()) {
+    records = await resolveRecordsViaDoH(host);
+    if (!records.length) {
+      throw new Error(`Could not resolve DNS for domain "${host}". Verify the domain exists and is publicly reachable.`);
+    }
+  } else {
+    try {
+      records = await dns.lookup(host, { all: true, verbatim: true });
+    } catch {
+      throw new Error(`Could not resolve DNS for domain "${host}". Verify the domain exists and is publicly reachable.`);
+    }
   }
 
   if (!records || records.length === 0) {
@@ -370,6 +417,78 @@ function executePinnedRequestOnce(
   });
 }
 
+async function executeWorkersFetchOnce(
+  dest: ValidatedDestination,
+  method: 'GET' | 'HEAD',
+  timeoutMs: number,
+  maxBytes: number,
+  acceptHeader: string,
+  userAgent: string,
+  isBrowserRetry = false,
+  truncateOnMaxBytes = false
+): Promise<{ status: number; headers: Record<string, string>; buffer: Buffer }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const headers: Record<string, string> = {
+    'User-Agent': userAgent,
+    Accept: acceptHeader,
+    'Accept-Language': 'en-US,en;q=0.9',
+  };
+  if (isBrowserRetry) {
+    headers['Upgrade-Insecure-Requests'] = '1';
+    headers['Cache-Control'] = 'no-cache';
+    headers['Sec-Fetch-Dest'] = 'document';
+    headers['Sec-Fetch-Mode'] = 'navigate';
+    headers['Sec-Fetch-Site'] = 'none';
+  }
+
+  try {
+    const res = await fetch(dest.url.toString(), {
+      method,
+      redirect: 'manual',
+      headers,
+      signal: controller.signal,
+    });
+
+    const normalizedHeaders: Record<string, string> = {};
+    res.headers.forEach((value, key) => {
+      normalizedHeaders[key.toLowerCase()] = value;
+    });
+
+    if (method === 'HEAD' || (res.status >= 300 && res.status < 400) || !res.body) {
+      return { status: res.status, headers: normalizedHeaders, buffer: Buffer.alloc(0) };
+    }
+
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        if (truncateOnMaxBytes) {
+          const overflow = totalBytes - maxBytes;
+          const keep = value.byteLength - overflow;
+          if (keep > 0) chunks.push(value.subarray(0, keep));
+          await reader.cancel().catch(() => undefined);
+          break;
+        }
+        await reader.cancel().catch(() => undefined);
+        throw new Error(`Response exceeded maximum allowed size of ${Math.round(maxBytes / 1024)} KB.`);
+      }
+      chunks.push(value);
+    }
+
+    const merged = Buffer.concat(chunks.map((c) => Buffer.from(c.buffer, c.byteOffset, c.byteLength)));
+    return { status: res.status, headers: normalizedHeaders, buffer: merged };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function executePinnedRequest(
   dest: ValidatedDestination,
   method: 'GET' | 'HEAD',
@@ -381,6 +500,36 @@ async function executePinnedRequest(
   const defaultUa = 'Mozilla/5.0 (compatible; naviseo.org-Inspector/1.0; +https://naviseo.org)';
   const browserUa =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+  if (isCloudflareWorkersRuntime()) {
+    const res = await executeWorkersFetchOnce(
+      dest,
+      method,
+      timeoutMs,
+      maxBytes,
+      acceptHeader,
+      defaultUa,
+      false,
+      truncateOnMaxBytes
+    );
+    if (res.status === 403 || res.status === 406 || res.status === 429 || res.status === 503) {
+      try {
+        return await executeWorkersFetchOnce(
+          dest,
+          method,
+          timeoutMs,
+          maxBytes,
+          acceptHeader,
+          browserUa,
+          true,
+          truncateOnMaxBytes
+        );
+      } catch {
+        return res;
+      }
+    }
+    return res;
+  }
 
   let lastErr: unknown = null;
   const maxTry = Math.min(2, dest.candidates.length);

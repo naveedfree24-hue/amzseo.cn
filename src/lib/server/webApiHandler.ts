@@ -1,0 +1,417 @@
+import { runFullSeoAudit } from '../seo/analyzer.ts';
+import { BacklinkHttpError, runBacklinkVerification } from '../seo/backlinkChecker.ts';
+import { runFullBacklinkAnalysis, type BacklinkScope } from '../seo/backlinkDiscovery.ts';
+import {
+  AdvancedToolHttpError,
+  runAiMetaGenerate,
+  runDnsLookup,
+  runDomainAgeCheck,
+  runGoogleAutocomplete,
+  runKeywordResearch,
+  runKeywordVolumeSignals,
+  runPageSpeedCheck,
+  runPeopleAlsoAskFinder,
+} from '../seo/advancedTools.ts';
+import {
+  inspectSeoToolUrl,
+  SUPPORTED_LOCALE_CODES,
+  ToolInspectHttpError,
+} from '../seo/toolInspector.ts';
+import { generateAuditPdfBytes } from '../reports/pdfGenerator.ts';
+import { checkRateLimit, isValidEmail, sanitizePlainText } from '../security/rateLimit.ts';
+import { validatePublicUrlSyntax } from '../security/ssrf.ts';
+import { SEO_TOOLS_CATALOG } from '../../content/toolsCatalog.ts';
+import { BLOG_ARTICLES } from '../../content/blogData.ts';
+import { resolveLocaleFromRequestHeaders } from '../../i18n/geoLocale.ts';
+import type { AuditResult } from '../../types/seo.ts';
+
+function jsonResponse(payload: unknown, status = 200): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
+function getRequestClientIp(req: Request): string {
+  const ip =
+    req.headers.get('cf-connecting-ip') ||
+    req.headers.get('x-nf-client-connection-ip') ||
+    req.headers.get('x-forwarded-for');
+  if (ip) return ip.split(',')[0].trim();
+  return 'unknown';
+}
+
+export async function handleWebApiRequest(
+  req: Request,
+  path: string,
+  runtime: string
+): Promise<Response> {
+  const method = req.method.toUpperCase();
+
+  if (method === 'OPTIONS') {
+    return new Response(null, { status: 204 });
+  }
+
+  if (path === '/api/health' && method === 'GET') {
+    return jsonResponse({
+      status: 'ok',
+      service: 'naviseo.org',
+      runtime,
+      toolsCount: SEO_TOOLS_CATALOG.length,
+      blogGuidesCount: BLOG_ARTICLES.length,
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  if (path === '/api/plans' && method === 'GET') {
+    return jsonResponse({
+      plans: [
+        { id: 'free', label: 'Free Plan', priceEurMonth: 0, maxProjects: 10 },
+        { id: 'pro', label: 'Pro Plan', priceEurMonth: 9.99, maxProjects: 100 },
+        { id: 'unlimited', label: 'Unlimited Plan', priceEurMonth: 29, maxProjects: null },
+      ],
+    });
+  }
+
+  if (path === '/api/geo-locale' && method === 'GET') {
+    const result = resolveLocaleFromRequestHeaders(req.headers);
+    return new Response(JSON.stringify(result), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-store',
+        Vary: 'Accept-Language, CF-IPCountry, X-NF-Country, X-Vercel-IP-Country, X-Country-Code, X-Geo-Country, X-NF-Geo',
+      },
+    });
+  }
+
+  let body: Record<string, unknown> = {};
+  if (method === 'POST') {
+    try {
+      const text = await req.text();
+      if (text.trim()) {
+        body = JSON.parse(text) as Record<string, unknown>;
+      }
+    } catch {
+      return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
+    }
+  }
+
+  const clientIp = getRequestClientIp(req);
+
+  if (path === '/api/audits' && method === 'POST') {
+    const rl = checkRateLimit(`audit:${clientIp}`, 25, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: `Audit rate limit reached. Please try again in ${rl.retryAfterSeconds} seconds.` }, 429);
+    }
+
+    const rawUrl = sanitizePlainText(body.url, 2048);
+    try {
+      validatePublicUrlSyntax(rawUrl);
+    } catch (err) {
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Invalid URL provided.' }, 400);
+    }
+
+    try {
+      const result = await runFullSeoAudit(rawUrl);
+      return jsonResponse({ audit: result });
+    } catch (err) {
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Failed to audit target webpage.' }, 422);
+    }
+  }
+
+  if (path === '/api/tools/inspect' && method === 'POST') {
+    const rl = checkRateLimit(`tool:${clientIp}`, 60, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: `Tool rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    }
+
+    const mode = sanitizePlainText(body.mode, 40);
+    const rawUrl = sanitizePlainText(body.url, 2048);
+    try {
+      const result = await inspectSeoToolUrl(mode, rawUrl);
+      return jsonResponse(result);
+    } catch (err) {
+      if (err instanceof ToolInspectHttpError) {
+        return jsonResponse({ error: err.message }, err.status);
+      }
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Inspection failed.' }, 422);
+    }
+  }
+
+  if (path === '/api/tools/backlink-check' && method === 'POST') {
+    const rl = checkRateLimit(`backlink:${clientIp}`, 15, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: `Backlink check rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    }
+
+    const targetUrl = sanitizePlainText(body.targetUrl, 2048);
+    const rawSources = Array.isArray(body.referringUrls) ? body.referringUrls.slice(0, 25) : [];
+    const referringUrls = rawSources.map((u: unknown) => sanitizePlainText(u, 2048)).filter(Boolean);
+    const brandTerms = (Array.isArray(body.brandTerms) ? body.brandTerms.slice(0, 12) : [])
+      .map((b: unknown) => sanitizePlainText(b, 60))
+      .filter(Boolean);
+    const keywordTerms = (Array.isArray(body.keywordTerms) ? body.keywordTerms.slice(0, 20) : [])
+      .map((k: unknown) => sanitizePlainText(k, 80))
+      .filter(Boolean);
+    const matchMode = body.matchMode === 'exact_url' ? 'exact_url' : 'domain';
+    const includeSubdomains = body.includeSubdomains !== false;
+
+    try {
+      const report = await runBacklinkVerification({
+        targetUrl,
+        referringUrls,
+        brandTerms,
+        keywordTerms,
+        matchMode,
+        includeSubdomains,
+      });
+      return jsonResponse(report);
+    } catch (err) {
+      if (err instanceof BacklinkHttpError) {
+        return jsonResponse({ error: err.message }, err.status);
+      }
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Backlink verification failed.' }, 422);
+    }
+  }
+
+  if (path === '/api/tools/backlink-analyze' && method === 'POST') {
+    const rl = checkRateLimit(`backlink-analyze:${clientIp}`, 20, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: `Backlink analysis rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    }
+
+    const targetUrl = sanitizePlainText(body.targetUrl, 2048);
+    const rawScope = sanitizePlainText(body.scope, 32);
+    const scope: BacklinkScope =
+      rawScope === 'exact_url' || rawScope === 'domain_exact' ? rawScope : 'domain_subdomains';
+    const rawCustom = Array.isArray(body.customReferringUrls) ? body.customReferringUrls.slice(0, 25) : [];
+    const customReferringUrls = rawCustom.map((u: unknown) => sanitizePlainText(u, 2048)).filter(Boolean);
+    const brandTerms = (Array.isArray(body.brandTerms) ? body.brandTerms.slice(0, 12) : [])
+      .map((b: unknown) => sanitizePlainText(b, 60))
+      .filter(Boolean);
+    const keywordTerms = (Array.isArray(body.keywordTerms) ? body.keywordTerms.slice(0, 20) : [])
+      .map((k: unknown) => sanitizePlainText(k, 80))
+      .filter(Boolean);
+
+    try {
+      const result = await runFullBacklinkAnalysis({
+        targetUrl,
+        scope,
+        customReferringUrls,
+        brandTerms,
+        keywordTerms,
+      });
+      return jsonResponse(result);
+    } catch (err) {
+      if (err instanceof BacklinkHttpError) {
+        return jsonResponse({ error: err.message }, err.status);
+      }
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Backlink analysis failed.' }, 422);
+    }
+  }
+
+  const handleAdvErr = (err: unknown, fallback: string) => {
+    if (err instanceof AdvancedToolHttpError) {
+      return jsonResponse({ error: err.message }, err.status);
+    }
+    return jsonResponse({ error: err instanceof Error ? err.message : fallback }, 422);
+  };
+
+  if ((path === '/api/tools/page-speed' || path === '/api/tools/core-web-vitals') && method === 'POST') {
+    const rl = checkRateLimit(`speed:${clientIp}`, 25, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      const strategy = body.strategy === 'desktop' ? 'desktop' : 'mobile';
+      return jsonResponse(await runPageSpeedCheck(typeof body.url === 'string' ? body.url : '', strategy));
+    } catch (err) {
+      return handleAdvErr(err, 'Performance check failed.');
+    }
+  }
+
+  if (path === '/api/tools/autocomplete' && method === 'POST') {
+    const rl = checkRateLimit(`suggest:${clientIp}`, 40, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      const mode = body.mode === 'alpha' || body.mode === 'questions' ? body.mode : 'basic';
+      return jsonResponse(
+        await runGoogleAutocomplete(
+          sanitizePlainText(body.seed, 120),
+          sanitizePlainText(body.lang, 10) || 'en',
+          sanitizePlainText(body.country, 4) || 'us',
+          mode
+        )
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'Autocomplete lookup failed.');
+    }
+  }
+
+  if (path === '/api/tools/people-also-ask' && method === 'POST') {
+    const rl = checkRateLimit(`paa:${clientIp}`, 30, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      return jsonResponse(
+        await runPeopleAlsoAskFinder(
+          sanitizePlainText(body.seed, 120),
+          sanitizePlainText(body.lang, 10) || 'en',
+          sanitizePlainText(body.country, 4) || 'us'
+        )
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'People Also Ask lookup failed.');
+    }
+  }
+
+  if (path === '/api/tools/keyword-research' && method === 'POST') {
+    const rl = checkRateLimit(`kwres:${clientIp}`, 30, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      return jsonResponse(
+        await runKeywordResearch(
+          sanitizePlainText(body.seed, 120),
+          sanitizePlainText(body.lang, 10) || 'en',
+          sanitizePlainText(body.country, 4) || 'us'
+        )
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'Keyword research failed.');
+    }
+  }
+
+  if (path === '/api/tools/keyword-volume' && method === 'POST') {
+    const rl = checkRateLimit(`kwvol:${clientIp}`, 30, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      const keywords = Array.isArray(body.keywords)
+        ? body.keywords.slice(0, 12).map((k: unknown) => sanitizePlainText(k, 100)).filter(Boolean)
+        : [];
+      return jsonResponse(
+        await runKeywordVolumeSignals(
+          keywords,
+          sanitizePlainText(body.lang, 10) || 'en',
+          sanitizePlainText(body.country, 4) || 'us'
+        )
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'Keyword demand signal check failed.');
+    }
+  }
+
+  if (path === '/api/tools/dns-lookup' && method === 'POST') {
+    const rl = checkRateLimit(`dns:${clientIp}`, 50, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      return jsonResponse(await runDnsLookup(sanitizePlainText(body.domain, 253)));
+    } catch (err) {
+      return handleAdvErr(err, 'DNS lookup failed.');
+    }
+  }
+
+  if (path === '/api/tools/domain-age' && method === 'POST') {
+    const rl = checkRateLimit(`rdap:${clientIp}`, 35, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      return jsonResponse(await runDomainAgeCheck(sanitizePlainText(body.domain, 253)));
+    } catch (err) {
+      return handleAdvErr(err, 'Domain age check failed.');
+    }
+  }
+
+  if (path === '/api/tools/ai-meta' && method === 'POST') {
+    const rl = checkRateLimit(`aimeta:${clientIp}`, 40, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: `Rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    try {
+      const mode = body.mode === 'description' ? 'description' : 'title';
+      const tone =
+        body.tone === 'professional' || body.tone === 'friendly' || body.tone === 'technical' ? body.tone : 'direct';
+      return jsonResponse(
+        await runAiMetaGenerate({
+          mode,
+          topic: sanitizePlainText(body.topic, 200),
+          primaryKeyword: sanitizePlainText(body.primaryKeyword, 120),
+          brandName: sanitizePlainText(body.brandName, 80),
+          audience: sanitizePlainText(body.audience, 100),
+          tone,
+          url: typeof body.url === 'string' ? body.url.trim() : '',
+        })
+      );
+    } catch (err) {
+      return handleAdvErr(err, 'Meta generation failed.');
+    }
+  }
+
+  if (path === '/api/reports/pdf' && method === 'POST') {
+    const rl = checkRateLimit(`pdf:${clientIp}`, 30, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: 'Too many PDF requests. Please wait a moment.' }, 429);
+    }
+
+    try {
+      const auditData = body.audit as AuditResult | undefined;
+      if (!auditData || !auditData.finalUrl || !Array.isArray(auditData.categories)) {
+        return jsonResponse({ error: 'Valid audit report payload is required.' }, 400);
+      }
+      const pdfBytes = await generateAuditPdfBytes(auditData);
+      const safeHostname = new URL(auditData.finalUrl).hostname.replace(/[^a-zA-Z0-9.-]/g, '_');
+      return new Response(pdfBytes.buffer as ArrayBuffer, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="naviseo-org-${safeHostname}.pdf"`,
+        },
+      });
+    } catch {
+      return jsonResponse({ error: 'Unable to generate PDF report.' }, 500);
+    }
+  }
+
+  if (path === '/api/leads' && method === 'POST') {
+    const rl = checkRateLimit(`leads:${clientIp}`, 10, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: `Too many submissions. Please retry in ${rl.retryAfterSeconds}s.` }, 429);
+    }
+    if (body.companyFax && String(body.companyFax).trim().length > 0) {
+      return jsonResponse({ ok: true });
+    }
+    const name = sanitizePlainText(body.name, 100);
+    const email = sanitizePlainText(body.email, 254);
+    const message = sanitizePlainText(body.message, 2500);
+    const consent = Boolean(body.consent);
+    const locale = SUPPORTED_LOCALE_CODES.includes(String(body.locale)) ? String(body.locale) : 'en';
+
+    if (name.length < 2) return jsonResponse({ error: 'Please provide your name.' }, 400);
+    if (!isValidEmail(email)) return jsonResponse({ error: 'Please provide a valid email address.' }, 400);
+    if (message.length < 10) {
+      return jsonResponse({ error: 'Please enter a brief message describing your website or goals.' }, 400);
+    }
+    if (!consent) {
+      return jsonResponse({ error: 'Please accept the privacy consent checkbox before submitting.' }, 400);
+    }
+    return jsonResponse({ ok: true, locale, referenceId: Date.now() }, 201);
+  }
+
+  if (path === '/api/newsletter' && method === 'POST') {
+    const rl = checkRateLimit(`newsletter:${clientIp}`, 10, 15 * 60 * 1000);
+    if (!rl.allowed) return jsonResponse({ error: 'Too many requests.' }, 429);
+    const email = sanitizePlainText(body.email, 254);
+    if (!isValidEmail(email)) return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
+    return jsonResponse({ ok: true, alreadySubscribed: false }, 201);
+  }
+
+  if (path.startsWith('/api/auth/') || path.startsWith('/api/dashboard/')) {
+    return jsonResponse(
+      {
+        error:
+          'Cloud account storage requires the persistent Node/SQLite runtime. All anonymous SEO audits, PDF downloads, browser history, and all 44 tools work free without signing in.',
+      },
+      501
+    );
+  }
+
+  return jsonResponse({ error: `API endpoint not found: ${path}` }, 404);
+}

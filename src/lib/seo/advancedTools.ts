@@ -713,8 +713,128 @@ export async function runKeywordVolumeSignals(keywords: string[], lang = 'en', c
 // 8. DNS Lookup & 9. Domain Age Checker (RDAP)
 // ---------------------------------------------------------------------------
 
+async function fetchDohAnswers(name: string, type: string): Promise<Array<{ type: number; data: string }>> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`,
+      { headers: { Accept: 'application/dns-json' }, signal: controller.signal }
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as { Answer?: Array<{ type?: number; data?: string }> };
+    return (json.Answer ?? []).filter(
+      (ans): ans is { type: number; data: string } => typeof ans.type === 'number' && typeof ans.data === 'string'
+    );
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function unquoteDnsTxt(raw: string): string {
+  const matches = raw.match(/"([^"\\]*(?:\\.[^"\\]*)*)"/g);
+  if (matches && matches.length > 0) {
+    return matches.map((part) => part.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\')).join('');
+  }
+  return raw.replace(/^"|"$/g, '');
+}
+
+async function runDnsLookupViaDoH(domain: string) {
+  const [aAns, aaaaAns, mxAns, txtAns, nsAns, cnameAns, soaAns, caaAns, dmarcAns] = await Promise.all([
+    fetchDohAnswers(domain, 'A'),
+    fetchDohAnswers(domain, 'AAAA'),
+    fetchDohAnswers(domain, 'MX'),
+    fetchDohAnswers(domain, 'TXT'),
+    fetchDohAnswers(domain, 'NS'),
+    fetchDohAnswers(domain, 'CNAME'),
+    fetchDohAnswers(domain, 'SOA'),
+    fetchDohAnswers(domain, 'CAA'),
+    fetchDohAnswers(`_dmarc.${domain}`, 'TXT'),
+  ]);
+
+  const a = aAns.filter((r) => r.type === 1).map((r) => r.data);
+  const aaaa = aaaaAns.filter((r) => r.type === 28).map((r) => r.data);
+  const mx = mxAns
+    .filter((r) => r.type === 15)
+    .map((r) => {
+      const m = r.data.trim().match(/^(\d+)\s+(.+?)\.?$/);
+      return m ? { priority: Number(m[1]), exchange: m[2] } : null;
+    })
+    .filter((x): x is { priority: number; exchange: string } => x !== null)
+    .sort((x, y) => x.priority - y.priority);
+  const flatTxt = txtAns.filter((r) => r.type === 16).map((r) => unquoteDnsTxt(r.data));
+  const flatDmarc = dmarcAns.filter((r) => r.type === 16).map((r) => unquoteDnsTxt(r.data));
+  const ns = nsAns.filter((r) => r.type === 2).map((r) => r.data.replace(/\.$/, ''));
+  const cname = cnameAns.filter((r) => r.type === 5).map((r) => r.data.replace(/\.$/, ''));
+  const soaRaw = soaAns.find((r) => r.type === 6)?.data;
+  let soa: {
+    nsname: string;
+    hostmaster: string;
+    serial: number;
+    refresh: number;
+    retry: number;
+    expire: number;
+    minttl: number;
+  } | null = null;
+  if (soaRaw) {
+    const parts = soaRaw.trim().split(/\s+/);
+    if (parts.length >= 7) {
+      soa = {
+        nsname: parts[0].replace(/\.$/, ''),
+        hostmaster: parts[1].replace(/\.$/, ''),
+        serial: Number(parts[2]) || 0,
+        refresh: Number(parts[3]) || 0,
+        retry: Number(parts[4]) || 0,
+        expire: Number(parts[5]) || 0,
+        minttl: Number(parts[6]) || 0,
+      };
+    }
+  }
+  type CaaRecord = { critical: number; issue?: string; issuewild?: string; iodef?: string };
+  const caa = caaAns
+    .filter((r) => r.type === 257)
+    .map((r): CaaRecord | null => {
+      const m = r.data.trim().match(/^(\d+)\s+(issue|issuewild|iodef)\s+"?([^"]+)"?$/i);
+      if (!m) return null;
+      const tag = m[2].toLowerCase();
+      return {
+        critical: Number(m[1]) || 0,
+        ...(tag === 'issue' ? { issue: m[3] } : tag === 'issuewild' ? { issuewild: m[3] } : { iodef: m[3] }),
+      };
+    })
+    .filter((x): x is CaaRecord => x !== null);
+  const spfRecords = flatTxt.filter((t) => /^v=spf1\b/i.test(t));
+
+  return {
+    domain,
+    queriedAt: new Date().toISOString(),
+    records: {
+      A: a,
+      AAAA: aaaa,
+      MX: mx,
+      NS: ns,
+      CNAME: cname,
+      TXT: flatTxt,
+      SOA: soa,
+      CAA: caa,
+      SPF: spfRecords,
+      DMARC: flatDmarc,
+    },
+    totalRecords: a.length + aaaa.length + mx.length + ns.length + cname.length + flatTxt.length + caa.length + (soa ? 1 : 0) + flatDmarc.length,
+  };
+}
+
 export async function runDnsLookup(rawDomain: string) {
   const domain = normalizeCleanDomain(rawDomain);
+  const g = globalThis as { WebSocketPair?: unknown; navigator?: { userAgent?: string } };
+  const isWorkers =
+    g.navigator?.userAgent === 'Cloudflare-Workers' || typeof g.WebSocketPair !== 'undefined';
+  if (isWorkers) {
+    return runDnsLookupViaDoH(domain);
+  }
+
   const safeCall = async <T>(fn: () => Promise<T>, fallback: T): Promise<T> => {
     try {
       return await fn();
@@ -738,6 +858,13 @@ export async function runDnsLookup(rawDomain: string) {
   const flatTxt = txt.map((parts) => parts.join(''));
   const flatDmarc = dmarcTxt.map((parts) => parts.join(''));
   const spfRecords = flatTxt.filter((t) => /^v=spf1\b/i.test(t));
+  const totalRecords =
+    a.length + aaaa.length + mx.length + ns.length + cname.length + flatTxt.length + caa.length + (soa ? 1 : 0) + flatDmarc.length;
+
+  if (totalRecords === 0) {
+    const doh = await runDnsLookupViaDoH(domain);
+    if (doh.totalRecords > 0) return doh;
+  }
 
   return {
     domain,
@@ -754,7 +881,7 @@ export async function runDnsLookup(rawDomain: string) {
       SPF: spfRecords,
       DMARC: flatDmarc,
     },
-    totalRecords: a.length + aaaa.length + mx.length + ns.length + cname.length + flatTxt.length + caa.length + (soa ? 1 : 0) + flatDmarc.length,
+    totalRecords,
   };
 }
 

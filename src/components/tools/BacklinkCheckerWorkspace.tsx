@@ -761,8 +761,8 @@ export function BacklinkCheckerWorkspace() {
         payload = JSON.parse(rawText);
       } catch {
         throw new Error(
-          res.status === 404
-            ? 'Backlink analysis service is unavailable on this static host.'
+          res.status === 404 || res.status === 405
+            ? `Backlink analysis backend (/api/tools/backlink-analyze) is not active on this host (HTTP ${res.status}). Deploy with Cloudflare Pages Functions, Netlify Functions, or the Node server.`
             : `Unexpected response from server (HTTP ${res.status}).`
         );
       }
@@ -809,7 +809,11 @@ export function BacklinkCheckerWorkspace() {
       try {
         data = JSON.parse(raw);
       } catch {
-        throw new Error(`Unexpected response (HTTP ${res.status}).`);
+        throw new Error(
+          res.status === 404 || res.status === 405
+            ? `Backlink analysis backend (/api/tools/backlink-analyze) is not active on this host (HTTP ${res.status}).`
+            : `Unexpected response (HTTP ${res.status}).`
+        );
       }
       if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Competitor check failed.');
       setCompetitorReport(data as unknown as FullBacklinkAnalysisResponse);

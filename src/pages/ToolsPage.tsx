@@ -129,9 +129,9 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       try {
         data = JSON.parse(rawBody);
       } catch {
-        if (res.status === 404) {
+        if (res.status === 404 || res.status === 405) {
           throw new Error(
-            'Live inspection backend (/api/tools/inspect) is unavailable on this static host (HTTP 404). Deploy with Netlify Functions enabled or run the Node server.'
+            `Live inspection backend (/api/tools/inspect) is not active on this host (HTTP ${res.status}). Deploy with Cloudflare Pages Functions, Netlify Functions, or the Node server.`
           );
         }
         throw new Error(`Inspection returned an unexpected non-JSON response (HTTP ${res.status}).`);

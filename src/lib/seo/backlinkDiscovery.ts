@@ -727,14 +727,35 @@ async function fetchOptionalDataForSeoBacklinks(
 
 async function lookupHostIpWithTimeout(hostname: string): Promise<string | null> {
   if (!hostname) return null;
+  const g = globalThis as { WebSocketPair?: unknown; navigator?: { userAgent?: string } };
+  const isWorkers =
+    g.navigator?.userAgent === 'Cloudflare-Workers' || typeof g.WebSocketPair !== 'undefined';
+  if (!isWorkers) {
+    try {
+      const res = await Promise.race([
+        dns.lookup(hostname),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('dns timeout')), DNS_TIMEOUT_MS)),
+      ]);
+      if (res.address) return res.address;
+    } catch {
+      // fall through to DoH
+    }
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DNS_TIMEOUT_MS);
   try {
-    const res = await Promise.race([
-      dns.lookup(hostname),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('dns timeout')), DNS_TIMEOUT_MS)),
-    ]);
-    return res.address || null;
+    const res = await fetch(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(hostname)}&type=A`,
+      { headers: { Accept: 'application/dns-json' }, signal: controller.signal }
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { Answer?: Array<{ type?: number; data?: string }> };
+    const hit = (data.Answer ?? []).find((a) => a.type === 1 && typeof a.data === 'string');
+    return hit?.data || null;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

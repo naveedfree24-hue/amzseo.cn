@@ -69,9 +69,9 @@ export function AuditInputBar({
       try {
         data = JSON.parse(rawText);
       } catch {
-        if (res.status === 404) {
+        if (res.status === 404 || res.status === 405) {
           throw new Error(
-            'Live audit backend (/api/audits) is unavailable on this static host (HTTP 404). Deploy via Netlify Git/CLI with Functions enabled (netlify.toml) or run the Node server.'
+            `Live audit backend (/api/audits) is not active on this host (HTTP ${res.status}). Deploy with Cloudflare Pages Functions (functions/api/[[path]].ts), Netlify Functions (netlify.toml), or the Node server.`
           );
         }
         throw new Error(

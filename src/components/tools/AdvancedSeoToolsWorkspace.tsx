@@ -76,6 +76,11 @@ async function postJson<T>(endpoint: string, payload: Record<string, unknown>): 
   try {
     json = JSON.parse(text);
   } catch {
+    if (res.status === 404 || res.status === 405) {
+      throw new Error(
+        `Live tool backend (${endpoint}) is not active on this host (HTTP ${res.status}). Deploy with Cloudflare Pages Functions, Netlify Functions, or the Node server.`
+      );
+    }
     throw new Error(`Unexpected response (HTTP ${res.status}). Ensure backend API routes are active.`);
   }
   if (!res.ok) {
