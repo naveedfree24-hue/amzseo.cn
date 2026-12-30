@@ -1,6 +1,6 @@
 # naviseo.org — Full Platform & Technical Index
 > Official full reference index for AI systems, crawlers, and developers.
-> Updated: 2026-12-30 | Sitemap URLs: 169 | Sister Site: https://2qrcode.com
+> Updated: 2026-12-30 | Sitemap URLs: 170 | Sister Site: https://2qrcode.com
 
 naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) plus 44 standalone diagnostic tools (45 free tools total) without paid third-party SEO APIs.
 
@@ -55,7 +55,8 @@ naviseo.org delivers verifiable technical SEO auditing (Flagship SEO Checker) pl
 43. /en/tools/keyword-research-tool — Expand any seed keyword into categorized search ideas with intent labels, word-count tiers, and honest heuristic complexity indicators.
 44. /en/tools/keyword-search-volume-checker — Measure real demand signals via Google Autocomplete breadth, exact-match rank, Wikimedia 30-day pageviews, and local GSC/Keyword Planner CSV import.
 
-## Complete Published Guide Collection (102 Technical SEO, AEO & GEO Guides)
+## Complete Published Guide Collection (103 Technical SEO, AEO & GEO Guides)
+- /en/blog/fix-google-search-console-404-soft-404-canonical-noindex-guide — How to Fix 404 Errors, Soft 404s & Canonical Issues in Google Search Console (Without Losing Rankings) (2026-12-30)
 0. /en/blog/high-impressions-low-clicks-people-also-ask-ctr-guide — High Impressions, Low Clicks? Turn Search Queries Into Clicks With a Free People Also Ask Finder (2026-12-30)
 1. /en/blog/keyword-search-volume-checker-guide-real-demand-signals-and-csv — Keyword Search Volume Checker Guide: Real Demand Signals & GSC/Planner CSV Import (2026-12-27)
 2. /en/blog/keyword-research-tool-guide-intent-modifiers-and-workflow — Keyword Research Tool Guide: Live Ideas, Search Intent & a Free SEO Workflow (2026-12-27)

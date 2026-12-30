@@ -1,0 +1,7 @@
+# Cloudflare Pages permanent 301 redirects (canonical English URLs only)
+/en / 301
+/en/ / 301
+/en/blog/how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags /en/blog/utm-url-builder-complete-ga4-and-seo-guide 301
+/fr/blog/how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags /en/blog/utm-url-builder-complete-ga4-and-seo-guide 301
+/en/blog/how-to-standardize-lowercase-utm-parameters-without-hurting-seo /en/blog/utm-url-builder-complete-ga4-and-seo-guide 301
+/fr/blog/how-to-standardize-lowercase-utm-parameters-without-hurting-seo /en/blog/utm-url-builder-complete-ga4-and-seo-guide 301

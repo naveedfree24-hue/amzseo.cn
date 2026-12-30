@@ -477,6 +477,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['redirect-checker', 'xml-sitemap-viewer', 'canonical-checker'],
     relatedBlogSlugs: [
+      'fix-google-search-console-404-soft-404-canonical-noindex-guide',
       'how-to-reclaim-lost-authority-by-fixing-broken-404-links',
       'how-to-find-and-fix-broken-404-links-before-losing-rankings',
       'how-to-perform-complete-website-seo-audit',

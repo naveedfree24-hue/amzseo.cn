@@ -2,6 +2,210 @@ import { EDITORIAL_AUTHOR, type BlogArticle } from './blogTypes.ts';
 
 export const MASTER_BLOG_POSTS_BATCH_11: BlogArticle[] = [
   {
+    slug: 'fix-google-search-console-404-soft-404-canonical-noindex-guide',
+    title: 'How to Fix 404 Errors, Soft 404s & Canonical Issues in Google Search Console (Without Losing Rankings)',
+    frTitle: 'Corriger les erreurs 404, soft 404 et canoniques dans Google Search Console sans nuire au SEO',
+    metaTitle: 'Fix 404 Errors & Canonical Issues in GSC | naviseo.org',
+    metaDescription:
+      'Fix 404 errors, soft 404s, redirects, and duplicate canonical issues in Google Search Console without harming rankings using our free Broken Link Checker.',
+    frMetaDescription:
+      'Corrigez les erreurs 404, soft 404, redirections et balises canoniques dupliquées dans Search Console sans perte de classement grâce à nos outils SEO gratuits.',
+    primaryKeyword: 'how to fix 404 errors in google search console',
+    shortTailKeywords: [
+      'fix 404 errors google search console',
+      'soft 404 error fix',
+      'duplicate canonical google search console',
+      'broken link checker free',
+    ],
+    longTailKeywords: [
+      'how to remove 404 pages from google without hurting seo',
+      'duplicate google chose different canonical than user fix',
+      'crawled currently not indexed fix step by step',
+      '404 vs 410 vs 301 redirect seo',
+    ],
+    backlinkAnchorText: 'Google Search Console 404 and canonical fix guide',
+    categorySlug: 'technical-seo',
+    publishedAt: '2026-12-30',
+    updatedAt: '2026-12-30',
+    readingTimeMinutes: 10,
+    featured: true,
+    popular: true,
+    coverImage: '/assets/blog/gsc-404-fix-hero.jpg',
+    author: EDITORIAL_AUTHOR,
+    frIntro:
+      'Les erreurs 404, soft 404, redirections temporaires et conflits de balises canoniques font perdre du temps d’exploration et bloquent l’indexation dans Google Search Console. Ce guide pratique explique exactement quelle action appliquer pour chaque statut sans supprimer vos pages utiles.',
+    sections: [
+      {
+        heading: 'Why Removing 404 Pages Wrong Hurts Traffic (And What Google Actually Wants)',
+        directAnswer:
+          'Google does not penalize a website for having real HTTP 404 errors on nonexistent URLs. Problems happen when you serve HTTP 200 homepage clones for dead links (soft 404s), leave broken internal links inside your navigation, or accidentally redirect deleted pages into irrelevant content.',
+        paragraphs: [
+          'Every week site owners panic when **Page Indexing** in Google Search Console flags dozens of **Not found (404)**, **Excluded by `noindex` tag**, **Page with redirect**, or **Duplicate, Google chose different canonical than user** URLs. Mass-redirecting every dead URL to your homepage is one of the fastest ways to make Google treat your entire redirect set as **soft 404s**.',
+          'The safe, ranking-preserving rule is simple: **keep every real, useful page returning `HTTP 200 OK` with a single self-referencing canonical, point old moved URLs to their exact replacement with a single-hop `301`, and return a genuine `HTTP 404` (`noindex, nofollow`) for URLs that never should exist.**',
+        ],
+      },
+      {
+        heading: '404 vs. 410 vs. 301 Redirect vs. Noindex: Exact Decision Table',
+        directAnswer:
+          'Use a 301 redirect only when a deleted URL has a direct replacement page, return HTTP 404 or 410 when content is intentionally gone with no equivalent, and apply noindex only to private or utility pages that must stay live for users but hidden from search results.',
+        paragraphs: [
+          'Before touching a single route or deleting a single file, classify each flagged Search Console URL using this exact decision matrix. Picking the right HTTP status code cleans up indexing reports **without harming rankings on your performing pages**.',
+        ],
+        tableData: {
+          caption: 'Exact HTTP status code decision guide for Google Search Console indexing cleanup',
+          headers: ['URL Situation in GSC', 'Correct Status / Directive', 'Include in Sitemap?', 'Harm If Done Wrong'],
+          rows: [
+            [
+              'Moved article or renamed slug with a direct replacement',
+              'HTTP 301 (permanent, single hop)',
+              'No — list only the new 200 URL',
+              '307 temporary redirect or multi-hop chain loses clarity',
+            ],
+            [
+              'Old typo, spam query, or nonexistent path (e.g. /random-page)',
+              'HTTP 404 + noindex, nofollow (zero canonical)',
+              'No',
+              'Serving 200 index.html creates Soft 404 & duplicate canonicals',
+            ],
+            [
+              'Discontinued page permanently retired with zero replacement',
+              'HTTP 404 or HTTP 410 Gone',
+              'No',
+              'Redirecting to homepage triggers Google soft 404 handling',
+            ],
+            [
+              'Private dashboard, saved audit view, or internal search results',
+              'HTTP 200 + meta/header noindex, nofollow',
+              'No',
+              'Leaving in sitemap wastes crawl budget & causes GSC warnings',
+            ],
+            [
+              'Valid public tool, blog post, or landing page',
+              'HTTP 200 + index, follow + self canonical',
+              'Yes — exact canonical URL only',
+              'Accidentally leaving noindex wipes page from Google',
+            ],
+          ],
+        },
+      },
+      {
+        heading: 'How to Fix Soft 404s & "Duplicate, Google Chose Different Canonical Than User"',
+        directAnswer:
+          'React, Vue, and Vite sites hosted on static CDNs often return HTTP 200 with the homepage HTML for every unknown URL. That single SPA catch-all rewrite triggers both Soft 404 errors and duplicate canonicals pointing back to your homepage. Removing the catch-all and serving a real 404.html fixes both immediately.',
+        paragraphs: [
+          'If you host a prerendered site on Cloudflare Pages or Netlify, test any nonsense URL right now: run `curl -I https://yourdomain.com/does-not-exist-test`. If you see **`HTTP 200 OK`** instead of **`HTTP 404`**, search engines receive your homepage HTML, title, and canonical tag for *every* broken link and old deleted slug—explaining why Search Console reports **Duplicate, Google chose different canonical than user**.',
+          'The clean fix takes three quick steps:',
+          '1. **Verify live status codes:** Test suspect URLs and internal navigation links using our free [Broken Link Checker](/en/tools/broken-link-checker) and [HTTP Header & Indexability Checker](/en/tools/http-header-checker) to catch disguised `200` soft 404s, stray `X-Robots-Tag: noindex` headers, and `307` redirects.',
+          '2. **Drop the SPA catch-all rewrite:** Ensure every real indexable route is prerendered as static HTML (`dist/en/tools/<slug>.html`, `dist/en/blog/<slug>.html`), remove any `/* /index.html 200` rule from `_redirects`, and keep a dedicated `404.html` containing `<meta name="robots" content="noindex, nofollow">` with **no canonical tag**.',
+          '3. **Enforce single-hop 301s for moved URLs:** Put explicit permanent `301` redirects in `_redirects` only for real moved slugs and `/en` → `/`—never for deleted garbage paths. Then verify zero chains remain with our [Redirect Checker](/en/tools/redirect-checker).',
+        ],
+        image: {
+          src: '/assets/blog/redirect-audit-workflow.jpg',
+          alt: 'Technical SEO architecture diagram mapping 404 errors, single-hop 301 redirects, internal links, XML sitemap, and canonical tags beside two laptops',
+          caption: 'Mapping every flagged URL to either a live 200 canonical, a single-hop 301 replacement, or a genuine 404 keeps crawl equity focused on your best pages.',
+        },
+        codeExample: `# Clean Cloudflare Pages / Netlify _redirects (NO /* /index.html 200 catch-all!)
+/en / 301
+/en/ / 301
+/old-blog-slug /en/blog/new-canonical-guide 301
+
+# In _headers — match HTTP X-Robots-Tag to page <meta name="robots">
+/en/dashboard
+  X-Robots-Tag: noindex, nofollow
+/en/audit
+  X-Robots-Tag: noindex, nofollow
+/404.html
+  X-Robots-Tag: noindex, nofollow`,
+      },
+      {
+        heading: 'How to Fix "Crawled – Currently Not Indexed" & "Excluded by Noindex Tag"',
+        directAnswer:
+          'To fix Crawled – Currently Not Indexed, strengthen internal links from authoritative pages, replace thin overlapping content with unique practical sections, and remove duplicate language clones. Leave intentional noindex tags alone on dashboards and remove those URLs from your XML sitemap.',
+        paragraphs: [
+          'Not every URL sitting outside Google’s index is broken. **Excluded by `noindex` tag** is **correct** for account dashboards, audit result views, and unlocalized language clones—Google is obeying your instruction. Problems only occur when a page you *want* to rank carries a leftover `noindex` tag or sits inside your XML sitemap.',
+          'For **Crawled – currently not indexed**, Googlebot downloaded the page and decided it did not add enough distinct value or internal authority yet. Run this focused recovery checklist before requesting re-indexing:',
+          '• **Remove near-duplicate clones:** Consolidate overlapping posts into one complete guide and stop publishing auto-cloned non-English URLs that share English body text.',
+          '• **Audit your XML sitemap:** Paste your sitemap URL into our [XML Sitemap Viewer](/en/tools/xml-sitemap-viewer) and confirm **100% of listed `<loc>` URLs** return `HTTP 200`, `index, follow`, and match their self-referencing canonical checked via [Canonical URL Checker](/en/tools/canonical-checker).',
+          '• **Add real original depth & internal links:** Include concrete decision tables, working code snippets, real screenshots or photography, and direct links from related tool pages and high-authority guides. Then run our full [Free SEO Checker](/en/checker) before clicking **Validate Fix** in Search Console.',
+        ],
+        checklist: [
+          'Confirmed unknown URLs return genuine HTTP 404 (not HTTP 200 homepage soft 404)',
+          'Updated every internal link to point straight to the final HTTP 200 canonical URL (zero 301/307 hops)',
+          'Removed all noindex, redirecting, and 404 URLs from sitemap.xml',
+          'Replaced temporary 307 redirects with permanent single-hop 301 redirects for moved content',
+          'Matched HTTP X-Robots-Tag headers to each page’s HTML <meta name="robots"> directive',
+          'Verified zero duplicate multi-language clones remain in production builds',
+        ],
+      },
+      {
+        heading: 'Pre-Publish 404 Prevention Routine (Takes Under 3 Minutes)',
+        directAnswer:
+          'Prevent new 404s from ever appearing in Search Console by checking every new page’s live status, internal links, external citations, canonical URL, and offline print/QR targets before sharing it.',
+        paragraphs: [
+          'Fixing indexing issues once is good; stopping them from returning after every content update is how smaller sites outrank bloated competitors. After publishing any guide or landing page, run three fast checks: inspect internal/outbound links with the [Broken Link Checker](/en/tools/broken-link-checker), confirm HTTP status and headers in the [HTTP Header Checker](/en/tools/http-header-checker), and verify the exact snippet and canonical using our [Free SEO Checker](/en/checker).',
+          'And if you distribute your best guides on flyers, event handouts, PDF checklists, or product packaging, generate clean campaign links with our [UTM URL Builder](/en/tools/utm-url-builder) and crisp scannable QR codes on our sister platform [2QRCode](https://2qrcode.com) so offline visitors always land on a verified HTTP 200 page—never a dead redirect.',
+        ],
+      },
+    ],
+    externalSources: [
+      { label: 'Google Search Central — Page Indexing Report Definitions', url: 'https://support.google.com/webmasters/answer/7440203' },
+      { label: 'Google Search Central — Redirects and Google Search', url: 'https://developers.google.com/search/docs/crawling-indexing/301-redirects' },
+      { label: 'Google Search Central — Specify a Canonical URL', url: 'https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls' },
+      { label: '2QRCode — Free QR Code Generator (Sister Site)', url: 'https://2qrcode.com' },
+    ],
+    plusPoint: {
+      title: 'Why You Should Fix Internal Links Before Clicking "Validate Fix"',
+      insight:
+        'Google re-crawls URLs in the order it discovers them. If your navigation, footer, or blog cards still link to an old 301 or 404 slug, Search Console keeps reporting the error even after you clean up your sitemap.',
+      actionTip:
+        'Fix internal links and `_redirects` first, confirm `curl -I` returns true `404` on bogus paths and `200` on every sitemap URL, and only then click Validate Fix in Google Search Console.',
+    },
+    faqs: [
+      {
+        question: 'Do 404 errors in Google Search Console hurt my SEO rankings?',
+        answer:
+          'No. Google explicitly confirms that genuine HTTP 404 responses on pages that should not exist do not hurt rankings for your healthy pages. Only broken internal links, high-value deleted URLs missing a 301 redirect, and soft 404s returning HTTP 200 create real SEO problems.',
+      },
+      {
+        question: 'How do I remove 404 pages from Google Search Console without harming my site?',
+        answer:
+          'Check whether each 404 URL ever had traffic or backlinks. Redirect moved pages with a single-hop 301 to their closest matching replacement and update internal links. Leave deleted URLs with no replacement returning a true HTTP 404 or 410 and remove them from your XML sitemap so Google naturally drops them.',
+      },
+      {
+        question: 'What is a soft 404 error and how do I fix it on Cloudflare Pages or React?',
+        answer:
+          'A soft 404 happens when a missing URL returns HTTP 200 OK instead of 404—commonly caused by a /* /index.html 200 SPA fallback rule. Remove the catch-all rewrite, prerender valid routes as static HTML, and serve a dedicated 404.html with noindex, nofollow so missing paths return a genuine HTTP 404.',
+      },
+      {
+        question: 'Should I use a 301 redirect or 410 Gone for removed content?',
+        answer:
+          'Use a 301 redirect only when a relevant replacement page exists. Use 410 Gone (or 404 Not Found) when the page is permanently retired with no equivalent; never redirect unrelated deleted pages to your homepage.',
+      },
+      {
+        question: 'Why does Search Console say "Duplicate, Google chose different canonical than user"?',
+        answer:
+          'That usually occurs when two URLs serve near-identical content (such as / vs /en, trailing-slash duplicates, HTTP vs HTTPS, or SPA fallbacks returning the homepage for unknown paths). Enforce a single canonical URL per page, remove duplicate clones, and return real 404s on nonexistent paths.',
+      },
+      {
+        question: 'How long does Google take to clear fixed 404 and canonical warnings?',
+        answer:
+          'After deploying your fixes and clicking Validate Fix in Search Console, Google typically finishes re-evaluating URLs within 1 to 4 weeks depending on crawl frequency. Clean single-hop 301s and removed sitemap entries speed up verification.',
+      },
+    ],
+    relatedToolIds: [
+      'broken-link-checker',
+      'redirect-checker',
+      'canonical-checker',
+      'http-header-checker',
+      'xml-sitemap-viewer',
+    ],
+    relatedArticleSlugs: [
+      'high-impressions-low-clicks-people-also-ask-ctr-guide',
+      'how-to-reclaim-lost-authority-by-fixing-broken-404-links',
+      'how-to-fix-duplicate-url-canonical-conflicts-and-parameter-bloat',
+    ],
+  },
+  {
     slug: 'high-impressions-low-clicks-people-also-ask-ctr-guide',
     title: 'High Impressions, Low Clicks? Turn Search Queries Into Clicks With a Free People Also Ask Finder',
     frTitle: 'Beaucoup d’impressions, peu de clics ? Transformez vos requêtes avec un outil People Also Ask',

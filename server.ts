@@ -802,7 +802,7 @@ async function startServer() {
       const legacyUtmMatch = normalizedPath.match(/^\/(en|fr)\/blog\/(how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags|how-to-standardize-lowercase-utm-parameters-without-hurting-seo)$/);
       if (legacyUtmMatch) {
         const qs = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
-        res.redirect(301, `/${legacyUtmMatch[1]}/blog/utm-url-builder-complete-ga4-and-seo-guide${qs}`);
+        res.redirect(301, `/en/blog/utm-url-builder-complete-ga4-and-seo-guide${qs}`);
         return;
       }
       if (req.path.length > 1 && req.path.endsWith('/')) {

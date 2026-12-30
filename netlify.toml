@@ -27,7 +27,7 @@
 
 [[redirects]]
   from = "/fr/blog/how-to-build-clean-utm-tracking-urls-without-breaking-canonical-tags"
-  to = "/fr/blog/utm-url-builder-complete-ga4-and-seo-guide"
+  to = "/en/blog/utm-url-builder-complete-ga4-and-seo-guide"
   status = 301
   force = true
 
@@ -39,7 +39,7 @@
 
 [[redirects]]
   from = "/fr/blog/how-to-standardize-lowercase-utm-parameters-without-hurting-seo"
-  to = "/fr/blog/utm-url-builder-complete-ga4-and-seo-guide"
+  to = "/en/blog/utm-url-builder-complete-ga4-and-seo-guide"
   status = 301
   force = true
 
