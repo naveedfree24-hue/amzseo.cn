@@ -532,12 +532,17 @@ export default async function handler(req: Request): Promise<Response> {
       });
     }
     const seo = resolveRouteSeoResult(loadBaseHtmlTemplate(), path, origin);
+    const headers: Record<string, string> = {
+      'Content-Type': 'text/html; charset=utf-8',
+      'X-Content-Type-Options': 'nosniff',
+    };
+    if (!seo.indexable) {
+      const metaRobots = seo.html.match(/<meta\s+name="robots"\s+content="([^"]+)"/i)?.[1];
+      headers['X-Robots-Tag'] = metaRobots || (seo.status === 404 ? 'noindex, nofollow' : 'noindex, follow');
+    }
     return new Response(method === 'HEAD' ? null : seo.html, {
       status: seo.status,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'X-Content-Type-Options': 'nosniff',
-      },
+      headers,
     });
   }
 

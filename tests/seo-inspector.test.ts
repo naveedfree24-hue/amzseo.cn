@@ -290,7 +290,7 @@ import { renderSeoHtmlShell, resolveRouteSeoResult } from '../src/lib/seo/routeH
 import { getToolGuideDetails } from '../src/content/toolDetailsGuide.ts';
 import { classifyKeywordIntent, normalizeCleanDomain } from '../src/lib/seo/advancedTools.ts';
 
-test('Catalog and blog integrity: 44 unique tools, 101 unique blog articles, zero broken links, and 91 AEO/GEO guides verified', () => {
+test('Catalog and blog integrity: 44 unique tools, 102 unique blog articles, zero broken links, and 92 AEO/GEO guides verified', () => {
   assert.equal(SEO_TOOLS_CATALOG.length, 44);
   const toolIds = new Set(SEO_TOOLS_CATALOG.map((t) => t.id));
   assert.equal(toolIds.size, 44);
@@ -355,8 +355,8 @@ test('Catalog and blog integrity: 44 unique tools, 101 unique blog articles, zer
     assert.ok(sitemapXml.includes(`/en/blog/${post.slug}`), `Sitemap missing /en/blog/${post.slug}`);
   }
 
-  assert.equal(BLOG_ARTICLES.length, 101);
-  assert.equal(blogSlugs.size, 101);
+  assert.equal(BLOG_ARTICLES.length, 102);
+  assert.equal(blogSlugs.size, 102);
 
   const categorySlugs = new Set(BLOG_CATEGORIES.map((c) => c.slug));
   for (const article of BLOG_ARTICLES) {
@@ -566,8 +566,8 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.equal(sitemapXml.includes('/fr/'), false, 'Sitemap must exclude partial-translation /fr/ clones');
   assert.equal(sitemapXml.includes('/de/'), false, 'Sitemap must exclude partial-translation /de/ clones');
   const locMatches = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 168, `Expected 168 canonical sitemap URLs, got ${locMatches.length}`);
-  assert.equal(new Set(locMatches).size, 168, 'Sitemap contains duplicate <loc> URLs');
+  assert.equal(locMatches.length, 169, `Expected 169 canonical sitemap URLs, got ${locMatches.length}`);
+  assert.equal(new Set(locMatches).size, 169, 'Sitemap contains duplicate <loc> URLs');
 
   // Exhaustive check across ALL 150 sitemap URLs: every URL returns 200, indexable=true, unique title, unique description, unique H1, exact self-canonical, and zero broken /src/assets/images/ SSR paths
   const allTitles = new Map<string, string>();

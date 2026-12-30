@@ -834,7 +834,12 @@ async function startServer() {
         const template = fs.readFileSync(templatePath, 'utf-8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, template);
         const seo = resolveRouteSeoResult(transformed, req.path, resolveOrigin(req));
-        res.status(seo.status).setHeader('Content-Type', 'text/html; charset=utf-8').send(seo.html);
+        res.status(seo.status).setHeader('Content-Type', 'text/html; charset=utf-8');
+        if (!seo.indexable) {
+          const metaRobots = seo.html.match(/<meta\s+name="robots"\s+content="([^"]+)"/i)?.[1];
+          res.setHeader('X-Robots-Tag', metaRobots || (seo.status === 404 ? 'noindex, nofollow' : 'noindex, follow'));
+        }
+        res.send(seo.html);
       } catch (err) {
         next(err);
       }
@@ -851,7 +856,12 @@ async function startServer() {
         return;
       }
       const seo = resolveRouteSeoResult(distTemplate, req.path, resolveOrigin(req));
-      res.status(seo.status).setHeader('Content-Type', 'text/html; charset=utf-8').send(seo.html);
+      res.status(seo.status).setHeader('Content-Type', 'text/html; charset=utf-8');
+      if (!seo.indexable) {
+        const metaRobots = seo.html.match(/<meta\s+name="robots"\s+content="([^"]+)"/i)?.[1];
+        res.setHeader('X-Robots-Tag', metaRobots || (seo.status === 404 ? 'noindex, nofollow' : 'noindex, follow'));
+      }
+      res.send(seo.html);
     });
   }
 

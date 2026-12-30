@@ -551,12 +551,16 @@ export function buildSitemapXml(origin: string): string {
     'internal-external-link-extractor',
   ]);
 
-  // 152 canonical, 100%-complete English URLs (0 duplicates, 0 301-redirect targets, 0 partial-translation clones)
+  const updatedToolsOnDec30 = new Set([
+    'people-also-ask-finder',
+  ]);
+
+  // 169 canonical, 100%-complete English URLs (0 duplicates, 0 301-redirect targets, 0 partial-translation clones)
   const urls: Array<{ loc: string; lastmod: string; freq: string }> = [
-    { loc: `${cleanOrigin}/`, lastmod: '2026-12-19', freq: 'weekly' },
+    { loc: `${cleanOrigin}/`, lastmod: '2026-12-30', freq: 'weekly' },
     { loc: `${cleanOrigin}/en/checker`, lastmod: '2026-12-16', freq: 'weekly' },
-    { loc: `${cleanOrigin}/en/tools`, lastmod: '2026-12-25', freq: 'weekly' },
-    { loc: `${cleanOrigin}/en/blog`, lastmod: '2026-12-25', freq: 'weekly' },
+    { loc: `${cleanOrigin}/en/tools`, lastmod: '2026-12-30', freq: 'weekly' },
+    { loc: `${cleanOrigin}/en/blog`, lastmod: '2026-12-30', freq: 'weekly' },
     { loc: `${cleanOrigin}/en/pricing`, lastmod: '2026-12-15', freq: 'monthly' },
     { loc: `${cleanOrigin}/en/services`, lastmod: '2026-12-15', freq: 'monthly' },
     { loc: `${cleanOrigin}/en/about`, lastmod: '2026-12-15', freq: 'monthly' },
@@ -564,7 +568,13 @@ export function buildSitemapXml(origin: string): string {
     { loc: `${cleanOrigin}/en/faq`, lastmod: '2026-12-15', freq: 'monthly' },
     ...SEO_TOOLS_CATALOG.map((tool) => ({
       loc: `${cleanOrigin}/en/tools/${tool.id}`,
-      lastmod: updatedToolsOnDec25.has(tool.id) ? '2026-12-25' : updatedToolsOnDec16.has(tool.id) ? '2026-12-16' : '2026-12-15',
+      lastmod: updatedToolsOnDec30.has(tool.id)
+        ? '2026-12-30'
+        : updatedToolsOnDec25.has(tool.id)
+          ? '2026-12-25'
+          : updatedToolsOnDec16.has(tool.id)
+            ? '2026-12-16'
+            : '2026-12-15',
       freq: 'weekly',
     })),
     ...BLOG_CATEGORIES.map((cat) => ({

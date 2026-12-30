@@ -749,6 +749,23 @@ export function BlogArticlePage() {
                     </p>
                   ))}
 
+                  {sec.image && (
+                    <figure className="my-5 rounded-xl overflow-hidden border border-[#6B442A] bg-[#F3EAD9]">
+                      <img
+                        src={sec.image.src}
+                        alt={sec.image.alt}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-auto object-cover"
+                      />
+                      {sec.image.caption && (
+                        <figcaption className="px-4 py-2.5 text-xs text-[#5C4332] bg-[#FAF5EC] border-t border-[#E7D8BE]">
+                          {sec.image.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  )}
+
                   {sec.tableData && (
                     <div className="overflow-x-auto pt-1">
                       <table className="w-full text-left text-xs font-mono border border-[#6B442A]">

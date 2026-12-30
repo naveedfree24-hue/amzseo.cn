@@ -29,6 +29,7 @@ interface RouteSection {
   heading: string;
   body: string;
   paragraphs?: string[];
+  image?: { src: string; alt: string; caption?: string };
   items?: string[];
   codeExample?: string;
   tableData?: { caption?: string; headers: string[]; rows: string[][] };
@@ -424,6 +425,9 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
                   datePublished: article.publishedAt,
                   dateModified: article.updatedAt,
                   mainEntityOfPage: canonicalUrl,
+                  ...(article.coverImage && article.coverImage.startsWith('/assets/')
+                    ? { image: `${cleanOrigin}${article.coverImage}` }
+                    : {}),
                   author: { '@type': 'Person', name: article.author.name, url: `${cleanOrigin}/en/about` },
                   publisher: {
                     '@type': 'Organization',
@@ -469,6 +473,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
             heading: sec.heading,
             body: sec.directAnswer || sec.paragraphs[0] || '',
             paragraphs: sec.directAnswer ? sec.paragraphs : sec.paragraphs.slice(1),
+            image: sec.image && sec.image.src.startsWith('/assets/') ? sec.image : undefined,
             items: sec.checklist,
             tableData: sec.tableData,
             codeExample: sec.codeExample,
@@ -1319,7 +1324,12 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
               .map((l) => `<li><a href="${escapeHtml(l.href)}" class="underline text-[#6B442A]">${escapeHtml(l.label)}</a></li>`)
               .join('')}</ul>`
           : '';
-      return `<section class="mt-8"><h2 class="text-xl font-bold text-[#2A1A10]">${escapeHtml(sec.heading)}</h2><p class="mt-2 text-sm text-[#5C4332]">${escapeHtmlRichText(sec.body)}</p>${extraParagraphsHtml}${listHtml}${tableHtml}${codeHtml}${linksHtml}</section>`;
+      const inlineImgHtml = sec.image
+        ? `<figure class="mt-4"><img src="${escapeHtml(sec.image.src)}" alt="${escapeHtml(sec.image.alt)}" loading="lazy" width="800" height="450" class="rounded-lg border border-[#CBB89D]" />${
+            sec.image.caption ? `<figcaption class="mt-1.5 text-xs text-[#5C4332]">${escapeHtml(sec.image.caption)}</figcaption>` : ''
+          }</figure>`
+        : '';
+      return `<section class="mt-8"><h2 class="text-xl font-bold text-[#2A1A10]">${escapeHtml(sec.heading)}</h2><p class="mt-2 text-sm text-[#5C4332]">${escapeHtmlRichText(sec.body)}</p>${extraParagraphsHtml}${inlineImgHtml}${listHtml}${tableHtml}${codeHtml}${linksHtml}</section>`;
     })
     .join('\n');
 

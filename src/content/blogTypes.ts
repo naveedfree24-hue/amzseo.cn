@@ -20,6 +20,7 @@ export interface BlogSection {
   heading: string;
   directAnswer?: string;
   paragraphs: string[];
+  image?: { src: string; alt: string; caption?: string };
   codeExample?: string;
   tableData?: BlogTableData;
   checklist?: string[];

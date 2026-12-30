@@ -1216,6 +1216,7 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     ],
     companionToolIds: ['google-autocomplete-keyword-generator', 'faq-schema-generator', 'keyword-cluster-generator', 'content-outline-generator'],
     relatedBlogSlugs: [
+      'high-impressions-low-clicks-people-also-ask-ctr-guide',
       'people-also-ask-finder-guide-questions-and-faq-schema',
       'how-to-structure-blog-posts-for-google-ai-overviews-and-clicks',
       'how-to-create-valid-faqpage-json-ld-schema-for-google-and-geo',

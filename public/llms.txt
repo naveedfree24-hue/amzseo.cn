@@ -1,16 +1,16 @@
 # naviseo.org
 > Technical SEO Audit Platform & 45 Free SEO Tools (Full SEO Checker + 44 Dedicated Tools)
 > Author: Naveed Afzal (15 years computer & web skills) | Sister Platform: https://2qrcode.com
-> Baseline: 45 Free Tools (Checker + 44 Dedicated) | 101 Technical Guides | 24 Languages | Updated: 2026-12-27
+> Baseline: 45 Free Tools (Checker + 44 Dedicated) | 102 Technical Guides | 24 Languages | Updated: 2026-12-30
 
 ## Core Platform & Navigation
 - [Homepage](https://naviseo.org/): Free SEO Checker, workflow overview, and tool directory.
 - [Website SEO Audit Checker](/en/checker): Live SSRF-hardened technical, on-page, metadata, and structured data page analyzer.
 - [45 Free SEO Tools Directory](/en/tools): Full SEO Checker plus 44 dedicated tool pages with workspaces, worked examples, limitations, FAQs, and Best Way to Use steps.
-- [101 Technical SEO Guides](/en/blog): Q&A-structured articles and foundational tutorials authored by Naveed Afzal.
+- [102 Technical SEO Guides](/en/blog): Q&A-structured articles and foundational tutorials authored by Naveed Afzal.
 - [Pricing Plans](/en/pricing): Free Plan (€0 forever, 10 sites), Pro Plan (€9.99/mo, 100 sites), Unlimited Plan (€29/mo, unlimited sites).
 - [About Naveed Afzal](/en/about): Platform mission and creator profile.
-- [XML Sitemap](/sitemap.xml): Canonical XML sitemap covering 168 verified English URLs (homepage, core pages, 44 tool URLs, 10 categories, 101 technical guides, and 4 legal pages).
+- [XML Sitemap](/sitemap.xml): Canonical XML sitemap covering 169 verified English URLs (homepage, core pages, 44 tool URLs, 10 categories, 102 technical guides, and 4 legal pages).
 - [Sister Platform — 2QRCode.com](https://2qrcode.com): Free QR code generator maintained in the same ecosystem.
 
 ## 44 Dedicated SEO Tool URLs
@@ -59,7 +59,8 @@
 43. [Keyword Research Tool](/en/tools/keyword-research-tool): Expand any seed keyword into categorized search ideas with intent labels, word-count tiers, and honest heuristic complexity indicators.
 44. [Keyword Search Volume Checker](/en/tools/keyword-search-volume-checker): Measure real demand signals via Google Autocomplete breadth, exact-match rank, Wikimedia 30-day pageviews, and local GSC/Keyword Planner CSV import.
 
-## Part 1: 91 Q&A Technical SEO, AEO & Tool Workflow Guides (Guides 1–91 of 101)
+## Part 1: 92 Q&A Technical SEO, AEO & Tool Workflow Guides (Guides 1–92 of 102)
+0. [High Impressions, Low Clicks? Turn Search Queries Into Clicks With a Free People Also Ask Finder](/en/blog/high-impressions-low-clicks-people-also-ask-ctr-guide)
 1. [Keyword Search Volume Checker Guide: Real Demand Signals & GSC/Planner CSV Import](/en/blog/keyword-search-volume-checker-guide-real-demand-signals-and-csv)
 2. [Keyword Research Tool Guide: Live Ideas, Search Intent & a Free SEO Workflow](/en/blog/keyword-research-tool-guide-intent-modifiers-and-workflow)
 3. [LLMs.txt Generator Guide: How to Structure /llms.txt Cleanly for AI Discovery](/en/blog/llms-txt-generator-guide-structure-and-ai-discovery)
