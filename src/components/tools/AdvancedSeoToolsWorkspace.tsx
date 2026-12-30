@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -138,6 +138,7 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SpeedResult | null>(null);
+  const reqSeqRef = useRef(0);
 
   const runCheck = async (overrideUrl?: string) => {
     const target = (overrideUrl ?? url).trim();
@@ -145,6 +146,7 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
       setError('Enter a public website URL to test.');
       return;
     }
+    const seq = ++reqSeqRef.current;
     setUrl(target);
     setLoading(true);
     setError(null);
@@ -152,11 +154,11 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
     try {
       const endpoint = isCwv ? '/api/tools/core-web-vitals' : '/api/tools/page-speed';
       const data = await postJson<SpeedResult>(endpoint, { url: target, strategy });
-      setResult(data);
+      if (seq === reqSeqRef.current) setResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Check failed.');
+      if (seq === reqSeqRef.current) setError(err instanceof Error ? err.message : 'Check failed.');
     } finally {
-      setLoading(false);
+      if (seq === reqSeqRef.current) setLoading(false);
     }
   };
 
@@ -215,9 +217,18 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
 
       {result && (
         <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-[#5C3D2E] font-mono truncate">
+              Measured live: <strong className="text-[#2A180D]">{result.finalUrl}</strong>
+            </span>
+            <CopyBtn
+              text={`${isCwv ? 'Core Web Vitals' : 'Page Speed'} Report (${result.finalUrl}, ${result.strategy})\nHTML Health Score: ${result.htmlHealthScore}/100\nTTFB: ${result.ttfbMs} ms\nHTML Size: ${result.htmlSizeFormatted}\nRender-Blocking Head Scripts: ${result.renderBlockingHeadScripts}\nImages Missing Dimensions: ${result.imagesWithoutDimensions}/${result.imageCount}`}
+              label="Copy Summary"
+            />
+          </div>
           {result.psi.errorNote && (
             <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs">
-              {result.psi.errorNote}
+              {result.psi.errorNote} All server timing, HTML weight, blocking-script, and image-dimension checks below are live measured values from the page.
             </div>
           )}
 
@@ -363,12 +374,16 @@ function KeywordDiscoveryWorkspace({
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<Record<string, any> | null>(null);
   const [filterText, setFilterText] = useState('');
+  const reqSeqRef = useRef(0);
 
-  const run = async () => {
-    if (!seed.trim()) {
+  const run = async (overrideSeed?: string) => {
+    const cleanSeed = (overrideSeed ?? seed).trim();
+    if (!cleanSeed) {
       setError('Enter a seed keyword or topic.');
       return;
     }
+    const seq = ++reqSeqRef.current;
+    if (overrideSeed) setSeed(overrideSeed);
     setLoading(true);
     setError(null);
     setData(null);
@@ -380,13 +395,15 @@ function KeywordDiscoveryWorkspace({
             ? '/api/tools/people-also-ask'
             : '/api/tools/keyword-research';
       const payload =
-        toolId === 'google-autocomplete-keyword-generator' ? { seed, lang, country, mode } : { seed, lang, country };
+        toolId === 'google-autocomplete-keyword-generator'
+          ? { seed: cleanSeed, lang, country, mode }
+          : { seed: cleanSeed, lang, country };
       const res = await postJson<Record<string, any>>(endpoint, payload);
-      setData(res);
+      if (seq === reqSeqRef.current) setData(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Request failed.');
+      if (seq === reqSeqRef.current) setError(err instanceof Error ? err.message : 'Request failed.');
     } finally {
-      setLoading(false);
+      if (seq === reqSeqRef.current) setLoading(false);
     }
   };
 
@@ -470,7 +487,7 @@ function KeywordDiscoveryWorkspace({
         ) : (
           <button
             type="button"
-            onClick={run}
+            onClick={() => run()}
             disabled={loading}
             className="sm:col-span-3 px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
@@ -480,17 +497,33 @@ function KeywordDiscoveryWorkspace({
         )}
       </div>
 
-      {toolId === 'google-autocomplete-keyword-generator' && (
-        <button
-          type="button"
-          onClick={run}
-          disabled={loading}
-          className="px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
-        >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-          <span>{loading ? 'Expanding Autocomplete…' : 'Generate Autocomplete Keywords'}</span>
-        </button>
-      )}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {toolId === 'google-autocomplete-keyword-generator' && (
+          <button
+            type="button"
+            onClick={() => run()}
+            disabled={loading}
+            className="px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 me-2"
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            <span>{loading ? 'Expanding Autocomplete…' : 'Generate Autocomplete Keywords'}</span>
+          </button>
+        )}
+        <span className="text-[#6B442A] font-semibold">Try sample:</span>
+        {(toolId === 'people-also-ask-finder'
+          ? ['technical seo audit', 'qr code generator', 'backlink checker']
+          : ['seo checklist', 'qr code', 'technical seo']
+        ).map((sample) => (
+          <button
+            key={sample}
+            type="button"
+            onClick={() => run(sample)}
+            className="px-2.5 py-1 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] hover:border-[#6B442A] text-[#3D2516] cursor-pointer"
+          >
+            {sample}
+          </button>
+        ))}
+      </div>
 
       {error && (
         <div className="p-4 rounded-xl bg-red-50 border border-red-300 text-red-900 text-sm">{error}</div>
@@ -1095,7 +1128,7 @@ function DomainAgeWorkspace() {
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="text-[#6B442A] font-semibold">Try sample:</span>
-        {['w3.org', 'wikipedia.org', 'naviseo.org'].map((s) => (
+        {['w3.org', 'bbc.co.uk', 'google.fr', 'naviseo.org'].map((s) => (
           <button
             key={s}
             type="button"
@@ -1113,15 +1146,23 @@ function DomainAgeWorkspace() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">Domain Age</p>
+              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">
+                {result.isArchiveEstimate ? 'Online History (Min.)' : 'Domain Age'}
+              </p>
               <p className="mt-1 text-lg font-bold font-display text-[#2A180D]">
                 {result.age ? `${result.age.years}y ${result.age.months}m ${result.age.days}d` : 'Not disclosed'}
               </p>
             </div>
             <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">Registered Date</p>
+              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">
+                {result.isArchiveEstimate ? 'First Archive Snapshot' : 'Registered Date'}
+              </p>
               <p className="mt-1 text-sm font-mono font-bold text-[#2A180D]">
-                {result.registeredAt ? result.registeredAt.slice(0, 10) : '—'}
+                {result.registeredAt
+                  ? result.registeredAt.slice(0, 10)
+                  : result.archiveFirstSeenAt
+                    ? result.archiveFirstSeenAt.slice(0, 10)
+                    : '—'}
               </p>
             </div>
             <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
@@ -1134,12 +1175,16 @@ function DomainAgeWorkspace() {
               )}
             </div>
             <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">Registrar</p>
-              <p className="mt-1 text-xs font-semibold text-[#2A180D] break-words">{result.registrar || 'Not listed'}</p>
+              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">Registrar / Source</p>
+              <p className="mt-1 text-xs font-semibold text-[#2A180D] break-words">
+                {result.registrar || result.source || 'Not listed'}
+              </p>
             </div>
           </div>
 
-          <p className="text-xs text-[#5C3D2E] p-3 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">{result.note}</p>
+          <p className={`text-xs p-3 rounded-xl border ${result.isArchiveEstimate ? 'bg-amber-50 border-amber-300 text-amber-950' : 'text-[#5C3D2E] bg-[#FAF5EC] border-[#CBB89D]'}`}>
+            {result.note}
+          </p>
 
           {(result.nameservers?.length > 0 || result.status?.length > 0) && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1356,14 +1401,44 @@ function KeywordVolumeWorkspace() {
     }
   };
 
+  const parseDelimitedLine = (line: string, delim: string): string[] => {
+    const out: string[] = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i += 1;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === delim && !inQuotes) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  };
+
   const handleCsvUpload = (file: File | undefined) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const text = String(reader.result || '');
-      const lines = text.split(/\r?\n/).filter(Boolean);
-      const parsed = lines.slice(1, 51).map((line) => {
-        const cols = line.split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+      const text = String(reader.result || '').replace(/^\uFEFF/, '');
+      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) {
+        setCsvRows([]);
+        return;
+      }
+      const header = lines[0];
+      const delim = header.includes('\t') ? '\t' : ',';
+      const parsed = lines.slice(1, 101).map((line) => {
+        const cols = parseDelimitedLine(line, delim);
         return { keyword: cols[0] || '', metric: cols[1] || '—', extra: cols[2] || '' };
       }).filter((r) => r.keyword);
       setCsvRows(parsed);
@@ -1371,10 +1446,27 @@ function KeywordVolumeWorkspace() {
     reader.readAsText(file);
   };
 
+  const signalsCsv = useMemo(() => {
+    if (!data?.results?.length) return '';
+    return [
+      'Keyword,Demand Signal,Autocomplete Breadth,Exact Rank,Wiki 30-Day Views,Intent',
+      ...(data.results as Array<Record<string, any>>).map((row) =>
+        [
+          row.keyword,
+          row.demandSignal,
+          row.autocompleteSuggestions,
+          row.exactMatchSuggestPosition ?? '',
+          row.wikipediaViews30d ?? '',
+          row.intent,
+        ].map(toCsvCell).join(',')
+      ),
+    ].join('\n');
+  }, [data]);
+
   return (
     <div className="space-y-5">
       <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs leading-relaxed">
-        <strong>Honest Data Note:</strong> Exact monthly Google search volumes come only from Google Ads Keyword Planner or licensed paid APIs—we never fabricate fake volume numbers. This tool measures <strong>real live Google Autocomplete demand signals</strong> and <strong>Wikimedia 30-day topic pageviews</strong>, and lets you import your own GSC or Keyword Planner CSV locally in your browser.
+        <strong>Honest Data Note:</strong> Exact monthly Google search volumes come only from Google Ads Keyword Planner or licensed paid APIs—we never fabricate fake volume numbers. This tool measures <strong>real live Google Autocomplete demand signals</strong> and <strong>Wikimedia 30-day topic pageviews</strong>, and lets you import your own GSC or Keyword Planner CSV/TSV locally in your browser.
       </div>
 
       <textarea
@@ -1391,12 +1483,23 @@ function KeywordVolumeWorkspace() {
           <option value="fr">French (fr)</option>
           <option value="de">German (de)</option>
           <option value="es">Spanish (es)</option>
+          <option value="it">Italian (it)</option>
+          <option value="pt">Portuguese (pt)</option>
+          <option value="nl">Dutch (nl)</option>
+          <option value="tr">Turkish (tr)</option>
+          <option value="ur">Urdu (ur)</option>
+          <option value="ar">Arabic (ar)</option>
         </select>
         <select value={country} onChange={(e) => setCountry(e.target.value)} className="px-3 py-2 text-xs bg-[#FFFDF8] border border-[#6B442A] rounded-xl">
           <option value="us">US</option>
           <option value="gb">UK</option>
           <option value="fr">France</option>
           <option value="de">Germany</option>
+          <option value="es">Spain</option>
+          <option value="it">Italy</option>
+          <option value="ca">Canada</option>
+          <option value="pk">Pakistan</option>
+          <option value="in">India</option>
         </select>
         <button
           type="button"
@@ -1410,8 +1513,18 @@ function KeywordVolumeWorkspace() {
         <label className="px-3.5 py-2 rounded-xl bg-[#F3EAD9] border border-[#CBB89D] hover:border-[#6B442A] text-xs font-semibold text-[#3D2516] inline-flex items-center gap-1.5 cursor-pointer">
           <Upload className="w-3.5 h-3.5" />
           <span>Import GSC / Planner CSV</span>
-          <input type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => handleCsvUpload(e.target.files?.[0])} />
+          <input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" className="hidden" onChange={(e) => handleCsvUpload(e.target.files?.[0])} />
         </label>
+        {signalsCsv && (
+          <button
+            type="button"
+            onClick={() => downloadFile('keyword-demand-signals.csv', signalsCsv, 'text/csv')}
+            className="px-3.5 py-2 rounded-xl bg-[#3D2516] text-[#FFFDF8] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
+        )}
       </div>
 
       {error && <div className="p-4 rounded-xl bg-red-50 border border-red-300 text-red-900 text-sm">{error}</div>}
@@ -1436,11 +1549,13 @@ function KeywordVolumeWorkspace() {
                   <td className="py-2.5 px-3">
                     <span
                       className={`font-bold ${
-                        row.demandSignal === 'High Signal'
-                          ? 'text-emerald-800'
-                          : row.demandSignal === 'Moderate Signal'
-                            ? 'text-amber-800'
-                            : 'text-[#5C3D2E]'
+                        row.demandSignal === 'Very High Signal'
+                          ? 'text-emerald-900'
+                          : row.demandSignal === 'High Signal'
+                            ? 'text-emerald-700'
+                            : row.demandSignal === 'Moderate Signal'
+                              ? 'text-amber-800'
+                              : 'text-[#5C3D2E]'
                       }`}
                     >
                       {row.demandSignal}

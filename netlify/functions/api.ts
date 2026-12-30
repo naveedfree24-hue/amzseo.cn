@@ -493,7 +493,7 @@ export default async function handler(req: Request): Promise<Response> {
     return jsonResponse(
       {
         error:
-          'Cloud account storage requires the persistent Node/SQLite runtime. All anonymous SEO audits, PDF downloads, browser history, and all 31 tools work free without signing in.',
+          'Cloud account storage requires the persistent Node/SQLite runtime. All anonymous SEO audits, PDF downloads, browser history, and all 44 tools work free without signing in.',
       },
       501
     );

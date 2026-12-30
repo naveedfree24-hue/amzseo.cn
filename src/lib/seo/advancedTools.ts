@@ -1,4 +1,5 @@
 import dns from 'node:dns/promises';
+import net from 'node:net';
 import * as cheerio from 'cheerio';
 import { GoogleGenAI } from '@google/genai';
 import { safePublicFetch, validatePublicUrlSyntax } from '../security/ssrf.ts';
@@ -431,27 +432,73 @@ export async function runPeopleAlsoAskFinder(seed: string, lang = 'en', country 
     throw new AdvancedToolHttpError('Please enter a topic or keyword (1–120 characters).', 400);
   }
 
-  const questionPrefixes = ['how', 'what', 'why', 'when', 'where', 'who', 'which', 'can', 'is', 'does', 'should', 'will'];
-  const fetched = await mapWithConcurrency(questionPrefixes, 4, async (prefix) => ({
-    prefix,
-    items: await fetchGoogleSuggest(`${prefix} ${cleanSeed}`, lang, country),
+  const questionTemplates: Array<{ starter: string; q: string }> = [
+    { starter: 'HOW TO', q: `how to ${cleanSeed}` },
+    { starter: 'HOW', q: `how does ${cleanSeed}` },
+    { starter: 'WHAT', q: `what is ${cleanSeed}` },
+    { starter: 'WHAT', q: `what are ${cleanSeed}` },
+    { starter: 'WHY', q: `why ${cleanSeed}` },
+    { starter: 'WHEN', q: `when to ${cleanSeed}` },
+    { starter: 'WHICH', q: `which ${cleanSeed}` },
+    { starter: 'CAN', q: `can ${cleanSeed}` },
+    { starter: 'IS', q: `is ${cleanSeed}` },
+    { starter: 'DOES', q: `does ${cleanSeed}` },
+    { starter: 'SHOULD', q: `should ${cleanSeed}` },
+    { starter: 'VS', q: `${cleanSeed} vs` },
+    { starter: 'HOW', q: `${cleanSeed} how` },
+    { starter: 'WHY', q: `${cleanSeed} why` },
+  ];
+
+  const fetched = await mapWithConcurrency(questionTemplates, 5, async (entry) => ({
+    starter: entry.starter,
+    items: await fetchGoogleSuggest(entry.q, lang, country),
   }));
 
   const seen = new Set<string>();
   const questions: Array<{ question: string; starter: string; intent: string; wordCount: number }> = [];
+  const pushItem = (raw: string, starter: string) => {
+    const normalized = raw.trim();
+    const key = normalized.toLowerCase();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    const formatted = normalized.endsWith('?')
+      ? normalized
+      : `${normalized.charAt(0).toUpperCase()}${normalized.slice(1)}?`;
+    questions.push({
+      question: formatted,
+      starter,
+      intent: classifyKeywordIntent(normalized),
+      wordCount: normalized.split(/\s+/).length,
+    });
+  };
+
   for (const bucket of fetched) {
     for (const item of bucket.items) {
-      const normalized = item.trim();
-      const key = normalized.toLowerCase();
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      const formatted = normalized.endsWith('?') ? normalized : `${normalized.charAt(0).toUpperCase()}${normalized.slice(1)}?`;
-      questions.push({
-        question: formatted,
-        starter: bucket.prefix.toUpperCase(),
-        intent: classifyKeywordIntent(normalized),
-        wordCount: normalized.split(/\s+/).length,
-      });
+      pushItem(item, bucket.starter);
+    }
+  }
+
+  // If a specific multi-word phrase returned fewer than 10 live suggestions,
+  // expand with its core 2-word head phrase so users still get real related questions.
+  const tokens = cleanSeed.split(/\s+/).filter(Boolean);
+  if (questions.length < 10 && tokens.length >= 3) {
+    const headPhrase = tokens.slice(0, 2).join(' ');
+    const headTemplates = [
+      { starter: 'HOW', q: `how to ${headPhrase}` },
+      { starter: 'WHAT', q: `what is ${headPhrase}` },
+      { starter: 'WHY', q: `why ${headPhrase}` },
+      { starter: 'IS', q: `is ${headPhrase}` },
+      { starter: 'BEST', q: `best ${headPhrase}` },
+      { starter: 'HOW', q: `how does ${headPhrase} work` },
+    ];
+    const headResults = await mapWithConcurrency(headTemplates, 4, async (entry) => ({
+      starter: entry.starter,
+      items: await fetchGoogleSuggest(entry.q, lang, country),
+    }));
+    for (const bucket of headResults) {
+      for (const item of bucket.items) {
+        pushItem(item, bucket.starter);
+      }
     }
   }
 
@@ -613,12 +660,30 @@ export async function runKeywordVolumeSignals(keywords: string[], lang = 'en', c
     ]);
     const exactRankIdx = suggestions.findIndex((s) => s.toLowerCase() === kw.toLowerCase());
     const suggestCount = suggestions.length;
-    const signalLevel: 'High Signal' | 'Moderate Signal' | 'Niche / Low Signal' =
-      (exactRankIdx >= 0 && exactRankIdx <= 2) || suggestCount >= 8 || (wiki.views30d ?? 0) >= 5000
-        ? 'High Signal'
-        : suggestCount >= 4 || (wiki.views30d ?? 0) >= 500
-          ? 'Moderate Signal'
-          : 'Niche / Low Signal';
+    const wikiViews = wiki.views30d ?? 0;
+
+    // Composite demand tier combining autocomplete rank, suggestion breadth, and Wikimedia 30-day readership
+    let score = 0;
+    if (suggestCount >= 10) score += 3;
+    else if (suggestCount >= 6) score += 2;
+    else if (suggestCount >= 3) score += 1;
+
+    if (exactRankIdx >= 0 && exactRankIdx <= 1) score += 2;
+    else if (exactRankIdx >= 2 && exactRankIdx <= 4) score += 1;
+
+    if (wikiViews >= 25000) score += 4;
+    else if (wikiViews >= 5000) score += 3;
+    else if (wikiViews >= 500) score += 2;
+    else if (wikiViews >= 50) score += 1;
+
+    const signalLevel: 'Very High Signal' | 'High Signal' | 'Moderate Signal' | 'Niche / Low Signal' =
+      score >= 7
+        ? 'Very High Signal'
+        : score >= 5
+          ? 'High Signal'
+          : score >= 3
+            ? 'Moderate Signal'
+            : 'Niche / Low Signal';
 
     return {
       keyword: kw,
@@ -628,6 +693,7 @@ export async function runKeywordVolumeSignals(keywords: string[], lang = 'en', c
       wikipediaArticle: wiki.article,
       wikipediaViews30d: wiki.views30d,
       demandSignal: signalLevel,
+      demandScore: score,
       relatedSample: suggestions.slice(0, 3),
     };
   });
@@ -715,15 +781,181 @@ const COMMON_RDAP_SERVERS: Record<string, string> = {
   org: 'https://rdap.publicinterestregistry.org/rdap/',
   info: 'https://rdap.identitydigital.services/rdap/',
   io: 'https://rdap.identitydigital.services/rdap/',
-  co: 'https://rdap.nic.co/',
+  ai: 'https://rdap.identitydigital.services/rdap/',
+  me: 'https://rdap.identitydigital.services/rdap/',
   app: 'https://pubapi.registry.google/rdap/',
   dev: 'https://pubapi.registry.google/rdap/',
   page: 'https://pubapi.registry.google/rdap/',
   xyz: 'https://rdap.centralnic.com/xyz/',
-  me: 'https://rdap.identitydigital.services/rdap/',
   fr: 'https://rdap.nic.fr/',
   uk: 'https://rdap.nominet.uk/uk/',
+  nl: 'https://rdap.sidn.nl/',
+  ca: 'https://rdap.ca.fury.ca/rdap/',
+  au: 'https://rdap.cctld.au/rdap/',
+  br: 'https://rdap.registro.br/',
+  in: 'https://rdap.nixiregistry.in/rdap/',
+  ly: 'https://rdap.nic.ly/',
 };
+
+const WHOIS_SERVERS_BY_TLD: Record<string, string> = {
+  uk: 'whois.nic.uk',
+  it: 'whois.nic.it',
+  eu: 'whois.eu',
+  de: 'whois.denic.de',
+};
+
+function queryRawWhois(host: string, query: string, timeoutMs = 4500): Promise<string | null> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val: string | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+    try {
+      const socket = net.createConnection({ host, port: 43, timeout: timeoutMs });
+      let buf = '';
+      socket.on('connect', () => {
+        socket.write(`${query}\r\n`);
+      });
+      socket.on('data', (chunk) => {
+        if (buf.length < 32768) buf += chunk.toString('utf8');
+      });
+      socket.on('end', () => finish(buf || null));
+      socket.on('timeout', () => {
+        socket.destroy();
+        finish(null);
+      });
+      socket.on('error', () => finish(null));
+    } catch {
+      finish(null);
+    }
+  });
+}
+
+function parseWhoisIsoDate(raw: string | null): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().replace(/^before\s+/i, '');
+  const d = new Date(cleaned);
+  if (!Number.isNaN(d.getTime())) return d.toISOString();
+  // Match DD-MMM-YYYY (e.g. Nominet "01-Aug-1996")
+  const dmy = cleaned.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+  if (dmy) {
+    const parsed = new Date(`${dmy[2]} ${dmy[1]}, ${dmy[3]} UTC`);
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
+  }
+  // Match YYYY-MM-DD
+  const ymd = cleaned.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (ymd) {
+    const parsed = new Date(`${ymd[1]}-${ymd[2]}-${ymd[3]}T00:00:00Z`);
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
+  }
+  return null;
+}
+
+async function lookupWhoisFallback(domain: string) {
+  const tld = domain.toLowerCase().split('.').pop() || '';
+  const server = WHOIS_SERVERS_BY_TLD[tld];
+  if (!server) return null;
+  const raw = await queryRawWhois(server, domain, 4500);
+  if (!raw) return null;
+
+  const regMatch =
+    raw.match(/^\s*Registered on:\s*(.+)$/im) ||
+    raw.match(/^\s*Created:\s*(.+)$/im) ||
+    raw.match(/^\s*Creation Date:\s*(.+)$/im);
+  const expMatch =
+    raw.match(/^\s*Expiry date:\s*(.+)$/im) ||
+    raw.match(/^\s*Expire Date:\s*(.+)$/im) ||
+    raw.match(/^\s*Registry Expiry Date:\s*(.+)$/im);
+  const updMatch =
+    raw.match(/^\s*Last updated:\s*(.+)$/im) ||
+    raw.match(/^\s*Last Update:\s*(.+)$/im) ||
+    raw.match(/^\s*Changed:\s*(.+)$/im);
+  const registrarMatch =
+    raw.match(/^\s*Registrar:\s*\r?\n\s*(.+)$/im) ||
+    raw.match(/^\s*Registrar:\s*(.+)$/im) ||
+    raw.match(/Registrar\s*\r?\n\s*Organization:\s*(.+)$/im);
+  const nsMatches = [...raw.matchAll(/^\s*Name Server:\s*(\S+)/gim)].map((m) => m[1].toLowerCase().replace(/\.$/, ''));
+  const nsBlock = raw.match(/Name servers:\s*\r?\n((?:\s+\S+.*\r?\n)+)/i);
+  const blockNs = nsBlock
+    ? nsBlock[1]
+        .split(/\r?\n/)
+        .map((l) => l.trim().split(/\s+/)[0]?.toLowerCase().replace(/\.$/, ''))
+        .filter((v): v is string => Boolean(v && v.includes('.')))
+    : [];
+
+  const registeredAt = parseWhoisIsoDate(regMatch?.[1] || null);
+  const expiresAt = parseWhoisIsoDate(expMatch?.[1] || null);
+  const updatedAt = parseWhoisIsoDate(updMatch?.[1] || null);
+  const nameservers = Array.from(new Set([...nsMatches, ...blockNs]));
+
+  if (!registeredAt && !expiresAt && nameservers.length === 0) return null;
+
+  const regDate = registeredAt ? new Date(registeredAt) : null;
+  const age = regDate && !Number.isNaN(regDate.getTime()) ? diffAge(regDate, new Date()) : null;
+  const daysUntilExpiry =
+    expiresAt && !Number.isNaN(new Date(expiresAt).getTime())
+      ? Math.ceil((new Date(expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+      : null;
+
+  return {
+    domain,
+    source: `Authoritative WHOIS (${server})`,
+    registeredAt,
+    updatedAt,
+    expiresAt,
+    age,
+    daysUntilExpiry,
+    registrar: registrarMatch?.[1]?.trim() || null,
+    status: [] as string[],
+    nameservers,
+    isArchiveEstimate: false,
+    archiveFirstSeenAt: null as string | null,
+    note: registeredAt
+      ? `Registration date retrieved live from authoritative WHOIS (${server}). Domain age alone is not a direct Google ranking factor.`
+      : `Registry WHOIS (${server}) responded without disclosing a creation date for this TLD.`,
+  };
+}
+
+async function lookupWaybackFirstSeen(domain: string) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5500);
+  try {
+    const url = `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(domain)}&output=json&limit=1&fl=timestamp,original&filter=statuscode:200`;
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json', 'User-Agent': 'naviseo.org-domain-age/1.0' },
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as unknown;
+    if (!Array.isArray(rows) || rows.length < 2 || !Array.isArray(rows[1])) return null;
+    const ts = String(rows[1][0] || '');
+    if (!/^\d{8}/.test(ts)) return null;
+    const iso = `${ts.slice(0, 4)}-${ts.slice(4, 6)}-${ts.slice(6, 8)}T00:00:00Z`;
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return null;
+    return {
+      domain,
+      source: 'Wayback Machine CDX (earliest public HTTP 200 snapshot)',
+      registeredAt: null as string | null,
+      updatedAt: null as string | null,
+      expiresAt: null as string | null,
+      age: diffAge(d, new Date()),
+      daysUntilExpiry: null as number | null,
+      registrar: null as string | null,
+      status: [] as string[],
+      nameservers: [] as string[],
+      isArchiveEstimate: true,
+      archiveFirstSeenAt: iso,
+      note: `Official RDAP/WHOIS creation dates are restricted or unavailable for this TLD. Showing earliest verified Wayback Machine public archive snapshot (${iso.slice(0, 10)}), which indicates minimum online history—not the exact registrar purchase date.`,
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 let ianaRdapCache: { fetchedAt: number; map: Map<string, string> } | null = null;
 
@@ -766,89 +998,126 @@ async function resolveAuthoritativeRdapBase(domain: string): Promise<string | nu
 export async function runDomainAgeCheck(rawDomain: string) {
   const domain = normalizeCleanDomain(rawDomain);
   const authBase = await resolveAuthoritativeRdapBase(domain);
-  const candidateUrls = [
-    ...(authBase ? [`${authBase}domain/${encodeURIComponent(domain)}`] : []),
-    `https://rdap.org/domain/${encodeURIComponent(domain)}`,
-  ];
+  const candidateUrls = authBase ? [`${authBase}domain/${encodeURIComponent(domain)}`] : [];
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 9000);
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
     let res: Response | null = null;
     let usedSource = 'Authoritative RDAP Registry';
-    let lastStatus = 502;
+    let lastStatus = 0;
+
     for (const candidate of candidateUrls) {
-      const attempt = await fetch(candidate, {
-        headers: {
-          Accept: 'application/rdap+json, application/json',
-          'User-Agent': 'Mozilla/5.0 (compatible; naviseo.org-rdap-checker/1.0)',
-        },
-        signal: controller.signal,
-      });
-      lastStatus = attempt.status;
-      if (attempt.ok || attempt.status === 404) {
-        res = attempt;
-        usedSource = candidate.includes('rdap.org') ? 'Public RDAP (rdap.org)' : `Authoritative RDAP (${new URL(candidate).hostname})`;
-        break;
-      }
-    }
-    if (!res) {
-      throw new AdvancedToolHttpError(`RDAP registry lookup returned HTTP ${lastStatus} for ${domain}.`, 502);
-    }
-    if (res.status === 404) {
-      throw new AdvancedToolHttpError(`No RDAP registration record found for ${domain}. It may be unregistered or use a registry without public RDAP.`, 404);
-    }
-    const data = (await res.json()) as {
-      ldhName?: string;
-      status?: string[];
-      events?: Array<{ eventAction?: string; eventDate?: string }>;
-      nameservers?: Array<{ ldhName?: string }>;
-      entities?: Array<{ roles?: string[]; vcardArray?: [string, Array<[string, Record<string, unknown>, string, unknown]>] }>;
-    };
-
-    const events = Array.isArray(data.events) ? data.events : [];
-    const findEvent = (action: string) => events.find((e) => (e.eventAction || '').toLowerCase() === action)?.eventDate || null;
-
-    const registeredAt = findEvent('registration');
-    const updatedAt = findEvent('last changed') || findEvent('last update of rdap database');
-    const expiresAt = findEvent('expiration');
-
-    let registrar: string | null = null;
-    for (const ent of data.entities || []) {
-      if (ent.roles?.includes('registrar') && Array.isArray(ent.vcardArray?.[1])) {
-        const fnField = ent.vcardArray[1].find((item) => item[0] === 'fn');
-        if (fnField && typeof fnField[3] === 'string') {
-          registrar = fnField[3];
+      try {
+        const attempt = await fetch(candidate, {
+          headers: {
+            Accept: 'application/rdap+json, application/json',
+            'User-Agent': 'naviseo.org-rdap-checker/1.0',
+          },
+          signal: controller.signal,
+        });
+        lastStatus = attempt.status;
+        if (attempt.ok || attempt.status === 404) {
+          res = attempt;
+          usedSource = `Authoritative RDAP (${new URL(candidate).hostname})`;
           break;
         }
+      } catch {
+        // continue to WHOIS / archive fallbacks
       }
     }
 
-    const regDate = registeredAt ? new Date(registeredAt) : null;
-    const age = regDate && !Number.isNaN(regDate.getTime()) ? diffAge(regDate, new Date()) : null;
-    const daysUntilExpiry =
-      expiresAt && !Number.isNaN(new Date(expiresAt).getTime())
-        ? Math.ceil((new Date(expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-        : null;
+    if (res && res.status === 404) {
+      throw new AdvancedToolHttpError(
+        `No RDAP registration record found for ${domain}. It may be unregistered or not published by the registry.`,
+        404
+      );
+    }
 
-    return {
-      domain: data.ldhName?.toLowerCase() || domain,
-      source: usedSource,
-      registeredAt,
-      updatedAt,
-      expiresAt,
-      age,
-      daysUntilExpiry,
-      registrar,
-      status: Array.isArray(data.status) ? data.status : [],
-      nameservers: (data.nameservers || []).map((n) => n.ldhName?.toLowerCase()).filter(Boolean) as string[],
-      note: registeredAt
-        ? 'Domain registration date is sourced from public RDAP records. Domain age alone is not a direct Google ranking factor.'
-        : 'The registry responded without disclosing a registration date for this TLD.',
-    };
+    if (res && res.ok) {
+      const data = (await res.json()) as {
+        ldhName?: string;
+        status?: string[];
+        events?: Array<{ eventAction?: string; eventDate?: string }>;
+        nameservers?: Array<{ ldhName?: string }>;
+        entities?: Array<{ roles?: string[]; vcardArray?: [string, Array<[string, Record<string, unknown>, string, unknown]>] }>;
+      };
+
+      const events = Array.isArray(data.events) ? data.events : [];
+      const findEvent = (action: string) => events.find((e) => (e.eventAction || '').toLowerCase() === action)?.eventDate || null;
+
+      const registeredAt = findEvent('registration');
+      const updatedAt = findEvent('last changed') || findEvent('last update of rdap database');
+      const expiresAt = findEvent('expiration');
+
+      let registrar: string | null = null;
+      for (const ent of data.entities || []) {
+        if (ent.roles?.includes('registrar') && Array.isArray(ent.vcardArray?.[1])) {
+          const fnField = ent.vcardArray[1].find((item) => item[0] === 'fn');
+          if (fnField && typeof fnField[3] === 'string') {
+            registrar = fnField[3];
+            break;
+          }
+        }
+      }
+
+      const regDate = registeredAt ? new Date(registeredAt) : null;
+      const age = regDate && !Number.isNaN(regDate.getTime()) ? diffAge(regDate, new Date()) : null;
+      const daysUntilExpiry =
+        expiresAt && !Number.isNaN(new Date(expiresAt).getTime())
+          ? Math.ceil((new Date(expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+          : null;
+
+      return {
+        domain: data.ldhName?.toLowerCase() || domain,
+        source: usedSource,
+        registeredAt,
+        updatedAt,
+        expiresAt,
+        age,
+        daysUntilExpiry,
+        registrar,
+        status: Array.isArray(data.status) ? data.status : [],
+        nameservers: (data.nameservers || []).map((n) => n.ldhName?.toLowerCase()).filter(Boolean) as string[],
+        isArchiveEstimate: false,
+        archiveFirstSeenAt: null as string | null,
+        note: registeredAt
+          ? 'Domain registration date is sourced from authoritative public RDAP records. Domain age alone is not a direct Google ranking factor.'
+          : 'The registry responded without disclosing a registration date for this TLD.',
+      };
+    }
+
+    // Fallback 1: Authoritative WHOIS port-43 for rate-limited / non-RDAP ccTLDs (.co.uk, .it, .eu, .de)
+    const whoisResult = await lookupWhoisFallback(domain);
+    if (whoisResult && whoisResult.registeredAt) {
+      return whoisResult;
+    }
+
+    // Fallback 2: Earliest public Wayback Machine snapshot (transparently labeled as archive estimate, never fake RDAP)
+    const archiveResult = await lookupWaybackFirstSeen(domain);
+    if (archiveResult) {
+      return {
+        ...archiveResult,
+        registrar: whoisResult?.registrar || null,
+        nameservers: whoisResult?.nameservers || [],
+        expiresAt: whoisResult?.expiresAt || null,
+        daysUntilExpiry: whoisResult?.daysUntilExpiry ?? null,
+      };
+    }
+
+    if (whoisResult) {
+      return whoisResult;
+    }
+
+    throw new AdvancedToolHttpError(
+      lastStatus
+        ? `Public RDAP registry returned HTTP ${lastStatus} and no public WHOIS or Wayback archive date was found for ${domain}.`
+        : `No public RDAP, WHOIS, or Wayback archive record was available for ${domain}. This TLD may restrict public lookup.`,
+      422
+    );
   } catch (err) {
     if (err instanceof AdvancedToolHttpError) throw err;
-    throw new AdvancedToolHttpError(`RDAP lookup timed out or failed for ${domain}. Please try again.`, 502);
+    throw new AdvancedToolHttpError(`Domain age lookup timed out or failed for ${domain}. Please try again.`, 502);
   } finally {
     clearTimeout(timer);
   }

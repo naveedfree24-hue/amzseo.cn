@@ -221,22 +221,24 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
     };
   }, [rawText]);
 
-  const generatedUtmUrl = useMemo(() => {
+  const utmState = useMemo(() => {
     try {
       const cleanedBase = utmBase.trim();
-      if (!cleanedBase) return 'Enter a destination base URL (e.g. https://naviseo.org/en/tools)';
+      if (!cleanedBase) return { valid: false, url: 'Enter a destination base URL (e.g. https://naviseo.org/en/tools)' };
       const u = new URL(/^https?:\/\//i.test(cleanedBase) ? cleanedBase : `https://${cleanedBase}`);
+      if (!u.hostname.includes('.')) return { valid: false, url: 'Enter a valid base URL (e.g. https://naviseo.org/en/tools)' };
       const norm = (val: string) => val.trim().toLowerCase().replace(/\s+/g, '_');
       if (utmSource.trim()) u.searchParams.set('utm_source', norm(utmSource));
       if (utmMedium.trim()) u.searchParams.set('utm_medium', norm(utmMedium));
       if (utmCampaign.trim()) u.searchParams.set('utm_campaign', norm(utmCampaign));
       if (utmTerm.trim()) u.searchParams.set('utm_term', norm(utmTerm));
       if (utmContent.trim()) u.searchParams.set('utm_content', norm(utmContent));
-      return u.toString();
+      return { valid: true, url: u.toString() };
     } catch {
-      return 'Enter a valid base URL (e.g. https://naviseo.org/en/tools)';
+      return { valid: false, url: 'Enter a valid base URL (e.g. https://naviseo.org/en/tools)' };
     }
   }, [utmBase, utmSource, utmMedium, utmCampaign, utmTerm, utmContent]);
+  const generatedUtmUrl = utmState.url;
 
   const generatedSlug = useMemo(() => {
     const stop = new Set(['a', 'an', 'the', 'in', 'on', 'at', 'to', 'for', 'of', 'and', 'or', 'is']);
@@ -262,10 +264,12 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
   );
 
   const generatedSitemapXml = useMemo(() => {
+    const esc = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
     const entries = sitemapParsedUrls
       .map(
         (u) =>
-          `  <url>\n    <loc>${u.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</loc>\n    <changefreq>${sitemapFreq}</changefreq>\n  </url>`
+          `  <url>\n    <loc>${esc(u)}</loc>\n    <changefreq>${sitemapFreq}</changefreq>\n  </url>`
       )
       .join('\n');
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>`;
@@ -1188,8 +1192,10 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             </div>
           </div>
           <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] flex flex-wrap items-center justify-between gap-4">
-            <span className="font-mono text-xs text-[#2A180D] break-all min-w-0 flex-1">{generatedUtmUrl}</span>
-            <CopyButton text={generatedUtmUrl} />
+            <span className={`font-mono text-xs break-all min-w-0 flex-1 ${utmState.valid ? 'text-[#2A180D]' : 'text-red-800'}`}>
+              {generatedUtmUrl}
+            </span>
+            {utmState.valid && <CopyButton text={generatedUtmUrl} />}
           </div>
         </div>
       )}
@@ -1392,9 +1398,10 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
       {activeTool.id === 'backlink-checker' ? (
         <BacklinkCheckerWorkspace />
       ) : ADVANCED_TOOL_IDS.has(activeTool.id) ? (
-        <AdvancedSeoToolsWorkspace toolId={activeTool.id} />
+        <AdvancedSeoToolsWorkspace key={activeTool.id} toolId={activeTool.id} />
       ) : (
         <ExtendedSeoToolsWorkspace
+          key={activeTool.id}
           toolId={activeTool.id}
           renderServerFetchBar={renderServerFetchBar}
           inspectResult={inspectResult}
