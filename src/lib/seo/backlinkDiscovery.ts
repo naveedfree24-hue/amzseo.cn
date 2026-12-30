@@ -1,5 +1,4 @@
 import dns from 'node:dns/promises';
-import { URL } from 'node:url';
 import {
   BacklinkHttpError,
   extractApexDomain,

@@ -1,7 +1,6 @@
 import dns from 'node:dns/promises';
 import net from 'node:net';
-import * as cheerio from 'cheerio';
-import { GoogleGenAI } from '@google/genai';
+import * as cheerio from 'cheerio/slim';
 import { safePublicFetch, validatePublicUrlSyntax } from '../security/ssrf.ts';
 
 export class AdvancedToolHttpError extends Error {
@@ -1262,6 +1261,7 @@ export interface AiMetaInput {
   audience?: string;
   tone?: 'professional' | 'friendly' | 'direct' | 'technical';
   url?: string;
+  geminiApiKey?: string;
 }
 
 function estimateTitlePixels(text: string): number {
@@ -1358,11 +1358,16 @@ export async function runAiMetaGenerate(input: AiMetaInput) {
   }
 
   const normalizedInput: AiMetaInput = { ...input, topic, primaryKeyword };
-  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  const geminiKey = (
+    (typeof input === 'object' && 'geminiApiKey' in input && typeof (input as { geminiApiKey?: string }).geminiApiKey === 'string'
+      ? (input as { geminiApiKey?: string }).geminiApiKey
+      : undefined) ||
+    (typeof process !== 'undefined' ? process.env?.GEMINI_API_KEY : undefined) ||
+    ''
+  ).trim();
 
   if (geminiKey) {
     try {
-      const ai = new GoogleGenAI({ apiKey: geminiKey });
       const prompt =
         input.mode === 'title'
           ? `Generate 6 distinct, natural, non-clickbait SEO HTML <title> tag suggestions for this page. Do NOT use emojis, ALL CAPS, or keyword stuffing. Keep each concise (~45-62 chars) with the core keyword early. Respond ONLY with a valid JSON array of objects: [{"angle":"...","text":"..."}].
@@ -1380,11 +1385,33 @@ Audience: ${input.audience || 'general web readers'}
 Tone: ${input.tone || 'direct'}
 ${extractedContext ? `Live page context: ${extractedContext}` : ''}`;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt,
-      });
-      const text = response.text || '';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      let text = '';
+      try {
+        const res = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': geminiKey,
+            },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+            }),
+            signal: controller.signal,
+          }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+        }
+      } finally {
+        clearTimeout(timer);
+      }
       const jsonMatch = /\[[\s\S]*\]/.exec(text);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]) as Array<{ angle?: string; text?: string }>;

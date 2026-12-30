@@ -1,6 +1,4 @@
-import * as cheerio from 'cheerio';
-import crypto from 'node:crypto';
-import { URL } from 'node:url';
+import * as cheerio from 'cheerio/slim';
 import type {
   AuditIssueItem,
   AuditResult,

@@ -1,5 +1,4 @@
-import * as cheerio from 'cheerio';
-import { URL } from 'node:url';
+import * as cheerio from 'cheerio/slim';
 import { safePublicFetch, validatePublicUrlSyntax } from '../security/ssrf.ts';
 import { SEO_TOOLS_CATALOG } from '../../content/toolsCatalog.ts';
 import { BLOG_ARTICLES, BLOG_CATEGORIES } from '../../content/blogData.ts';

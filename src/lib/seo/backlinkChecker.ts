@@ -1,5 +1,4 @@
-import * as cheerio from 'cheerio';
-import { URL } from 'node:url';
+import * as cheerio from 'cheerio/slim';
 import { safePublicFetch, validatePublicUrlSyntax } from '../security/ssrf.ts';
 
 export type BacklinkMatchMode = 'domain' | 'exact_url';

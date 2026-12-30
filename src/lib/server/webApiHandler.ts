@@ -44,10 +44,15 @@ function getRequestClientIp(req: Request): string {
   return 'unknown';
 }
 
+export interface WebApiEnv {
+  GEMINI_API_KEY?: string;
+}
+
 export async function handleWebApiRequest(
   req: Request,
   path: string,
-  runtime: string
+  runtime: string,
+  env?: WebApiEnv
 ): Promise<Response> {
   const method = req.method.toUpperCase();
 
@@ -338,6 +343,7 @@ export async function handleWebApiRequest(
           audience: sanitizePlainText(body.audience, 100),
           tone,
           url: typeof body.url === 'string' ? body.url.trim() : '',
+          geminiApiKey: env?.GEMINI_API_KEY,
         })
       );
     } catch (err) {
