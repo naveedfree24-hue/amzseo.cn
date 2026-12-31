@@ -1,35 +1,44 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-champagne-50: #FFFDF8;
-  --color-champagne-100: #FAF5EC;
-  --color-champagne-200: #F3EAD9;
-  --color-champagne-300: #E7D8BE;
-  --color-chocolate-400: #9C7A63;
-  --color-chocolate-600: #6B442A;
-  --color-chocolate-700: #53321E;
-  --color-chocolate-800: #3D2516;
-  --color-chocolate-900: #26160C;
+  --color-brand-50: #EFF6FF;
+  --color-brand-100: #DBEAFE;
+  --color-brand-600: #2563EB;
+  --color-brand-700: #1D4ED8;
+  --color-brand-800: #1E40AF;
+  --color-brand-900: #1E3A8A;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #FAF5EC;
-    color: #2A180D;
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+
+  html.dark {
+    background-color: #0B1120;
+    color: #F8FAFC;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    text-wrap: balance;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1D4ED8;
+    outline-offset: 2px;
   }
 }
 

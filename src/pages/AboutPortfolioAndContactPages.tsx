@@ -71,50 +71,50 @@ export function AboutPage() {
   ];
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen">
       {/* Focused Profile Hero */}
-      <section className="py-12 sm:py-16 border-b-2 border-[#6B442A] bg-[#FFFDF8]">
+      <section className="py-12 sm:py-16 border-b-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.about }]} />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[#92400E]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">
                 <span>naviseo.org</span>
                 <span aria-hidden="true">·</span>
                 <span>{t.about.experienceHeading}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
+              <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-slate-100 font-display tracking-tight [text-wrap:balance]">
                 {t.about.heroHeadline}
               </h1>
 
-              <p className="text-lg font-medium text-[#6B442A]">
+              <p className="text-lg font-medium text-[#1D4ED8] dark:text-blue-400">
                 {t.about.heroRole}
               </p>
 
-              <p className="text-sm sm:text-base text-[#5C4332] leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                 {t.about.heroBio}
               </p>
 
-              <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#6B442A] space-y-1 max-w-md">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#6B442A] uppercase tracking-wider">
+              <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 space-y-1 max-w-md">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#1D4ED8] dark:text-blue-400 uppercase tracking-wider">
                   <Briefcase className="w-4 h-4" />
                   <span>{t.about.experienceHeading}</span>
                 </div>
-                <p className="text-sm font-bold text-[#2A1A10]">{t.about.experienceDetail}</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{t.about.experienceDetail}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   to={localePath('/tools')}
-                  className="px-5 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+                  className="px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors"
                 >
                   <Wrench className="w-3.5 h-3.5" />
                   <span>{t.hero.exploreTools}</span>
                 </Link>
                 <Link
                   to={localePath('/contact')}
-                  className="px-5 py-2.5 rounded-lg bg-[#FFFDF8] border border-[#6B442A] hover:bg-[#F3EAD9] text-[#3D2516] text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+                  className="px-5 py-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors"
                 >
                   <span>{t.about.hireCta}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -123,7 +123,7 @@ export function AboutPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden border-2 border-[#6B442A] bg-[#F3EAD9] shadow-md">
+              <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 shadow-md">
                 <img
                   src="/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png"
                   alt="Naveed Afzal — naviseo.org"
@@ -144,16 +144,16 @@ export function AboutPage() {
       <section className="py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-7 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-5 shadow-sm">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#2A1A10] font-display">{t.about.skillsHeading}</h2>
-              <p className="text-sm text-[#5C4332]">
+            <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-sm">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">{t.about.skillsHeading}</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
                 15 years of practical computer and web experience covering programming, websites, analytics, and search optimization.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {computerSkills.map((skill) => (
                   <div
                     key={skill}
-                    className="px-3.5 py-2.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-xs font-semibold text-[#2A1A10]"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-slate-100"
                   >
                     {skill}
                   </div>
@@ -161,37 +161,37 @@ export function AboutPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-5 shadow-sm">
+            <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-sm">
               <div className="flex items-center gap-2">
-                <Globe className="w-5 h-5 text-[#6B442A]" />
-                <h2 className="text-xl sm:text-2xl font-bold text-[#2A1A10] font-display">{t.about.languagesHeading}</h2>
+                <Globe className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400" />
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">{t.about.languagesHeading}</h2>
               </div>
-              <p className="text-sm text-[#5C4332]">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
                 Communication and support available across six spoken languages.
               </p>
               <div className="grid grid-cols-2 gap-3">
                 {spokenLanguages.map((lang) => (
-                  <div key={lang.name} className="p-3 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-                    <p className="text-sm font-bold text-[#2A1A10]">{lang.name}</p>
-                    <p className="text-xs text-[#7D6352]">{lang.level}</p>
+                  <div key={lang.name} className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{lang.name}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{lang.level}</p>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="p-6 sm:p-8 rounded-2xl bg-[#3D2516] border-2 border-[#6B442A] text-[#FAF5EC] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#1D4ED8] border border-slate-200 dark:border-slate-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
               <h3 className="text-xl font-bold font-display">{t.about.ctaTitle}</h3>
-              <p className="mt-1 text-sm text-[#EADEC9]">
+              <p className="mt-1 text-sm text-slate-200">
                 {t.about.ctaSubtitle}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link to={localePath('/checker')} className="px-4 py-2.5 rounded-lg bg-[#92400E] hover:bg-[#B45309] text-xs font-semibold text-white">
+              <Link to={localePath('/checker')} className="px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-xs font-semibold text-white">
                 {t.hero.runAudit}
               </Link>
-              <Link to={localePath('/contact')} className="px-4 py-2.5 rounded-lg border border-[#CBB89D] hover:bg-[#6B442A] text-xs font-semibold text-[#FAF5EC] inline-flex items-center gap-1.5">
+              <Link to={localePath('/contact')} className="px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-[#1E40AF] text-xs font-semibold text-white inline-flex items-center gap-1.5">
                 <span>{t.nav.contact}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </Link>
@@ -233,35 +233,35 @@ export function ContactPage() {
   });
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div>
           <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.contact }]} />
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight">{t.contactUi.title}</h1>
-          <p className="mt-3 text-base text-[#5C4332]">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 font-display tracking-tight">{t.contactUi.title}</h1>
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
             {t.contactUi.subtitle}
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 space-y-3 text-sm">
-              <h2 className="font-bold text-[#2A1A10] font-display">{t.contactUi.channelsTitle}</h2>
-              <p className="text-[#5C4332]">
-                <strong className="text-[#2A1A10] block">{t.contactUi.consultantLabel}</strong>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3 text-sm">
+              <h2 className="font-bold text-slate-900 dark:text-slate-100 font-display">{t.contactUi.channelsTitle}</h2>
+              <p className="text-slate-600 dark:text-slate-300">
+                <strong className="text-slate-900 dark:text-slate-100 block">{t.contactUi.consultantLabel}</strong>
                 Naveed Afzal · Issy-les-Moulineaux, Paris
               </p>
-              <p className="text-[#5C4332]">
-                <strong className="text-[#2A1A10] block">{t.contactUi.supportLabel}</strong>
+              <p className="text-slate-600 dark:text-slate-300">
+                <strong className="text-slate-900 dark:text-slate-100 block">{t.contactUi.supportLabel}</strong>
                 contact@naviseo.org
               </p>
-              <p className="text-[#5C4332]">
-                <strong className="text-[#2A1A10] block">{t.contactUi.responseLabel}</strong>
+              <p className="text-slate-600 dark:text-slate-300">
+                <strong className="text-slate-900 dark:text-slate-100 block">{t.contactUi.responseLabel}</strong>
                 {t.contactUi.responseValue}
               </p>
             </div>
           </div>
-          <div className="lg:col-span-8 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8">
+          <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
             <LeadEnquiryForm defaultService="Technical SEO Audit (€199)" />
           </div>
         </div>
@@ -314,16 +314,16 @@ export function FaqPage() {
   });
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.faq }]} />
-        <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10">
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight">{t.sections.faqTitle}</h1>
-          <p className="mt-3 text-base text-[#5C4332]">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 font-display tracking-tight">{t.sections.faqTitle}</h1>
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
             {t.hero.subheadline}
           </p>
 
-          <div className="mt-10 divide-y divide-[#CBB89D] border-t border-b border-[#CBB89D]">
+          <div className="mt-10 divide-y divide-slate-200 dark:divide-slate-800 border-t border-b border-slate-200 dark:border-slate-700">
             {faqs.map((item, idx) => {
               const open = openIdx === idx;
               return (
@@ -334,14 +334,14 @@ export function FaqPage() {
                     aria-expanded={open}
                     className="w-full flex items-center justify-between gap-4 text-start cursor-pointer"
                   >
-                    <span className="text-base font-semibold text-[#2A1A10]">{item.q}</span>
+                    <span className="text-base font-semibold text-slate-900 dark:text-slate-100">{item.q}</span>
                     {open ? (
-                      <ChevronUp className="w-5 h-5 text-[#6B442A] shrink-0" />
+                      <ChevronUp className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-[#6B442A] shrink-0" />
+                      <ChevronDown className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
                     )}
                   </button>
-                  {open && <p className="mt-3 text-sm text-[#5C4332] leading-relaxed">{item.a}</p>}
+                  {open && <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{item.a}</p>}
                 </div>
               );
             })}

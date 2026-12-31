@@ -42,15 +42,15 @@ export function CheckerPage() {
   });
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-3xl">
             <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.checker }]} />
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white font-display tracking-tight">
               {t.checkerUi.title}
             </h1>
-            <p className="mt-3 text-base text-[#5C4332]">
+            <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
               {t.checkerUi.subtitle}
             </p>
             <div className="mt-6">
@@ -59,7 +59,7 @@ export function CheckerPage() {
           </div>
           <Link
             to={localePath('/audit')}
-            className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-[#CBB89D] bg-[#FFFDF8] hover:bg-[#F3EAD9] text-sm font-semibold text-[#3D2516] whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center px-4 h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white whitespace-nowrap shrink-0"
           >
             Need a multi-page Site Audit?
           </Link>
@@ -84,22 +84,22 @@ export function CheckerPage() {
         )}
 
         {anonymousHistory.length > 0 && (
-          <div className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6">
-            <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.checkerUi.recentAudits}</h2>
-            <p className="text-xs text-[#7D6352] mt-1">{t.checkerUi.localStorageNote}</p>
-            <div className="mt-4 divide-y divide-[#EADEC9]">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white font-display">{t.checkerUi.recentAudits}</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.checkerUi.localStorageNote}</p>
+            <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
               {anonymousHistory.map((item) => (
                 <div key={item.id} className="py-3 flex items-center justify-between gap-4 text-sm">
                   <div className="min-w-0">
-                    <p className="font-medium text-[#2A1A10] truncate">{item.finalUrl}</p>
-                    <p className="text-xs text-[#7D6352] tabular-nums">{new Date(item.auditedAt).toLocaleString()}</p>
+                    <p className="font-medium text-slate-900 dark:text-white truncate">{item.finalUrl}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{new Date(item.auditedAt).toLocaleString()}</p>
                   </div>
                   <div className="flex items-center gap-4 shrink-0">
-                    <span className="font-bold tabular-nums text-[#2A1A10]">{item.overallScore}/100</span>
+                    <span className="font-bold tabular-nums text-slate-900 dark:text-white">{item.overallScore}/100</span>
                     <button
                       type="button"
                       onClick={() => setActiveAudit(item.audit)}
-                      className="text-xs font-semibold text-[#6B442A] hover:text-[#3D2516] cursor-pointer underline"
+                      className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline cursor-pointer"
                     >
                       {t.checkerUi.viewReport}
                     </button>
@@ -110,28 +110,28 @@ export function CheckerPage() {
           </div>
         )}
 
-        <section className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6 sm:p-8 space-y-3">
-          <h2 className="text-lg font-bold text-[#2A1A10] font-display">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white font-display">
             Audit Methodology, Scope Limitations &amp; Privacy
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[#5C4332] leading-relaxed">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             <div>
-              <h3 className="font-bold text-[#2A1A10] mb-1">Verifiable HTML &amp; Header Analysis</h3>
+              <h3 className="font-bold text-slate-900 dark:text-white mb-1">Verifiable HTML &amp; Header Analysis</h3>
               <p>
                 Audits inspect live HTTP responses, redirects, robots.txt, X-Robots-Tag headers, titles, descriptions, headings, canonicals, alt attributes, sampled links, and JSON-LD across 5 weighted pillars.
               </p>
             </div>
             <div>
-              <h3 className="font-bold text-[#2A1A10] mb-1">HTML Fetch vs. Browser Rendering</h3>
+              <h3 className="font-bold text-slate-900 dark:text-white mb-1">HTML Fetch vs. Browser Rendering</h3>
               <p>
                 Audits analyze initial server-returned HTML rather than executing client JavaScript. Any external check blocked by a firewall or timeout is transparently marked Unverified and excluded from category penalties.
               </p>
             </div>
             <div>
-              <h3 className="font-bold text-[#2A1A10] mb-1">Zero Raw HTML Storage</h3>
+              <h3 className="font-bold text-slate-900 dark:text-white mb-1">Zero Raw HTML Storage</h3>
               <p>
                 Public pages are inspected on demand without storing raw target webpage HTML. Read our{' '}
-                <Link to={localePath('/data-sources')} className="font-semibold text-[#6B442A] underline">
+                <Link to={localePath('/data-sources')} className="font-semibold text-[#1D4ED8] dark:text-blue-400 underline">
                   Data Sources Policy
                 </Link>
                 .
@@ -149,7 +149,6 @@ export function AuditResultsPage() {
   const { activeAudit, setActiveAudit } = useAppContext();
   const [mode, setMode] = useState<'site' | 'single'>(activeAudit ? 'single' : 'site');
 
-  // Keep user-submitted audit views noindex so temporary reports never bloat Google's index
   usePageSeoMeta({
     title: activeAudit ? `Audit Report: ${activeAudit.finalUrl} | naviseo.org` : 'Free Website Site Audit | naviseo.org',
     description: 'Run a live multi-page SEO site audit with transparent scoring, Fix-this-5-first priorities, CSV export, and PDF report.',
@@ -157,24 +156,26 @@ export function AuditResultsPage() {
   });
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-10 sm:py-14">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: 'Site Audit' }]} />
-            <h1 className="text-3xl font-bold text-[#2A1A10] font-display tracking-tight">
+            <h1 className="text-3xl font-bold text-slate-900 dark:text-white font-display tracking-tight">
               Website Site Audit
             </h1>
-            <p className="mt-1 text-sm text-[#5C4332]">
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               Crawl pages live, see top 5 fixes ranked by impact, and export CSV or PDF reports.
             </p>
           </div>
-          <div className="flex items-center gap-1 p-1 bg-[#F3EAD9] rounded-lg self-start">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg self-start">
             <button
               type="button"
               onClick={() => setMode('site')}
               className={`px-3.5 py-2 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                mode === 'site' ? 'bg-[#FFFDF8] text-[#2A1A10]' : 'text-[#5C4332]'
+                mode === 'site'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400'
               }`}
             >
               Multi-page Site Audit
@@ -183,7 +184,9 @@ export function AuditResultsPage() {
               type="button"
               onClick={() => setMode('single')}
               className={`px-3.5 py-2 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                mode === 'single' ? 'bg-[#FFFDF8] text-[#2A1A10]' : 'text-[#5C4332]'
+                mode === 'single'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400'
               }`}
             >
               Single-page Report
@@ -195,7 +198,7 @@ export function AuditResultsPage() {
           <SiteAuditWorkspace />
         ) : (
           <div className="space-y-6">
-            <div className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6 max-w-3xl">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-3xl">
               <AuditInputBar onAuditComplete={(audit) => setActiveAudit(audit)} />
             </div>
             {activeAudit ? (
@@ -204,9 +207,9 @@ export function AuditResultsPage() {
                 onRunAnother={() => setActiveAudit(null)}
               />
             ) : (
-              <p className="text-sm text-[#5C4332]">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
                 {t.checkerUi.noAuditYet}{' '}
-                <Link to={localePath('/checker')} className="text-[#6B442A] font-semibold hover:underline">
+                <Link to={localePath('/checker')} className="text-[#1D4ED8] dark:text-blue-400 font-semibold hover:underline">
                   {t.nav.checker}
                 </Link>
               </p>

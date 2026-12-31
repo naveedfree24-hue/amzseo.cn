@@ -73,15 +73,15 @@ export function PricingPage() {
   ];
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div>
           <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.pricing }]} />
           <div className="max-w-3xl">
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 font-display tracking-tight [text-wrap:balance]">
               {t.pricingUi.title}
             </h1>
-          <p className="mt-3 text-base text-[#5C4332]">
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
             {t.pricingUi.subtitle}
           </p>
           </div>
@@ -93,33 +93,33 @@ export function PricingPage() {
               key={plan.id}
               className={`rounded-2xl p-7 flex flex-col justify-between transition-shadow ${
                 plan.highlighted
-                  ? 'bg-[#26160C] text-[#FAF5EC] border border-[#26160C] shadow-md'
-                  : 'bg-[#FFFDF8] text-[#2A1A10] border border-[#DFD2BE]'
+                  ? 'bg-slate-950 text-white border border-slate-800 shadow-md'
+                  : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800'
               }`}
             >
               <div>
-                <p className={`text-xs font-semibold ${plan.highlighted ? 'text-[#E7D8BE]' : 'text-[#92400E]'}`}>
+                <p className={`text-xs font-semibold ${plan.highlighted ? 'text-slate-300' : 'text-[#1D4ED8] dark:text-blue-400'}`}>
                   {plan.audience}
                 </p>
-                <h2 className={`mt-2 text-xl font-bold font-display ${plan.highlighted ? 'text-[#FFFDF8]' : 'text-[#2A1A10]'}`}>
+                <h2 className={`mt-2 text-xl font-bold font-display ${plan.highlighted ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>
                   {plan.name}
                 </h2>
                 <div className="mt-4 flex items-baseline gap-2">
-                  <span className={`text-3xl font-extrabold tabular-nums font-display ${plan.highlighted ? 'text-[#FFFDF8]' : 'text-[#2A1A10]'}`}>
+                  <span className={`text-3xl font-extrabold tabular-nums font-display ${plan.highlighted ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>
                     {plan.price}
                   </span>
-                  <span className={`text-xs font-medium ${plan.highlighted ? 'text-[#CBB89D]' : 'text-[#7D6352]'}`}>
+                  <span className={`text-xs font-medium ${plan.highlighted ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
                     {plan.cadence}
                   </span>
                 </div>
                 <p
                   className={`mt-2 text-xs font-semibold tabular-nums border-b pb-3 ${
-                    plan.highlighted ? 'text-[#F3EAD9] border-[#4B3121]' : 'text-[#3D2516] border-[#E5DAC8]'
+                    plan.highlighted ? 'text-blue-100 border-[#4B3121]' : 'text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800'
                   }`}
                 >
                   {plan.limitLabel}
                 </p>
-                <ul className={`mt-5 space-y-3 text-sm ${plan.highlighted ? 'text-[#EADEC9]' : 'text-[#3D2516]'}`}>
+                <ul className={`mt-5 space-y-3 text-sm ${plan.highlighted ? 'text-slate-200' : 'text-slate-800 dark:text-slate-200'}`}>
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5">
                       <CheckCircle2
@@ -134,8 +134,8 @@ export function PricingPage() {
                 to={plan.to}
                 className={`mt-8 block text-center py-3 px-4 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
                   plan.highlighted
-                    ? 'bg-[#FFFDF8] hover:bg-[#F3EAD9] text-[#26160C]'
-                    : 'bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC]'
+                    ? 'bg-white hover:bg-slate-100 text-slate-900'
+                    : 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white'
                 }`}
               >
                 {plan.cta}
@@ -145,13 +145,13 @@ export function PricingPage() {
         </div>
 
         {/* Plan Comparison Table */}
-        <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#E5DAC8]">
-            <h2 className="text-lg font-bold text-[#2A1A10] font-display">Workspace Limits &amp; Plan Comparison</h2>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Workspace Limits &amp; Plan Comparison</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm tabular-nums">
-              <thead className="bg-[#F3EAD9]/70 text-xs font-semibold text-[#5C4332]">
+              <thead className="bg-slate-100 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
                 <tr>
                   <th className="px-6 py-3.5">Capability</th>
                   <th className="px-6 py-3.5">Free (€0)</th>
@@ -159,7 +159,7 @@ export function PricingPage() {
                   <th className="px-6 py-3.5">Unlimited (€29/mo)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EADEC9] text-[#2A1A10]">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-900 dark:text-slate-100">
                 <tr>
                   <td className="px-6 py-3.5 font-medium">Saved Website Projects</td>
                   <td className="px-6 py-3.5 font-semibold">Up to 10 websites</td>
@@ -190,19 +190,19 @@ export function PricingPage() {
         </div>
 
         {/* Human-Reviewed Audits Banner */}
-        <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-xs font-semibold text-[#92400E]">{t.pricingUi.auditAudience}</p>
-            <h2 className="text-xl font-bold text-[#2A1A10] font-display">
-              {t.pricingUi.auditName} · <span className="text-[#92400E] tabular-nums">From €99</span>
+            <p className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">{t.pricingUi.auditAudience}</p>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">
+              {t.pricingUi.auditName} · <span className="text-[#1D4ED8] dark:text-blue-400 tabular-nums">From €99</span>
             </h2>
-            <p className="text-sm text-[#5C4332]">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               {t.pricingUi.featuresAudit.join(' · ')}
             </p>
           </div>
           <Link
             to={localePath('/services')}
-            className="px-5 py-3 rounded-xl bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-sm font-semibold transition-colors whitespace-nowrap shrink-0 text-center"
+            className="px-5 py-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 text-center"
           >
             {t.pricingUi.auditCta}
           </Link>
@@ -289,46 +289,46 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Full Name</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Full Name</label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Claire Laurent"
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBB89D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+            className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Work Email</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Work Email</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="claire@company.com"
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBB89D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+            className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Website URL</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Website URL</label>
           <input
             type="url"
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
             placeholder="https://yourwebsite.com"
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBB89D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+            className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Service Package</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Service Package</label>
           <select
             value={service}
             onChange={(e) => setService(e.target.value)}
-            className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBB89D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+            className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
           >
             <option value="Pro Plan — 100 Websites (€9.99/mo)">Pro Plan — 100 Websites (€9.99/mo)</option>
             <option value="Unlimited Plan (€29/mo)">Unlimited Plan (€29/mo)</option>
@@ -341,18 +341,18 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#3D2516] mb-1">Project Context &amp; Goals</label>
+        <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Project Context &amp; Goals</label>
         <textarea
           rows={4}
           required
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tell us about your platform (WordPress, Next.js, Shopify, custom), key pages, or upcoming migration..."
-          className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBB89D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+          className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
         />
       </div>
 
-      <label className="flex items-start gap-2.5 text-xs text-[#5C4332] cursor-pointer">
+      <label className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
         <input
           type="checkbox"
           required
@@ -370,7 +370,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
       <button
         type="submit"
         disabled={submitting}
-        className="px-6 py-3 rounded-xl bg-[#3D2516] hover:bg-[#6B442A] disabled:opacity-60 text-[#FAF5EC] text-sm font-semibold cursor-pointer transition-colors"
+        className="px-6 py-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer transition-colors"
       >
         {submitting ? '...' : t.servicesPage.submitEnquiry}
       </button>
@@ -461,28 +461,28 @@ export function ServicesPage() {
   ];
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-14 sm:py-20">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         <div>
           <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.services }]} />
           <div className="max-w-3xl">
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 font-display tracking-tight [text-wrap:balance]">
               {t.servicesPage.headline}
             </h1>
-            <p className="mt-4 text-base text-[#5C4332] leading-relaxed">{t.servicesPage.subtitle}</p>
+            <p className="mt-4 text-base text-slate-600 dark:text-slate-300 leading-relaxed">{t.servicesPage.subtitle}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {packages.map((pkg) => (
-            <div key={pkg.name} className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-7 flex flex-col justify-between">
+            <div key={pkg.name} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="text-xl font-bold text-[#2A1A10] font-display">{pkg.name}</h2>
-                  <span className="text-lg font-extrabold text-[#92400E] tabular-nums shrink-0">{pkg.price}</span>
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">{pkg.name}</h2>
+                  <span className="text-lg font-extrabold text-[#1D4ED8] dark:text-blue-400 tabular-nums shrink-0">{pkg.price}</span>
                 </div>
-                <p className="mt-2 text-sm text-[#5C4332]">{pkg.summary}</p>
-                <ul className="mt-5 space-y-2.5 text-sm text-[#3D2516]">
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{pkg.summary}</p>
+                <ul className="mt-5 space-y-2.5 text-sm text-slate-800 dark:text-slate-200">
                   {pkg.deliverables.map((d) => (
                     <li key={d} className="flex items-start gap-2.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
@@ -494,7 +494,7 @@ export function ServicesPage() {
               <a
                 href="#enquiry-form"
                 onClick={() => setSelectedService(`${pkg.name} (${pkg.price === 'Custom quotation' ? 'Custom' : pkg.price})`)}
-                className="mt-7 block text-center py-3 px-4 rounded-xl bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-sm font-semibold transition-colors"
+                className="mt-7 block text-center py-3 px-4 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors"
               >
                 Request {pkg.name}
               </a>
@@ -502,13 +502,13 @@ export function ServicesPage() {
           ))}
         </div>
 
-        <div id="enquiry-form" className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div id="enquiry-form" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5 space-y-4">
-            <h2 className="text-2xl font-bold text-[#2A1A10] font-display">{t.servicesPage.enquiryTitle}</h2>
-            <p className="text-sm text-[#5C4332] leading-relaxed">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">{t.servicesPage.enquiryTitle}</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {t.servicesPage.directNotes}
             </p>
-            <p className="text-xs text-[#7D6352] leading-relaxed">
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
               Note: naviseo.org provides honest, verifiable technical SEO improvements and never promises guaranteed Google search rankings.
             </p>
           </div>

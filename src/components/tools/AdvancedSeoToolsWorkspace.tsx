@@ -40,7 +40,7 @@ function CopyBtn({ text, label = 'Copy' }: { text: string; label?: string }) {
           // ignore
         }
       }}
-      className="px-3 py-1.5 rounded-lg bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+      className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
     >
       {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
       <span>{copied ? 'Copied' : label}</span>
@@ -177,13 +177,13 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
           onKeyDown={(e) => e.key === 'Enter' && runCheck()}
           placeholder="https://example.com"
           aria-label="Website URL"
-          className="flex-1 px-4 py-2.5 text-sm bg-[#FFFDF8] border-2 border-[#6B442A] rounded-xl text-[#2A180D]"
+          className="flex-1 px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100"
         />
         <select
           value={strategy}
           onChange={(e) => setStrategy(e.target.value as 'mobile' | 'desktop')}
           aria-label="Device strategy"
-          className="px-3.5 py-2.5 text-sm bg-[#FFFDF8] border-2 border-[#6B442A] rounded-xl text-[#2A180D]"
+          className="px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100"
         >
           <option value="mobile">Mobile</option>
           <option value="desktop">Desktop</option>
@@ -192,7 +192,7 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
           type="button"
           onClick={() => runCheck()}
           disabled={loading}
-          className="px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+          className="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
           <span>{loading ? 'Analyzing…' : isCwv ? 'Check Core Web Vitals' : 'Test Page Speed'}</span>
@@ -200,13 +200,13 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-[#6B442A] font-semibold">Try sample:</span>
+        <span className="text-[#1D4ED8] dark:text-blue-400 font-semibold">Try sample:</span>
         {['https://www.wikipedia.org', 'https://www.w3.org', 'https://2qrcode.com'].map((sample) => (
           <button
             key={sample}
             type="button"
             onClick={() => runCheck(sample)}
-            className="px-2.5 py-1 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] hover:border-[#6B442A] text-[#3D2516] font-mono cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 font-mono cursor-pointer"
           >
             {sample.replace('https://', '')}
           </button>
@@ -223,8 +223,8 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
       {result && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-[#5C3D2E] font-mono truncate">
-              Measured live: <strong className="text-[#2A180D]">{result.finalUrl}</strong>
+            <span className="text-slate-600 dark:text-slate-300 font-mono truncate">
+              Measured live: <strong className="text-slate-900 dark:text-slate-100">{result.finalUrl}</strong>
             </span>
             <CopyBtn
               text={`${isCwv ? 'Core Web Vitals' : 'Page Speed'} Report (${result.finalUrl}, ${result.strategy})\nHTML Health Score: ${result.htmlHealthScore}/100\nTTFB: ${result.ttfbMs} ms\nHTML Size: ${result.htmlSizeFormatted}\nRender-Blocking Head Scripts: ${result.renderBlockingHeadScripts}\nImages Missing Dimensions: ${result.imagesWithoutDimensions}/${result.imageCount}`}
@@ -238,68 +238,68 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
           )}
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">
+            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 uppercase">
                 {result.psi.available ? `Lighthouse Score (${result.strategy})` : 'Live HTML Speed Score'}
               </p>
-              <p className="mt-1 text-2xl font-bold font-display text-[#2A180D]">
+              <p className="mt-1 text-2xl font-bold font-display text-slate-900 dark:text-slate-100">
                 {result.psi.available && result.psi.performanceScore !== null
                   ? `${result.psi.performanceScore}/100`
                   : `${result.htmlHealthScore}/100`}
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">Server TTFB</p>
-              <p className="mt-1 text-2xl font-bold font-display text-[#2A180D]">{result.ttfbMs} ms</p>
+            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 uppercase">Server TTFB</p>
+              <p className="mt-1 text-2xl font-bold font-display text-slate-900 dark:text-slate-100">{result.ttfbMs} ms</p>
             </div>
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">HTML Size</p>
-              <p className="mt-1 text-2xl font-bold font-display text-[#2A180D]">{result.htmlSizeFormatted}</p>
+            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 uppercase">HTML Size</p>
+              <p className="mt-1 text-2xl font-bold font-display text-slate-900 dark:text-slate-100">{result.htmlSizeFormatted}</p>
             </div>
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">Blocking Head JS</p>
-              <p className="mt-1 text-2xl font-bold font-display text-[#2A180D]">{result.renderBlockingHeadScripts}</p>
+            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 uppercase">Blocking Head JS</p>
+              <p className="mt-1 text-2xl font-bold font-display text-slate-900 dark:text-slate-100">{result.renderBlockingHeadScripts}</p>
             </div>
           </div>
 
           {result.psi.available && (
-            <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#6B442A] space-y-3">
-              <h3 className="text-sm font-bold text-[#2A180D]">
+            <div className="p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 space-y-3">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 Google PageSpeed Insights Metrics ({result.psi.fieldCategory || 'Lab Data'})
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-                <div className="p-3 rounded-lg bg-[#FFFDF8] border border-[#CBB89D]">
-                  <p className="text-[#6B442A]">LCP</p>
-                  <p className="font-bold text-sm text-[#2A180D]">{formatMs(result.psi.lcpMs)}</p>
-                  <p className="text-[10px] text-[#5C3D2E]">Good ≤ 2.5 s</p>
+                <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <p className="text-[#1D4ED8] dark:text-blue-400">LCP</p>
+                  <p className="font-bold text-sm text-slate-900 dark:text-slate-100">{formatMs(result.psi.lcpMs)}</p>
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300">Good ≤ 2.5 s</p>
                 </div>
-                <div className="p-3 rounded-lg bg-[#FFFDF8] border border-[#CBB89D]">
-                  <p className="text-[#6B442A]">CLS</p>
-                  <p className="font-bold text-sm text-[#2A180D]">{result.psi.cls !== null ? result.psi.cls.toFixed(3) : '—'}</p>
-                  <p className="text-[10px] text-[#5C3D2E]">Good ≤ 0.1</p>
+                <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <p className="text-[#1D4ED8] dark:text-blue-400">CLS</p>
+                  <p className="font-bold text-sm text-slate-900 dark:text-slate-100">{result.psi.cls !== null ? result.psi.cls.toFixed(3) : '—'}</p>
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300">Good ≤ 0.1</p>
                 </div>
-                <div className="p-3 rounded-lg bg-[#FFFDF8] border border-[#CBB89D]">
-                  <p className="text-[#6B442A]">INP (CrUX)</p>
-                  <p className="font-bold text-sm text-[#2A180D]">{formatMs(result.psi.inpMs)}</p>
-                  <p className="text-[10px] text-[#5C3D2E]">Good ≤ 200 ms</p>
+                <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <p className="text-[#1D4ED8] dark:text-blue-400">INP (CrUX)</p>
+                  <p className="font-bold text-sm text-slate-900 dark:text-slate-100">{formatMs(result.psi.inpMs)}</p>
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300">Good ≤ 200 ms</p>
                 </div>
-                <div className="p-3 rounded-lg bg-[#FFFDF8] border border-[#CBB89D]">
-                  <p className="text-[#6B442A]">FCP</p>
-                  <p className="font-bold text-sm text-[#2A180D]">{formatMs(result.psi.fcpMs)}</p>
-                  <p className="text-[10px] text-[#5C3D2E]">Good ≤ 1.8 s</p>
+                <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <p className="text-[#1D4ED8] dark:text-blue-400">FCP</p>
+                  <p className="font-bold text-sm text-slate-900 dark:text-slate-100">{formatMs(result.psi.fcpMs)}</p>
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300">Good ≤ 1.8 s</p>
                 </div>
-                <div className="p-3 rounded-lg bg-[#FFFDF8] border border-[#CBB89D]">
-                  <p className="text-[#6B442A]">TBT</p>
-                  <p className="font-bold text-sm text-[#2A180D]">{formatMs(result.psi.tbtMs)}</p>
-                  <p className="text-[10px] text-[#5C3D2E]">Good ≤ 200 ms</p>
+                <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <p className="text-[#1D4ED8] dark:text-blue-400">TBT</p>
+                  <p className="font-bold text-sm text-slate-900 dark:text-slate-100">{formatMs(result.psi.tbtMs)}</p>
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300">Good ≤ 200 ms</p>
                 </div>
               </div>
             </div>
           )}
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border border-[#CBB89D] bg-[#FFFDF8]">
-              <thead className="bg-[#F3EAD9] text-[#2A180D] border-b border-[#CBB89D]">
+            <table className="w-full text-left text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+              <thead className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-700">
                 <tr>
                   <th className="py-2 px-3">Signal</th>
                   <th className="py-2 px-3">Measured Value</th>
@@ -307,7 +307,7 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
                   <th className="py-2 px-3">Measured Value</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EADEC9]">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 <tr>
                   <td className="py-2 px-3 font-semibold">HTTP Status / Redirects</td>
                   <td className="py-2 px-3 font-mono">{result.httpStatus} / {result.redirects} hop(s)</td>
@@ -337,7 +337,7 @@ function SpeedAndVitalsWorkspace({ toolId }: { toolId: 'page-speed-checker' | 'c
           </div>
 
           <div className="space-y-2.5">
-            <h3 className="text-sm font-bold text-[#2A180D]">Prioritized Findings</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Prioritized Findings</h3>
             {result.recommendations.map((rec, i) => (
               <div
                 key={i}
@@ -443,13 +443,13 @@ function KeywordDiscoveryWorkspace({
           onChange={(e) => setSeed(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && run()}
           placeholder="Enter seed keyword..."
-          className="sm:col-span-5 px-4 py-2.5 text-sm bg-[#FFFDF8] border-2 border-[#6B442A] rounded-xl text-[#2A180D]"
+          className="sm:col-span-5 px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100"
         />
         <select
           value={lang}
           onChange={(e) => setLang(e.target.value)}
           aria-label="Language"
-          className="sm:col-span-2 px-3 py-2.5 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-xl"
+          className="sm:col-span-2 px-3 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
         >
           <option value="en">English (en)</option>
           <option value="fr">French (fr)</option>
@@ -466,7 +466,7 @@ function KeywordDiscoveryWorkspace({
           value={country}
           onChange={(e) => setCountry(e.target.value)}
           aria-label="Country"
-          className="sm:col-span-2 px-3 py-2.5 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-xl"
+          className="sm:col-span-2 px-3 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
         >
           <option value="us">US</option>
           <option value="gb">UK</option>
@@ -483,7 +483,7 @@ function KeywordDiscoveryWorkspace({
             value={mode}
             onChange={(e) => setMode(e.target.value as 'basic' | 'alpha' | 'questions')}
             aria-label="Expansion mode"
-            className="sm:col-span-3 px-3 py-2.5 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-xl"
+            className="sm:col-span-3 px-3 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
           >
             <option value="basic">Basic Seed</option>
             <option value="alpha">A–Z Expansion</option>
@@ -494,7 +494,7 @@ function KeywordDiscoveryWorkspace({
             type="button"
             onClick={() => run()}
             disabled={loading}
-            className="sm:col-span-3 px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            className="sm:col-span-3 px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
             <span>{loading ? 'Fetching…' : toolId === 'people-also-ask-finder' ? 'Find Questions' : 'Research Keywords'}</span>
@@ -508,13 +508,13 @@ function KeywordDiscoveryWorkspace({
             type="button"
             onClick={() => run()}
             disabled={loading}
-            className="px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 me-2"
+            className="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 me-2"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
             <span>{loading ? 'Expanding Autocomplete…' : 'Generate Autocomplete Keywords'}</span>
           </button>
         )}
-        <span className="text-[#6B442A] font-semibold">Try sample:</span>
+        <span className="text-[#1D4ED8] dark:text-blue-400 font-semibold">Try sample:</span>
         {(toolId === 'people-also-ask-finder'
           ? ['technical seo audit', 'qr code generator', 'backlink checker']
           : ['seo checklist', 'qr code', 'technical seo']
@@ -523,7 +523,7 @@ function KeywordDiscoveryWorkspace({
             key={sample}
             type="button"
             onClick={() => run(sample)}
-            className="px-2.5 py-1 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] hover:border-[#6B442A] text-[#3D2516] cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 cursor-pointer"
           >
             {sample}
           </button>
@@ -537,8 +537,8 @@ function KeywordDiscoveryWorkspace({
       {data && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-[#5C3D2E]">
-              <strong className="text-[#2A180D]">{rows.length}</strong> unique live results · Source: {data.source}
+            <div className="text-xs text-slate-600 dark:text-slate-300">
+              <strong className="text-slate-900 dark:text-slate-100">{rows.length}</strong> unique live results · Source: {data.source}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -546,13 +546,13 @@ function KeywordDiscoveryWorkspace({
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder="Filter results..."
-                className="px-3 py-1.5 text-xs bg-[#FFFDF8] border border-[#CBB89D] rounded-lg"
+                className="px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
               />
               <CopyBtn text={rows.map((r) => r.keyword || r.question).join('\n')} label="Copy List" />
               <button
                 type="button"
                 onClick={() => downloadFile(`${toolId}-${seed.replace(/\s+/g, '-').toLowerCase()}.csv`, csvOutput, 'text/csv')}
-                className="px-3 py-1.5 rounded-lg bg-[#3D2516] text-[#FFFDF8] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>CSV</span>
@@ -561,14 +561,14 @@ function KeywordDiscoveryWorkspace({
           </div>
 
           {data.disclaimer && (
-            <div className="p-3 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-xs text-[#5C3D2E]">
+            <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
               {data.disclaimer}
             </div>
           )}
 
-          <div className="overflow-x-auto max-h-[420px] overflow-y-auto border border-[#CBB89D] rounded-xl">
-            <table className="w-full text-left text-xs bg-[#FFFDF8]">
-              <thead className="bg-[#F3EAD9] text-[#2A180D] sticky top-0 border-b border-[#CBB89D]">
+          <div className="overflow-x-auto max-h-[420px] overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+            <table className="w-full text-left text-xs bg-white dark:bg-slate-900">
+              <thead className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 sticky top-0 border-b border-slate-200 dark:border-slate-700">
                 <tr>
                   <th className="py-2.5 px-3">{toolId === 'people-also-ask-finder' ? 'Question' : 'Keyword'}</th>
                   <th className="py-2.5 px-3">{toolId === 'people-also-ask-finder' ? 'Starter' : 'Group / Bucket'}</th>
@@ -577,23 +577,23 @@ function KeywordDiscoveryWorkspace({
                   <th className="py-2.5 px-3">Words</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EADEC9]">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {rows.map((r, i) => (
-                  <tr key={i} className="hover:bg-[#FAF5EC]">
-                    <td className="py-2 px-3 font-medium text-[#2A180D]">{r.keyword || r.question}</td>
-                    <td className="py-2 px-3 text-[#6B442A]">{r.starter || r.group || r.bucket}</td>
-                    <td className="py-2 px-3 text-[#3D2516]">{r.intent}</td>
+                  <tr key={i} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60">
+                    <td className="py-2 px-3 font-medium text-slate-900 dark:text-slate-100">{r.keyword || r.question}</td>
+                    <td className="py-2 px-3 text-[#1D4ED8] dark:text-blue-400">{r.starter || r.group || r.bucket}</td>
+                    <td className="py-2 px-3 text-slate-800 dark:text-slate-200">{r.intent}</td>
                     {toolId === 'keyword-research-tool' && (
-                      <td className="py-2 px-3 text-[#5C3D2E]">
+                      <td className="py-2 px-3 text-slate-600 dark:text-slate-300">
                         {r.lengthTier} · {r.competitionProxy}
                       </td>
                     )}
-                    <td className="py-2 px-3 font-mono text-[#5C3D2E]">{r.wordCount}</td>
+                    <td className="py-2 px-3 font-mono text-slate-600 dark:text-slate-300">{r.wordCount}</td>
                   </tr>
                 ))}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-[#5C3D2E]">
+                    <td colSpan={5} className="py-6 text-center text-slate-600 dark:text-slate-300">
                       No live autocomplete suggestions matched that query. Try a broader seed phrase or change language/country.
                     </td>
                   </tr>
@@ -605,10 +605,10 @@ function KeywordDiscoveryWorkspace({
           {toolId === 'people-also-ask-finder' && data.faqSchemaJson && (
             <div className="space-y-2 pt-2">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#2A180D]">Draft FAQPage JSON-LD (edit answers before publishing)</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Draft FAQPage JSON-LD (edit answers before publishing)</h3>
                 <CopyBtn text={data.faqSchemaJson} label="Copy JSON-LD" />
               </div>
-              <pre className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-[11px] font-mono overflow-x-auto max-h-56">
+              <pre className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-[11px] font-mono overflow-x-auto max-h-56">
                 {data.faqSchemaJson}
               </pre>
             </div>
@@ -722,19 +722,19 @@ function KeywordClusterWorkspace() {
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <label className="block text-xs font-semibold text-[#3D2516]">
+        <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">
           Paste Keywords (one per line — processed 100% locally in your browser)
         </label>
         <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
           rows={7}
-          className="w-full p-3.5 text-sm font-mono bg-[#FFFDF8] border-2 border-[#6B442A] rounded-xl text-[#2A180D]"
+          className="w-full p-3.5 text-sm font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100"
         />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="text-xs font-semibold text-[#3D2516] flex items-center gap-2">
+        <label className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
           <span>Similarity Threshold:</span>
           <input
             type="range"
@@ -744,17 +744,17 @@ function KeywordClusterWorkspace() {
             value={minOverlap}
             onChange={(e) => setMinOverlap(Number(e.target.value))}
           />
-          <span className="font-mono text-[#92400E]">{Math.round(minOverlap * 100)}%</span>
+          <span className="font-mono text-[#1D4ED8] dark:text-blue-400">{Math.round(minOverlap * 100)}%</span>
         </label>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[#5C3D2E]">
+          <span className="text-xs text-slate-600 dark:text-slate-300">
             <strong>{clusters.length}</strong> clusters generated
           </span>
           <CopyBtn text={csvData} label="Copy CSV" />
           <button
             type="button"
             onClick={() => downloadFile('keyword-clusters.csv', csvData, 'text/csv')}
-            className="px-3 py-1.5 rounded-lg bg-[#3D2516] text-[#FFFDF8] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download CSV</span>
@@ -764,18 +764,18 @@ function KeywordClusterWorkspace() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {clusters.map((cluster, idx) => (
-          <div key={idx} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2">
+          <div key={idx} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-bold text-[#2A180D] capitalize">{cluster.pillar}</p>
-              <span className="text-[11px] font-mono font-bold text-[#92400E] shrink-0">
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100 capitalize">{cluster.pillar}</p>
+              <span className="text-[11px] font-mono font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0">
                 {cluster.items.length} kw
               </span>
             </div>
-            <ul className="space-y-1 text-xs text-[#3D2516]">
+            <ul className="space-y-1 text-xs text-slate-800 dark:text-slate-200">
               {cluster.items.map((item, j) => (
                 <li key={j} className="flex items-center justify-between gap-2">
                   <span>{item.kw}</span>
-                  <span className="text-[10px] text-[#6B442A] shrink-0">{item.intent}</span>
+                  <span className="text-[10px] text-[#1D4ED8] dark:text-blue-400 shrink-0">{item.intent}</span>
                 </li>
               ))}
             </ul>
@@ -833,47 +833,47 @@ function AiMetaWorkspace({ toolId }: { toolId: 'ai-meta-title-generator' | 'ai-m
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Page Topic *</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Page Topic *</label>
           <input
             type="text"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-xl"
+            className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Primary Keyword *</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Primary Keyword *</label>
           <input
             type="text"
             value={primaryKeyword}
             onChange={(e) => setPrimaryKeyword(e.target.value)}
-            className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-xl"
+            className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Brand Name (optional)</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Brand Name (optional)</label>
           <input
             type="text"
             value={brandName}
             onChange={(e) => setBrandName(e.target.value)}
-            className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#CBB89D] rounded-xl"
+            className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Target Audience (optional)</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Target Audience (optional)</label>
           <input
             type="text"
             value={audience}
             onChange={(e) => setAudience(e.target.value)}
-            className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#CBB89D] rounded-xl"
+            className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Tone</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Tone</label>
           <select
             value={tone}
             onChange={(e) => setTone(e.target.value as 'direct' | 'professional' | 'friendly' | 'technical')}
-            className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#CBB89D] rounded-xl"
+            className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"
           >
             <option value="direct">Direct & Clear</option>
             <option value="professional">Professional</option>
@@ -882,13 +882,13 @@ function AiMetaWorkspace({ toolId }: { toolId: 'ai-meta-title-generator' | 'ai-m
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Optional Live URL (reads H1 & intro)</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Optional Live URL (reads H1 & intro)</label>
           <input
             type="text"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://example.com/post"
-            className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#CBB89D] rounded-xl"
+            className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"
           />
         </div>
       </div>
@@ -897,7 +897,7 @@ function AiMetaWorkspace({ toolId }: { toolId: 'ai-meta-title-generator' | 'ai-m
         type="button"
         onClick={generate}
         disabled={loading}
-        className="px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+        className="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
       >
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
         <span>{loading ? 'Generating…' : mode === 'title' ? 'Generate Meta Titles' : 'Generate Meta Descriptions'}</span>
@@ -909,8 +909,8 @@ function AiMetaWorkspace({ toolId }: { toolId: 'ai-meta-title-generator' | 'ai-m
 
       {result && (
         <div className="space-y-3">
-          <p className="text-xs text-[#6B442A]">
-            Engine: <strong className="text-[#2A180D]">{result.engineLabel}</strong>
+          <p className="text-xs text-[#1D4ED8] dark:text-blue-400">
+            Engine: <strong className="text-slate-900 dark:text-slate-100">{result.engineLabel}</strong>
             {result.extractedContext ? ' · Live page context loaded.' : ''}
           </p>
           <div className="space-y-3">
@@ -920,14 +920,14 @@ function AiMetaWorkspace({ toolId }: { toolId: 'ai-meta-title-generator' | 'ai-m
                   ? `<title>${s.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</title>`
                   : `<meta name="description" content="${s.text.replace(/"/g, '&quot;')}" />`;
               return (
-                <div key={idx} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2">
+                <div key={idx} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-[#92400E] uppercase">{s.angle}</span>
-                    <span className="text-[11px] font-mono text-[#5C3D2E]">
+                    <span className="text-[11px] font-bold text-[#1D4ED8] dark:text-blue-400 uppercase">{s.angle}</span>
+                    <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
                       {s.chars} chars{typeof s.estPx === 'number' ? ` · ~${s.estPx} px` : ''}
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-[#2A180D] leading-snug">{s.text}</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">{s.text}</p>
                   <div className="flex flex-wrap gap-2">
                     <CopyBtn text={s.text} label="Copy Text" />
                     <CopyBtn text={htmlSnippet} label="Copy HTML Tag" />
@@ -980,26 +980,26 @@ function DnsLookupWorkspace() {
           onChange={(e) => setDomain(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && run()}
           placeholder="example.com"
-          className="flex-1 px-4 py-2.5 text-sm bg-[#FFFDF8] border-2 border-[#6B442A] rounded-xl font-mono"
+          className="flex-1 px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-mono"
         />
         <button
           type="button"
           onClick={() => run()}
           disabled={loading}
-          className="px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+          className="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}
           <span>{loading ? 'Resolving…' : 'Lookup DNS Records'}</span>
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-[#6B442A] font-semibold">Try sample:</span>
+        <span className="text-[#1D4ED8] dark:text-blue-400 font-semibold">Try sample:</span>
         {['naviseo.org', '2qrcode.com', 'w3.org'].map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => run(s)}
-            className="px-2.5 py-1 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] hover:border-[#6B442A] font-mono cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 font-mono cursor-pointer"
           >
             {s}
           </button>
@@ -1010,9 +1010,9 @@ function DnsLookupWorkspace() {
 
       {result && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C3D2E]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
             <span>
-              Resolved <strong className="text-[#2A180D]">{result.domain}</strong> ·{' '}
+              Resolved <strong className="text-slate-900 dark:text-slate-100">{result.domain}</strong> ·{' '}
               <strong>{result.totalRecords}</strong> total record(s)
             </span>
             <CopyBtn text={JSON.stringify(result.records, null, 2)} label="Copy JSON" />
@@ -1022,26 +1022,26 @@ function DnsLookupWorkspace() {
             {(['A', 'AAAA', 'NS', 'CNAME', 'SPF', 'DMARC'] as const).map((type) => {
               const vals: string[] = result.records?.[type] || [];
               return (
-                <div key={type} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-1.5">
-                  <p className="text-xs font-bold text-[#92400E]">{type} Records ({vals.length})</p>
+                <div key={type} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-1.5">
+                  <p className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400">{type} Records ({vals.length})</p>
                   {vals.length > 0 ? (
-                    <ul className="space-y-1 font-mono text-xs text-[#2A180D] break-all">
+                    <ul className="space-y-1 font-mono text-xs text-slate-900 dark:text-slate-100 break-all">
                       {vals.map((v, i) => (
                         <li key={i}>{v}</li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-xs text-[#5C3D2E]">None returned</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">None returned</p>
                   )}
                 </div>
               );
             })}
           </div>
 
-          <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2">
-            <p className="text-xs font-bold text-[#92400E]">MX Records ({result.records?.MX?.length || 0})</p>
+          <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2">
+            <p className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400">MX Records ({result.records?.MX?.length || 0})</p>
             {(result.records?.MX || []).length > 0 ? (
-              <ul className="space-y-1 font-mono text-xs text-[#2A180D]">
+              <ul className="space-y-1 font-mono text-xs text-slate-900 dark:text-slate-100">
                 {result.records.MX.map((m: { priority: number; exchange: string }, i: number) => (
                   <li key={i}>
                     Priority {m.priority} → {m.exchange}
@@ -1049,28 +1049,28 @@ function DnsLookupWorkspace() {
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-[#5C3D2E]">No MX records returned</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">No MX records returned</p>
             )}
           </div>
 
-          <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] space-y-2">
-            <p className="text-xs font-bold text-[#92400E]">TXT Records ({result.records?.TXT?.length || 0})</p>
+          <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2">
+            <p className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400">TXT Records ({result.records?.TXT?.length || 0})</p>
             {(result.records?.TXT || []).length > 0 ? (
-              <ul className="space-y-1.5 font-mono text-xs text-[#2A180D] break-all">
+              <ul className="space-y-1.5 font-mono text-xs text-slate-900 dark:text-slate-100 break-all">
                 {result.records.TXT.map((t: string, i: number) => (
-                  <li key={i} className="p-2 rounded-lg bg-[#FFFDF8] border border-[#EADEC9]">
+                  <li key={i} className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
                     {t}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-[#5C3D2E]">No TXT records returned</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">No TXT records returned</p>
             )}
           </div>
 
           {result.records?.SOA && (
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-xs font-mono text-[#2A180D] space-y-1">
-              <p className="font-sans font-bold text-[#92400E]">SOA Authority</p>
+            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-slate-100 space-y-1">
+              <p className="font-sans font-bold text-[#1D4ED8] dark:text-blue-400">SOA Authority</p>
               <p>Primary NS: {result.records.SOA.nsname} · Hostmaster: {result.records.SOA.hostmaster}</p>
               <p>Serial: {result.records.SOA.serial} · Refresh: {result.records.SOA.refresh}s · Retry: {result.records.SOA.retry}s</p>
             </div>
@@ -1119,26 +1119,26 @@ function DomainAgeWorkspace() {
           onChange={(e) => setDomain(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && run()}
           placeholder="example.com"
-          className="flex-1 px-4 py-2.5 text-sm bg-[#FFFDF8] border-2 border-[#6B442A] rounded-xl font-mono"
+          className="flex-1 px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-mono"
         />
         <button
           type="button"
           onClick={() => run()}
           disabled={loading}
-          className="px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+          className="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
           <span>{loading ? 'Checking RDAP…' : 'Check Domain Age'}</span>
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-[#6B442A] font-semibold">Try sample:</span>
+        <span className="text-[#1D4ED8] dark:text-blue-400 font-semibold">Try sample:</span>
         {['w3.org', 'bbc.co.uk', 'google.fr', 'naviseo.org'].map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => run(s)}
-            className="px-2.5 py-1 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] hover:border-[#6B442A] font-mono cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 font-mono cursor-pointer"
           >
             {s}
           </button>
@@ -1150,19 +1150,19 @@ function DomainAgeWorkspace() {
       {result && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">
+            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 uppercase">
                 {result.isArchiveEstimate ? 'Online History (Min.)' : 'Domain Age'}
               </p>
-              <p className="mt-1 text-lg font-bold font-display text-[#2A180D]">
+              <p className="mt-1 text-lg font-bold font-display text-slate-900 dark:text-slate-100">
                 {result.age ? `${result.age.years}y ${result.age.months}m ${result.age.days}d` : 'Not disclosed'}
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">
+            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 uppercase">
                 {result.isArchiveEstimate ? 'First Archive Snapshot' : 'Registered Date'}
               </p>
-              <p className="mt-1 text-sm font-mono font-bold text-[#2A180D]">
+              <p className="mt-1 text-sm font-mono font-bold text-slate-900 dark:text-slate-100">
                 {result.registeredAt
                   ? result.registeredAt.slice(0, 10)
                   : result.archiveFirstSeenAt
@@ -1170,40 +1170,40 @@ function DomainAgeWorkspace() {
                     : '—'}
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">Expires</p>
-              <p className="mt-1 text-sm font-mono font-bold text-[#2A180D]">
+            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 uppercase">Expires</p>
+              <p className="mt-1 text-sm font-mono font-bold text-slate-900 dark:text-slate-100">
                 {result.expiresAt ? result.expiresAt.slice(0, 10) : '—'}
               </p>
               {typeof result.daysUntilExpiry === 'number' && (
-                <p className="text-[10px] text-[#5C3D2E]">{result.daysUntilExpiry} days left</p>
+                <p className="text-[10px] text-slate-600 dark:text-slate-300">{result.daysUntilExpiry} days left</p>
               )}
             </div>
-            <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-[11px] font-semibold text-[#6B442A] uppercase">Registrar / Source</p>
-              <p className="mt-1 text-xs font-semibold text-[#2A180D] break-words">
+            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400 uppercase">Registrar / Source</p>
+              <p className="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100 break-words">
                 {result.registrar || result.source || 'Not listed'}
               </p>
             </div>
           </div>
 
-          <p className={`text-xs p-3 rounded-xl border ${result.isArchiveEstimate ? 'bg-amber-50 border-amber-300 text-amber-950' : 'text-[#5C3D2E] bg-[#FAF5EC] border-[#CBB89D]'}`}>
+          <p className={`text-xs p-3 rounded-xl border ${result.isArchiveEstimate ? 'bg-amber-50 border-amber-300 text-amber-950' : 'text-slate-600 dark:text-slate-300 bg-[#F8FAFC] dark:bg-[#0B1120] border-slate-200 dark:border-slate-700'}`}>
             {result.note}
           </p>
 
           {(result.nameservers?.length > 0 || result.status?.length > 0) && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-[#FFFDF8] border border-[#CBB89D]">
-                <p className="text-xs font-bold text-[#92400E] mb-1.5">Nameservers</p>
-                <ul className="space-y-1 text-xs font-mono text-[#2A180D]">
+              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <p className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400 mb-1.5">Nameservers</p>
+                <ul className="space-y-1 text-xs font-mono text-slate-900 dark:text-slate-100">
                   {(result.nameservers || []).map((ns: string) => (
                     <li key={ns}>{ns}</li>
                   ))}
                 </ul>
               </div>
-              <div className="p-4 rounded-xl bg-[#FFFDF8] border border-[#CBB89D]">
-                <p className="text-xs font-bold text-[#92400E] mb-1.5">EPP Status Flags</p>
-                <ul className="space-y-1 text-xs font-mono text-[#2A180D]">
+              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <p className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400 mb-1.5">EPP Status Flags</p>
+                <ul className="space-y-1 text-xs font-mono text-slate-900 dark:text-slate-100">
                   {(result.status || []).map((st: string) => (
                     <li key={st}>{st}</li>
                   ))}
@@ -1295,79 +1295,79 @@ function LlmsTxtWorkspace() {
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Site / Brand Name</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Site / Brand Name</label>
           <input
             type="text"
             value={siteName}
             onChange={(e) => setSiteName(e.target.value)}
-            className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-xl"
+            className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Import URLs from Sitemap (optional)</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Import URLs from Sitemap (optional)</label>
           <div className="flex gap-2">
             <input
               type="text"
               value={sitemapUrl}
               onChange={(e) => setSitemapUrl(e.target.value)}
-              className="flex-1 px-3 py-2 text-xs font-mono bg-[#FFFDF8] border border-[#CBB89D] rounded-xl"
+              className="flex-1 px-3 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"
             />
             <button
               type="button"
               onClick={importSitemap}
               disabled={importLoading}
-              className="px-3 py-2 rounded-xl bg-[#F3EAD9] border border-[#CBB89D] hover:border-[#6B442A] text-xs font-semibold cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-xs font-semibold cursor-pointer"
             >
               {importLoading ? 'Loading…' : 'Import'}
             </button>
           </div>
-          {importNote && <p className="mt-1 text-[11px] text-[#6B442A]">{importNote}</p>}
+          {importNote && <p className="mt-1 text-[11px] text-[#1D4ED8] dark:text-blue-400">{importNote}</p>}
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">One-Line Summary (&gt; blockquote)</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">One-Line Summary (&gt; blockquote)</label>
           <input
             type="text"
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
-            className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#CBB89D] rounded-xl"
+            className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Usage Notes</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Usage Notes</label>
           <input
             type="text"
             value={details}
             onChange={(e) => setDetails(e.target.value)}
-            className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#CBB89D] rounded-xl"
+            className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold text-[#3D2516] mb-1">Pages (Title | URL | Short Description)</label>
+          <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Pages (Title | URL | Short Description)</label>
           <textarea
             value={linksText}
             onChange={(e) => setLinksText(e.target.value)}
             rows={5}
-            className="w-full p-3 text-xs font-mono bg-[#FFFDF8] border border-[#6B442A] rounded-xl"
+            className="w-full p-3 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl"
           />
         </div>
       </div>
 
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-bold text-[#2A180D]">Generated /llms.txt Output</p>
+          <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Generated /llms.txt Output</p>
           <div className="flex gap-2">
             <CopyBtn text={generated} label="Copy llms.txt" />
             <button
               type="button"
               onClick={() => downloadFile('llms.txt', generated, 'text/plain;charset=utf-8')}
-              className="px-3 py-1.5 rounded-lg bg-[#3D2516] text-[#FFFDF8] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download llms.txt</span>
             </button>
           </div>
         </div>
-        <pre className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D] text-xs font-mono overflow-x-auto max-h-72">
+        <pre className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs font-mono overflow-x-auto max-h-72">
           {generated}
         </pre>
       </div>
@@ -1479,11 +1479,11 @@ function KeywordVolumeWorkspace() {
         onChange={(e) => setKwInput(e.target.value)}
         rows={4}
         placeholder="Enter up to 12 keywords, one per line..."
-        className="w-full p-3.5 text-sm font-mono bg-[#FFFDF8] border-2 border-[#6B442A] rounded-xl"
+        className="w-full p-3.5 text-sm font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <select value={lang} onChange={(e) => setLang(e.target.value)} className="px-3 py-2 text-xs bg-[#FFFDF8] border border-[#6B442A] rounded-xl">
+        <select value={lang} onChange={(e) => setLang(e.target.value)} className="px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl">
           <option value="en">English (en)</option>
           <option value="fr">French (fr)</option>
           <option value="de">German (de)</option>
@@ -1495,7 +1495,7 @@ function KeywordVolumeWorkspace() {
           <option value="ur">Urdu (ur)</option>
           <option value="ar">Arabic (ar)</option>
         </select>
-        <select value={country} onChange={(e) => setCountry(e.target.value)} className="px-3 py-2 text-xs bg-[#FFFDF8] border border-[#6B442A] rounded-xl">
+        <select value={country} onChange={(e) => setCountry(e.target.value)} className="px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl">
           <option value="us">US</option>
           <option value="gb">UK</option>
           <option value="fr">France</option>
@@ -1510,12 +1510,12 @@ function KeywordVolumeWorkspace() {
           type="button"
           onClick={run}
           disabled={loading}
-          className="px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+          className="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
           <span>{loading ? 'Checking Signals…' : 'Check Live Demand Signals'}</span>
         </button>
-        <label className="px-3.5 py-2 rounded-xl bg-[#F3EAD9] border border-[#CBB89D] hover:border-[#6B442A] text-xs font-semibold text-[#3D2516] inline-flex items-center gap-1.5 cursor-pointer">
+        <label className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer">
           <Upload className="w-3.5 h-3.5" />
           <span>Import GSC / Planner CSV</span>
           <input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" className="hidden" onChange={(e) => handleCsvUpload(e.target.files?.[0])} />
@@ -1524,7 +1524,7 @@ function KeywordVolumeWorkspace() {
           <button
             type="button"
             onClick={() => downloadFile('keyword-demand-signals.csv', signalsCsv, 'text/csv')}
-            className="px-3.5 py-2 rounded-xl bg-[#3D2516] text-[#FFFDF8] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
@@ -1535,9 +1535,9 @@ function KeywordVolumeWorkspace() {
       {error && <div className="p-4 rounded-xl bg-red-50 border border-red-300 text-red-900 text-sm">{error}</div>}
 
       {data && (
-        <div className="overflow-x-auto border border-[#CBB89D] rounded-xl">
-          <table className="w-full text-left text-xs bg-[#FFFDF8]">
-            <thead className="bg-[#F3EAD9] text-[#2A180D] border-b border-[#CBB89D]">
+        <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+          <table className="w-full text-left text-xs bg-white dark:bg-slate-900">
+            <thead className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-700">
               <tr>
                 <th className="py-2.5 px-3">Keyword</th>
                 <th className="py-2.5 px-3">Demand Signal</th>
@@ -1547,10 +1547,10 @@ function KeywordVolumeWorkspace() {
                 <th className="py-2.5 px-3">Intent</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EADEC9]">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {(data.results || []).map((row: Record<string, any>, i: number) => (
                 <tr key={i}>
-                  <td className="py-2.5 px-3 font-semibold text-[#2A180D]">{row.keyword}</td>
+                  <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-slate-100">{row.keyword}</td>
                   <td className="py-2.5 px-3">
                     <span
                       className={`font-bold ${
@@ -1560,7 +1560,7 @@ function KeywordVolumeWorkspace() {
                             ? 'text-emerald-700'
                             : row.demandSignal === 'Moderate Signal'
                               ? 'text-amber-800'
-                              : 'text-[#5C3D2E]'
+                              : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       {row.demandSignal}
@@ -1583,17 +1583,17 @@ function KeywordVolumeWorkspace() {
 
       {csvRows.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-bold text-[#2A180D]">Imported CSV Preview (browser-local, {csvRows.length} rows)</p>
-          <div className="overflow-x-auto max-h-60 border border-[#CBB89D] rounded-xl">
-            <table className="w-full text-left text-xs bg-[#FFFDF8]">
-              <thead className="bg-[#F3EAD9] text-[#2A180D]">
+          <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Imported CSV Preview (browser-local, {csvRows.length} rows)</p>
+          <div className="overflow-x-auto max-h-60 border border-slate-200 dark:border-slate-700 rounded-xl">
+            <table className="w-full text-left text-xs bg-white dark:bg-slate-900">
+              <thead className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100">
                 <tr>
                   <th className="py-2 px-3">Column 1 (Keyword/Query)</th>
                   <th className="py-2 px-3">Column 2 (Volume/Clicks)</th>
                   <th className="py-2 px-3">Column 3 (Impressions/CPC)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EADEC9]">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {csvRows.map((r, i) => (
                   <tr key={i}>
                     <td className="py-1.5 px-3 font-medium">{r.keyword}</td>

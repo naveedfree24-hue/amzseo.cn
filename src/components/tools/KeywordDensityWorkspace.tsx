@@ -240,7 +240,7 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
       {/* Input Text Controls & Editor */}
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <label htmlFor="kdc-text-input" className="text-sm font-semibold text-[#2A180D]">
+          <label htmlFor="kdc-text-input" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {isCalculator
               ? 'Paste Draft Copy for Quick 1- & 2-Word Density Calculation'
               : 'Paste or Type Text for Full 1/2/3-Word N-Gram & Target Tracking'}
@@ -249,21 +249,21 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
             <button
               type="button"
               onClick={() => setText(DEFAULT_SAMPLE_TEXT)}
-              className="px-2.5 py-1 rounded-md bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] font-medium cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
             >
               SEO Article Sample
             </button>
             <button
               type="button"
               onClick={() => setText(ECOMMERCE_SAMPLE_TEXT)}
-              className="px-2.5 py-1 rounded-md bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] font-medium cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
             >
               Product Copy Sample
             </button>
             <button
               type="button"
               onClick={() => setText('')}
-              className="px-2.5 py-1 rounded-md bg-[#FFFDF8] hover:bg-[#F3EAD9] border border-[#CBB89D] text-[#6B442A] font-medium inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#1D4ED8] dark:text-blue-400 font-medium inline-flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Clear</span>
@@ -277,7 +277,7 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste your blog draft, landing page copy, or product description here — word frequency and phrase density update live on every keystroke..."
-          className="w-full px-4 py-3 text-sm text-[#2A180D] bg-[#FFFDF8] border-2 border-[#6B442A] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#92400E] leading-relaxed"
+          className="w-full px-4 py-3 text-sm text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] leading-relaxed"
         />
       </div>
 
@@ -291,18 +291,18 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
           { label: 'Sentences', val: analysis.sentences },
           { label: 'Read Time', val: `${analysis.readingMins} min` },
         ].map((stat) => (
-          <div key={stat.label} className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-            <p className="text-[11px] font-medium text-[#6B442A]">{stat.label}</p>
-            <p className="mt-1 text-lg font-bold text-[#2A180D] font-display">{stat.val}</p>
+          <div key={stat.label} className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <p className="text-[11px] font-medium text-[#1D4ED8] dark:text-blue-400">{stat.label}</p>
+            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{stat.val}</p>
           </div>
         ))}
       </div>
 
       {/* Target Keyword Monitor */}
-      <div className="p-5 rounded-xl bg-[#FAF5EC] border border-[#6B442A] space-y-4">
+      <div className="p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="flex-1">
-            <label htmlFor="kdc-target-input" className="block text-xs font-bold uppercase tracking-wider text-[#6B442A] mb-1.5">
+            <label htmlFor="kdc-target-input" className="block text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400 mb-1.5">
               Target Keywords / Phrases (Comma-Separated)
             </label>
             <input
@@ -311,10 +311,10 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
               value={targetKeywordsInput}
               onChange={(e) => setTargetKeywordsInput(e.target.value)}
               placeholder="e.g. technical seo audit, canonical tag, sitemap"
-              className="w-full px-3.5 py-2 text-sm bg-[#FFFDF8] border border-[#6B442A] rounded-lg text-[#2A180D] focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
           </div>
-          <p className="text-[11px] text-[#6B442A] max-w-xs">
+          <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400 max-w-xs">
             Density = (occurrences × words in phrase ÷ total words) × 100. Recommended natural zone: 0.5% – 2.5%.
           </p>
         </div>
@@ -329,7 +329,7 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
                     ? 'bg-red-50 border-red-300 text-red-900'
                     : item.status === 'elevated' || item.status === 'low'
                       ? 'bg-amber-50 border-amber-300 text-amber-950'
-                      : 'bg-[#FFFDF8] border-[#CBB89D] text-[#5C3D2E]';
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
               const statusText =
                 item.status === 'optimal'
                   ? 'Natural Balance'
@@ -359,7 +359,7 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
 
       {/* Filters, N-Gram Tabs & Export Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-2">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F3EAD9] border border-[#CBB89D] rounded-xl w-fit">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl w-fit">
           {([
             { n: 1 as const, label: `1-Word (${analysis.oneWord.length})` },
             { n: 2 as const, label: `2-Word Phrases (${analysis.twoWord.length})` },
@@ -371,8 +371,8 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
               onClick={() => setActiveNgramTab(tab.n)}
               className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                 activeNgramTab === tab.n
-                  ? 'bg-[#3D2516] text-[#FFFDF8] shadow-sm'
-                  : 'text-[#5C3D2E] hover:text-[#2A180D]'
+                  ? 'bg-[#1D4ED8] text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {tab.label}
@@ -381,7 +381,7 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <label className="inline-flex items-center gap-1.5 text-[#3D2516] font-medium cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-medium cursor-pointer">
             <input
               type="checkbox"
               checked={excludeStopWords}
@@ -394,7 +394,7 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
             aria-label="Minimum word length"
             value={minWordLength}
             onChange={(e) => setMinWordLength(Number(e.target.value) as 2 | 3 | 4)}
-            className="px-2.5 py-1.5 rounded-lg bg-[#FFFDF8] border border-[#CBB89D] text-[#2A180D] font-medium"
+            className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-medium"
           >
             <option value={2}>2+ chars</option>
             <option value={3}>3+ chars</option>
@@ -405,7 +405,7 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
             aria-label="Minimum frequency"
             value={minFrequency}
             onChange={(e) => setMinFrequency(Number(e.target.value) as 1 | 2 | 3)}
-            className="px-2.5 py-1.5 rounded-lg bg-[#FFFDF8] border border-[#CBB89D] text-[#2A180D] font-medium"
+            className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-medium"
           >
             <option value={1}>All repeats (1+)</option>
             <option value={2}>Repeated only (2+)</option>
@@ -413,24 +413,24 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
           </select>
 
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#6B442A] absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400 absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={termFilter}
               onChange={(e) => setTermFilter(e.target.value)}
               placeholder="Filter terms..."
               aria-label="Filter extracted keywords"
-              className="ps-8 pe-3 py-1.5 rounded-lg bg-[#FFFDF8] border border-[#CBB89D] text-[#2A180D] w-36 focus:outline-none focus:ring-2 focus:ring-[#6B442A]"
+              className="ps-8 pe-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 w-36 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
           </div>
         </div>
       </div>
 
       {/* Real-Time Frequency Results Table */}
-      <div className="border-2 border-[#6B442A] rounded-xl overflow-hidden bg-[#FFFDF8]">
+      <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#3D2516] text-[#FAF5EC]">
+            <thead className="bg-[#1D4ED8] text-white">
               <tr>
                 <th className="py-3 px-4 font-semibold w-12">#</th>
                 <th className="py-3 px-4 font-semibold">Keyword / Phrase</th>
@@ -440,10 +440,10 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
                 <th className="py-3 px-4 font-semibold text-right w-32">Signal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E7D8BE] tabular-nums">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 tabular-nums">
               {activeRows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 px-4 text-center text-[#6B442A]">
+                  <td colSpan={6} className="py-8 px-4 text-center text-[#1D4ED8] dark:text-blue-400">
                     {analysis.totalWords === 0
                       ? 'Paste or type text above to see real-time keyword density results.'
                       : 'No keywords matched your current length or frequency filters.'}
@@ -455,15 +455,15 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
                   const isHigh = row.densityPct > 3.5;
                   const isElevated = row.densityPct > 2.5 && row.densityPct <= 3.5;
                   return (
-                    <tr key={row.phrase} className="hover:bg-[#FAF5EC]">
-                      <td className="py-2.5 px-4 font-mono text-[#7D6352]">{idx + 1}</td>
-                      <td className="py-2.5 px-4 font-semibold text-[#2A180D]">{row.phrase}</td>
-                      <td className="py-2.5 px-4 text-right font-mono text-[#3D2516]">{row.count}</td>
-                      <td className="py-2.5 px-4 text-right font-mono font-bold text-[#92400E]">{row.densityPct}%</td>
+                    <tr key={row.phrase} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60">
+                      <td className="py-2.5 px-4 font-mono text-slate-500 dark:text-slate-400">{idx + 1}</td>
+                      <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100">{row.phrase}</td>
+                      <td className="py-2.5 px-4 text-right font-mono text-slate-800 dark:text-slate-200">{row.count}</td>
+                      <td className="py-2.5 px-4 text-right font-mono font-bold text-[#1D4ED8] dark:text-blue-400">{row.densityPct}%</td>
                       <td className="py-2.5 px-4 hidden sm:table-cell">
-                        <div className="h-2 bg-[#F3EAD9] rounded-full overflow-hidden border border-[#CBB89D]/60">
+                        <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200 dark:border-slate-700/60">
                           <div
-                            className={`h-full rounded-full ${isHigh ? 'bg-red-600' : isElevated ? 'bg-amber-600' : 'bg-[#6B442A]'}`}
+                            className={`h-full rounded-full ${isHigh ? 'bg-red-600' : isElevated ? 'bg-amber-600' : 'bg-[#1D4ED8]'}`}
                             style={{ width: `${barPct}%` }}
                           />
                         </div>
@@ -498,7 +498,7 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
           type="button"
           onClick={handleCopySummary}
           disabled={analysis.totalWords === 0}
-          className="px-4 py-2 rounded-lg bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#CBB89D] text-[#3D2516] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
           <span>{copiedSummary ? 'Copied Summary' : 'Copy Summary'}</span>
@@ -508,7 +508,7 @@ export function KeywordDensityWorkspace({ mode = 'checker' }: KeywordDensityWork
           type="button"
           onClick={() => downloadCsvFile('keyword-density-report.csv', csvReport)}
           disabled={analysis.totalWords === 0}
-          className="px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#53321E] text-[#FFFDF8] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Download CSV Report</span>

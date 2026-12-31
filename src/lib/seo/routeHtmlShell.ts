@@ -1307,7 +1307,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
   // Inject route-accurate semantic fallback inside #root
   const breadcrumbHtml =
     payload.breadcrumbs.length > 0
-      ? `<nav aria-label="Breadcrumb" class="mb-4 text-xs text-[#6B442A]">${payload.breadcrumbs
+      ? `<nav aria-label="Breadcrumb" class="mb-4 text-xs text-slate-600">${payload.breadcrumbs
           .map((b) => (b.href ? `<a href="${escapeHtml(b.href)}">${escapeHtml(b.label)}</a>` : `<span>${escapeHtml(b.label)}</span>`))
           .join(' / ')}</nav>`
       : '';
@@ -1321,7 +1321,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
       if (m.index > lastIdx) out += escapeHtml(raw.slice(lastIdx, m.index));
       if (m[1] !== undefined && m[2] !== undefined) {
         const isExt = m[2].startsWith('http://') || m[2].startsWith('https://');
-        out += `<a href="${escapeHtml(m[2])}"${isExt ? ' target="_blank" rel="noopener noreferrer"' : ''} class="underline text-[#6B442A]">${escapeHtml(m[1])}</a>`;
+        out += `<a href="${escapeHtml(m[2])}"${isExt ? ' target="_blank" rel="noopener noreferrer"' : ''} class="underline text-slate-600">${escapeHtml(m[1])}</a>`;
       } else if (m[3] !== undefined) {
         out += `<code>${escapeHtml(m[3])}</code>`;
       } else if (m[4] !== undefined) {
@@ -1337,37 +1337,37 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
     .map((sec) => {
       const extraParagraphsHtml =
         sec.paragraphs && sec.paragraphs.length > 0
-          ? sec.paragraphs.map((p) => `<p class="mt-2 text-sm text-[#5C4332]">${escapeHtmlRichText(p)}</p>`).join('')
+          ? sec.paragraphs.map((p) => `<p class="mt-2 text-sm text-slate-600">${escapeHtmlRichText(p)}</p>`).join('')
           : '';
       const listHtml =
         sec.items && sec.items.length > 0
           ? `<ul class="mt-2 list-disc list-inside space-y-1 text-sm">${sec.items.map((item) => `<li>${escapeHtmlRichText(item)}</li>`).join('')}</ul>`
           : '';
       const tableHtml = sec.tableData
-        ? `<div class="mt-3 overflow-x-auto"><table class="w-full text-left text-xs border border-[#CBB89D]"><thead><tr>${sec.tableData.headers
-            .map((h) => `<th class="py-2 px-3 border-b border-[#CBB89D]">${escapeHtmlRichText(h)}</th>`)
+        ? `<div class="mt-3 overflow-x-auto"><table class="w-full text-left text-xs border border-slate-300"><thead><tr>${sec.tableData.headers
+            .map((h) => `<th class="py-2 px-3 border-b border-slate-300">${escapeHtmlRichText(h)}</th>`)
             .join('')}</tr></thead><tbody>${sec.tableData.rows
             .map(
               (r) =>
-                `<tr>${r.map((cell) => `<td class="py-2 px-3 border-b border-[#EADEC9]">${escapeHtmlRichText(cell)}</td>`).join('')}</tr>`
+                `<tr>${r.map((cell) => `<td class="py-2 px-3 border-b border-slate-200">${escapeHtmlRichText(cell)}</td>`).join('')}</tr>`
             )
             .join('')}</tbody></table></div>`
         : '';
       const codeHtml = sec.codeExample
-        ? `<pre class="mt-3 p-3 rounded-lg bg-[#26160C] text-[#FAF5EC] text-xs font-mono overflow-x-auto"><code>${escapeHtml(sec.codeExample)}</code></pre>`
+        ? `<pre class="mt-3 p-3 rounded-lg bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto"><code>${escapeHtml(sec.codeExample)}</code></pre>`
         : '';
       const linksHtml =
         sec.links && sec.links.length > 0
           ? `<ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">${sec.links
-              .map((l) => `<li><a href="${escapeHtml(l.href)}" class="underline text-[#6B442A]">${escapeHtml(l.label)}</a></li>`)
+              .map((l) => `<li><a href="${escapeHtml(l.href)}" class="underline text-slate-600">${escapeHtml(l.label)}</a></li>`)
               .join('')}</ul>`
           : '';
       const inlineImgHtml = sec.image
-        ? `<figure class="mt-4"><img src="${escapeHtml(sec.image.src)}" alt="${escapeHtml(sec.image.alt)}" loading="lazy" width="800" height="450" class="rounded-lg border border-[#CBB89D]" />${
-            sec.image.caption ? `<figcaption class="mt-1.5 text-xs text-[#5C4332]">${escapeHtml(sec.image.caption)}</figcaption>` : ''
+        ? `<figure class="mt-4"><img src="${escapeHtml(sec.image.src)}" alt="${escapeHtml(sec.image.alt)}" loading="lazy" width="800" height="450" class="rounded-lg border border-slate-300" />${
+            sec.image.caption ? `<figcaption class="mt-1.5 text-xs text-slate-600">${escapeHtml(sec.image.caption)}</figcaption>` : ''
           }</figure>`
         : '';
-      return `<section class="mt-8"><h2 class="text-xl font-bold text-[#2A1A10]">${escapeHtml(sec.heading)}</h2><p class="mt-2 text-sm text-[#5C4332]">${escapeHtmlRichText(sec.body)}</p>${extraParagraphsHtml}${inlineImgHtml}${listHtml}${tableHtml}${codeHtml}${linksHtml}</section>`;
+      return `<section class="mt-8"><h2 class="text-xl font-bold text-slate-900">${escapeHtml(sec.heading)}</h2><p class="mt-2 text-sm text-slate-600">${escapeHtmlRichText(sec.body)}</p>${extraParagraphsHtml}${inlineImgHtml}${listHtml}${tableHtml}${codeHtml}${linksHtml}</section>`;
     })
     .join('\n');
 
@@ -1377,12 +1377,12 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
 
   const homeHref = payload.locale === 'en' ? '/' : `/${payload.locale}`;
   const routeRootHtml = `<div id="root">
-      <header class="border-b border-[#E5D5BE] bg-[#FFFDF8] px-6 py-4">
+      <header class="border-b border-slate-200 bg-white px-6 py-4">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <a href="${homeHref}">
             <img src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png" alt="naviseo.org SEO platform logo" width="600" height="220" class="h-10 w-auto rounded-md" />
           </a>
-          <nav aria-label="Primary Navigation" class="flex flex-wrap gap-5 text-sm font-semibold text-[#4A2C1D]">
+          <nav aria-label="Primary Navigation" class="flex flex-wrap gap-5 text-sm font-semibold text-slate-700">
             <a href="/en/checker">SEO Checker</a>
             <a href="/en/tools">SEO Tools</a>
             <a href="/en/blog">Blog</a>
@@ -1395,12 +1395,12 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
       </header>
       <main class="mx-auto max-w-5xl px-6 py-12">
         ${breadcrumbHtml}
-        <h1 class="text-3xl font-bold text-[#2A1A10]">${escapeHtml(payload.h1)}</h1>
-        <p class="mt-3 text-base text-[#5C4332]">${escapeHtml(payload.lead)}</p>
+        <h1 class="text-3xl font-bold text-slate-900">${escapeHtml(payload.h1)}</h1>
+        <p class="mt-3 text-base text-slate-600">${escapeHtml(payload.lead)}</p>
         ${sectionHtml}
         ${heroImageHtml}
       </main>
-      <footer class="border-t border-[#E5D5BE] px-6 py-8 text-sm text-[#6B442A]">
+      <footer class="border-t border-slate-200 px-6 py-8 text-sm text-slate-600">
         <div class="mx-auto flex max-w-6xl flex-wrap gap-5">
           <a href="/en/faq">FAQ</a>
           <a href="/en/privacy">Privacy Policy</a>

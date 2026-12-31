@@ -52,7 +52,7 @@ function InlineRichText({ text }: { text: string }) {
         if (typeof part === 'string') return <span key={i}>{part}</span>;
         if (part.type === 'bold') {
           return (
-            <strong key={i} className="font-semibold text-[#2A1A10]">
+            <strong key={i} className="font-semibold text-slate-900 dark:text-slate-100">
               {part.value}
             </strong>
           );
@@ -61,7 +61,7 @@ function InlineRichText({ text }: { text: string }) {
           return (
             <code
               key={i}
-              className="px-1 py-0.5 rounded bg-[#F3EAD9] text-[#2A1A10] font-mono text-[0.9em]"
+              className="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono text-[0.9em]"
             >
               {part.value}
             </code>
@@ -74,7 +74,7 @@ function InlineRichText({ text }: { text: string }) {
               href={part.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-[#6B442A] underline decoration-[#CBB89D] hover:text-[#3D2516]"
+              className="font-semibold text-[#1D4ED8] dark:text-blue-400 underline decoration-slate-300 dark:decoration-slate-600 hover:text-slate-800 dark:hover:text-slate-200"
             >
               {part.label}
             </a>
@@ -85,7 +85,7 @@ function InlineRichText({ text }: { text: string }) {
           <Link
             key={i}
             to={localePath(localSub)}
-            className="font-semibold text-[#6B442A] underline decoration-[#CBB89D] hover:text-[#3D2516]"
+            className="font-semibold text-[#1D4ED8] dark:text-blue-400 underline decoration-slate-300 dark:decoration-slate-600 hover:text-slate-800 dark:hover:text-slate-200"
           >
             {part.label}
           </Link>
@@ -111,7 +111,7 @@ function ChecklistItemText({ item }: { item: string }) {
       {parts[0]}
       <Link
         to={localePath(`/tools/${toolSlug}`)}
-        className="font-semibold text-[#6B442A] underline decoration-[#CBB89D] hover:text-[#3D2516]"
+        className="font-semibold text-[#1D4ED8] dark:text-blue-400 underline decoration-slate-300 dark:decoration-slate-600 hover:text-slate-800 dark:hover:text-slate-200"
       >
         {toolDef ? toolDef.name : `/tools/${toolSlug}`}
       </Link>
@@ -203,24 +203,24 @@ export function BlogHomePage() {
   };
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.blog }]} />
         {/* Blog Hero + Search */}
-        <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-sm">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-sm">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#6B442A]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
               {totalGuides} Technical Guides · Author: Naveed Afzal · Updated {BLOG_ARTICLES[0]?.updatedAt || '2026-12-25'}
             </p>
-            <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight [text-wrap:balance]">
+            <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 font-display tracking-tight [text-wrap:balance]">
               {t.sections.blogTitle}
             </h1>
-            <p className="mt-3 text-base text-[#5C4332]">
+            <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
               {t.sections.blogSubtitle}
             </p>
           </div>
           <div className="w-full lg:w-80 relative">
-            <Search className="w-4 h-4 text-[#7D6352] absolute start-3.5 top-3.5" aria-hidden="true" />
+            <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute start-3.5 top-3.5" aria-hidden="true" />
             <input
               type="search"
               value={query}
@@ -230,7 +230,7 @@ export function BlogHomePage() {
               }}
               placeholder={t.blogUi.searchPlaceholder}
               aria-label={t.blogUi.searchPlaceholder}
-              className="w-full ps-10 pe-9 py-2.5 text-sm bg-white border border-[#6B442A] text-[#2A1A10] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+              className="w-full ps-10 pe-9 py-2.5 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
             {query && (
               <button
@@ -240,7 +240,7 @@ export function BlogHomePage() {
                   setPage(1);
                 }}
                 aria-label="Clear blog search"
-                className="absolute end-3 top-3 text-[#6B442A] hover:text-[#2A1A10] cursor-pointer"
+                className="absolute end-3 top-3 text-[#1D4ED8] dark:text-blue-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -254,7 +254,7 @@ export function BlogHomePage() {
             <Link
               key={cat.slug}
               to={localePath(`/blog/category/${cat.slug}`)}
-              className="px-3.5 py-2 rounded-lg bg-[#FFFDF8] border border-[#CBB89D] hover:border-[#6B442A] text-xs font-semibold text-[#5C4332] hover:text-[#2A1A10] transition-colors"
+              className="px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {locale === 'fr' ? cat.frName : cat.name}
             </Link>
@@ -263,8 +263,8 @@ export function BlogHomePage() {
 
         {/* Featured Article */}
         {!query && (
-          <article className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
-            <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-[#F3EAD9] border-b lg:border-b-0 lg:border-e border-[#CBB89D]">
+          <article className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
+            <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-slate-100 dark:bg-slate-800 border-b lg:border-b-0 lg:border-e border-slate-200 dark:border-slate-700">
               <img
                 src={getArticleCover(featured.slug, featured.coverImage)}
                 alt={locale === 'fr' ? featured.frTitle : featured.title}
@@ -272,21 +272,21 @@ export function BlogHomePage() {
               />
             </div>
             <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
-              <p className="text-xs font-semibold text-[#92400E]">
+              <p className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">
                 {t.blogUi.featuredLabel} · {featured.updatedAt} · {featured.readingTimeMinutes} min · {featured.author.name}
               </p>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-[#2A1A10] font-display [text-wrap:balance]">
-                <Link to={localePath(`/blog/${featured.slug}`)} className="hover:text-[#6B442A] transition-colors">
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 font-display [text-wrap:balance]">
+                <Link to={localePath(`/blog/${featured.slug}`)} className="hover:text-[#1D4ED8] dark:hover:text-blue-400 transition-colors">
                   {locale === 'fr' ? featured.frTitle : featured.title}
                 </Link>
               </h2>
-              <p className="mt-3 text-base text-[#5C4332] leading-relaxed">
+              <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                 {locale === 'fr' ? featured.frMetaDescription : featured.metaDescription}
               </p>
               <div className="mt-6">
                 <Link
                   to={localePath(`/blog/${featured.slug}`)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors"
                 >
                   <span>{t.sections.readMore}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -306,10 +306,10 @@ export function BlogHomePage() {
                 return (
                   <article
                     key={post.slug}
-                    className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm"
+                    className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm"
                   >
                     <div>
-                      <div className="aspect-[16/9] bg-[#F3EAD9] border-b border-[#CBB89D] overflow-hidden">
+                      <div className="aspect-[16/9] bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 overflow-hidden">
                         <img
                           src={getArticleCover(post.slug, post.coverImage)}
                           alt={title}
@@ -320,21 +320,21 @@ export function BlogHomePage() {
                         />
                       </div>
                       <div className="p-5 sm:p-6">
-                        <p className="text-xs text-[#7D6352]">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {post.categorySlug.replace(/-/g, ' ')} · {post.updatedAt} · {post.readingTimeMinutes} min
                         </p>
-                        <h3 className="mt-2 text-lg font-bold text-[#2A1A10] font-display leading-snug">
-                          <Link to={localePath(`/blog/${post.slug}`)} className="hover:text-[#6B442A] transition-colors">
+                        <h3 className="mt-2 text-lg font-bold text-slate-900 dark:text-slate-100 font-display leading-snug">
+                          <Link to={localePath(`/blog/${post.slug}`)} className="hover:text-[#1D4ED8] dark:hover:text-blue-400 transition-colors">
                             {title}
                           </Link>
                         </h3>
-                        <p className="mt-2 text-sm text-[#5C4332] leading-relaxed">{desc}</p>
+                        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{desc}</p>
                       </div>
                     </div>
                     <div className="px-5 sm:px-6 pb-5">
                       <Link
                         to={localePath(`/blog/${post.slug}`)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B442A] hover:text-[#3D2516]"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:text-slate-800 dark:hover:text-slate-200"
                       >
                         <span>{t.sections.readMore}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -346,7 +346,7 @@ export function BlogHomePage() {
             </div>
 
             {pagedArticles.length === 0 && (
-              <div className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-8 text-center text-sm text-[#5C4332]">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-8 text-center text-sm text-slate-600 dark:text-slate-300">
                 {t.blogUi.noResults}
               </div>
             )}
@@ -364,8 +364,8 @@ export function BlogHomePage() {
                     }}
                     className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                       page === p
-                        ? 'bg-[#3D2516] text-[#FAF5EC]'
-                        : 'bg-[#FFFDF8] border border-[#CBB89D] text-[#5C4332] hover:border-[#6B442A]'
+                        ? 'bg-[#1D4ED8] text-white'
+                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
                     }`}
                   >
                     {p}
@@ -377,12 +377,12 @@ export function BlogHomePage() {
 
           <aside className="lg:col-span-4 space-y-6">
             {/* Popular Guides */}
-            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
-              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.popularGuides}</h3>
+            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.popularGuides}</h3>
               <ul className="mt-4 space-y-3 text-sm">
                 {popular.map((p) => (
-                  <li key={p.slug} className="border-b border-[#EADEC9] pb-2.5 last:border-b-0 last:pb-0">
-                    <Link to={localePath(`/blog/${p.slug}`)} className="font-medium text-[#2A1A10] hover:text-[#6B442A]">
+                  <li key={p.slug} className="border-b border-slate-100 dark:border-slate-800 pb-2.5 last:border-b-0 last:pb-0">
+                    <Link to={localePath(`/blog/${p.slug}`)} className="font-medium text-slate-900 dark:text-slate-100 hover:text-[#1D4ED8] dark:hover:text-blue-400">
                       {locale === 'fr' ? p.frTitle : p.title}
                     </Link>
                   </li>
@@ -391,12 +391,12 @@ export function BlogHomePage() {
             </div>
 
             {/* Highlighted SEO Tools */}
-            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
-              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.dedicatedTools}</h3>
+            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.dedicatedTools}</h3>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {SEO_TOOLS_CATALOG.slice(0, 8).map((tool) => (
                   <li key={tool.id}>
-                    <Link to={localePath(`/tools/${tool.id}`)} className="text-[#6B442A] hover:text-[#3D2516] hover:underline font-medium">
+                    <Link to={localePath(`/tools/${tool.id}`)} className="text-[#1D4ED8] dark:text-blue-400 hover:text-slate-800 dark:hover:text-slate-200 hover:underline font-medium">
                       {tool.name}
                     </Link>
                   </li>
@@ -405,9 +405,9 @@ export function BlogHomePage() {
             </div>
 
             {/* Newsletter Signup */}
-            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
-              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.newsletterTitle}</h3>
-              <p className="mt-1.5 text-xs text-[#5C4332]">
+            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.newsletterTitle}</h3>
+              <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
                 {t.blogUi.newsletterDesc}
               </p>
               <form onSubmit={handleNewsletterSubmit} className="mt-4 space-y-2.5">
@@ -418,11 +418,11 @@ export function BlogHomePage() {
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="you@company.com"
                   aria-label="Email address for newsletter"
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-[#CBB89D] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#92400E]"
+                  className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
                 />
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold cursor-pointer"
+                  className="w-full py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold cursor-pointer"
                 >
                   {t.blogUi.subscribeBtn}
                 </button>
@@ -433,7 +433,7 @@ export function BlogHomePage() {
             {/* Reserved AdSense Informational Container */}
             <div
               aria-label="Reserved informational placement"
-              className="bg-[#F3EAD9] border border-dashed border-[#CBB89D] rounded-2xl p-5 text-center text-xs text-[#7D6352]"
+              className="bg-slate-100 dark:bg-slate-800 border border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-5 text-center text-xs text-slate-500 dark:text-slate-400"
             >
               Informational placement area (AdSense scripts disabled until publisher approval &amp; consent configuration).
             </div>
@@ -483,10 +483,10 @@ export function BlogCategoryPage() {
 
   if (!category) {
     return (
-      <div className="bg-[#FAF5EC] min-h-screen py-16">
+      <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-16">
         <div className="max-w-4xl mx-auto px-4">
-          <h1 className="text-2xl font-bold text-[#2A1A10] font-display">Category Not Found</h1>
-          <Link to={localePath('/blog')} className="mt-4 inline-block text-sm font-semibold text-[#6B442A] underline">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">Category Not Found</h1>
+          <Link to={localePath('/blog')} className="mt-4 inline-block text-sm font-semibold text-[#1D4ED8] dark:text-blue-400 underline">
             Back to Blog
           </Link>
         </div>
@@ -495,7 +495,7 @@ export function BlogCategoryPage() {
   }
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <Breadcrumbs
           items={[
@@ -506,17 +506,17 @@ export function BlogCategoryPage() {
         />
 
         <div>
-          <h1 className="text-3xl font-bold text-[#2A1A10] font-display">
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100 font-display">
             {locale === 'fr' ? category.frName : category.name}
           </h1>
-          <p className="mt-2 text-base text-[#5C4332]">{category.description}</p>
+          <p className="mt-2 text-base text-slate-600 dark:text-slate-300">{category.description}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {articles.map((post) => (
-            <article key={post.slug} className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl overflow-hidden flex flex-col justify-between">
+            <article key={post.slug} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col justify-between">
               <div>
-                <div className="aspect-[16/9] bg-[#F3EAD9] border-b border-[#CBB89D]">
+                <div className="aspect-[16/9] bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                   <img
                     src={getArticleCover(post.slug, post.coverImage)}
                     alt={locale === 'fr' ? post.frTitle : post.title}
@@ -525,19 +525,19 @@ export function BlogCategoryPage() {
                   />
                 </div>
                 <div className="p-6">
-                  <p className="text-xs text-[#7D6352]">{post.updatedAt} · {post.readingTimeMinutes} min</p>
-                  <h2 className="mt-2 text-lg font-bold text-[#2A1A10] font-display">
-                    <Link to={localePath(`/blog/${post.slug}`)} className="hover:text-[#6B442A]">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{post.updatedAt} · {post.readingTimeMinutes} min</p>
+                  <h2 className="mt-2 text-lg font-bold text-slate-900 dark:text-slate-100 font-display">
+                    <Link to={localePath(`/blog/${post.slug}`)} className="hover:text-[#1D4ED8] dark:hover:text-blue-400">
                       {locale === 'fr' ? post.frTitle : post.title}
                     </Link>
                   </h2>
-                  <p className="mt-2 text-sm text-[#5C4332]">
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
                     {locale === 'fr' ? post.frMetaDescription : post.metaDescription}
                   </p>
                 </div>
               </div>
               <div className="px-6 pb-6">
-                <Link to={localePath(`/blog/${post.slug}`)} className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B442A]">
+                <Link to={localePath(`/blog/${post.slug}`)} className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">
                   <span>{t.sections.readMore}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
@@ -616,10 +616,10 @@ export function BlogArticlePage() {
 
   if (!article) {
     return (
-      <div className="bg-[#FAF5EC] min-h-screen py-16">
+      <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-16">
         <div className="max-w-4xl mx-auto px-4">
-          <h1 className="text-2xl font-bold text-[#2A1A10] font-display">Article Not Found</h1>
-          <Link to={localePath('/blog')} className="mt-4 inline-block text-sm font-semibold text-[#6B442A] underline">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">Article Not Found</h1>
+          <Link to={localePath('/blog')} className="mt-4 inline-block text-sm font-semibold text-[#1D4ED8] dark:text-blue-400 underline">
             Return to Blog
           </Link>
         </div>
@@ -636,34 +636,34 @@ export function BlogArticlePage() {
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-10 sm:py-14">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" className="text-xs text-[#7D6352] flex flex-wrap items-center gap-2 mb-6">
-          <Link to={localePath('/')} className="hover:text-[#2A1A10]">{t.nav.home}</Link>
+        <nav aria-label="Breadcrumb" className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2 mb-6">
+          <Link to={localePath('/')} className="hover:text-slate-900 dark:hover:text-slate-100">{t.nav.home}</Link>
           <span>/</span>
-          <Link to={localePath('/blog')} className="hover:text-[#2A1A10]">{t.nav.blog}</Link>
+          <Link to={localePath('/blog')} className="hover:text-slate-900 dark:hover:text-slate-100">{t.nav.blog}</Link>
           {category && (
             <>
               <span>/</span>
-              <Link to={localePath(`/blog/category/${category.slug}`)} className="hover:text-[#2A1A10]">
+              <Link to={localePath(`/blog/category/${category.slug}`)} className="hover:text-slate-900 dark:hover:text-slate-100">
                 {locale === 'fr' ? category.frName : category.name}
               </Link>
             </>
           )}
           <span>/</span>
-          <span className="text-[#2A1A10] font-medium truncate">{displayTitle}</span>
+          <span className="text-slate-900 dark:text-slate-100 font-medium truncate">{displayTitle}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <article className="lg:col-span-8 bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-10 space-y-8 shadow-sm">
-            <header className="space-y-4 border-b border-[#EADEC9] pb-6">
-              <p className="text-xs font-medium text-[#7D6352]">
+          <article className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 space-y-8 shadow-sm">
+            <header className="space-y-4 border-b border-slate-100 dark:border-slate-800 pb-6">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {category ? (locale === 'fr' ? category.frName : category.name) : article.categorySlug} · Published {article.publishedAt} · Updated {article.updatedAt} · {article.readingTimeMinutes} min read
               </p>
-              <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display leading-tight [text-wrap:balance]">
+              <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 font-display leading-tight [text-wrap:balance]">
                 {displayTitle}
               </h1>
-              <p className="text-base text-[#5C4332] leading-relaxed">{displayDesc}</p>
+              <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">{displayDesc}</p>
               <div className="flex items-center gap-3 pt-2">
                 <img
                   src={article.author.avatar}
@@ -671,18 +671,18 @@ export function BlogArticlePage() {
                   onError={(e) => {
                     e.currentTarget.src = MEDIA_ASSETS.authorLeadEngineer;
                   }}
-                  className="w-11 h-11 rounded-full object-cover border border-[#6B442A]"
+                  className="w-11 h-11 rounded-full object-cover border border-slate-300 dark:border-slate-700"
                 />
                 <div className="text-xs">
-                  <Link to={localePath('/about')} className="font-semibold text-[#2A1A10] hover:text-[#6B442A] underline decoration-[#CBB89D]">
+                  <Link to={localePath('/about')} className="font-semibold text-slate-900 dark:text-slate-100 hover:text-[#1D4ED8] dark:hover:text-blue-400 underline decoration-slate-300 dark:decoration-slate-600">
                     {article.author.name}
                   </Link>
-                  <p className="text-[#7D6352]">{article.author.role}</p>
+                  <p className="text-slate-500 dark:text-slate-400">{article.author.role}</p>
                 </div>
               </div>
             </header>
 
-            <div className="aspect-[16/9] rounded-xl overflow-hidden border border-[#6B442A] bg-[#F3EAD9]">
+            <div className="aspect-[16/9] rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
               <img
                 src={getArticleCover(article.slug, article.coverImage)}
                 alt={displayTitle}
@@ -691,8 +691,8 @@ export function BlogArticlePage() {
             </div>
 
             {relatedTools[0] && (
-              <div className="p-4 sm:p-5 rounded-xl bg-[#F3EAD9]/80 border border-[#CBB89D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p className="text-sm text-[#2A1A10] leading-relaxed">
+              <div className="p-4 sm:p-5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
                   {relatedTools[0].id === 'utm-url-builder'
                     ? 'Need to create a clean campaign URL? Use our free UTM URL Builder to generate encoded tracking links.'
                     : /-generator$|-builder$/.test(relatedTools[0].id)
@@ -701,7 +701,7 @@ export function BlogArticlePage() {
                 </p>
                 <Link
                   to={localePath(`/tools/${relatedTools[0].id}`)}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#53321E] text-[#FFFDF8] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
                 >
                   <span>Open {relatedTools[0].name}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -710,12 +710,12 @@ export function BlogArticlePage() {
             )}
 
             {/* Table of Contents */}
-            <nav aria-label="Table of contents" className="p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-              <p className="text-xs font-bold text-[#2A1A10] uppercase tracking-wide mb-2">{t.blogUi.tableOfContents}</p>
+            <nav aria-label="Table of contents" className="p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide mb-2">{t.blogUi.tableOfContents}</p>
               <ul className="space-y-1.5 text-sm">
                 {article.sections.map((sec, idx) => (
                   <li key={idx}>
-                    <a href={`#sec-${idx}`} className="text-[#6B442A] hover:text-[#3D2516] hover:underline font-medium">
+                    <a href={`#sec-${idx}`} className="text-[#1D4ED8] dark:text-blue-400 hover:text-slate-800 dark:hover:text-slate-200 hover:underline font-medium">
                       {sec.heading}
                     </a>
                   </li>
@@ -724,7 +724,7 @@ export function BlogArticlePage() {
             </nav>
 
             {locale === 'fr' && (
-              <div className="p-4 rounded-xl bg-[#F3EAD9] border border-[#CBB89D] text-sm text-[#2A1A10] leading-relaxed">
+              <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
                 {article.frIntro}
               </div>
             )}
@@ -733,24 +733,24 @@ export function BlogArticlePage() {
             <div className="space-y-8">
               {article.sections.map((sec, idx) => (
                 <section key={idx} id={`sec-${idx}`} className="space-y-3.5">
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#2A1A10] font-display [text-wrap:balance]">
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-display [text-wrap:balance]">
                     {sec.heading}
                   </h2>
 
                   {sec.directAnswer && (
-                    <p className="p-3.5 rounded-lg bg-[#FAF5EC] border border-[#DFD2BE] text-sm font-medium text-[#2A1A10] leading-relaxed">
+                    <p className="p-3.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
                       <InlineRichText text={sec.directAnswer} />
                     </p>
                   )}
 
                   {sec.paragraphs.map((p, pIdx) => (
-                    <p key={pIdx} className="text-base text-[#3D2516] leading-relaxed">
+                    <p key={pIdx} className="text-base text-slate-800 dark:text-slate-200 leading-relaxed">
                       <InlineRichText text={p} />
                     </p>
                   ))}
 
                   {sec.image && (
-                    <figure className="my-5 rounded-xl overflow-hidden border border-[#6B442A] bg-[#F3EAD9]">
+                    <figure className="my-5 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
                       <img
                         src={sec.image.src}
                         alt={sec.image.alt}
@@ -759,7 +759,7 @@ export function BlogArticlePage() {
                         className="w-full h-auto object-cover"
                       />
                       {sec.image.caption && (
-                        <figcaption className="px-4 py-2.5 text-xs text-[#5C4332] bg-[#FAF5EC] border-t border-[#E7D8BE]">
+                        <figcaption className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300 bg-[#F8FAFC] dark:bg-[#0B1120] border-t border-slate-200 dark:border-slate-800">
                           {sec.image.caption}
                         </figcaption>
                       )}
@@ -768,22 +768,22 @@ export function BlogArticlePage() {
 
                   {sec.tableData && (
                     <div className="overflow-x-auto pt-1">
-                      <table className="w-full text-left text-xs font-mono border border-[#6B442A]">
-                        <caption className="text-start text-xs font-sans font-semibold text-[#5C4332] mb-2">
+                      <table className="w-full text-left text-xs font-mono border border-slate-300 dark:border-slate-700">
+                        <caption className="text-start text-xs font-sans font-semibold text-slate-600 dark:text-slate-300 mb-2">
                           {sec.tableData.caption}
                         </caption>
-                        <thead className="bg-[#3D2516] text-[#FAF5EC]">
+                        <thead className="bg-[#1D4ED8] text-white">
                           <tr>
                             {sec.tableData.headers.map((h) => (
-                              <th key={h} className="px-3 py-2.5 border-b border-[#6B442A] font-semibold">
+                              <th key={h} className="px-3 py-2.5 border-b border-slate-300 dark:border-slate-700 font-semibold">
                                 <InlineRichText text={h} />
                               </th>
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#CBB89D] bg-white text-[#2A1A10]">
+                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                           {sec.tableData.rows.map((row, rIdx) => (
-                            <tr key={rIdx} className="hover:bg-[#FAF5EC]">
+                            <tr key={rIdx} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60">
                               {row.map((cell, cIdx) => (
                                 <td key={cIdx} className={`px-3 py-2.5 ${cIdx === 0 ? 'font-semibold' : ''}`}>
                                   <InlineRichText text={cell} />
@@ -799,7 +799,7 @@ export function BlogArticlePage() {
                   {sec.checklist && (
                     <ul className="space-y-2 pt-2">
                       {sec.checklist.map((item, cIdx) => (
-                        <li key={cIdx} className="flex items-start gap-2.5 text-sm text-[#3D2516]">
+                        <li key={cIdx} className="flex items-start gap-2.5 text-sm text-slate-800 dark:text-slate-200">
                           <CheckCircle2 className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" />
                           <ChecklistItemText item={item} />
                         </li>
@@ -808,7 +808,7 @@ export function BlogArticlePage() {
                   )}
 
                   {sec.codeExample && (
-                    <pre className="p-4 rounded-xl bg-[#2A1A10] text-[#FAF5EC] text-xs font-mono overflow-x-auto border border-[#6B442A]">
+                    <pre className="p-4 rounded-xl bg-slate-900 text-white text-xs font-mono overflow-x-auto border border-slate-300 dark:border-slate-700">
                       {sec.codeExample}
                     </pre>
                   )}
@@ -817,21 +817,21 @@ export function BlogArticlePage() {
             </div>
 
             {article.plusPoint && (
-              <aside className="p-6 rounded-2xl bg-[#F3EAD9] border-2 border-[#6B442A] space-y-2.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#92400E]">
+              <aside className="p-6 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
                   Reader Plus Point · {article.plusPoint.title}
                 </p>
-                <p className="text-sm text-[#2A1A10] leading-relaxed font-medium">
+                <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed font-medium">
                   {article.plusPoint.insight}
                 </p>
-                <p className="text-xs text-[#5C3D2E] leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   <strong>Action Tip:</strong> {article.plusPoint.actionTip}
                 </p>
                 {relatedTools[0] && (
                   <div className="pt-2">
                     <Link
                       to={localePath(`/tools/${relatedTools[0].id}`)}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FFFDF8] text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors"
                     >
                       <span>Open {relatedTools[0].name}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -843,8 +843,8 @@ export function BlogArticlePage() {
 
             {/* External Primary Sources */}
             {article.externalSources && article.externalSources.length > 0 && (
-              <section className="pt-6 border-t border-[#EADEC9] space-y-3">
-                <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.blogUi.externalSourcesTitle}</h2>
+              <section className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.externalSourcesTitle}</h2>
                 <ul className="space-y-2 text-xs">
                   {article.externalSources.map((src) => (
                     <li key={src.url}>
@@ -852,7 +852,7 @@ export function BlogArticlePage() {
                         href={src.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-[#6B442A] hover:text-[#3D2516] underline"
+                        className="inline-flex items-center gap-1.5 text-[#1D4ED8] dark:text-blue-400 hover:text-slate-800 dark:hover:text-slate-200 underline"
                       >
                         <span>{src.label}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
@@ -865,44 +865,44 @@ export function BlogArticlePage() {
 
             {/* Article FAQs */}
             {article.faqs.length > 0 && (
-              <section className="pt-6 border-t border-[#EADEC9] space-y-4">
-                <h2 className="text-xl font-bold text-[#2A1A10] font-display">{t.blogUi.faqsTitle}</h2>
+              <section className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.faqsTitle}</h2>
                 {article.faqs.map((faq, idx) => (
-                  <div key={idx} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-                    <h3 className="text-sm font-bold text-[#2A1A10]">{faq.question}</h3>
-                    <p className="mt-1.5 text-sm text-[#5C4332] leading-relaxed">{faq.answer}</p>
+                  <div key={idx} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{faq.question}</h3>
+                    <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{faq.answer}</p>
                   </div>
                 ))}
               </section>
             )}
 
             {/* Author Biography & Social Sharing */}
-            <footer className="pt-6 border-t border-[#EADEC9] space-y-6">
-              <div className="flex flex-col sm:flex-row items-start gap-4 p-5 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
+            <footer className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-6">
+              <div className="flex flex-col sm:flex-row items-start gap-4 p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
                 <img
                   src={article.author.avatar}
                   alt={article.author.name}
                   onError={(e) => {
                     e.currentTarget.src = MEDIA_ASSETS.authorLeadEngineer;
                   }}
-                  className="w-16 h-16 rounded-xl object-cover border border-[#6B442A] shrink-0"
+                  className="w-16 h-16 rounded-xl object-cover border border-slate-300 dark:border-slate-700 shrink-0"
                 />
                 <div>
-                  <Link to={localePath('/about')} className="text-sm font-bold text-[#2A1A10] hover:text-[#6B442A]">
+                  <Link to={localePath('/about')} className="text-sm font-bold text-slate-900 dark:text-slate-100 hover:text-[#1D4ED8] dark:hover:text-blue-400">
                     {article.author.name}
                   </Link>
-                  <p className="text-xs font-medium text-[#92400E]">{article.author.role}</p>
-                  <p className="mt-2 text-xs text-[#5C4332] leading-relaxed">{article.author.bio}</p>
+                  <p className="text-xs font-medium text-[#1D4ED8] dark:text-blue-400">{article.author.role}</p>
+                  <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{article.author.bio}</p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="font-semibold text-[#5C4332]">{t.blogUi.shareGuide}</span>
+                <span className="font-semibold text-slate-600 dark:text-slate-300">{t.blogUi.shareGuide}</span>
                 <a
                   href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(displayTitle)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg border border-[#CBB89D] text-[#3D2516] hover:bg-[#FAF5EC]"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60"
                 >
                   Share on X
                 </a>
@@ -910,7 +910,7 @@ export function BlogArticlePage() {
                   href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg border border-[#CBB89D] text-[#3D2516] hover:bg-[#FAF5EC]"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60"
                 >
                   Share on LinkedIn
                 </a>
@@ -919,27 +919,27 @@ export function BlogArticlePage() {
           </article>
 
           <aside className="lg:col-span-4 space-y-6">
-            <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6">
-              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.runLiveAuditTitle}</h3>
-              <p className="mt-1.5 text-xs text-[#5C4332]">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.runLiveAuditTitle}</h3>
+              <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
                 {t.blogUi.runLiveAuditDesc}
               </p>
               <Link
                 to={localePath('/checker')}
-                className="mt-4 block text-center py-2.5 px-4 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold transition-colors"
+                className="mt-4 block text-center py-2.5 px-4 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors"
               >
                 {t.hero.runAudit}
               </Link>
             </div>
 
-            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
-              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.dedicatedTools}</h3>
+            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.dedicatedTools}</h3>
               <ul className="mt-3 space-y-2.5 text-sm">
                 {relatedTools.map((tool) => (
                   <li key={tool.id}>
                     <Link
                       to={localePath(`/tools/${tool.id}`)}
-                      className="text-[#6B442A] hover:text-[#3D2516] hover:underline font-semibold flex items-center justify-between"
+                      className="text-[#1D4ED8] dark:text-blue-400 hover:text-slate-800 dark:hover:text-slate-200 hover:underline font-semibold flex items-center justify-between"
                     >
                       <span>{tool.name}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -949,12 +949,12 @@ export function BlogArticlePage() {
               </ul>
             </div>
 
-            <div className="bg-[#FFFDF8] border border-[#6B442A] rounded-2xl p-6">
-              <h3 className="text-base font-bold text-[#2A1A10] font-display">{t.blogUi.relatedArticlesTitle}</h3>
+            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.relatedArticlesTitle}</h3>
               <ul className="mt-3 space-y-3 text-sm">
                 {relatedPosts.map((rp) => (
                   <li key={rp.slug}>
-                    <Link to={localePath(`/blog/${rp.slug}`)} className="text-[#2A1A10] hover:text-[#6B442A] font-medium">
+                    <Link to={localePath(`/blog/${rp.slug}`)} className="text-slate-900 dark:text-slate-100 hover:text-[#1D4ED8] dark:hover:text-blue-400 font-medium">
                       {locale === 'fr' ? rp.frTitle : rp.title}
                     </Link>
                   </li>

@@ -52,16 +52,16 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-[60vh] bg-[#FAF5EC] flex items-center justify-center px-4">
-          <div className="max-w-md w-full bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 text-center space-y-4">
-            <h1 className="text-xl font-bold text-[#2A1A10] font-display">Page Module Refresh Required</h1>
-            <p className="text-sm text-[#5C4332]">
+        <div className="min-h-[60vh] bg-[#F8FAFC] dark:bg-[#0B1120] flex items-center justify-center px-4">
+          <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center space-y-4">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">Page Module Refresh Required</h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               A new version or temporary connection hiccup prevented loading this view. Reload to continue cleanly.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 rounded-xl bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-sm font-semibold transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors"
             >
               Reload Page
             </button>
@@ -74,7 +74,7 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
 }
 
 function PageFallback() {
-  return <div className="min-h-[60vh] bg-[#FAF5EC]" aria-busy="true" />;
+  return <div className="min-h-[60vh] bg-[#F8FAFC] dark:bg-[#0B1120]" aria-busy="true" />;
 }
 
 function ScrollToTop() {

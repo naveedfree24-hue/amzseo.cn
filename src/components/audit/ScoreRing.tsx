@@ -14,26 +14,34 @@ export function ScoreRing({
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
 
+  const grade =
+    clamped >= 90 ? 'A' : clamped >= 80 ? 'B' : clamped >= 65 ? 'C' : clamped >= 50 ? 'D' : 'F';
+
   const colorClass =
     clamped >= 80
-      ? 'stroke-emerald-600 text-emerald-700'
+      ? 'stroke-emerald-600 dark:stroke-emerald-500 text-emerald-700 dark:text-emerald-400'
       : clamped >= 55
-        ? 'stroke-amber-500 text-amber-700'
-        : 'stroke-red-600 text-red-700';
+        ? 'stroke-amber-500 text-amber-700 dark:text-amber-400'
+        : 'stroke-red-600 dark:stroke-red-500 text-red-700 dark:text-red-400';
 
   const statusText =
     clamped >= 80 ? 'Healthy' : clamped >= 55 ? 'Needs Attention' : 'Critical Issues';
 
+  const [strokeCls, textCls] = [
+    colorClass.split(' ').slice(0, 2).join(' '),
+    colorClass.split(' ').slice(2).join(' '),
+  ];
+
   return (
     <div className="flex flex-col items-center">
       <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90" role="img" aria-label={`Score ${clamped} out of 100`}>
+        <svg width={size} height={size} className="-rotate-90" role="img" aria-label={`Score ${clamped} out of 100, Grade ${grade}`}>
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             fill="none"
-            className="stroke-[#E7D8BE]"
+            className="stroke-slate-200 dark:stroke-slate-700"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -41,7 +49,7 @@ export function ScoreRing({
             cy={size / 2}
             r={radius}
             fill="none"
-            className={`${colorClass.split(' ')[0]} transition-all duration-500`}
+            className={`${strokeCls} transition-all duration-500`}
             strokeWidth={strokeWidth}
             strokeDasharray={circumference}
             strokeDashoffset={offset}
@@ -49,14 +57,14 @@ export function ScoreRing({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={`text-3xl font-bold tabular-nums font-display ${colorClass.split(' ')[1]}`}>
+          <span className={`text-3xl font-bold tabular-nums font-display ${textCls}`}>
             {clamped}
           </span>
-          <span className="text-xs font-medium text-[#7D6352]">/ 100</span>
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">/ 100 · {grade}</span>
         </div>
       </div>
-      {label && <span className="mt-2 text-xs font-medium text-[#5C4332]">{label}</span>}
-      <span className="mt-1 text-xs font-semibold text-[#2A1A10]">{statusText}</span>
+      {label && <span className="mt-2 text-xs font-medium text-slate-600 dark:text-slate-300">{label}</span>}
+      <span className="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100">{statusText}</span>
     </div>
   );
 }

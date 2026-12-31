@@ -11,22 +11,22 @@ export function DataSourcesPage() {
   });
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div>
           <Breadcrumbs items={[{ label: 'Home', to: localePath('/') }, { label: 'Data Sources & Honesty Policy' }]} />
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight mt-2">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 font-display tracking-tight mt-2">
             Data Sources &amp; Honesty Policy
           </h1>
-          <p className="mt-3 text-base text-[#5C4332] leading-relaxed">
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
             Small businesses deserve SEO numbers they can actually verify. Every metric shown on naviseo.org is labelled
             with its source and timestamp—and when a metric is unavailable, we say so plainly instead of inventing one.
           </p>
         </div>
 
-        <section className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6 sm:p-8 space-y-4">
-          <h2 className="text-xl font-bold text-[#2A1A10] font-display">What we measure for real</h2>
-          <div className="divide-y divide-[#EADEC9] text-sm text-[#5C4332]">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">What we measure for real</h2>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 text-sm text-slate-600 dark:text-slate-300">
             {[
               {
                 source: 'Live HTML crawl (NaviseoBot/1.0)',
@@ -54,25 +54,25 @@ export function DataSourcesPage() {
               },
             ].map((row) => (
               <div key={row.source} className="py-3.5">
-                <h3 className="font-bold text-[#2A1A10]">{row.source}</h3>
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">{row.source}</h3>
                 <p className="mt-1 leading-relaxed">{row.details}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6 sm:p-8 space-y-3">
-          <h2 className="text-xl font-bold text-[#2A1A10] font-display">What Naviseo never invents</h2>
-          <ul className="list-disc list-inside space-y-2 text-sm text-[#5C4332]">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-8 space-y-3">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">What Naviseo never invents</h2>
+          <ul className="list-disc list-inside space-y-2 text-sm text-slate-600 dark:text-slate-300">
             <li>No fabricated domain authority, domain rating, or trust scores.</li>
             <li>No invented competitor traffic or revenue estimates.</li>
             <li>No made-up monthly keyword search volumes.</li>
             <li>No simulated backlink counts or synthetic ranking positions.</li>
             <li>No black-box health score: every score shows its exact pillar weights right in the dashboard.</li>
           </ul>
-          <p className="pt-2 text-sm text-[#5C4332]">
+          <p className="pt-2 text-sm text-slate-600 dark:text-slate-300">
             Questions about our crawler? Read the{' '}
-            <Link to={localePath('/bot')} className="font-semibold text-[#6B442A] underline">
+            <Link to={localePath('/bot')} className="font-semibold text-[#1D4ED8] dark:text-blue-400 underline">
               NaviseoBot crawler page
             </Link>
             .
@@ -92,32 +92,32 @@ export function BotInfoPage() {
   });
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div>
           <Breadcrumbs items={[{ label: 'Home', to: localePath('/') }, { label: 'NaviseoBot Crawler' }]} />
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight mt-2">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 font-display tracking-tight mt-2">
             NaviseoBot/1.0 Crawler Information
           </h1>
-          <p className="mt-3 text-base text-[#5C4332] leading-relaxed">
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
             NaviseoBot only visits public pages when a user explicitly requests an SEO audit or tool inspection on{' '}
-            <a href="https://naviseo.org" className="font-semibold text-[#6B442A] underline">
+            <a href="https://naviseo.org" className="font-semibold text-[#1D4ED8] dark:text-blue-400 underline">
               naviseo.org
             </a>
             . We do not run unsolicited background scraping across the web.
           </p>
         </div>
 
-        <section className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6 sm:p-8 space-y-4 text-sm text-[#5C4332]">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4 text-sm text-slate-600 dark:text-slate-300">
           <div>
-            <h2 className="text-lg font-bold text-[#2A1A10] font-display">User-Agent string</h2>
-            <pre className="mt-2 p-3 rounded-lg bg-[#26160C] text-[#FAF5EC] text-xs font-mono overflow-x-auto">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">User-Agent string</h2>
+            <pre className="mt-2 p-3 rounded-lg bg-slate-950 text-white text-xs font-mono overflow-x-auto">
               NaviseoBot/1.0 (+https://naviseo.org/bot)
             </pre>
           </div>
 
           <div>
-            <h2 className="text-lg font-bold text-[#2A1A10] font-display">Politeness &amp; safety limits</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Politeness &amp; safety limits</h2>
             <ul className="mt-2 list-disc list-inside space-y-1.5">
               <li>Only HTTP and HTTPS public hostnames are allowed; private, loopback, and metadata IPs are blocked.</li>
               <li>Respects <code className="font-mono text-xs">robots.txt</code> rules for <code className="font-mono text-xs">NaviseoBot</code> and <code className="font-mono text-xs">*</code>, including <code className="font-mono text-xs">Crawl-delay</code> (capped up to 2 seconds).</li>
@@ -127,9 +127,9 @@ export function BotInfoPage() {
           </div>
 
           <div>
-            <h2 className="text-lg font-bold text-[#2A1A10] font-display">How to opt out via robots.txt</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">How to opt out via robots.txt</h2>
             <p className="mt-1">Add these two lines to your site&apos;s <code className="font-mono text-xs">/robots.txt</code> file to block NaviseoBot from crawling your pages:</p>
-            <pre className="mt-2 p-3 rounded-lg bg-[#26160C] text-[#FAF5EC] text-xs font-mono overflow-x-auto">
+            <pre className="mt-2 p-3 rounded-lg bg-slate-950 text-white text-xs font-mono overflow-x-auto">
 {`User-agent: NaviseoBot
 Disallow: /`}
             </pre>
@@ -137,7 +137,7 @@ Disallow: /`}
 
           <p className="pt-2">
             Need help or want to report abuse? Contact Naveed Afzal via the{' '}
-            <Link to={localePath('/contact')} className="font-semibold text-[#6B442A] underline">
+            <Link to={localePath('/contact')} className="font-semibold text-[#1D4ED8] dark:text-blue-400 underline">
               Contact page
             </Link>
             .

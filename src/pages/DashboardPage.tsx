@@ -37,7 +37,7 @@ function SavedAuditTrendChart({ audits }: { audits: StoredAuditSummary[] }) {
 
   if (ordered.length < 2) {
     return (
-      <div className="py-8 text-center text-xs text-[#7D6352]">
+      <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
         Run at least two audits to plot your real SEO score trend over time.
       </div>
     );
@@ -69,19 +69,19 @@ function SavedAuditTrendChart({ audits }: { audits: StoredAuditSummary[] }) {
         const y = padY + ((100 - tick) / 100) * (height - padY * 2);
         return (
           <g key={tick}>
-            <line x1={padX} x2={width - padX} y1={y} y2={y} stroke="#E5DAC8" strokeWidth="1" strokeDasharray="3 4" />
-            <text x={padX - 8} y={y + 4} textAnchor="end" fill="#7D6352" fontSize="11" fontFamily="JetBrains Mono, monospace">
+            <line x1={padX} x2={width - padX} y1={y} y2={y} stroke="#CBD5E1" strokeWidth="1" strokeDasharray="3 4" />
+            <text x={padX - 8} y={y + 4} textAnchor="end" fill="#64748B" fontSize="11" fontFamily="JetBrains Mono, monospace">
               {tick}
             </text>
           </g>
         );
       })}
-      <path d={areaPath} fill="#92400E" fillOpacity="0.08" />
-      <path d={linePath} fill="none" stroke="#3D2516" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={areaPath} fill="#1D4ED8" fillOpacity="0.08" />
+      <path d={linePath} fill="none" stroke="#1D4ED8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       {coords.map((pt) => (
         <g key={pt.id}>
-          <circle cx={pt.x} cy={pt.y} r="4" fill="#FFFDF8" stroke="#3D2516" strokeWidth="2" />
-          <text x={pt.x} y={pt.y - 9} textAnchor="middle" fill="#2A1A10" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+          <circle cx={pt.x} cy={pt.y} r="4" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2" />
+          <text x={pt.x} y={pt.y - 9} textAnchor="middle" fill="#0F172A" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
             {pt.score}
           </text>
         </g>
@@ -436,12 +436,12 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-[#2A1A10] font-display">{t.dashboardUi.title}</h1>
-            <p className="mt-1 text-sm text-[#5C4332]">
+            <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100 font-display">{t.dashboardUi.title}</h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {t.dashboardUi.subtitle}
             </p>
           </div>
@@ -449,7 +449,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => logout()}
-              className="px-4 py-2 rounded-lg bg-[#FFFDF8] border border-[#6B442A] text-xs font-semibold text-[#2A1A10] hover:bg-[#F3EAD9] inline-flex items-center gap-2 self-start cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-2 self-start cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{t.dashboardUi.signOut}</span>
@@ -462,24 +462,24 @@ export function DashboardPage() {
 
         {/* Account Section or Auth Gate */}
         <div className="pt-2 space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#92400E]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
             Cloud Account · Cross-Device Sync (Node / SQLite Server)
           </p>
           {!user && (
-            <p className="text-xs text-[#5C4332]">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
               Optional email-and-password workspace when running on the Node/SQLite runtime. On the public Cloudflare edge deployment, use the Browser Workspace above for instant local storage.
             </p>
           )}
         </div>
         {!user ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5 bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 sm:p-8">
-              <div className="flex items-center gap-1 p-1 bg-[#F3EAD9] border border-[#CBB89D] rounded-lg mb-6 w-fit">
+            <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
+              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg mb-6 w-fit">
                 <button
                   type="button"
                   onClick={() => setAuthMode('login')}
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-                    authMode === 'login' ? 'bg-[#3D2516] text-[#FAF5EC]' : 'text-[#5C4332]'
+                    authMode === 'login' ? 'bg-[#1D4ED8] text-white' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {t.dashboardUi.signIn}
@@ -488,7 +488,7 @@ export function DashboardPage() {
                   type="button"
                   onClick={() => setAuthMode('register')}
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-                    authMode === 'register' ? 'bg-[#3D2516] text-[#FAF5EC]' : 'text-[#5C4332]'
+                    authMode === 'register' ? 'bg-[#1D4ED8] text-white' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {t.dashboardUi.createAccount}
@@ -498,35 +498,35 @@ export function DashboardPage() {
               <form onSubmit={handleAuthSubmit} className="space-y-4">
                 {authMode === 'register' && (
                   <div>
-                    <label className="block text-xs font-semibold text-[#3D2516] mb-1">Full Name</label>
+                    <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Full Name</label>
                     <input
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBB89D] rounded-lg"
+                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
                     />
                   </div>
                 )}
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D2516] mb-1">Email</label>
+                  <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Email</label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBB89D] rounded-lg"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3D2516] mb-1">Password (min 8 chars)</label>
+                  <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Password (min 8 chars)</label>
                   <input
                     type="password"
                     required
                     minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBB89D] rounded-lg"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
                   />
                 </div>
 
@@ -537,7 +537,7 @@ export function DashboardPage() {
                 <button
                   type="submit"
                   disabled={authBusy}
-                  className="w-full py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-sm font-semibold cursor-pointer transition-colors"
+                  className="w-full py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold cursor-pointer transition-colors"
                 >
                   {authBusy ? '...' : authMode === 'login' ? t.dashboardUi.signIn : t.dashboardUi.createAccount}
                 </button>
@@ -545,38 +545,38 @@ export function DashboardPage() {
             </div>
 
             {/* Temporary Anonymous Browser History */}
-            <div className="lg:col-span-7 bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 sm:p-8">
+            <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
               <div className="flex items-center justify-between gap-4 mb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.dashboardUi.anonHistoryTitle}</h2>
-                  <p className="text-xs text-[#7D6352]">{t.dashboardUi.anonHistoryDesc}</p>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.dashboardUi.anonHistoryTitle}</h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t.dashboardUi.anonHistoryDesc}</p>
                 </div>
-                <Link to={localePath('/checker')} className="px-3.5 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold">
+                <Link to={localePath('/checker')} className="px-3.5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold">
                   {t.dashboardUi.newAudit}
                 </Link>
               </div>
 
               {anonymousHistory.length === 0 ? (
-                <p className="text-sm text-[#5C4332] py-6">
+                <p className="text-sm text-slate-600 dark:text-slate-300 py-6">
                   {t.dashboardUi.emptyHistory}
                 </p>
               ) : (
-                <div className="divide-y divide-[#EADEC9]">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {anonymousHistory.map((item) => (
                     <div key={item.id} className="py-3 flex items-center justify-between gap-4 text-sm">
                       <div className="min-w-0">
-                        <p className="font-medium text-[#2A1A10] truncate">{item.finalUrl}</p>
-                        <p className="text-xs text-[#7D6352] tabular-nums">{new Date(item.auditedAt).toLocaleString()}</p>
+                        <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{item.finalUrl}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{new Date(item.auditedAt).toLocaleString()}</p>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="font-bold tabular-nums text-[#2A1A10]">{item.overallScore}/100</span>
+                        <span className="font-bold tabular-nums text-slate-900 dark:text-slate-100">{item.overallScore}/100</span>
                         <button
                           type="button"
                           onClick={() => {
                             setActiveAudit(item.audit);
                             navigate(localePath('/audit'));
                           }}
-                          className="text-xs font-semibold text-[#6B442A] hover:underline cursor-pointer"
+                          className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline cursor-pointer"
                         >
                           Open
                         </button>
@@ -584,7 +584,7 @@ export function DashboardPage() {
                           type="button"
                           onClick={() => deleteAnonymousAudit(item.id)}
                           aria-label="Delete anonymous audit"
-                          className="text-[#7D6352] hover:text-red-700 cursor-pointer"
+                          className="text-slate-500 dark:text-slate-400 hover:text-red-700 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -598,7 +598,7 @@ export function DashboardPage() {
         ) : (
           <div className="space-y-8">
             {/* Clean SaaS Workspace Underline Tabs */}
-            <div role="tablist" aria-label="Workspace Sections" className="flex flex-wrap items-center gap-1 border-b border-[#DFD2BE]">
+            <div role="tablist" aria-label="Workspace Sections" className="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800">
               {(
                 [
                   { id: 'overview', label: 'Overview' },
@@ -616,8 +616,8 @@ export function DashboardPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
                     activeTab === tab.id
-                      ? 'border-[#3D2516] text-[#2A1A10]'
-                      : 'border-transparent text-[#6B5140] hover:text-[#2A1A10]'
+                      ? 'border-[#1D4ED8] text-slate-900 dark:text-slate-100'
+                      : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   {tab.label}
@@ -627,31 +627,31 @@ export function DashboardPage() {
 
             {/* Profile & Plan Summary */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6">
-                <p className="text-xs text-[#7D6352]">{t.dashboardUi.accountHolder}</p>
-                <p className="mt-1 text-lg font-bold text-[#2A1A10] font-display">{user.name}</p>
-                <p className="text-xs text-[#5C4332]">{user.email}</p>
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t.dashboardUi.accountHolder}</p>
+                <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{user.name}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-300">{user.email}</p>
               </div>
-              <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 tabular-nums">
-                <p className="text-xs text-[#7D6352]">{t.dashboardUi.workspaceTier}</p>
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t.dashboardUi.workspaceTier}</p>
                 {(() => {
                   const activePlan = PLAN_OPTIONS.find((p) => p.id === user.plan) ?? PLAN_OPTIONS[0];
                   const usedCount = quota.used || projects.length;
                   const pct = activePlan.limit ? Math.min(100, Math.round((usedCount / activePlan.limit) * 100)) : 100;
                   return (
                     <>
-                      <p className="mt-1 text-lg font-bold text-[#92400E] font-display">
+                      <p className="mt-1 text-lg font-bold text-[#1D4ED8] dark:text-blue-400 font-display">
                         {activePlan.label} ({activePlan.priceLabel})
                       </p>
-                      <p className="mt-1 text-xs font-semibold text-[#3D2516]">
+                      <p className="mt-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
                         {activePlan.limit === null
                           ? `${usedCount} websites saved · Unlimited capacity`
                           : `${usedCount} / ${activePlan.limit} websites used`}
                       </p>
                       {activePlan.limit !== null && (
-                        <div className="mt-2 h-1.5 w-full rounded-full bg-[#EADEC9] overflow-hidden">
+                        <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${pct >= 90 ? 'bg-red-600' : 'bg-[#6B442A]'}`}
+                            className={`h-full rounded-full ${pct >= 90 ? 'bg-red-600' : 'bg-[#1D4ED8]'}`}
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -660,12 +660,12 @@ export function DashboardPage() {
                   );
                 })()}
               </div>
-              <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 tabular-nums">
-                <p className="text-xs text-[#7D6352]">{t.dashboardUi.savedRecords}</p>
-                <p className="mt-1 text-lg font-bold text-[#2A1A10] font-display">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t.dashboardUi.savedRecords}</p>
+                <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 font-display">
                   {projects.length} websites · {audits.length + cloudSiteAudits.length} audits
                 </p>
-                <p className="mt-1 text-xs text-[#5C4332]">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                   {audits.length > 0
                     ? `Average page score: ${Math.round(audits.reduce((sum, a) => sum + a.score, 0) / audits.length)}/100`
                     : cloudSiteAudits.length > 0
@@ -676,15 +676,15 @@ export function DashboardPage() {
             </div>
 
             {activeTab === 'overview' && (
-              <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5DAC8] pb-3">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                   <div>
-                    <h2 className="text-base font-bold text-[#2A1A10] font-display">Saved Audit Score Trend</h2>
-                    <p className="text-xs text-[#7D6352]">Historical scores from your saved audits (up to last 12 runs).</p>
+                    <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">Saved Audit Score Trend</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Historical scores from your saved audits (up to last 12 runs).</p>
                   </div>
                   <Link
                     to={localePath('/checker')}
-                    className="px-3.5 py-2 rounded-lg bg-[#3D2516] hover:bg-[#53321E] text-[#FAF5EC] text-xs font-semibold"
+                    className="px-3.5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold"
                   >
                     {t.dashboardUi.newAudit}
                   </Link>
@@ -695,11 +695,11 @@ export function DashboardPage() {
 
             {/* Workspace Plan Selector */}
             {(activeTab === 'billing' || activeTab === 'overview') && (
-            <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-bold text-[#2A1A10] font-display">Workspace Website Plan</h2>
-                  <p className="text-xs text-[#5C4332]">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Workspace Website Plan</h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
                     Switch between 10 websites free (€0), 100 websites (€9.99/mo), and Unlimited websites (€29/mo).
                   </p>
                 </div>
@@ -708,7 +708,7 @@ export function DashboardPage() {
                     type="button"
                     disabled={planBusy}
                     onClick={() => handlePlanChange(requestedPlan)}
-                    className="px-4 py-2 rounded-lg bg-[#92400E] hover:bg-[#B45309] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                    className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
                   >
                     Activate Selected {PLAN_OPTIONS.find((p) => p.id === requestedPlan)?.label}
                   </button>
@@ -722,15 +722,15 @@ export function DashboardPage() {
                     <div
                       key={option.id}
                       className={`rounded-xl p-4 border flex flex-col justify-between gap-3 ${
-                        isActive ? 'border-2 border-[#3D2516] bg-[#FAF5EC]' : 'border-[#CBB89D] bg-white'
+                        isActive ? 'border-2 border-[#1D4ED8] bg-[#F8FAFC] dark:bg-[#0B1120]' : 'border-slate-200 dark:border-slate-700 bg-white'
                       }`}
                     >
                       <div>
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-sm font-bold text-[#2A1A10] font-display">{option.label}</span>
-                          <span className="text-sm font-extrabold text-[#92400E] tabular-nums">{option.priceLabel}</span>
+                          <span className="text-sm font-bold text-slate-900 dark:text-slate-100 font-display">{option.label}</span>
+                          <span className="text-sm font-extrabold text-[#1D4ED8] dark:text-blue-400 tabular-nums">{option.priceLabel}</span>
                         </div>
-                        <p className="mt-1 text-xs font-medium text-[#5C4332] tabular-nums">{option.limitLabel}</p>
+                        <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">{option.limitLabel}</p>
                       </div>
                       <button
                         type="button"
@@ -738,8 +738,8 @@ export function DashboardPage() {
                         onClick={() => handlePlanChange(option.id)}
                         className={`w-full py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
                           isActive
-                            ? 'bg-[#3D2516] text-[#FAF5EC] cursor-default'
-                            : 'bg-[#F3EAD9] hover:bg-[#E7D8BE] border border-[#6B442A] text-[#2A1A10] cursor-pointer'
+                            ? 'bg-[#1D4ED8] text-white cursor-default'
+                            : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 cursor-pointer'
                         }`}
                       >
                         {isActive ? 'Current Plan' : planBusy ? 'Updating...' : `Switch to ${option.label}`}
@@ -766,13 +766,13 @@ export function DashboardPage() {
             {activeTab !== 'settings' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Saved Projects */}
-              <div className={`${activeTab === 'audits' || activeTab === 'billing' ? 'hidden' : activeTab === 'websites' ? 'lg:col-span-12' : 'lg:col-span-5'} bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-5`}>
+              <div className={`${activeTab === 'audits' || activeTab === 'billing' ? 'hidden' : activeTab === 'websites' ? 'lg:col-span-12' : 'lg:col-span-5'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <FolderPlus className="w-5 h-5 text-[#92400E]" />
-                    <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.dashboardUi.savedProjectsTitle}</h2>
+                    <FolderPlus className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400" />
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.dashboardUi.savedProjectsTitle}</h2>
                   </div>
-                  <span className="text-xs font-semibold text-[#5C4332] tabular-nums">
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
                     {quota.limit === null ? `${projects.length} / Unlimited` : `${projects.length} / ${quota.limit}`}
                   </span>
                 </div>
@@ -783,7 +783,7 @@ export function DashboardPage() {
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value)}
                     placeholder="Project name (e.g. Main Store)"
-                    className="w-full px-3.5 py-2 text-sm bg-white border border-[#CBB89D] rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
                   />
                   <input
                     type="url"
@@ -791,7 +791,7 @@ export function DashboardPage() {
                     value={projectUrl}
                     onChange={(e) => setProjectUrl(e.target.value)}
                     placeholder="https://example.com"
-                    className="w-full px-3.5 py-2 text-sm bg-white border border-[#CBB89D] rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
                   />
                   {dashError && (
                     <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800 space-y-2">
@@ -803,7 +803,7 @@ export function DashboardPage() {
                               type="button"
                               disabled={planBusy}
                               onClick={() => handlePlanChange('pro')}
-                              className="px-2.5 py-1 rounded bg-[#3D2516] text-[#FAF5EC] font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-[#1D4ED8] text-white font-semibold cursor-pointer"
                             >
                               Upgrade to Pro (100 websites · €9.99/mo)
                             </button>
@@ -812,7 +812,7 @@ export function DashboardPage() {
                             type="button"
                             disabled={planBusy}
                             onClick={() => handlePlanChange('unlimited')}
-                            className="px-2.5 py-1 rounded bg-[#92400E] text-white font-semibold cursor-pointer"
+                            className="px-2.5 py-1 rounded bg-[#1D4ED8] text-white font-semibold cursor-pointer"
                           >
                             Upgrade to Unlimited (€29/mo)
                           </button>
@@ -822,28 +822,28 @@ export function DashboardPage() {
                   )}
                   <button
                     type="submit"
-                    className="w-full py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>{t.dashboardUi.saveProjectBtn}</span>
                   </button>
                 </form>
 
-                <div className="divide-y divide-[#EADEC9]">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {projects.length === 0 ? (
-                    <p className="text-xs text-[#7D6352] py-3">No projects saved yet.</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 py-3">No projects saved yet.</p>
                   ) : (
                     projects.map((p) => (
                       <div key={p.id} className="py-3 flex items-center justify-between gap-3 text-sm">
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#2A1A10] truncate">{p.name}</p>
-                          <p className="text-xs text-[#7D6352] truncate">{p.website}</p>
+                          <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">{p.name}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{p.website}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleDeleteProject(p.id)}
                           aria-label="Delete project"
-                          className="text-[#7D6352] hover:text-red-700 cursor-pointer"
+                          className="text-slate-500 dark:text-slate-400 hover:text-red-700 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -855,32 +855,32 @@ export function DashboardPage() {
 
               {/* Persistent Audit History */}
               <div className={`${activeTab === 'websites' || activeTab === 'billing' ? 'hidden' : activeTab === 'audits' ? 'lg:col-span-12' : 'lg:col-span-7'} space-y-6`}>
-                <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
                   <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.dashboardUi.savedHistoryTitle}</h2>
-                    <Link to={localePath('/checker')} className="px-3.5 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold">
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.dashboardUi.savedHistoryTitle}</h2>
+                    <Link to={localePath('/checker')} className="px-3.5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold">
                       {t.dashboardUi.newAudit}
                     </Link>
                   </div>
 
                   {audits.length === 0 ? (
-                    <p className="text-sm text-[#5C4332] py-6">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 py-6">
                       {t.dashboardUi.emptyHistory}
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#EADEC9]">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {audits.map((a) => (
                         <div key={a.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
                           <div className="min-w-0">
-                            <p className="font-semibold text-[#2A1A10] truncate">{a.finalUrl}</p>
-                            <p className="text-xs text-[#7D6352] tabular-nums">{new Date(a.createdAt).toLocaleString()}</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">{a.finalUrl}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{new Date(a.createdAt).toLocaleString()}</p>
                           </div>
                           <div className="flex items-center gap-3 shrink-0">
-                            <span className="font-bold tabular-nums text-[#2A1A10]">{a.score}/100</span>
+                            <span className="font-bold tabular-nums text-slate-900 dark:text-slate-100">{a.score}/100</span>
                             <button
                               type="button"
                               onClick={() => handleOpenSavedAudit(a.id)}
-                              className="text-xs font-semibold text-[#6B442A] hover:underline cursor-pointer"
+                              className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline cursor-pointer"
                             >
                               View
                             </button>
@@ -888,7 +888,7 @@ export function DashboardPage() {
                               type="button"
                               onClick={() => handleDownloadSavedPdf(a.id)}
                               aria-label="Download PDF report"
-                              className="text-[#5C4332] hover:text-[#2A1A10] cursor-pointer"
+                              className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
                             >
                               <Download className="w-4 h-4" />
                             </button>
@@ -896,7 +896,7 @@ export function DashboardPage() {
                               type="button"
                               onClick={() => handleDeleteSavedAudit(a.id)}
                               aria-label="Delete saved audit"
-                              className="text-[#7D6352] hover:text-red-700 cursor-pointer"
+                              className="text-slate-500 dark:text-slate-400 hover:text-red-700 cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -908,38 +908,38 @@ export function DashboardPage() {
                 </div>
 
                 {/* Saved Multi-Page Site Audits */}
-                <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-lg font-bold text-[#2A1A10] font-display">Saved Multi-Page Site Audits</h2>
-                      <p className="text-xs text-[#7D6352]">Full crawls saved to your cloud account.</p>
+                      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Saved Multi-Page Site Audits</h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Full crawls saved to your cloud account.</p>
                     </div>
-                    <Link to={localePath('/audit')} className="px-3.5 py-2 rounded-lg bg-[#FAF5EC] border border-[#6B442A] hover:bg-[#F3EAD9] text-[#2A1A10] text-xs font-semibold">
+                    <Link to={localePath('/audit')} className="px-3.5 py-2 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-semibold">
                       New site audit
                     </Link>
                   </div>
 
                   {cloudSiteAudits.length === 0 ? (
-                    <p className="text-xs text-[#5C4332] py-4">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 py-4">
                       No multi-page site audits saved to your cloud account yet. Run a crawl from the home page or Site Audit page while signed in.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#EADEC9]">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {cloudSiteAudits.map((sa) => (
                         <div key={sa.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                           <div className="min-w-0">
-                            <p className="font-mono font-semibold text-[#2A1A10] truncate">{sa.domain}</p>
-                            <p className="text-[#7D6352] tabular-nums">
+                            <p className="font-mono font-semibold text-slate-900 dark:text-slate-100 truncate">{sa.domain}</p>
+                            <p className="text-slate-500 dark:text-slate-400 tabular-nums">
                               {new Date(sa.createdAt).toLocaleString()} · {sa.pagesCrawled} pages
                             </p>
                           </div>
                           <div className="flex items-center gap-3 shrink-0">
-                            <span className="font-mono font-bold tabular-nums text-[#2A1A10]">
+                            <span className="font-mono font-bold tabular-nums text-slate-900 dark:text-slate-100">
                               {sa.overallScore}/100 ({sa.grade})
                             </span>
                             <Link
                               to={`${localePath('/audit')}?url=${encodeURIComponent(sa.rootUrl)}`}
-                              className="inline-flex items-center gap-1 font-semibold text-[#6B442A] hover:underline"
+                              className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
                             >
                               <RefreshCw className="w-3 h-3" aria-hidden="true" />
                               Re-audit
@@ -948,7 +948,7 @@ export function DashboardPage() {
                               type="button"
                               onClick={() => handleDeleteCloudSiteAudit(sa.id)}
                               aria-label={`Delete site audit for ${sa.domain}`}
-                              className="text-[#7D6352] hover:text-red-700 cursor-pointer"
+                              className="text-slate-500 dark:text-slate-400 hover:text-red-700 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -965,10 +965,10 @@ export function DashboardPage() {
             {/* Settings & Data (GDPR Export + Account Deletion) */}
             {activeTab === 'settings' && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-                <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
                   <div>
-                    <h2 className="text-lg font-bold text-[#2A1A10] font-display">Export Account Data (GDPR)</h2>
-                    <p className="mt-1 text-xs text-[#5C4332]">
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Export Account Data (GDPR)</h2>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                       Download a complete JSON archive of your account profile, saved websites, single-page audits, multi-page site audits, and subscription history. Password hashes and session tokens are never included.
                     </p>
                   </div>
@@ -976,19 +976,19 @@ export function DashboardPage() {
                     type="button"
                     disabled={exportBusy}
                     onClick={handleExportAccountData}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
                     <span>{exportBusy ? 'Preparing export...' : 'Export account data (JSON)'}</span>
                   </button>
                 </div>
 
-                <div className="bg-[#FFFDF8] border border-red-200 rounded-2xl p-6 space-y-4">
+                <div className="bg-white dark:bg-slate-900 border border-red-200 rounded-2xl p-6 space-y-4">
                   <div className="flex items-start gap-2.5">
                     <ShieldAlert className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
-                      <h2 className="text-lg font-bold text-[#2A1A10] font-display">Delete Account Permanently</h2>
-                      <p className="mt-1 text-xs text-[#5C4332]">
+                      <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Delete Account Permanently</h2>
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                         Removes your profile, active sessions, saved websites, subscription history, and all saved single-page and multi-page audits from the server. This action cannot be undone.
                       </p>
                     </div>
@@ -996,7 +996,7 @@ export function DashboardPage() {
 
                   <form onSubmit={handleDeleteAccount} className="space-y-3">
                     <div>
-                      <label htmlFor="delete-account-password" className="block text-xs font-semibold text-[#3D2516] mb-1">
+                      <label htmlFor="delete-account-password" className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
                         Current password
                       </label>
                       <input
@@ -1006,11 +1006,11 @@ export function DashboardPage() {
                         value={deletePassword}
                         onChange={(e) => setDeletePassword(e.target.value)}
                         autoComplete="current-password"
-                        className="w-full px-3.5 py-2 text-sm bg-white border border-[#CBB89D] rounded-lg"
+                        className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
                       />
                     </div>
                     <div>
-                      <label htmlFor="delete-account-confirm" className="block text-xs font-semibold text-[#3D2516] mb-1">
+                      <label htmlFor="delete-account-confirm" className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
                         Type <span className="font-mono font-bold text-red-700">DELETE</span> to confirm
                       </label>
                       <input
@@ -1020,7 +1020,7 @@ export function DashboardPage() {
                         value={deleteConfirmText}
                         onChange={(e) => setDeleteConfirmText(e.target.value)}
                         placeholder="DELETE"
-                        className="w-full px-3.5 py-2 text-sm font-mono bg-white border border-[#CBB89D] rounded-lg"
+                        className="w-full px-3.5 py-2 text-sm font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
                       />
                     </div>
                     <button
@@ -1050,17 +1050,17 @@ export function DashboardPage() {
         )}
 
         {/* Privacy-Safe Local Audit Funnel Metrics (Zero PII / Zero Raw URLs Stored) */}
-        <section className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 sm:p-8 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7D8BE] pb-4">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#92400E]">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
                 <BarChart3 className="w-4 h-4" aria-hidden="true" />
                 <span>Browser-Local Funnel Counters · Zero PII</span>
               </div>
-              <h2 className="mt-1 text-lg font-bold text-[#2A1A10] font-display">
+              <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 font-display">
                 Local Audit Funnel &amp; Usage Events
               </h2>
-              <p className="text-xs text-[#5C4332] mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                 Counts anonymous interaction events locally inside your browser (no target URLs or personal data saved). Configure GA4 &amp; Google Search Console externally for domain-wide traffic reports.
               </p>
             </div>
@@ -1070,7 +1070,7 @@ export function DashboardPage() {
                 resetLocalFunnelMetrics();
                 setFunnelMetrics(getLocalFunnelMetrics());
               }}
-              className="px-3.5 py-2 rounded-lg bg-[#FAF5EC] border border-[#CBB89D] hover:border-[#6B442A] text-xs font-semibold text-[#3D2516] inline-flex items-center gap-1.5 self-start cursor-pointer"
+              className="px-3.5 py-2 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 self-start cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Reset Counters</span>
@@ -1088,9 +1088,9 @@ export function DashboardPage() {
               { label: 'Workspace Signups', value: funnelMetrics.counts.signup },
               { label: 'Audits Started', value: funnelMetrics.counts.audit_started },
             ].map((stat) => (
-              <div key={stat.label} className="p-4 rounded-xl bg-[#FAF5EC] border border-[#CBB89D]">
-                <p className="text-xs text-[#7D6352]">{stat.label}</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#2A1A10] font-display">{stat.value}</p>
+              <div key={stat.label} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                <p className="text-xs text-slate-500 dark:text-slate-400">{stat.label}</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-slate-100 font-display">{stat.value}</p>
               </div>
             ))}
           </div>
