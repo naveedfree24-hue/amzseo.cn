@@ -78,9 +78,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body class="bg-[#F5EFE1] text-[#0F172A] antialiased selection:bg-[#1D4ED8] selection:text-white">
     <div id="root">
@@ -88,10 +96,11 @@
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <a href="https://naviseo.org/" class="inline-flex items-center gap-3">
             <img
-              src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
+              src="/assets/optimized/logo-naviseo.webp"
               alt="naviseo.org technical SEO audit platform logo"
-              width="600"
-              height="220"
+              width="320"
+              height="116"
+              fetchpriority="high"
               class="h-10 w-auto rounded-md"
             />
           </a>
@@ -151,10 +160,12 @@
           review transparent <a href="https://naviseo.org/en/pricing">Free (10 websites, €0 forever), Pro (100 websites, €9.99/month), and Unlimited (€29/month) plans</a>, or learn more on the <a href="https://naviseo.org/en/about">About Naveed Afzal page</a>.
         </p>
         <img
-          src="/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png"
+          src="/assets/optimized/naveed-portrait.webp"
           alt="Naveed Afzal, Paris-based Full Stack Developer and Technical SEO Architect"
-          width="600"
-          height="340"
+          width="420"
+          height="236"
+          loading="lazy"
+          decoding="async"
           class="mt-6 rounded-lg"
         />
       </main>

@@ -112,7 +112,7 @@ function ExampleDashboardCard({ compact = false }: { compact?: boolean }) {
       <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EAE0C9] dark:border-slate-800">
         <div>
           <p className="text-sm font-bold text-slate-900 dark:text-white font-display">Audit dashboard</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">example-business.com · 12 pages</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400 font-mono">example-business.com · 12 pages</p>
         </div>
         <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-[#E8DEC5] dark:bg-slate-800 px-2.5 py-1 rounded-md whitespace-nowrap">
           Example report
@@ -126,7 +126,7 @@ function ExampleDashboardCard({ compact = false }: { compact?: boolean }) {
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             Fix 3 highlighted issues below to protect HTTPS consolidation, snippets, and accessibility.
           </p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] text-slate-600 dark:text-slate-400">
             Example data · Real scores calculated live
           </p>
         </div>
@@ -143,7 +143,7 @@ function ExampleDashboardCard({ compact = false }: { compact?: boolean }) {
                 <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">{issue.title}</p>
               </div>
               {!compact && (
-                <p className="text-xs text-slate-500 dark:text-slate-400">{issue.fix}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">{issue.fix}</p>
               )}
             </div>
             <Link
@@ -331,7 +331,7 @@ export function HomePage() {
                         required
                         placeholder="yourwebsite.com"
                         aria-label="Website domain to audit"
-                        className="w-full ps-11 pe-4 py-3 text-base text-slate-900 dark:text-slate-100 bg-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] placeholder:text-slate-400 min-h-[48px]"
+                        className="w-full ps-11 pe-4 py-3 text-base text-slate-900 dark:text-slate-100 bg-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] placeholder:text-slate-500 dark:placeholder:text-slate-400 min-h-[48px]"
                       />
                     </div>
                     <button
@@ -342,7 +342,7 @@ export function HomePage() {
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </form>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400">
                     <span>
                       Try an example:{' '}
                       <Link
@@ -432,7 +432,7 @@ export function HomePage() {
               >
                 <div className="flex items-center justify-between">
                   <Icon className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400" aria-hidden="true" />
-                  <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums">{item.step}</span>
+                  <span className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">{item.step}</span>
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display">{item.title}</h3>
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{item.desc}</p>
@@ -567,10 +567,12 @@ export function HomePage() {
           <div className="pt-8 border-t border-[#DFD3B8] dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <img
-                src="/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png"
+                src="/assets/optimized/naveed-portrait.webp"
                 alt="Naveed Afzal, creator of Naviseo"
                 width={72}
                 height={72}
+                loading="lazy"
+                decoding="async"
                 className="w-16 h-16 rounded-full object-cover border border-[#DFD3B8] dark:border-slate-700 shrink-0"
               />
               <div>
@@ -579,7 +581,7 @@ export function HomePage() {
                 </p>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                   Full-stack developer &amp; technical SEO. Creator of naviseo.org and{' '}
-                  <a href="https://2qrcode.com" target="_blank" rel="noopener" className="text-[#1D4ED8] dark:text-blue-400 hover:underline">
+                  <a href="https://2qrcode.com" target="_blank" rel="noopener" className="text-[#1D4ED8] dark:text-blue-400 underline underline-offset-2 hover:text-[#1E40AF]">
                     2QRCode.com
                   </a>.
                 </p>
@@ -727,7 +729,7 @@ export function HomePage() {
               </div>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-6 text-center text-xs text-slate-600 dark:text-slate-400">
             No hidden fees · Cancel anytime · Full pricing details on our{' '}
             <Link to={localePath('/pricing')} className="underline hover:text-slate-900 dark:hover:text-white">
               Pricing page
@@ -771,13 +773,14 @@ export function HomePage() {
                   width={640}
                   height={360}
                   loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
                 />
               </div>
               <div className="p-5 flex-1 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
-                  <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                     {post.updatedAt} · {post.readingTimeMinutes} min read
                   </p>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#1D4ED8] dark:group-hover:text-blue-400 font-display line-clamp-2 leading-snug">

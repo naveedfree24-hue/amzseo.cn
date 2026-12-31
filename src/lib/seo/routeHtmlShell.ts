@@ -119,7 +119,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       h1: t.hero.headline,
       lead: t.hero.subheadline,
       heroImage: {
-        src: '/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png',
+        src: '/assets/optimized/naveed-portrait.webp',
         alt: 'Naveed Afzal, Paris-based Full Stack Developer and Technical SEO Architect',
       },
       breadcrumbs: [{ label: t.nav.home }],
@@ -554,7 +554,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       h1: t.hero.headline,
       lead: t.hero.subheadline,
       heroImage: {
-        src: '/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png',
+        src: '/assets/optimized/naveed-portrait.webp',
         alt: 'Naveed Afzal, Technical SEO Architect in Paris',
       },
       breadcrumbs: [{ label: t.nav.home }],
@@ -889,7 +889,7 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
         h1: t.about.heroHeadline,
         lead: `${t.about.heroRole} — ${t.about.heroBio}`,
         heroImage: {
-          src: '/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png',
+          src: '/assets/optimized/naveed-portrait.webp',
           alt: 'Naveed Afzal — naviseo.org',
         },
         breadcrumbs: [{ label: t.nav.home, href: homeHref }, { label: t.nav.about }],
@@ -1380,7 +1380,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
       <header class="border-b border-[#DFD3B8] bg-[#FCF8EE] px-6 py-4">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <a href="${homeHref}">
-            <img src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png" alt="naviseo.org SEO platform logo" width="600" height="220" class="h-10 w-auto rounded-md" />
+            <img src="/assets/optimized/logo-naviseo.webp" alt="naviseo.org SEO platform logo" width="320" height="116" fetchpriority="high" class="h-10 w-auto rounded-md" />
           </a>
           <nav aria-label="Primary Navigation" class="flex flex-wrap gap-5 text-sm font-semibold text-slate-700">
             <a href="/en/checker">SEO Checker</a>

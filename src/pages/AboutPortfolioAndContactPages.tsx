@@ -125,10 +125,11 @@ export function AboutPage() {
             <div className="lg:col-span-5">
               <div className="rounded-2xl overflow-hidden border border-[#DFD3B8] dark:border-slate-800 bg-[#E8DEC5] dark:bg-slate-800 shadow-md">
                 <img
-                  src="/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png"
+                  src="/assets/optimized/naveed-portrait.webp"
                   alt="Naveed Afzal — naviseo.org"
-                  width={1200}
-                  height={680}
+                  width={420}
+                  height={236}
+                  decoding="async"
                   onError={(e) => {
                     e.currentTarget.src = MEDIA_ASSETS.authorLeadEngineer;
                   }}

@@ -65,5 +65,5 @@ export const EDITORIAL_AUTHOR: BlogAuthor = {
   name: 'Naveed Afzal',
   role: 'Creator of naviseo.org · 15 Years Computer & Web Skills',
   bio: '15 years of hands-on computer and web experience (JavaScript, Python, HTML/CSS, React, WordPress, SEO & Analytics). Speaks French, English, Italian, Urdu, Punjabi, and Turkish.',
-  avatar: '/assets/aistudio/Portfolio_professionnel_parisien_en_bureau_moderne_200a94c4.png',
+  avatar: '/assets/optimized/portfolio-office.webp',
 };

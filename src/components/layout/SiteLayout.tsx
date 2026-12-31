@@ -89,10 +89,12 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
             className="inline-flex items-center shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
           >
             <img
-              src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
+              src="/assets/optimized/logo-naviseo.webp"
               alt="naviseo.org"
-              width={600}
-              height={220}
+              width={320}
+              height={116}
+              decoding="async"
+              fetchPriority="high"
               className="h-9 w-auto rounded-md object-contain bg-[#FCF8EE] px-1 py-0.5"
             />
           </Link>
@@ -515,10 +517,12 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
             <div className="lg:col-span-2 space-y-4">
               <Link to={localePath('/')} aria-label="naviseo.org" className="inline-block rounded-lg bg-[#FCF8EE] px-2 py-1">
                 <img
-                  src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
+                  src="/assets/optimized/logo-naviseo.webp"
                   alt="naviseo.org"
-                  width={600}
-                  height={220}
+                  width={320}
+                  height={116}
+                  loading="lazy"
+                  decoding="async"
                   className="h-9 w-auto object-contain"
                 />
               </Link>
