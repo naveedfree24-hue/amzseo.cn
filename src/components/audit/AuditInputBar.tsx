@@ -127,7 +127,7 @@ export function AuditInputBar({
         className={`flex flex-col sm:flex-row items-stretch gap-2.5 ${
           compact
             ? ''
-            : 'bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-300 dark:border-slate-700 shadow-sm'
+            : 'bg-[#FCF8EE] dark:bg-slate-900 p-2 rounded-2xl border border-[#D0C0A0] dark:border-slate-700 shadow-sm'
         }`}
       >
         <div className="relative flex-1 flex items-center">
@@ -140,7 +140,7 @@ export function AuditInputBar({
             placeholder={placeholder}
             aria-label="Website URL to check"
             disabled={loading}
-            className="w-full ps-11 pe-9 py-3 text-base text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 sm:border-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] placeholder:text-slate-400 dark:placeholder:text-slate-500 min-h-[48px]"
+            className="w-full ps-11 pe-9 py-3 text-base text-slate-900 dark:text-slate-100 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 sm:border-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] placeholder:text-slate-400 dark:placeholder:text-slate-500 min-h-[48px]"
           />
           {url && !loading && (
             <button
@@ -213,7 +213,7 @@ export function AuditInputBar({
           <button
             type="button"
             onClick={() => runAudit()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 font-medium text-xs hover:bg-red-100 dark:hover:bg-red-900/40 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 font-medium text-xs hover:bg-red-100 dark:hover:bg-red-900/40 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t.audit.retry}</span>

@@ -31,7 +31,7 @@ function LocalCopyButton({ text, label = 'Copy' }: { text: string; label?: strin
     <button
       type="button"
       onClick={handleCopy}
-      className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+      className="px-3 py-1.5 rounded-lg bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
     >
       {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
       <span>{copied ? 'Copied' : label}</span>
@@ -326,25 +326,25 @@ export function ExtendedSeoToolsWorkspace({
             return (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">HTTP Status</p>
                     <p className={`text-lg font-bold font-mono tabular-nums ${status >= 200 && status < 300 ? 'text-emerald-700' : 'text-red-700'}`}>
                       {status || '—'}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Response Time</p>
                     <p className="text-lg font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                       {String(inspectResult.responseTimeMs ?? 0)} ms
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">X-Robots-Tag</p>
                     <p className={`text-xs font-bold font-mono mt-1 ${blockedByXRobots ? 'text-red-700' : 'text-emerald-700'}`}>
                       {xRobots || 'Not set (Indexable)'}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Compression & Hops</p>
                     <p className="text-xs font-bold font-mono mt-1 text-slate-900 dark:text-slate-100">
                       {hdrs['content-encoding'] || 'plain'} · {hops.length} hop(s)
@@ -358,20 +358,20 @@ export function ExtendedSeoToolsWorkspace({
                     value={headerFilter}
                     onChange={(e) => setHeaderFilter(e.target.value)}
                     placeholder="Filter headers (e.g. cache, x-robots, server)..."
-                    className="flex-1 min-w-[220px] px-3.5 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                    className="flex-1 min-w-[220px] px-3.5 py-2 text-xs bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                   />
                   <LocalCopyButton text={JSON.stringify(hdrs, null, 2)} label="Copy JSON Headers" />
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs font-mono border border-slate-300 dark:border-slate-700">
-                    <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700">
+                  <table className="w-full text-left text-xs font-mono border border-[#D0C0A0] dark:border-slate-700">
+                    <thead className="bg-[#E8DEC5] dark:bg-slate-800 border-b border-[#D0C0A0] dark:border-slate-700">
                       <tr>
                         <th className="py-2 px-3">Header Name</th>
                         <th className="py-2 px-3">Response Value</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
                       {entries.map(([key, val]) => (
                         <tr key={key}>
                           <td className="py-2 px-3 font-semibold text-[#1D4ED8] dark:text-blue-400 whitespace-nowrap">{key}</td>
@@ -421,27 +421,27 @@ export function ExtendedSeoToolsWorkspace({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="font-semibold text-[#1D4ED8] dark:text-blue-400">meta[name=&quot;robots&quot;]</p>
                     <p className="mt-1 font-mono text-slate-900 dark:text-slate-100 break-all">{robotsMeta || '(Not declared — defaults to index, follow)'}</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="font-semibold text-[#1D4ED8] dark:text-blue-400">meta[name=&quot;googlebot&quot;]</p>
                     <p className="mt-1 font-mono text-slate-900 dark:text-slate-100 break-all">{googlebotMeta || '(Not declared — inherits robots)'}</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="font-semibold text-[#1D4ED8] dark:text-blue-400">HTTP X-Robots-Tag Header</p>
                     <p className="mt-1 font-mono text-slate-900 dark:text-slate-100 break-all">{xRobots || '(Absent)'}</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="font-semibold text-[#1D4ED8] dark:text-blue-400">Declared Canonical Target</p>
                     <p className="mt-1 font-mono text-slate-900 dark:text-slate-100 break-all">{canonical || '(No rel=&quot;canonical&quot; tag)'}</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="font-semibold text-[#1D4ED8] dark:text-blue-400">Mobile Viewport Tag</p>
                     <p className="mt-1 font-mono text-slate-900 dark:text-slate-100 break-all">{viewport || '(Missing viewport tag)'}</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="font-semibold text-[#1D4ED8] dark:text-blue-400">&lt;html lang&gt; &amp; Charset</p>
                     <p className="mt-1 font-mono text-slate-900 dark:text-slate-100">
                       lang=&quot;{htmlLang || 'missing'}&quot; · charset={String(inspectResult.charset || 'unspecified')}
@@ -466,17 +466,17 @@ export function ExtendedSeoToolsWorkspace({
             return (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">{tags.length}</p>
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Alternate Tags Found</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className={`text-sm font-bold mt-1 ${hasXDefault ? 'text-emerald-700' : 'text-amber-800'}`}>
                       {hasXDefault ? 'Present' : 'Not Found'}
                     </p>
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">x-default Fallback</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-sm font-bold font-mono mt-1 text-slate-900 dark:text-slate-100">
                       {String(inspectResult.htmlLang || 'unset')}
                     </p>
@@ -485,7 +485,7 @@ export function ExtendedSeoToolsWorkspace({
                 </div>
 
                 {tags.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
+                  <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
                     No <code>&lt;link rel=&quot;alternate&quot; hreflang=&quot;...&quot;&gt;</code> tags were declared on this page. Single-language sites do not require hreflang, whereas multilingual sites like <code>https://www.wikipedia.org</code> declare alternates for each locale.
                   </div>
                 ) : (
@@ -497,15 +497,15 @@ export function ExtendedSeoToolsWorkspace({
                       />
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs font-mono border border-slate-300 dark:border-slate-700">
-                        <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700">
+                      <table className="w-full text-left text-xs font-mono border border-[#D0C0A0] dark:border-slate-700">
+                        <thead className="bg-[#E8DEC5] dark:bg-slate-800 border-b border-[#D0C0A0] dark:border-slate-700">
                           <tr>
                             <th className="py-2 px-3">hreflang</th>
                             <th className="py-2 px-3">Syntax</th>
                             <th className="py-2 px-3">Target Alternate URL</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                        <tbody className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
                           {tags.map((row, idx) => (
                             <tr key={`${row.hreflang}-${idx}`}>
                               <td className="py-2 px-3 font-bold text-[#1D4ED8] dark:text-blue-400 whitespace-nowrap">{row.hreflang}</td>
@@ -553,7 +553,7 @@ export function ExtendedSeoToolsWorkspace({
               <div className="space-y-4">
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
                   {(['H1', 'H2', 'H3', 'H4', 'H5', 'H6'] as const).map((lvl) => (
-                    <div key={lvl} className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                    <div key={lvl} className="p-3 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                       <p className="text-lg font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">{counts[lvl] || 0}</p>
                       <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-blue-400">{lvl}</p>
                     </div>
@@ -595,7 +595,7 @@ export function ExtendedSeoToolsWorkspace({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2 max-h-97 overflow-y-auto">
+                <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-2 max-h-97 overflow-y-auto">
                   {headings.map((h, i) => {
                     const depth = Math.max(0, (Number(h.level.replace('H', '')) || 1) - 1);
                     const padClasses = ['ps-0', 'ps-4', 'ps-8', 'ps-12', 'ps-14', 'ps-16'][Math.min(5, depth)];
@@ -653,19 +653,19 @@ export function ExtendedSeoToolsWorkspace({
             return (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">{String(inspectResult.totalUniqueLinks ?? links.length)}</p>
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Unique Links</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-xl font-bold font-mono text-emerald-700 tabular-nums">{String(inspectResult.internalCount ?? 0)}</p>
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Internal Links</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-xl font-bold font-mono text-[#1D4ED8] dark:text-blue-400 tabular-nums">{String(inspectResult.externalCount ?? 0)}</p>
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">External Links</p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-xl font-bold font-mono text-slate-800 dark:text-slate-200 tabular-nums">{String(inspectResult.nofollowCount ?? 0)}</p>
                     <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Nofollow Links</p>
                   </div>
@@ -681,7 +681,7 @@ export function ExtendedSeoToolsWorkspace({
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize cursor-pointer ${
                           linkScope === scope
                             ? 'bg-[#1D4ED8] text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
+                            : 'bg-[#E8DEC5] dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-[#DFD3B8] dark:border-slate-700'
                         }`}
                       >
                         {scope}
@@ -694,7 +694,7 @@ export function ExtendedSeoToolsWorkspace({
                       value={linkSearch}
                       onChange={(e) => setLinkSearch(e.target.value)}
                       placeholder="Filter anchor or URL..."
-                      className="w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                      className="w-full px-3 py-1.5 text-xs bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                     />
                     <LocalCopyButton text={csv} label="Copy CSV" />
                     <button
@@ -708,9 +708,9 @@ export function ExtendedSeoToolsWorkspace({
                   </div>
                 </div>
 
-                <div className="overflow-x-auto max-h-97 overflow-y-auto border border-slate-300 dark:border-slate-700 rounded-lg">
+                <div className="overflow-x-auto max-h-97 overflow-y-auto border border-[#D0C0A0] dark:border-slate-700 rounded-lg">
                   <table className="w-full text-left text-xs font-mono">
-                    <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700 sticky top-0">
+                    <thead className="bg-[#E8DEC5] dark:bg-slate-800 border-b border-[#D0C0A0] dark:border-slate-700 sticky top-0">
                       <tr>
                         <th className="py-2 px-3">Scope</th>
                         <th className="py-2 px-3">Anchor Text</th>
@@ -718,7 +718,7 @@ export function ExtendedSeoToolsWorkspace({
                         <th className="py-2 px-3">Destination URL</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
                       {filtered.length === 0 ? (
                         <tr>
                           <td colSpan={4} className="py-6 px-4 text-center font-sans text-[#1D4ED8] dark:text-blue-400">
@@ -731,7 +731,7 @@ export function ExtendedSeoToolsWorkspace({
                             <td className="py-2 px-3 whitespace-nowrap">
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                  item.internal ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-[#1D4ED8] dark:text-blue-400 border border-slate-200 dark:border-slate-700'
+                                  item.internal ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-[#E8DEC5] dark:bg-slate-800 text-[#1D4ED8] dark:text-blue-400 border border-[#DFD3B8] dark:border-slate-700'
                                 }`}
                               >
                                 {item.internal ? 'Internal' : 'External'}
@@ -767,7 +767,7 @@ export function ExtendedSeoToolsWorkspace({
           </div>
           <div className="space-y-3">
             {faqRows.map((row, idx) => (
-              <div key={idx} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2.5">
+              <div key={idx} className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400">Question #{idx + 1}</span>
                   {faqRows.length > 1 && (
@@ -788,7 +788,7 @@ export function ExtendedSeoToolsWorkspace({
                   onChange={(e) =>
                     setFaqRows((prev) => prev.map((r, i) => (i === idx ? { ...r, question: e.target.value } : r)))
                   }
-                  className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                 />
                 <textarea
                   rows={2}
@@ -797,7 +797,7 @@ export function ExtendedSeoToolsWorkspace({
                   onChange={(e) =>
                     setFaqRows((prev) => prev.map((r, i) => (i === idx ? { ...r, answer: e.target.value } : r)))
                   }
-                  className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                 />
               </div>
             ))}
@@ -825,7 +825,7 @@ export function ExtendedSeoToolsWorkspace({
               <select
                 value={articleType}
                 onChange={(e) => setArticleType(e.target.value as 'Article' | 'BlogPosting' | 'NewsArticle')}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               >
                 <option value="BlogPosting">BlogPosting</option>
                 <option value="Article">Article</option>
@@ -840,7 +840,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={articleHeadline}
                 onChange={(e) => setArticleHeadline(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div className="sm:col-span-2">
@@ -849,7 +849,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={articleDesc}
                 onChange={(e) => setArticleDesc(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div>
@@ -858,7 +858,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={articleUrl}
                 onChange={(e) => setArticleUrl(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div>
@@ -867,7 +867,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={articleImage}
                 onChange={(e) => setArticleImage(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div>
@@ -876,7 +876,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div>
@@ -885,7 +885,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={authorUrl}
                 onChange={(e) => setAuthorUrl(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div>
@@ -894,7 +894,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={publisherName}
                 onChange={(e) => setPublisherName(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -904,7 +904,7 @@ export function ExtendedSeoToolsWorkspace({
                   type="date"
                   value={datePublished}
                   onChange={(e) => setDatePublished(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                 />
               </div>
               <div>
@@ -913,7 +913,7 @@ export function ExtendedSeoToolsWorkspace({
                   type="date"
                   value={dateModified}
                   onChange={(e) => setDateModified(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                 />
               </div>
             </div>
@@ -941,7 +941,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="button"
                 onClick={() => setHreflangFormat('html')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                  hreflangFormat === 'html' ? 'bg-[#1D4ED8] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
+                  hreflangFormat === 'html' ? 'bg-[#1D4ED8] text-white' : 'bg-[#E8DEC5] dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-[#DFD3B8] dark:border-slate-700'
                 }`}
               >
                 HTML &lt;link&gt; Tags
@@ -950,7 +950,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="button"
                 onClick={() => setHreflangFormat('xml')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                  hreflangFormat === 'xml' ? 'bg-[#1D4ED8] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
+                  hreflangFormat === 'xml' ? 'bg-[#1D4ED8] text-white' : 'bg-[#E8DEC5] dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-[#DFD3B8] dark:border-slate-700'
                 }`}
               >
                 XML Sitemap xhtml:link
@@ -959,7 +959,7 @@ export function ExtendedSeoToolsWorkspace({
             <button
               type="button"
               onClick={() => setHreflangRows((prev) => [...prev, { code: 'de', url: 'https://naviseo.org/de/tools' }])}
-              className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Locale</span>
@@ -976,7 +976,7 @@ export function ExtendedSeoToolsWorkspace({
                   onChange={(e) =>
                     setHreflangRows((prev) => prev.map((r, i) => (i === idx ? { ...r, code: e.target.value } : r)))
                   }
-                  className="sm:w-36 px-3 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="sm:w-36 px-3 py-2 text-xs font-mono bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                 />
                 <input
                   type="text"
@@ -985,7 +985,7 @@ export function ExtendedSeoToolsWorkspace({
                   onChange={(e) =>
                     setHreflangRows((prev) => prev.map((r, i) => (i === idx ? { ...r, url: e.target.value } : r)))
                   }
-                  className="flex-1 px-3 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="flex-1 px-3 py-2 text-xs font-mono bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                 />
                 {hreflangRows.length > 1 && (
                   <button
@@ -1030,14 +1030,14 @@ export function ExtendedSeoToolsWorkspace({
               <button
                 type="button"
                 onClick={() => setReadabilityText(SAMPLE_READABILITY_TEXT)}
-                className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer"
+                className="px-2.5 py-1 rounded-md bg-[#E8DEC5] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer"
               >
                 Load Sample
               </button>
               <button
                 type="button"
                 onClick={() => setReadabilityText('')}
-                className="px-2.5 py-1 rounded-md bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+                className="px-2.5 py-1 rounded-md bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
               >
                 Clear
               </button>
@@ -1049,37 +1049,37 @@ export function ExtendedSeoToolsWorkspace({
             value={readabilityText}
             onChange={(e) => setReadabilityText(e.target.value)}
             placeholder="Paste your article draft or product landing copy here..."
-            className="w-full px-4 py-3 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl leading-relaxed"
+            className="w-full px-4 py-3 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-xl leading-relaxed"
           />
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">{readabilityStats.fleschEase}</p>
               <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Flesch Ease</p>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
               <p className="text-xl font-bold font-mono text-[#1D4ED8] dark:text-blue-400 tabular-nums">Gr. {readabilityStats.gradeLevel}</p>
               <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">FK Grade Level</p>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">{readabilityStats.avgSentenceLen}</p>
               <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Avg Words / Sent.</p>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">{readabilityStats.words}</p>
               <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Words</p>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">{readabilityStats.syllables}</p>
               <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Est. Syllables</p>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
               <p className="text-xl font-bold font-mono text-slate-900 dark:text-slate-100 tabular-nums">~{readabilityStats.readingMins}m</p>
               <p className="text-[11px] text-[#1D4ED8] dark:text-blue-400">Read Time</p>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-slate-900 dark:text-slate-100">Assessment: {readabilityStats.bandLabel}</span>
             <LocalCopyButton
               text={`Flesch Reading Ease: ${readabilityStats.fleschEase} | Grade Level: ${readabilityStats.gradeLevel} | Avg Sentence: ${readabilityStats.avgSentenceLen} words | Words: ${readabilityStats.words}`}
@@ -1113,7 +1113,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={ogTitle}
                 onChange={(e) => setOgTitle(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div>
@@ -1122,7 +1122,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={ogSiteName}
                 onChange={(e) => setOgSiteName(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div className="sm:col-span-2">
@@ -1133,7 +1133,7 @@ export function ExtendedSeoToolsWorkspace({
                 rows={2}
                 value={ogDescription}
                 onChange={(e) => setOgDescription(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div>
@@ -1142,7 +1142,7 @@ export function ExtendedSeoToolsWorkspace({
                 type="text"
                 value={ogUrl}
                 onChange={(e) => setOgUrl(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div>
@@ -1154,7 +1154,7 @@ export function ExtendedSeoToolsWorkspace({
                   setOgPreviewImgFailed(false);
                   setOgImage(e.target.value);
                 }}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               />
             </div>
             <div>
@@ -1162,7 +1162,7 @@ export function ExtendedSeoToolsWorkspace({
               <select
                 value={ogType}
                 onChange={(e) => setOgType(e.target.value as 'website' | 'article' | 'product')}
-                className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
               >
                 <option value="website">website</option>
                 <option value="article">article</option>
@@ -1175,7 +1175,7 @@ export function ExtendedSeoToolsWorkspace({
                 <select
                   value={twitterCard}
                   onChange={(e) => setTwitterCard(e.target.value as 'summary_large_image' | 'summary')}
-                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                 >
                   <option value="summary_large_image">summary_large_image</option>
                   <option value="summary">summary</option>
@@ -1187,13 +1187,13 @@ export function ExtendedSeoToolsWorkspace({
                   type="text"
                   value={twitterSite}
                   onChange={(e) => setTwitterSite(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
                 />
               </div>
             </div>
           </div>
 
-          <div className="max-w-lg rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0B1120]">
+          <div className="max-w-lg rounded-xl overflow-hidden border border-[#D0C0A0] dark:border-slate-700 bg-[#F5EFE1] dark:bg-[#0B1120]">
             <div className="h-44 bg-slate-200 dark:bg-slate-700 flex items-center justify-center overflow-hidden">
               {ogImage.trim() && !ogPreviewImgFailed ? (
                 <img

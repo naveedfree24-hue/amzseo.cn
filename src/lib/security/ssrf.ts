@@ -3,7 +3,23 @@ import net from 'node:net';
 import http from 'node:http';
 import https from 'node:https';
 import zlib from 'node:zlib';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { URL } from 'node:url';
+
+export interface SelfFetchHandler {
+  matches(url: URL): boolean;
+  fetch(url: URL, method: 'GET' | 'HEAD', headers: Record<string, string>): Promise<Response>;
+}
+
+const selfFetchStorage = new AsyncLocalStorage<SelfFetchHandler>();
+
+export function runWithSelfFetch<T>(handler: SelfFetchHandler, fn: () => Promise<T>): Promise<T> {
+  return selfFetchStorage.run(handler, fn);
+}
+
+export function getActiveSelfFetch(): SelfFetchHandler | undefined {
+  return selfFetchStorage.getStore();
+}
 
 export interface ValidatedDestination {
   url: URL;
@@ -185,6 +201,16 @@ export async function resolveAndValidateDestination(rawOrUrl: string | URL): Pro
       resolvedIp: host,
       family: fam,
       candidates: [{ address: host, family: fam }],
+    };
+  }
+
+  const selfFetch = getActiveSelfFetch();
+  if (selfFetch && selfFetch.matches(parsed)) {
+    return {
+      url: parsed,
+      resolvedIp: 'self-assets',
+      family: 4,
+      candidates: [],
     };
   }
 
@@ -444,12 +470,16 @@ async function executeWorkersFetchOnce(
   }
 
   try {
-    const res = await fetch(dest.url.toString(), {
-      method,
-      redirect: 'manual',
-      headers,
-      signal: controller.signal,
-    });
+    const selfFetch = getActiveSelfFetch();
+    const res =
+      selfFetch && selfFetch.matches(dest.url)
+        ? await selfFetch.fetch(dest.url, method, headers)
+        : await fetch(dest.url.toString(), {
+            method,
+            redirect: 'manual',
+            headers,
+            signal: controller.signal,
+          });
 
     const normalizedHeaders: Record<string, string> = {};
     res.headers.forEach((value, key) => {

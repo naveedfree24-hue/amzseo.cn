@@ -79,7 +79,7 @@ export function PageCheckerEditor({
   };
 
   return (
-    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+    <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white font-display">
@@ -90,13 +90,13 @@ export function PageCheckerEditor({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg self-start border border-slate-200 dark:border-slate-700">
+        <div className="flex items-center gap-1 p-1 bg-[#E8DEC5] dark:bg-slate-800 rounded-lg self-start border border-[#DFD3B8] dark:border-slate-700">
           <button
             type="button"
             onClick={() => setDevice('desktop')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
               device === 'desktop'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                ? 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400'
             }`}
           >
@@ -108,7 +108,7 @@ export function PageCheckerEditor({
             onClick={() => setDevice('mobile')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
               device === 'mobile'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                ? 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400'
             }`}
           >
@@ -142,9 +142,9 @@ export function PageCheckerEditor({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Write a clear, descriptive page title..."
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#EFE6D2] dark:bg-slate-800 border border-[#D0C0A0] dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
-            <div className="mt-2 h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div className="mt-2 h-2 w-full bg-[#E8DEC5] dark:bg-slate-800 rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all ${activeTitle.truncated ? 'bg-amber-500' : 'bg-emerald-600'}`}
                 style={{ width: `${Math.min(100, (activeTitle.px / titleLimit) * 100)}%` }}
@@ -178,9 +178,9 @@ export function PageCheckerEditor({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Summarize what the visitor gets from this page in 120–155 characters..."
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#EFE6D2] dark:bg-slate-800 border border-[#D0C0A0] dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
-            <div className="mt-2 h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div className="mt-2 h-2 w-full bg-[#E8DEC5] dark:bg-slate-800 rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all ${activeDesc.truncated ? 'bg-amber-500' : 'bg-emerald-600'}`}
                 style={{ width: `${Math.min(100, (activeDesc.px / descLimit) * 100)}%` }}
@@ -198,7 +198,7 @@ export function PageCheckerEditor({
               value={ogImage}
               onChange={(e) => setOgImage(e.target.value)}
               placeholder="https://naviseo.org/assets/cover.jpg"
-              className="w-full px-3.5 py-2 text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full px-3.5 py-2 text-xs font-mono bg-[#EFE6D2] dark:bg-slate-800 border border-[#D0C0A0] dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
           </div>
 
@@ -208,7 +208,7 @@ export function PageCheckerEditor({
               <button
                 type="button"
                 onClick={copyTags}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-900 dark:text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D0C0A0] dark:border-slate-700 bg-[#FCF8EE] dark:bg-slate-800 hover:bg-[#EFE6D2] dark:hover:bg-slate-700 text-xs font-semibold text-slate-900 dark:text-white cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? 'Copied' : 'Copy HTML meta tags'}
@@ -222,7 +222,7 @@ export function PageCheckerEditor({
 
         {/* Previews */}
         <div className="space-y-4">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg w-fit border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center gap-1 p-1 bg-[#E8DEC5] dark:bg-slate-800 rounded-lg w-fit border border-[#DFD3B8] dark:border-slate-700">
             {(
               [
                 ['google', 'Google'],
@@ -237,7 +237,7 @@ export function PageCheckerEditor({
                 onClick={() => setSocialTab(k)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                   socialTab === k
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                    ? 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
@@ -249,7 +249,7 @@ export function PageCheckerEditor({
           {socialTab === 'google' && (
             <div className="space-y-4">
               {/* Desktop Google preview */}
-              <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1 relative overflow-hidden">
+              <div className="bg-[#FCF8EE] border border-[#DFD3B8] rounded-xl p-5 space-y-1 relative overflow-hidden">
                 <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2">
                   <span className="font-semibold text-slate-700">Desktop preview</span>
                   <span className="font-mono tabular-nums">max {SERP_LIMITS.desktopTitlePx}px</span>
@@ -271,7 +271,7 @@ export function PageCheckerEditor({
               </div>
 
               {/* Mobile Google preview */}
-              <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1 max-w-[380px] relative overflow-hidden">
+              <div className="bg-[#FCF8EE] border border-[#DFD3B8] rounded-xl p-4 space-y-1 max-w-[380px] relative overflow-hidden">
                 <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2">
                   <span className="font-semibold text-slate-700">Mobile preview</span>
                   <span className="font-mono tabular-nums">max {SERP_LIMITS.mobileTitlePx}px</span>
@@ -295,8 +295,8 @@ export function PageCheckerEditor({
           )}
 
           {socialTab !== 'google' && (
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden max-w-[520px]">
-              <div className="aspect-[1.91/1] bg-slate-100 flex items-center justify-center text-xs text-slate-500 relative overflow-hidden">
+            <div className="bg-[#FCF8EE] border border-[#DFD3B8] rounded-xl overflow-hidden max-w-[520px]">
+              <div className="aspect-[1.91/1] bg-[#E8DEC5] flex items-center justify-center text-xs text-slate-500 relative overflow-hidden">
                 {ogImage ? (
                   <img
                     src={ogImage}

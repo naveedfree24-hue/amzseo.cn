@@ -11,7 +11,7 @@ export function DataSourcesPage() {
   });
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div>
           <Breadcrumbs items={[{ label: 'Home', to: localePath('/') }, { label: 'Data Sources & Honesty Policy' }]} />
@@ -24,9 +24,9 @@ export function DataSourcesPage() {
           </p>
         </div>
 
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+        <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">What we measure for real</h2>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 text-sm text-slate-600 dark:text-slate-300">
+          <div className="divide-y divide-[#EAE0C9] dark:divide-slate-800 text-sm text-slate-600 dark:text-slate-300">
             {[
               {
                 source: 'Live HTML crawl (NaviseoBot/1.0)',
@@ -61,7 +61,7 @@ export function DataSourcesPage() {
           </div>
         </section>
 
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-8 space-y-3">
+        <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-6 sm:p-8 space-y-3">
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">What Naviseo never invents</h2>
           <ul className="list-disc list-inside space-y-2 text-sm text-slate-600 dark:text-slate-300">
             <li>No fabricated domain authority, domain rating, or trust scores.</li>
@@ -92,7 +92,7 @@ export function BotInfoPage() {
   });
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div>
           <Breadcrumbs items={[{ label: 'Home', to: localePath('/') }, { label: 'NaviseoBot Crawler' }]} />
@@ -108,7 +108,7 @@ export function BotInfoPage() {
           </p>
         </div>
 
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4 text-sm text-slate-600 dark:text-slate-300">
+        <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4 text-sm text-slate-600 dark:text-slate-300">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">User-Agent string</h2>
             <pre className="mt-2 p-3 rounded-lg bg-slate-950 text-white text-xs font-mono overflow-x-auto">

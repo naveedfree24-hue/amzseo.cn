@@ -61,7 +61,7 @@ function InlineRichText({ text }: { text: string }) {
           return (
             <code
               key={i}
-              className="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono text-[0.9em]"
+              className="px-1 py-0.5 rounded bg-[#E8DEC5] dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono text-[0.9em]"
             >
               {part.value}
             </code>
@@ -203,11 +203,11 @@ export function BlogHomePage() {
   };
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.blog }]} />
         {/* Blog Hero + Search */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-sm">
+        <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-sm">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
               {totalGuides} Technical Guides · Author: Naveed Afzal · Updated {BLOG_ARTICLES[0]?.updatedAt || '2026-12-25'}
@@ -230,7 +230,7 @@ export function BlogHomePage() {
               }}
               placeholder={t.blogUi.searchPlaceholder}
               aria-label={t.blogUi.searchPlaceholder}
-              className="w-full ps-10 pe-9 py-2.5 text-sm bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full ps-10 pe-9 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-950 border border-[#D0C0A0] dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
             {query && (
               <button
@@ -254,7 +254,7 @@ export function BlogHomePage() {
             <Link
               key={cat.slug}
               to={localePath(`/blog/category/${cat.slug}`)}
-              className="px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              className="px-3.5 py-2 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {locale === 'fr' ? cat.frName : cat.name}
             </Link>
@@ -263,8 +263,8 @@ export function BlogHomePage() {
 
         {/* Featured Article */}
         {!query && (
-          <article className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
-            <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-slate-100 dark:bg-slate-800 border-b lg:border-b-0 lg:border-e border-slate-200 dark:border-slate-700">
+          <article className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
+            <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-[#E8DEC5] dark:bg-slate-800 border-b lg:border-b-0 lg:border-e border-[#DFD3B8] dark:border-slate-700">
               <img
                 src={getArticleCover(featured.slug, featured.coverImage)}
                 alt={locale === 'fr' ? featured.frTitle : featured.title}
@@ -306,10 +306,10 @@ export function BlogHomePage() {
                 return (
                   <article
                     key={post.slug}
-                    className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm"
+                    className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm"
                   >
                     <div>
-                      <div className="aspect-[16/9] bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 overflow-hidden">
+                      <div className="aspect-[16/9] bg-[#E8DEC5] dark:bg-slate-800 border-b border-[#DFD3B8] dark:border-slate-700 overflow-hidden">
                         <img
                           src={getArticleCover(post.slug, post.coverImage)}
                           alt={title}
@@ -346,7 +346,7 @@ export function BlogHomePage() {
             </div>
 
             {pagedArticles.length === 0 && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-8 text-center text-sm text-slate-600 dark:text-slate-300">
+              <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-8 text-center text-sm text-slate-600 dark:text-slate-300">
                 {t.blogUi.noResults}
               </div>
             )}
@@ -365,7 +365,7 @@ export function BlogHomePage() {
                     className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                       page === p
                         ? 'bg-[#1D4ED8] text-white'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
+                        : 'bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-[#C7B48E] dark:hover:border-slate-600'
                     }`}
                   >
                     {p}
@@ -377,11 +377,11 @@ export function BlogHomePage() {
 
           <aside className="lg:col-span-4 space-y-6">
             {/* Popular Guides */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-2xl p-6">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.popularGuides}</h3>
               <ul className="mt-4 space-y-3 text-sm">
                 {popular.map((p) => (
-                  <li key={p.slug} className="border-b border-slate-100 dark:border-slate-800 pb-2.5 last:border-b-0 last:pb-0">
+                  <li key={p.slug} className="border-b border-[#EAE0C9] dark:border-slate-800 pb-2.5 last:border-b-0 last:pb-0">
                     <Link to={localePath(`/blog/${p.slug}`)} className="font-medium text-slate-900 dark:text-slate-100 hover:text-[#1D4ED8] dark:hover:text-blue-400">
                       {locale === 'fr' ? p.frTitle : p.title}
                     </Link>
@@ -391,7 +391,7 @@ export function BlogHomePage() {
             </div>
 
             {/* Highlighted SEO Tools */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-2xl p-6">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.dedicatedTools}</h3>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {SEO_TOOLS_CATALOG.slice(0, 8).map((tool) => (
@@ -405,7 +405,7 @@ export function BlogHomePage() {
             </div>
 
             {/* Newsletter Signup */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-2xl p-6">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.newsletterTitle}</h3>
               <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
                 {t.blogUi.newsletterDesc}
@@ -418,7 +418,7 @@ export function BlogHomePage() {
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="you@company.com"
                   aria-label="Email address for newsletter"
-                  className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                  className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
                 />
                 <button
                   type="submit"
@@ -433,7 +433,7 @@ export function BlogHomePage() {
             {/* Reserved AdSense Informational Container */}
             <div
               aria-label="Reserved informational placement"
-              className="bg-slate-100 dark:bg-slate-800 border border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-5 text-center text-xs text-slate-500 dark:text-slate-400"
+              className="bg-[#E8DEC5] dark:bg-slate-800 border border-dashed border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-5 text-center text-xs text-slate-500 dark:text-slate-400"
             >
               Informational placement area (AdSense scripts disabled until publisher approval &amp; consent configuration).
             </div>
@@ -483,7 +483,7 @@ export function BlogCategoryPage() {
 
   if (!category) {
     return (
-      <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-16">
+      <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-16">
         <div className="max-w-4xl mx-auto px-4">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">Category Not Found</h1>
           <Link to={localePath('/blog')} className="mt-4 inline-block text-sm font-semibold text-[#1D4ED8] dark:text-blue-400 underline">
@@ -495,7 +495,7 @@ export function BlogCategoryPage() {
   }
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <Breadcrumbs
           items={[
@@ -514,9 +514,9 @@ export function BlogCategoryPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {articles.map((post) => (
-            <article key={post.slug} className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col justify-between">
+            <article key={post.slug} className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col justify-between">
               <div>
-                <div className="aspect-[16/9] bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                <div className="aspect-[16/9] bg-[#E8DEC5] dark:bg-slate-800 border-b border-[#DFD3B8] dark:border-slate-700">
                   <img
                     src={getArticleCover(post.slug, post.coverImage)}
                     alt={locale === 'fr' ? post.frTitle : post.title}
@@ -616,7 +616,7 @@ export function BlogArticlePage() {
 
   if (!article) {
     return (
-      <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-16">
+      <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-16">
         <div className="max-w-4xl mx-auto px-4">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">Article Not Found</h1>
           <Link to={localePath('/blog')} className="mt-4 inline-block text-sm font-semibold text-[#1D4ED8] dark:text-blue-400 underline">
@@ -636,7 +636,7 @@ export function BlogArticlePage() {
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-10 sm:py-14">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2 mb-6">
           <Link to={localePath('/')} className="hover:text-slate-900 dark:hover:text-slate-100">{t.nav.home}</Link>
@@ -655,8 +655,8 @@ export function BlogArticlePage() {
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <article className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 space-y-8 shadow-sm">
-            <header className="space-y-4 border-b border-slate-100 dark:border-slate-800 pb-6">
+          <article className="lg:col-span-8 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-10 space-y-8 shadow-sm">
+            <header className="space-y-4 border-b border-[#EAE0C9] dark:border-slate-800 pb-6">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {category ? (locale === 'fr' ? category.frName : category.name) : article.categorySlug} · Published {article.publishedAt} · Updated {article.updatedAt} · {article.readingTimeMinutes} min read
               </p>
@@ -671,7 +671,7 @@ export function BlogArticlePage() {
                   onError={(e) => {
                     e.currentTarget.src = MEDIA_ASSETS.authorLeadEngineer;
                   }}
-                  className="w-11 h-11 rounded-full object-cover border border-slate-300 dark:border-slate-700"
+                  className="w-11 h-11 rounded-full object-cover border border-[#D0C0A0] dark:border-slate-700"
                 />
                 <div className="text-xs">
                   <Link to={localePath('/about')} className="font-semibold text-slate-900 dark:text-slate-100 hover:text-[#1D4ED8] dark:hover:text-blue-400 underline decoration-slate-300 dark:decoration-slate-600">
@@ -682,7 +682,7 @@ export function BlogArticlePage() {
               </div>
             </header>
 
-            <div className="aspect-[16/9] rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+            <div className="aspect-[16/9] rounded-xl overflow-hidden border border-[#D0C0A0] dark:border-slate-700 bg-[#E8DEC5] dark:bg-slate-800">
               <img
                 src={getArticleCover(article.slug, article.coverImage)}
                 alt={displayTitle}
@@ -691,7 +691,7 @@ export function BlogArticlePage() {
             </div>
 
             {relatedTools[0] && (
-              <div className="p-4 sm:p-5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 sm:p-5 rounded-xl bg-[#E8DEC5] dark:bg-slate-800/80 border border-[#DFD3B8] dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
                   {relatedTools[0].id === 'utm-url-builder'
                     ? 'Need to create a clean campaign URL? Use our free UTM URL Builder to generate encoded tracking links.'
@@ -710,7 +710,7 @@ export function BlogArticlePage() {
             )}
 
             {/* Table of Contents */}
-            <nav aria-label="Table of contents" className="p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <nav aria-label="Table of contents" className="p-5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
               <p className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide mb-2">{t.blogUi.tableOfContents}</p>
               <ul className="space-y-1.5 text-sm">
                 {article.sections.map((sec, idx) => (
@@ -724,7 +724,7 @@ export function BlogArticlePage() {
             </nav>
 
             {locale === 'fr' && (
-              <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
+              <div className="p-4 rounded-xl bg-[#E8DEC5] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
                 {article.frIntro}
               </div>
             )}
@@ -738,7 +738,7 @@ export function BlogArticlePage() {
                   </h2>
 
                   {sec.directAnswer && (
-                    <p className="p-3.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
+                    <p className="p-3.5 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-800 text-sm font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
                       <InlineRichText text={sec.directAnswer} />
                     </p>
                   )}
@@ -750,7 +750,7 @@ export function BlogArticlePage() {
                   ))}
 
                   {sec.image && (
-                    <figure className="my-5 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+                    <figure className="my-5 rounded-xl overflow-hidden border border-[#D0C0A0] dark:border-slate-700 bg-[#E8DEC5] dark:bg-slate-800">
                       <img
                         src={sec.image.src}
                         alt={sec.image.alt}
@@ -759,7 +759,7 @@ export function BlogArticlePage() {
                         className="w-full h-auto object-cover"
                       />
                       {sec.image.caption && (
-                        <figcaption className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300 bg-[#F8FAFC] dark:bg-[#0B1120] border-t border-slate-200 dark:border-slate-800">
+                        <figcaption className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300 bg-[#F5EFE1] dark:bg-[#0B1120] border-t border-[#DFD3B8] dark:border-slate-800">
                           {sec.image.caption}
                         </figcaption>
                       )}
@@ -768,22 +768,22 @@ export function BlogArticlePage() {
 
                   {sec.tableData && (
                     <div className="overflow-x-auto pt-1">
-                      <table className="w-full text-left text-xs font-mono border border-slate-300 dark:border-slate-700">
+                      <table className="w-full text-left text-xs font-mono border border-[#D0C0A0] dark:border-slate-700">
                         <caption className="text-start text-xs font-sans font-semibold text-slate-600 dark:text-slate-300 mb-2">
                           {sec.tableData.caption}
                         </caption>
                         <thead className="bg-[#1D4ED8] text-white">
                           <tr>
                             {sec.tableData.headers.map((h) => (
-                              <th key={h} className="px-3 py-2.5 border-b border-slate-300 dark:border-slate-700 font-semibold">
+                              <th key={h} className="px-3 py-2.5 border-b border-[#D0C0A0] dark:border-slate-700 font-semibold">
                                 <InlineRichText text={h} />
                               </th>
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                        <tbody className="divide-y divide-[#DFD3B8] dark:divide-slate-800 bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                           {sec.tableData.rows.map((row, rIdx) => (
-                            <tr key={rIdx} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60">
+                            <tr key={rIdx} className="hover:bg-[#EFE6D2] dark:hover:bg-slate-800/60">
                               {row.map((cell, cIdx) => (
                                 <td key={cIdx} className={`px-3 py-2.5 ${cIdx === 0 ? 'font-semibold' : ''}`}>
                                   <InlineRichText text={cell} />
@@ -808,7 +808,7 @@ export function BlogArticlePage() {
                   )}
 
                   {sec.codeExample && (
-                    <pre className="p-4 rounded-xl bg-slate-900 text-white text-xs font-mono overflow-x-auto border border-slate-300 dark:border-slate-700">
+                    <pre className="p-4 rounded-xl bg-slate-900 text-white text-xs font-mono overflow-x-auto border border-[#D0C0A0] dark:border-slate-700">
                       {sec.codeExample}
                     </pre>
                   )}
@@ -817,7 +817,7 @@ export function BlogArticlePage() {
             </div>
 
             {article.plusPoint && (
-              <aside className="p-6 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <aside className="p-6 rounded-2xl bg-[#E8DEC5] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-800 space-y-2.5">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
                   Reader Plus Point · {article.plusPoint.title}
                 </p>
@@ -843,7 +843,7 @@ export function BlogArticlePage() {
 
             {/* External Primary Sources */}
             {article.externalSources && article.externalSources.length > 0 && (
-              <section className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-3">
+              <section className="pt-6 border-t border-[#EAE0C9] dark:border-slate-800 space-y-3">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.externalSourcesTitle}</h2>
                 <ul className="space-y-2 text-xs">
                   {article.externalSources.map((src) => (
@@ -865,10 +865,10 @@ export function BlogArticlePage() {
 
             {/* Article FAQs */}
             {article.faqs.length > 0 && (
-              <section className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+              <section className="pt-6 border-t border-[#EAE0C9] dark:border-slate-800 space-y-4">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.faqsTitle}</h2>
                 {article.faqs.map((faq, idx) => (
-                  <div key={idx} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div key={idx} className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{faq.question}</h3>
                     <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{faq.answer}</p>
                   </div>
@@ -877,15 +877,15 @@ export function BlogArticlePage() {
             )}
 
             {/* Author Biography & Social Sharing */}
-            <footer className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-6">
-              <div className="flex flex-col sm:flex-row items-start gap-4 p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <footer className="pt-6 border-t border-[#EAE0C9] dark:border-slate-800 space-y-6">
+              <div className="flex flex-col sm:flex-row items-start gap-4 p-5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                 <img
                   src={article.author.avatar}
                   alt={article.author.name}
                   onError={(e) => {
                     e.currentTarget.src = MEDIA_ASSETS.authorLeadEngineer;
                   }}
-                  className="w-16 h-16 rounded-xl object-cover border border-slate-300 dark:border-slate-700 shrink-0"
+                  className="w-16 h-16 rounded-xl object-cover border border-[#D0C0A0] dark:border-slate-700 shrink-0"
                 />
                 <div>
                   <Link to={localePath('/about')} className="text-sm font-bold text-slate-900 dark:text-slate-100 hover:text-[#1D4ED8] dark:hover:text-blue-400">
@@ -902,7 +902,7 @@ export function BlogArticlePage() {
                   href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(displayTitle)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60"
+                  className="px-3 py-1.5 rounded-lg border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-[#EFE6D2] dark:hover:bg-slate-800/60"
                 >
                   Share on X
                 </a>
@@ -910,7 +910,7 @@ export function BlogArticlePage() {
                   href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60"
+                  className="px-3 py-1.5 rounded-lg border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-[#EFE6D2] dark:hover:bg-slate-800/60"
                 >
                   Share on LinkedIn
                 </a>
@@ -919,7 +919,7 @@ export function BlogArticlePage() {
           </article>
 
           <aside className="lg:col-span-4 space-y-6">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.runLiveAuditTitle}</h3>
               <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
                 {t.blogUi.runLiveAuditDesc}
@@ -932,7 +932,7 @@ export function BlogArticlePage() {
               </Link>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-2xl p-6">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.dedicatedTools}</h3>
               <ul className="mt-3 space-y-2.5 text-sm">
                 {relatedTools.map((tool) => (
@@ -949,7 +949,7 @@ export function BlogArticlePage() {
               </ul>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-2xl p-6">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">{t.blogUi.relatedArticlesTitle}</h3>
               <ul className="mt-3 space-y-3 text-sm">
                 {relatedPosts.map((rp) => (

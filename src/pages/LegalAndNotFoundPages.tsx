@@ -18,11 +18,11 @@ function LegalShell({
   void locale;
   void path;
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: title }]} />
-        <article className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7 sm:p-10 space-y-5 shadow-sm">
-          <header className="border-b border-slate-100 dark:border-slate-800 pb-5">
+        <article className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-7 sm:p-10 space-y-5 shadow-sm">
+          <header className="border-b border-[#EAE0C9] dark:border-slate-800 pb-5">
             <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100 font-display">{title}</h1>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Last updated: {updated}</p>
           </header>
@@ -132,8 +132,8 @@ export function NotFoundPage() {
   usePageSeoMeta({ title: '404 – Page Not Found | naviseo.org', description: 'The requested page could not be found.', noindex: true });
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-4 py-16 bg-[#F8FAFC] dark:bg-[#0B1120]">
-      <div className="max-w-md text-center space-y-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8">
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-16 bg-[#F5EFE1] dark:bg-[#0B1120]">
+      <div className="max-w-md text-center space-y-4 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-8">
         <p className="text-5xl font-extrabold text-slate-800 dark:text-slate-200 font-display tabular-nums">404</p>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">Page Not Found</h1>
         <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -143,7 +143,7 @@ export function NotFoundPage() {
           <Link to={localePath('/')} className="px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold">
             {t.nav.home}
           </Link>
-          <Link to={localePath('/tools')} className="px-5 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-xs font-semibold">
+          <Link to={localePath('/tools')} className="px-5 py-2.5 rounded-lg bg-[#E8DEC5] dark:bg-slate-800 border border-[#D0C0A0] dark:border-slate-700 text-slate-900 dark:text-slate-100 text-xs font-semibold">
             {t.nav.tools}
           </Link>
         </div>

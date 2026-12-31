@@ -549,7 +549,7 @@ function RelPill({ label }: { label: UnifiedBacklinkRow['relLabel'] }) {
     Sponsored: 'bg-amber-50 text-amber-800 border-amber-200',
     UGC: 'bg-sky-50 text-sky-800 border-sky-200',
     Missing: 'bg-rose-100 text-rose-900 border-rose-300',
-    Blocked: 'bg-slate-100 text-slate-700 border-slate-300',
+    Blocked: 'bg-[#E8DEC5] text-slate-700 border-[#D0C0A0]',
     Error: 'bg-rose-50 text-rose-800 border-rose-200',
   };
   return (
@@ -574,7 +574,7 @@ function CopyTextButton({ text, label = 'Copy', className = '' }: { text: string
     <button
       type="button"
       onClick={handleCopy}
-      className={`px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${className}`}
+      className={`px-3 py-1.5 rounded-lg bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${className}`}
     >
       {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
       <span>{copied ? 'Copied' : label}</span>
@@ -605,7 +605,7 @@ function AnalyzerBar({
     <form
       onSubmit={onSubmit}
       className={`w-full max-w-3xl mx-auto rounded-2xl p-1.5 flex flex-col sm:flex-row items-stretch gap-1.5 shadow-sm border-2 ${
-        dark ? 'bg-white dark:bg-slate-900 border-[#1D4ED8] dark:border-blue-500' : 'bg-white border-slate-300 dark:border-slate-700'
+        dark ? 'bg-[#FCF8EE] dark:bg-slate-900 border-[#1D4ED8] dark:border-blue-500' : 'bg-[#FCF8EE] border-[#D0C0A0] dark:border-slate-700'
       }`}
     >
       <div className="flex-1 flex items-center px-3 min-w-0">
@@ -625,7 +625,7 @@ function AnalyzerBar({
         />
       </div>
       <div className="hidden sm:block w-px bg-slate-200 dark:bg-slate-700 my-1.5" aria-hidden="true" />
-      <div className="sm:w-64 px-2 flex items-center border-t sm:border-t-0 border-slate-200 dark:border-slate-800">
+      <div className="sm:w-64 px-2 flex items-center border-t sm:border-t-0 border-[#DFD3B8] dark:border-slate-800">
         <label htmlFor={`${inputId}-scope`} className="sr-only">
           Analysis scope
         </label>
@@ -997,9 +997,9 @@ export function BacklinkCheckerWorkspace() {
   }, [report, competitorReport]);
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100">
       {/* 1. CLEAN SINGLE-INPUT HERO SECTION */}
-      <section className="relative bg-gradient-to-b from-white via-[#F8FAFC] to-[#F8FAFC] dark:from-slate-900 dark:via-[#0B1120] dark:to-[#0B1120] border-b border-slate-200 dark:border-slate-800 pt-10 pb-12 sm:pt-14 sm:pb-16">
+      <section className="relative bg-gradient-to-b from-[#FCF8EE] via-[#F5EFE1] to-[#F5EFE1] dark:from-slate-900 dark:via-[#0B1120] dark:to-[#0B1120] border-b border-[#DFD3B8] dark:border-slate-800 pt-10 pb-12 sm:pt-14 sm:pb-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">
             <Link to={localePath('/')} className="hover:text-slate-900 dark:hover:text-slate-100 hover:underline">Home</Link>
@@ -1038,7 +1038,7 @@ export function BacklinkCheckerWorkspace() {
                 key={sample}
                 type="button"
                 onClick={() => runAnalysis({ target: sample, scroll: true })}
-                className="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 font-semibold text-slate-800 dark:text-slate-200 cursor-pointer transition-colors"
+                className="px-3 py-1 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600 font-semibold text-slate-800 dark:text-slate-200 cursor-pointer transition-colors"
               >
                 {sample}
               </button>
@@ -1095,7 +1095,7 @@ export function BacklinkCheckerWorkspace() {
                     setActivePowerTab('custom');
                     document.getElementById('backlink-power-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className="px-3.5 py-2 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 border border-[#D0C0A0] dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Import GSC CSV</span>
@@ -1136,8 +1136,8 @@ export function BacklinkCheckerWorkspace() {
             )}
 
             {/* 5-KPI Executive Strip */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#DFD3B8] dark:divide-slate-800">
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-1">
                     <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -1193,7 +1193,7 @@ export function BacklinkCheckerWorkspace() {
                 </div>
               </div>
               {showScoreBreakdown && (
-                <div className="border-t border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#0B1120] px-5 py-3.5 text-xs text-slate-800 dark:text-slate-200 space-y-1">
+                <div className="border-t border-[#DFD3B8] dark:border-slate-800 bg-[#F5EFE1] dark:bg-[#0B1120] px-5 py-3.5 text-xs text-slate-800 dark:text-slate-200 space-y-1">
                   <p className="font-bold text-slate-900 dark:text-slate-100">
                     {report.authority.label} · {report.authority.provider}
                   </p>
@@ -1211,7 +1211,7 @@ export function BacklinkCheckerWorkspace() {
 
             {/* Secondary 3-column target audit strip */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div className="p-4 rounded-xl bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700">
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">HTTP &amp; Speed</p>
                 <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {report.targetAudit.httpStatus ? `HTTP ${report.targetAudit.httpStatus}` : 'Unreachable'}
@@ -1221,7 +1221,7 @@ export function BacklinkCheckerWorkspace() {
                   {report.targetAudit.finalUrl.startsWith('https://') ? 'HTTPS' : 'HTTP'} · IP {report.targetIp}
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div className="p-4 rounded-xl bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700">
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Indexability &amp; Canonical</p>
                 <p className={`mt-1 text-lg font-bold ${report.targetAudit.isNoindex ? 'text-rose-800' : 'text-emerald-800'}`}>
                   {report.targetAudit.isNoindex ? 'Noindex Detected' : 'Indexable'}
@@ -1235,7 +1235,7 @@ export function BacklinkCheckerWorkspace() {
                       : 'Not declared'}
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div className="p-4 rounded-xl bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700">
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Links on Target Page</p>
                 <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {report.targetAudit.internalLinksCount} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">internal</span> ·{' '}
@@ -1249,7 +1249,7 @@ export function BacklinkCheckerWorkspace() {
 
             {/* LIVE PUBLIC DISCOVERY VOLUME STRIP */}
             {Array.isArray(report.discovery.sourceStats) && report.discovery.sourceStats.length > 0 && (
-              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+              <div className="rounded-2xl bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
@@ -1265,7 +1265,7 @@ export function BacklinkCheckerWorkspace() {
                       setActivePowerTab('custom');
                       document.getElementById('backlink-power-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
-                    className="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-800/60 bg-[#F8FAFC] dark:bg-[#0B1120] hover:bg-slate-100 dark:hover:bg-slate-800 text-[#1D4ED8] dark:text-blue-400 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-800/60 bg-[#F5EFE1] dark:bg-[#0B1120] hover:bg-[#E5D9BD] dark:hover:bg-slate-800 text-[#1D4ED8] dark:text-blue-400 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <Upload className="w-3.5 h-3.5" /> Import GSC CSV
                   </button>
@@ -1277,7 +1277,7 @@ export function BacklinkCheckerWorkspace() {
                       className={`px-3 py-2 rounded-xl border text-xs ${
                         st.totalHits > 0
                           ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
-                          : 'bg-[#F8FAFC] dark:bg-[#0B1120] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                          : 'bg-[#F5EFE1] dark:bg-[#0B1120] border-[#DFD3B8] dark:border-slate-800 text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       <p className="text-[10px] font-semibold truncate">{st.source}</p>
@@ -1294,8 +1294,8 @@ export function BacklinkCheckerWorkspace() {
             )}
 
             {/* TOP BACKLINKS TABLE CARD */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-              <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+              <div className="p-5 sm:p-6 border-b border-[#DFD3B8] dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-xl font-bold font-display text-slate-900 dark:text-slate-100">Top Backlinks</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
@@ -1318,7 +1318,7 @@ export function BacklinkCheckerWorkspace() {
                   <button
                     type="button"
                     onClick={handleSaveSnapshot}
-                    className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 border border-[#D0C0A0] dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <History className="w-3.5 h-3.5" /> Save Snapshot
                   </button>
@@ -1344,7 +1344,7 @@ export function BacklinkCheckerWorkspace() {
                     <select
                       value={disavowMode}
                       onChange={(e) => setDisavowMode(e.target.value as 'domain' | 'url')}
-                      className="px-2.5 py-1 text-xs bg-white dark:bg-slate-950 border border-rose-300 dark:border-rose-800 rounded text-slate-900 dark:text-slate-100"
+                      className="px-2.5 py-1 text-xs bg-[#FCF8EE] dark:bg-slate-950 border border-rose-300 dark:border-rose-800 rounded text-slate-900 dark:text-slate-100"
                     >
                       <option value="domain">Flag by domain:</option>
                       <option value="url">Flag by exact URL</option>
@@ -1366,7 +1366,7 @@ export function BacklinkCheckerWorkspace() {
                     <button
                       type="button"
                       onClick={() => setDisavowSet(new Set())}
-                      className="px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-900 text-xs font-medium cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#FCF8EE] border border-rose-300 text-rose-900 text-xs font-medium cursor-pointer"
                     >
                       Clear Flags
                     </button>
@@ -1377,7 +1377,7 @@ export function BacklinkCheckerWorkspace() {
               {report.unifiedRows.length > 0 ? (
                 <>
                   {/* Filter bar */}
-                  <div className="px-5 py-3 bg-[#F8FAFC] dark:bg-[#0B1120] border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="px-5 py-3 bg-[#F5EFE1] dark:bg-[#0B1120] border-b border-[#DFD3B8] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {(
                         [
@@ -1398,7 +1398,7 @@ export function BacklinkCheckerWorkspace() {
                           className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
                             rowFilter === f.id
                               ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                              : 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600'
                           }`}
                         >
                           {f.label}
@@ -1414,14 +1414,14 @@ export function BacklinkCheckerWorkspace() {
                       }}
                       placeholder="Filter domain, anchor, or IP…"
                       aria-label="Filter backlinks"
-                      className="w-full sm:w-56 px-3 py-1.5 text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
+                      className="w-full sm:w-56 px-3 py-1.5 text-xs bg-[#FCF8EE] dark:bg-slate-950 border border-[#DFD3B8] dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
                     />
                   </div>
 
                   {/* Clean Table */}
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
+                      <thead className="bg-[#E8DEC5] dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-b border-[#DFD3B8] dark:border-slate-700">
                         <tr>
                           <th className="px-5 py-3 font-semibold">Referring page</th>
                           <th className="px-4 py-3 font-semibold whitespace-nowrap">Source / Status</th>
@@ -1430,7 +1430,7 @@ export function BacklinkCheckerWorkspace() {
                           <th className="px-4 py-3 font-semibold text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-[#EAE0C9] dark:divide-slate-800">
                         {visibleRows.map((row) => {
                           const isExpanded = expandedRow === row.id;
                           const safeSource = safeHttpHref(row.sourceUrl);
@@ -1439,7 +1439,7 @@ export function BacklinkCheckerWorkspace() {
                           const isFlagged = disavowSet.has(disavowKey);
                           return (
                             <Fragment key={row.id}>
-                              <tr className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60 transition-colors">
+                              <tr className="hover:bg-[#EFE6D2] dark:hover:bg-slate-800/60 transition-colors">
                                 <td className="px-5 py-3.5 max-w-[340px]">
                                   <div className="flex items-center justify-between gap-3">
                                     <div className="min-w-0">
@@ -1473,7 +1473,7 @@ export function BacklinkCheckerWorkspace() {
                                       row.originBadge === 'DataForSEO Index'
                                         ? 'bg-emerald-100 border-emerald-400 text-emerald-950'
                                         : row.originBadge.startsWith('GitHub')
-                                          ? 'bg-slate-100 border-slate-300 text-slate-800'
+                                          ? 'bg-[#E8DEC5] border-[#D0C0A0] text-slate-800'
                                           : row.originBadge.startsWith('Stack') || row.originBadge.startsWith('Super') || row.originBadge.startsWith('Server')
                                             ? 'bg-amber-50 border-amber-300 text-amber-900'
                                             : row.originBadge.startsWith('Hacker')
@@ -1482,7 +1482,7 @@ export function BacklinkCheckerWorkspace() {
                                                 ? 'bg-sky-50 border-sky-300 text-sky-900'
                                                 : row.originBadge === 'Live Verified'
                                                   ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                                                  : 'bg-[#F8FAFC] dark:bg-[#0B1120] border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200'
+                                                  : 'bg-[#F5EFE1] dark:bg-[#0B1120] border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200'
                                     }`}
                                   >
                                     {row.originBadge}
@@ -1510,7 +1510,7 @@ export function BacklinkCheckerWorkspace() {
                                       className={`p-1.5 rounded border cursor-pointer ${
                                         isFlagged
                                           ? 'bg-rose-800 text-white border-rose-800'
-                                          : 'bg-white text-[#1D4ED8] dark:text-blue-400 border-slate-200 dark:border-slate-700 hover:border-rose-700'
+                                          : 'bg-[#FCF8EE] text-[#1D4ED8] dark:text-blue-400 border-[#DFD3B8] dark:border-slate-700 hover:border-rose-700'
                                       }`}
                                     >
                                       <Flag className="w-3.5 h-3.5" />
@@ -1519,7 +1519,7 @@ export function BacklinkCheckerWorkspace() {
                                       type="button"
                                       onClick={() => setExpandedRow(isExpanded ? null : row.id)}
                                       aria-label={isExpanded ? 'Collapse details' : 'Expand details'}
-                                      className="p-1.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer"
+                                      className="p-1.5 rounded border border-[#DFD3B8] dark:border-slate-700 bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer"
                                     >
                                       {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                                     </button>
@@ -1527,7 +1527,7 @@ export function BacklinkCheckerWorkspace() {
                                 </td>
                               </tr>
                               {isExpanded && (
-                                <tr key={`${row.id}-details`} className="bg-[#F8FAFC] dark:bg-[#0B1120]">
+                                <tr key={`${row.id}-details`} className="bg-[#F5EFE1] dark:bg-[#0B1120]">
                                   <td colSpan={5} className="px-5 py-4">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-800 dark:text-slate-200">
                                       <div className="space-y-1.5">
@@ -1543,7 +1543,7 @@ export function BacklinkCheckerWorkspace() {
                                         </p>
                                         <p>
                                           <strong className="text-slate-900 dark:text-slate-100">Rel attribute:</strong>{' '}
-                                          <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">{row.relRaw}</code>
+                                          <code className="px-1.5 py-0.5 rounded bg-[#E8DEC5] dark:bg-slate-800 font-mono text-[11px]">{row.relRaw}</code>
                                           {row.matchesFoundOnPage > 1 ? ` · ${row.matchesFoundOnPage} matching links on page` : ''}
                                         </p>
                                         <p>
@@ -1560,7 +1560,7 @@ export function BacklinkCheckerWorkspace() {
                                         {row.contextSnippet && (
                                           <div>
                                             <p className="font-bold text-slate-900 dark:text-slate-100 mb-1">Surrounding context snippet</p>
-                                            <p className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] leading-relaxed italic text-slate-600 dark:text-slate-300">
+                                            <p className="p-2.5 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 text-[11px] leading-relaxed italic text-slate-600 dark:text-slate-300">
                                               “{row.contextSnippet}”
                                             </p>
                                           </div>
@@ -1587,13 +1587,13 @@ export function BacklinkCheckerWorkspace() {
                   </div>
 
                   {/* Pagination Footer */}
-                  <div className="px-5 py-3.5 bg-[#F8FAFC] dark:bg-[#0B1120] border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="px-5 py-3.5 bg-[#F5EFE1] dark:bg-[#0B1120] border-t border-[#DFD3B8] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         disabled={viewAll || safePage <= 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 disabled:opacity-40 border border-[#DFD3B8] dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
                       >
                         <ChevronLeft className="w-3.5 h-3.5" /> Prev
                       </button>
@@ -1622,7 +1622,7 @@ export function BacklinkCheckerWorkspace() {
                 </>
               ) : (
                 <div className="p-8 text-center space-y-4">
-                  <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mx-auto flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-full bg-[#E8DEC5] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 mx-auto flex items-center justify-center">
                     <Info className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400" />
                   </div>
                   <div className="max-w-xl mx-auto space-y-1.5">
@@ -1659,7 +1659,7 @@ export function BacklinkCheckerWorkspace() {
                         setActivePowerTab('discovery');
                         document.getElementById('backlink-power-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }}
-                      className="px-4 py-2 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 border border-[#D0C0A0] dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Search className="w-3.5 h-3.5" /> Open Google &amp; Bing Discovery Queries
                     </button>
@@ -1672,7 +1672,7 @@ export function BacklinkCheckerWorkspace() {
                           href={dq.searchUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] hover:bg-[#E5D9BD] dark:hover:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 text-[11px] font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1"
                         >
                           <span>{dq.label}</span>
                           <ExternalLink className="w-3 h-3 text-[#1D4ED8] dark:text-blue-400" />
@@ -1692,7 +1692,7 @@ export function BacklinkCheckerWorkspace() {
                   { title: 'Anchor Categories', items: report.anchorDistribution.filter((b) => b.count > 0), bar: 'bg-[#1D4ED8]' },
                   { title: 'DOM Placement', items: report.placementDistribution.filter((b) => b.count > 0), bar: 'bg-emerald-700' },
                 ].map((group) => (
-                  <div key={group.title} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                  <div key={group.title} className="p-4 rounded-xl bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 space-y-2.5">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">{group.title}</h4>
                     {group.items.map((b) => (
                       <div key={b.key} className="space-y-1">
@@ -1702,7 +1702,7 @@ export function BacklinkCheckerWorkspace() {
                             {b.count} ({b.percent}%)
                           </span>
                         </div>
-                        <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div className="h-2 rounded-full bg-[#E8DEC5] dark:bg-slate-800 overflow-hidden">
                           <div className={`h-full rounded-full ${group.bar}`} style={{ width: `${b.percent}%` }} />
                         </div>
                       </div>
@@ -1714,7 +1714,7 @@ export function BacklinkCheckerWorkspace() {
 
             {/* Observations */}
             {report.insights.length > 0 && (
-              <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="p-4 rounded-xl bg-[#E8DEC5] dark:bg-slate-800/60 border border-[#DFD3B8] dark:border-slate-700 space-y-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400" /> Key Audit Observations
                 </h4>
@@ -1753,7 +1753,7 @@ export function BacklinkCheckerWorkspace() {
                 className={`px-4 py-2.5 rounded-xl text-xs font-semibold border inline-flex items-center gap-2 cursor-pointer transition-colors ${
                   active
                     ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                    : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                    : 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -1764,7 +1764,7 @@ export function BacklinkCheckerWorkspace() {
         </div>
 
         {activePowerTab === 'custom' && (
-          <div className="mt-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="mt-4 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-lg font-bold font-display text-slate-900 dark:text-slate-100">Verify Custom URLs or Google Search Console CSV</h3>
@@ -1777,14 +1777,14 @@ export function BacklinkCheckerWorkspace() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#D0C0A0] dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" /> Choose CSV / TXT
                 </button>
                 <button
                   type="button"
                   onClick={() => setCustomUrlsText('')}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#FCF8EE] border border-[#DFD3B8] dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -1799,7 +1799,7 @@ export function BacklinkCheckerWorkspace() {
                   value={brandTermsInput}
                   onChange={(e) => setBrandTermsInput(e.target.value)}
                   placeholder="e.g. naviseo, W3C"
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-[#FCF8EE] border border-[#DFD3B8] dark:border-slate-700 rounded-lg"
                 />
               </div>
               <div>
@@ -1810,7 +1810,7 @@ export function BacklinkCheckerWorkspace() {
                   value={keywordTermsInput}
                   onChange={(e) => setKeywordTermsInput(e.target.value)}
                   placeholder="e.g. backlink checker, web standards"
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-200 dark:border-slate-700 rounded-lg"
+                  className="w-full px-3 py-2 text-xs bg-[#FCF8EE] border border-[#DFD3B8] dark:border-slate-700 rounded-lg"
                 />
               </div>
             </div>
@@ -1819,7 +1819,7 @@ export function BacklinkCheckerWorkspace() {
               value={customUrlsText}
               onChange={(e) => setCustomUrlsText(e.target.value)}
               placeholder="Paste one referring URL per line (max 25)…"
-              className="w-full px-3.5 py-2.5 text-xs font-mono bg-white border border-slate-300 dark:border-slate-700 rounded-lg"
+              className="w-full px-3.5 py-2.5 text-xs font-mono bg-[#FCF8EE] border border-[#D0C0A0] dark:border-slate-700 rounded-lg"
             />
             {csvNotice && <p className="text-xs font-medium text-emerald-800">{csvNotice}</p>}
             <div className="flex justify-end">
@@ -1837,7 +1837,7 @@ export function BacklinkCheckerWorkspace() {
         )}
 
         {activePowerTab === 'competitor' && (
-          <div className="mt-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5">
+          <div className="mt-4 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-lg font-bold font-display text-slate-900 dark:text-slate-100">Competitor Comparison (Backlink Gap)</h3>
@@ -1851,7 +1851,7 @@ export function BacklinkCheckerWorkspace() {
                   value={competitorInput}
                   onChange={(e) => setCompetitorInput(e.target.value)}
                   placeholder="competitor.com"
-                  className="px-3 py-2 text-xs bg-white border border-slate-300 dark:border-slate-700 rounded-lg w-48"
+                  className="px-3 py-2 text-xs bg-[#FCF8EE] border border-[#D0C0A0] dark:border-slate-700 rounded-lg w-48"
                 />
                 <button
                   type="button"
@@ -1867,16 +1867,16 @@ export function BacklinkCheckerWorkspace() {
             {competitorError && <p className="text-xs text-rose-800 font-medium">{competitorError}</p>}
             {competitorReport && (
               <div className="space-y-4">
-                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                <div className="overflow-x-auto rounded-xl border border-[#DFD3B8] dark:border-slate-700">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+                    <thead className="bg-[#E8DEC5] dark:bg-slate-800 text-slate-800 dark:text-slate-200">
                       <tr>
                         <th className="px-4 py-2.5 font-semibold">Metric</th>
                         <th className="px-4 py-2.5 font-semibold">{report ? report.targetAudit.apexDomain : 'Your Domain (run above)'}</th>
                         <th className="px-4 py-2.5 font-semibold">{competitorReport.targetAudit.apexDomain}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[#EAE0C9] dark:divide-slate-800">
                       {[
                         { label: 'Readiness / Rank Score', a: report ? `${report.authority.score}/100` : '—', b: `${competitorReport.authority.score}/100` },
                         { label: 'Referring Domains', a: report ? report.combinedSummary.uniqueReferringDomains : '—', b: competitorReport.combinedSummary.uniqueReferringDomains },
@@ -1913,7 +1913,7 @@ export function BacklinkCheckerWorkspace() {
         )}
 
         {activePowerTab === 'monitor' && (
-          <div className="mt-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="mt-4 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-lg font-bold font-display text-slate-900 dark:text-slate-100">Local Snapshot Monitor</h3>
@@ -1933,7 +1933,7 @@ export function BacklinkCheckerWorkspace() {
             </div>
             {snapshotNotice && <p className="text-xs text-emerald-800 font-medium">{snapshotNotice}</p>}
             {snapshots.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400 p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <p className="text-xs text-slate-500 dark:text-slate-400 p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                 No snapshots saved yet. Analyze a domain above and click <strong>Save Snapshot</strong> to build a local baseline.
               </p>
             ) : (
@@ -1943,7 +1943,7 @@ export function BacklinkCheckerWorkspace() {
                     <div
                       key={snap.id}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs ${
-                        selectedSnapshotId === snap.id ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200'
+                        selectedSnapshotId === snap.id ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-[#FCF8EE] dark:bg-slate-900 border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200'
                       }`}
                     >
                       <button type="button" onClick={() => setSelectedSnapshotId(snap.id)} className="font-semibold cursor-pointer">
@@ -1956,7 +1956,7 @@ export function BacklinkCheckerWorkspace() {
                   ))}
                 </div>
                 {report && activeBaseline && (
-                  <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2">
+                  <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-2">
                     <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
                       Diff vs baseline ({activeBaseline.targetApex} on {activeBaseline.savedAt.slice(0, 10)}):
                     </p>
@@ -1991,7 +1991,7 @@ export function BacklinkCheckerWorkspace() {
         )}
 
         {activePowerTab === 'discovery' && (
-          <div className="mt-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="mt-4 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-4">
             <h3 className="text-lg font-bold font-display text-slate-900 dark:text-slate-100">Free Search Engine Discovery Queries</h3>
             <p className="text-xs text-slate-600 dark:text-slate-300">
               Use these instant search operators to uncover web mentions, press coverage, and unlinked citations for{' '}
@@ -2022,7 +2022,7 @@ export function BacklinkCheckerWorkspace() {
                     href={href || '#'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors block"
+                    className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] hover:bg-[#E5D9BD] dark:hover:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600 transition-colors block"
                   >
                     <p className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400 inline-flex items-center gap-1">
                       {item.label} <ExternalLink className="w-3 h-3" />
@@ -2041,7 +2041,7 @@ export function BacklinkCheckerWorkspace() {
         <h2 className="text-2xl sm:text-3xl font-bold font-display text-center text-slate-900 dark:text-slate-100">
           How to Use the Free Backlink Checker
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800 overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-3 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl divide-y md:divide-y-0 md:divide-x divide-[#DFD3B8] dark:divide-slate-800 overflow-hidden">
           {[
             { num: '1', text: 'Enter any domain or page URL in the analyzer bar above.' },
             { num: '2', text: 'Choose your scope (subdomains, root domain, or exact URL) and click Analyze.' },
@@ -2087,7 +2087,7 @@ export function BacklinkCheckerWorkspace() {
               { label: 'Example check: w3.org', score: '88', domains: '10+', ips: '6', follow: 'Live' },
               { label: 'Example check: schema.org', score: '85', domains: '10+', ips: '5', follow: 'Live' },
             ].map((card) => (
-              <div key={card.label} className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+              <div key={card.label} className="p-5 rounded-2xl bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 shadow-sm space-y-3">
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{card.label}</p>
                 <div className="grid grid-cols-4 gap-3 text-center">
                   <div><p className="text-[10px] text-slate-500 dark:text-slate-400">Readiness</p><p className="text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">{card.score}</p></div>
@@ -2102,8 +2102,8 @@ export function BacklinkCheckerWorkspace() {
 
         {/* Row 2 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-          <div className="order-2 lg:order-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-2.5 text-xs">
-            <div className="flex items-center justify-between font-bold text-slate-800 dark:text-slate-200 pb-2 border-b border-slate-200 dark:border-slate-800">
+          <div className="order-2 lg:order-1 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-2.5 text-xs">
+            <div className="flex items-center justify-between font-bold text-slate-800 dark:text-slate-200 pb-2 border-b border-[#DFD3B8] dark:border-slate-800">
               <span>Top Backlinks Preview</span>
               <span>Rel</span>
             </div>
@@ -2178,12 +2178,12 @@ export function BacklinkCheckerWorkspace() {
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-3 text-xs">
+          <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-3 text-xs">
             <div className="flex items-center justify-between font-bold text-slate-800 dark:text-slate-200">
               <span>Side-by-Side Backlink Gap</span>
               <span className="text-emerald-800">Real API</span>
             </div>
-            <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 font-mono text-[11px]">
+            <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-800 font-mono text-[11px]">
               <span className="text-slate-500 dark:text-slate-400">Metric</span>
               <span className="font-bold text-slate-900 dark:text-slate-100">You</span>
               <span className="font-bold text-[#1D4ED8] dark:text-blue-400">Competitor</span>
@@ -2196,11 +2196,11 @@ export function BacklinkCheckerWorkspace() {
 
         {/* Row 4 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-          <div className="order-2 lg:order-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-2.5 text-xs">
+          <div className="order-2 lg:order-1 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-5 shadow-sm space-y-2.5 text-xs">
             {SCOPE_OPTIONS.map((opt) => (
               <div
                 key={opt.value}
-                className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+                className="p-3 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-800 flex items-center justify-between gap-2"
               >
                 <span className="font-mono font-bold text-slate-900 dark:text-slate-100">{opt.shortLabel}</span>
                 <span className="text-slate-600 dark:text-slate-300">{opt.hint}</span>
@@ -2252,7 +2252,7 @@ export function BacklinkCheckerWorkspace() {
       </section>
 
       {/* 7. WHAT DOES THE BACKLINK CHECKER SHOW YOU? (8-card metric grid) */}
-      <section className="bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 py-16 px-4 sm:px-6 lg:px-8">
+      <section className="bg-[#E8DEC5] dark:bg-slate-800/60 border-b border-[#DFD3B8] dark:border-slate-800 py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto space-y-10">
           <div className="text-center space-y-2">
             <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-slate-100">
@@ -2264,7 +2264,7 @@ export function BacklinkCheckerWorkspace() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {METRIC_CARDS.map((card) => (
-              <div key={card.title} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-2">
+              <div key={card.title} className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-6 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{card.title}</h3>
                   <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-800 tracking-wide">
@@ -2302,8 +2302,8 @@ export function BacklinkCheckerWorkspace() {
               ))}
             </ul>
           </div>
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3">
-            <span className="inline-block px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
+          <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-3">
+            <span className="inline-block px-2.5 py-0.5 rounded bg-[#E8DEC5] dark:bg-slate-800 text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
               Why It Matters
             </span>
             <h3 className="text-2xl font-bold font-display text-slate-900 dark:text-slate-100">
@@ -2329,7 +2329,7 @@ export function BacklinkCheckerWorkspace() {
       </section>
 
       {/* 9. HOW TO USE YOUR REPORT (8 actionable cards) */}
-      <section className="bg-slate-100 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800 py-16 px-4 sm:px-6 lg:px-8">
+      <section className="bg-[#E8DEC5] dark:bg-slate-800/50 border-y border-[#DFD3B8] dark:border-slate-800 py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="text-center space-y-2">
             <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-slate-100">
@@ -2341,7 +2341,7 @@ export function BacklinkCheckerWorkspace() {
           </div>
           <div className="space-y-3.5">
             {REPORT_TIPS.map((tip) => (
-              <div key={tip.title} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 flex items-start gap-3.5">
+              <div key={tip.title} className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-5 flex items-start gap-3.5">
                 <CheckCircle2 className="w-5 h-5 text-emerald-700 mt-0.5 shrink-0" />
                 <div>
                   <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{tip.title}</h3>
@@ -2355,14 +2355,14 @@ export function BacklinkCheckerWorkspace() {
 
       {/* 10. 11-QUESTION INTERACTIVE FAQ ACCORDION */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-          <div className="p-6 sm:p-8 text-center border-b border-slate-200 dark:border-slate-800">
+        <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+          <div className="p-6 sm:p-8 text-center border-b border-[#DFD3B8] dark:border-slate-800">
             <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-slate-100">Frequently Asked Questions</h2>
             <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
               How the backlink checker works, what your metrics mean, and what to do with your report.
             </p>
           </div>
-          <div className="divide-y divide-slate-200 dark:divide-slate-800">
+          <div className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
             {BACKLINK_CHECKER_FAQS.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
@@ -2371,7 +2371,7 @@ export function BacklinkCheckerWorkspace() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                    className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#EFE6D2] dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                   >
                     <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{faq.q}</span>
                     {isOpen ? (
@@ -2429,9 +2429,9 @@ export function BacklinkCheckerWorkspace() {
               <Link
                 key={item.to}
                 to={localePath(item.to)}
-                className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-2xl p-5 flex items-start gap-4 transition-colors"
+                className="group bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600 rounded-2xl p-5 flex items-start gap-4 transition-colors"
               >
-                <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 group-hover:bg-[#1D4ED8] group-hover:text-white transition-colors">
+                <div className="w-11 h-11 rounded-xl bg-[#E8DEC5] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 flex items-center justify-center shrink-0 group-hover:bg-[#1D4ED8] group-hover:text-white transition-colors">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">

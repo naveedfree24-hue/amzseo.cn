@@ -451,7 +451,7 @@ export function SiteAuditWorkspace({
     return (
       <div
         key={issue.id}
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 transition-colors hover:border-slate-300 dark:hover:border-slate-600"
+        className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-xl p-4 sm:p-5 transition-colors hover:border-[#C7B48E] dark:hover:border-slate-600"
       >
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div className="min-w-0 space-y-1.5">
@@ -482,7 +482,7 @@ export function SiteAuditWorkspace({
             {issue.guideSlug && (
               <Link
                 to={localePath(`/blog/${issue.guideSlug}`)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0B1120] hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DFD3B8] dark:border-slate-700 bg-[#F5EFE1] dark:bg-[#0B1120] hover:bg-[#E5D9BD] dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Learn</span>
               </Link>
@@ -491,7 +491,7 @@ export function SiteAuditWorkspace({
               type="button"
               onClick={() => toggleIssue(issue.id)}
               aria-expanded={isOpen}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold hover:bg-[#E5D9BD] dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>{isOpen ? 'Hide details' : 'Details'}</span>
               {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -500,7 +500,7 @@ export function SiteAuditWorkspace({
         </div>
 
         {isOpen && (
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3 text-sm">
+          <div className="mt-4 pt-4 border-t border-[#EAE0C9] dark:border-slate-800 space-y-3 text-sm">
             <div>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">How to fix</p>
               <ol className="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300">
@@ -513,7 +513,7 @@ export function SiteAuditWorkspace({
               <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
                 Affected URLs &amp; evidence ({issue.affectedUrls.length})
               </p>
-              <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120]">
+              <div className="max-h-56 overflow-y-auto divide-y divide-[#EAE0C9] dark:divide-slate-800 border border-[#DFD3B8] dark:border-slate-800 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120]">
                 {issue.affectedUrls.map((item, i) => (
                   <div key={`${item.url}-${i}`} className="px-3 py-2 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                     <span className="font-mono text-slate-900 dark:text-slate-100 break-all">{item.url}</span>
@@ -531,7 +531,7 @@ export function SiteAuditWorkspace({
   return (
     <div className="space-y-8">
       {/* Search Box */}
-      <div className={compactHero ? '' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-6'}>
+      <div className={compactHero ? '' : 'bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-5 sm:p-6'}>
         <form onSubmit={(e) => runCrawl(e)} className="flex flex-col md:flex-row items-stretch gap-3">
           <div className="relative flex-1 flex items-center">
             <Search className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400 absolute left-3.5 pointer-events-none" aria-hidden="true" />
@@ -543,7 +543,7 @@ export function SiteAuditWorkspace({
               placeholder="Enter domain or URL (e.g. https://naviseo.org)"
               aria-label="Website domain or URL to audit"
               disabled={loading}
-              className="w-full pl-11 pr-9 py-3.5 text-base text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] placeholder:text-slate-400 dark:text-slate-500"
+              className="w-full pl-11 pr-9 py-3.5 text-base text-slate-900 dark:text-slate-100 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] placeholder:text-slate-400 dark:text-slate-500"
             />
             {urlInput && !loading && (
               <button
@@ -562,7 +562,7 @@ export function SiteAuditWorkspace({
             onChange={(e) => setMaxPages(Number(e.target.value))}
             disabled={loading}
             aria-label="Pages to crawl"
-            className="px-3.5 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] md:w-44"
+            className="px-3.5 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] md:w-52 shrink-0"
           >
             <option value={8}>Quick (8 pages)</option>
             <option value={12}>Edge max (12 pages)</option>
@@ -609,14 +609,14 @@ export function SiteAuditWorkspace({
 
         {/* Live Streaming Progress */}
         {loading && (
-          <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3" role="status" aria-live="polite">
+          <div className="mt-5 pt-4 border-t border-[#EAE0C9] dark:border-slate-800 space-y-3" role="status" aria-live="polite">
             <div className="flex items-center justify-between gap-4 text-sm">
               <span className="font-medium text-slate-900 dark:text-slate-100">{statusMessage || 'Scanning website...'}</span>
               <span className="font-mono tabular-nums text-xs text-slate-600 dark:text-slate-300">
                 {progressCount.done} / {progressCount.total} pages
               </span>
             </div>
-            <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-2 w-full bg-[#E8DEC5] dark:bg-slate-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#1D4ED8] transition-transform duration-200 origin-left"
                 style={{
@@ -625,7 +625,7 @@ export function SiteAuditWorkspace({
               />
             </div>
             {progressRows.length > 0 && (
-              <div className="max-h-40 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] text-xs">
+              <div className="max-h-40 overflow-y-auto divide-y divide-[#EAE0C9] dark:divide-slate-800 border border-[#DFD3B8] dark:border-slate-800 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] text-xs">
                 {progressRows.map((row, idx) => (
                   <div key={`${row.url}-${idx}`} className="px-3 py-1.5 flex items-center justify-between gap-3">
                     <div className="min-w-0 truncate">
@@ -651,7 +651,7 @@ export function SiteAuditWorkspace({
             <button
               type="button"
               onClick={() => runCrawl(undefined, { skipCache: true })}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-100 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FCF8EE] border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-100 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Retry
@@ -664,12 +664,13 @@ export function SiteAuditWorkspace({
       {result && (
         <div ref={resultsRef} className="space-y-8 scroll-mt-20">
           {/* Summary Header */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-8">
+          <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-6 sm:p-8">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                 <ScoreRing
                   score={result.scoreBreakdown.overallScore}
                   size={136}
+                  grade={result.scoreBreakdown.grade}
                   label={`Grade ${result.scoreBreakdown.grade}`}
                 />
                 <div className="space-y-2">
@@ -714,7 +715,7 @@ export function SiteAuditWorkspace({
                   type="button"
                   onClick={() => runCrawl(undefined, { overrideUrl: result.rootUrl, skipCache: true })}
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0B1120] hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#DFD3B8] dark:border-slate-700 bg-[#F5EFE1] dark:bg-[#0B1120] hover:bg-[#E5D9BD] dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   Re-audit live
@@ -722,7 +723,7 @@ export function SiteAuditWorkspace({
                 <button
                   type="button"
                   onClick={exportCsv}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0B1120] hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#DFD3B8] dark:border-slate-700 bg-[#F5EFE1] dark:bg-[#0B1120] hover:bg-[#E5D9BD] dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   Export CSV
@@ -740,13 +741,13 @@ export function SiteAuditWorkspace({
             </div>
 
             {result.truncatedNote && (
-              <p className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+              <p className="mt-5 pt-4 border-t border-[#EAE0C9] dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
                 <strong>Crawl scope note:</strong> {result.truncatedNote}
               </p>
             )}
 
             {/* Transparent Formula Toggle */}
-            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="mt-5 pt-4 border-t border-[#EAE0C9] dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setShowFormula((v) => !v)}
@@ -761,7 +762,7 @@ export function SiteAuditWorkspace({
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{result.scoreBreakdown.formulaExplanation}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     {result.scoreBreakdown.pillars.map((p) => (
-                      <div key={p.key} className="p-3 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800">
+                      <div key={p.key} className="p-3 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-800">
                         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                           <span>Weight {p.weightPercent}%</span>
                           <span className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">{p.score}/100</span>
@@ -802,7 +803,7 @@ export function SiteAuditWorkspace({
                   detail: `Favicon ${result.siteChecks.favicon.present ? 'found' : 'missing'} · ${result.siteChecks.httpsRedirect.note}`,
                 },
               ].map((check) => (
-                <div key={check.label} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-1">
+                <div key={check.label} className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-xl p-4 space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{check.label}</span>
                     {check.ok === true ? (
@@ -847,7 +848,7 @@ export function SiteAuditWorkspace({
                   {result.summary.confirmedBrokenLinks} confirmed broken links · {result.summary.unverifiedLinks} unverified (403/timeout, never penalized)
                 </p>
               </div>
-              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg self-start">
+              <div className="flex items-center gap-1 p-1 bg-[#E8DEC5] dark:bg-slate-800 rounded-lg self-start">
                 {(
                   [
                     ['all', `All (${result.issues.length})`],
@@ -862,7 +863,7 @@ export function SiteAuditWorkspace({
                     onClick={() => setIssueFilter(key)}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       issueFilter === key
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                        ? 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
@@ -873,7 +874,7 @@ export function SiteAuditWorkspace({
             </div>
 
             {filteredIssues.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 text-sm text-slate-600 dark:text-slate-300">
+              <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-xl p-6 text-sm text-slate-600 dark:text-slate-300">
                 No issues in this category across the crawled pages.
               </div>
             ) : (
@@ -897,9 +898,9 @@ export function SiteAuditWorkspace({
                   onChange={(e) => setPageSearch(e.target.value)}
                   placeholder="Filter URL or title..."
                   aria-label="Filter crawled pages"
-                  className="px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                  className="px-3 py-1.5 text-xs bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
                 />
-                <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                <div className="flex items-center gap-1 p-1 bg-[#E8DEC5] dark:bg-slate-800 rounded-lg">
                   {(
                     [
                       ['all', 'All'],
@@ -914,7 +915,7 @@ export function SiteAuditWorkspace({
                       type="button"
                       onClick={() => setPageFilter(k)}
                       className={`px-2.5 py-1 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                        pageFilter === k ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
+                        pageFilter === k ? 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
                       }`}
                     >
                       {lbl}
@@ -924,11 +925,11 @@ export function SiteAuditWorkspace({
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-xl overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[760px]">
-                <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <thead className="bg-[#E8DEC5] dark:bg-slate-800 border-b border-[#DFD3B8] dark:border-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200">
                   <tr>
-                    <th className="py-3 px-4 sticky left-0 bg-slate-100 dark:bg-slate-800 z-10">URL</th>
+                    <th className="py-3 px-4 sticky left-0 bg-[#E8DEC5] dark:bg-slate-800 z-10">URL</th>
                     <th className="py-3 px-3 text-right">
                       <button type="button" onClick={() => toggleSort('status')} className="inline-flex items-center gap-1 cursor-pointer">
                         Status <ArrowUpDown className="w-3 h-3" />
@@ -952,10 +953,10 @@ export function SiteAuditWorkspace({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                <tbody className="divide-y divide-[#EAE0C9] dark:divide-slate-800 text-xs">
                   {filteredPages.map((p) => (
-                    <tr key={p.finalUrl} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60 transition-colors">
-                      <td className="py-2.5 px-4 max-w-[280px] sticky left-0 bg-white dark:bg-slate-900 hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60">
+                    <tr key={p.finalUrl} className="hover:bg-[#EFE6D2] dark:hover:bg-slate-800/60 transition-colors">
+                      <td className="py-2.5 px-4 max-w-[280px] sticky left-0 bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#EFE6D2] dark:hover:bg-slate-800/60">
                         <a
                           href={p.finalUrl}
                           target="_blank"
@@ -999,7 +1000,7 @@ export function SiteAuditWorkspace({
           </section>
 
           {/* Honesty Notice */}
-          <div className="bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          <div className="bg-[#E8DEC5] dark:bg-slate-800/70 border border-[#DFD3B8] dark:border-slate-800 rounded-xl p-4 sm:p-5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             <strong className="text-slate-900 dark:text-slate-100">What is not included here (honest data policy):</strong> Google clicks,
             impressions, average rankings, and keyword CTR are <em>Not available</em> until you connect your own Google
             Search Console property (planned in the next phase). Naviseo never estimates traffic, domain authority, or

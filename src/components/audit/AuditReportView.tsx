@@ -221,7 +221,7 @@ export function AuditReportView({
   return (
     <div className="space-y-8">
       {/* Header Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
+      <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 min-w-0">
             {isSample && (
@@ -268,14 +268,14 @@ export function AuditReportView({
               <button
                 type="button"
                 onClick={handleShareReport}
-                className="px-4 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-4 py-2.5 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#D0C0A0] dark:border-slate-700 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {copiedShare ? <Check className="w-4 h-4 text-emerald-700" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
                 <span>{copiedShare ? 'Summary Copied' : 'Share Report'}</span>
               </button>
               <Link
                 to={localePath('/dashboard')}
-                className="px-4 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-2.5 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               >
                 <BookmarkCheck className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400" aria-hidden="true" />
                 <span>Save Report</span>
@@ -284,7 +284,7 @@ export function AuditReportView({
                 <button
                   type="button"
                   onClick={onRunAnother}
-                  className="px-4 py-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-4 py-2.5 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#D0C0A0] dark:border-slate-700 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   <span>{t.audit.runAnother}</span>
@@ -292,7 +292,7 @@ export function AuditReportView({
               )}
               <Link
                 to={localePath('/services')}
-                className="px-4 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-2.5 rounded-lg bg-[#E8DEC5] dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-[#DFD3B8] dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
               >
                 <span>{t.audit.requestHelp}</span>
               </Link>
@@ -307,8 +307,8 @@ export function AuditReportView({
         )}
 
         {/* Score Overview + Category Breakdown */}
-        <div className="mt-8 pt-8 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-[#F8FAFC] dark:bg-[#0B1120] rounded-xl border border-slate-300 dark:border-slate-700/50">
+        <div className="mt-8 pt-8 border-t border-[#DFD3B8] dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-[#F5EFE1] dark:bg-[#0B1120] rounded-xl border border-[#D0C0A0] dark:border-slate-700/50">
             <ScoreRing score={audit.overallScore} label={t.audit.overallScore} />
             <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
               <span>{t.audit.passed}: <strong className="text-emerald-700">{audit.summary.passedCount}</strong></span>
@@ -331,14 +331,14 @@ export function AuditReportView({
                         ? 'bg-amber-600'
                         : 'bg-red-600';
                 return (
-                  <div key={cat.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                  <div key={cat.id} className="p-4 rounded-xl border border-[#DFD3B8] dark:border-slate-700 bg-[#FCF8EE] dark:bg-slate-900">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{categoryLabel(cat.id, cat.name)}</span>
                       <span className="text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100">
                         {cat.score !== null ? `${cat.score}/100` : t.audit.unverified}
                       </span>
                     </div>
-                    <div className="mt-2 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div className="mt-2 h-2 bg-[#E8DEC5] dark:bg-slate-800 rounded-full overflow-hidden">
                       <div className={`h-full ${barColor} rounded-full`} style={{ width: `${cat.score ?? 0}%` }} />
                     </div>
                     <p className="mt-2 text-xs text-[#1D4ED8] dark:text-blue-400 leading-relaxed">
@@ -356,8 +356,8 @@ export function AuditReportView({
       </div>
 
       {/* Signature Feature: Your Website Improvement Plan (Prioritized Checklist) */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DFD3B8] dark:border-slate-800 pb-5">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
               <ListChecks className="w-4 h-4" aria-hidden="true" />
@@ -370,7 +370,7 @@ export function AuditReportView({
           </div>
 
           {actionPlanItems.length > 0 && (
-            <div className="bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 min-w-[200px]">
+            <div className="bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 rounded-xl px-4 py-3 min-w-[200px]">
               <div className="flex items-center justify-between text-xs font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                 <span>Checklist Progress</span>
                 <span>{completedPlanCount} / {actionPlanItems.length}</span>
@@ -403,12 +403,12 @@ export function AuditReportView({
                   ? 'bg-red-50 text-red-800 border-red-200'
                   : priority === 'Medium Priority'
                     ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : 'bg-slate-100 text-slate-700 border-slate-200';
+                    : 'bg-[#E8DEC5] text-slate-700 border-[#DFD3B8]';
               return (
                 <div
                   key={`plan-${item.issueCode}`}
                   className={`p-4 sm:p-5 rounded-xl border transition-colors ${
-                    done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-[#F8FAFC] dark:bg-[#0B1120] border-slate-200 dark:border-slate-700'
+                    done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-[#F5EFE1] dark:bg-[#0B1120] border-[#DFD3B8] dark:border-slate-700'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -431,7 +431,7 @@ export function AuditReportView({
                         {priority}
                       </span>
                       {item.estimatedEffort && (
-                        <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                        <span className="px-2.5 py-1 rounded-md bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300">
                           {item.estimatedEffort}
                         </span>
                       )}
@@ -448,7 +448,7 @@ export function AuditReportView({
                       <span>{item.howToFix}</span>
                     </p>
                     {item.correctExample && (
-                      <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                      <div className="p-3 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700">
                         <p className="text-[11px] font-bold uppercase tracking-wide text-[#1D4ED8] dark:text-blue-400 mb-1">
                           Example of Correct Implementation
                         </p>
@@ -475,14 +475,14 @@ export function AuditReportView({
       </section>
 
       {/* Detailed Findings with Expandable Recommendations */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+      <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#DFD3B8] dark:border-slate-800">
           <div>
             <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.audit.checksTab}</h3>
             <p className="text-sm text-[#1D4ED8] dark:text-blue-400 mt-1">{t.audit.evidence} · {t.audit.whyItMatters} · {t.audit.howToFix}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#E8DEC5] dark:bg-slate-800 rounded-lg border border-[#DFD3B8] dark:border-slate-700">
             {[
               { id: 'all', label: `${t.audit.allFilter} (${audit.issues.length})` },
               {
@@ -510,7 +510,7 @@ export function AuditReportView({
           </div>
         </div>
 
-        <div className="divide-y divide-slate-200 dark:divide-slate-800">
+        <div className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
           {filteredIssues.map((issue) => {
             const open = Boolean(expandedCodes[issue.issueCode]);
             return (
@@ -538,7 +538,7 @@ export function AuditReportView({
                 </button>
 
                 {open && (
-                  <div className="mt-3 ms-8 p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700/50 space-y-2.5 text-xs text-slate-800 dark:text-slate-200">
+                  <div className="mt-3 ms-8 p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#D0C0A0] dark:border-slate-700/50 space-y-2.5 text-xs text-slate-800 dark:text-slate-200">
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-300">
                       <span>
                         <strong className="text-slate-900 dark:text-slate-100">Priority: </strong>
@@ -568,7 +568,7 @@ export function AuditReportView({
                       <span>{issue.howToFix}</span>
                     </div>
                     {issue.correctExample && (
-                      <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                      <div className="p-3 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700">
                         <span className="font-semibold text-[#1D4ED8] dark:text-blue-400 block mb-1">Example of Correct Implementation:</span>
                         <pre className="font-mono text-[11px] text-slate-900 dark:text-slate-100 whitespace-pre-wrap break-all">
                           {issue.correctExample}
@@ -584,10 +584,10 @@ export function AuditReportView({
       </div>
 
       {/* Extracted Technical Elements Explorer */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+      <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#DFD3B8] dark:border-slate-800">
           <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.audit.overviewTab}</h3>
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#E8DEC5] dark:bg-slate-800 rounded-lg border border-[#DFD3B8] dark:border-slate-700">
             {[
               { id: 'headings', label: `${t.audit.headingsTab} (${m.h1Count + m.h2Count + m.h3Count})` },
               { id: 'images', label: `${t.audit.imagesTab} (${m.totalImages})` },
@@ -616,7 +616,7 @@ export function AuditReportView({
                 <p className="text-sm text-[#1D4ED8] dark:text-blue-400">No H1, H2, or H3 headings were extracted from the HTML.</p>
               ) : (
                 m.headings.map((h, idx) => (
-                  <div key={idx} className="flex items-baseline gap-3 py-2 border-b border-slate-200 dark:border-slate-800 text-sm">
+                  <div key={idx} className="flex items-baseline gap-3 py-2 border-b border-[#DFD3B8] dark:border-slate-800 text-sm">
                     <span className="font-mono text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 w-8 shrink-0">{h.level}</span>
                     <span className="text-slate-900 dark:text-slate-100">{h.text}</span>
                   </div>
@@ -629,18 +629,18 @@ export function AuditReportView({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-[#1D4ED8] dark:text-blue-400">
+                  <tr className="border-b border-[#DFD3B8] dark:border-slate-700 text-[#1D4ED8] dark:text-blue-400">
                     <th className="py-2 pe-4 font-semibold">Image Source</th>
                     <th className="py-2 pe-4 font-semibold">Alt Attribute</th>
                     <th className="py-2 font-semibold text-right">Dimensions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
                   {m.imagesSample.length === 0 ? (
                     <tr><td colSpan={3} className="py-4 text-[#1D4ED8] dark:text-blue-400">No images found.</td></tr>
                   ) : (
                     m.imagesSample.map((img, i) => (
-                      <tr key={i} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60">
+                      <tr key={i} className="hover:bg-[#EFE6D2] dark:hover:bg-slate-800/60">
                         <td className="py-2.5 pe-4 font-mono text-slate-800 dark:text-slate-200 max-w-xs truncate">{img.src}</td>
                         <td className="py-2.5 pe-4 text-slate-800 dark:text-slate-200">
                           {!img.hasAltAttribute ? (
@@ -666,18 +666,18 @@ export function AuditReportView({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-[#1D4ED8] dark:text-blue-400">
+                  <tr className="border-b border-[#DFD3B8] dark:border-slate-700 text-[#1D4ED8] dark:text-blue-400">
                     <th className="py-2 pe-4 font-semibold">URL</th>
                     <th className="py-2 pe-4 font-semibold">Type</th>
                     <th className="py-2 font-semibold text-right">Verification</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
                   {m.linksSample.length === 0 ? (
                     <tr><td colSpan={3} className="py-4 text-[#1D4ED8] dark:text-blue-400">No links extracted.</td></tr>
                   ) : (
                     m.linksSample.map((lnk, i) => (
-                      <tr key={i} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60">
+                      <tr key={i} className="hover:bg-[#EFE6D2] dark:hover:bg-slate-800/60">
                         <td className="py-2.5 pe-4 font-mono text-slate-800 dark:text-slate-200 max-w-sm truncate">{lnk.url}</td>
                         <td className="py-2.5 pe-4 text-slate-600 dark:text-slate-300 capitalize">{lnk.type}</td>
                         <td className="py-2.5 text-right tabular-nums font-medium">
@@ -705,7 +705,7 @@ export function AuditReportView({
                 <p className="text-sm text-[#1D4ED8] dark:text-blue-400">No JSON-LD structured data blocks found.</p>
               ) : (
                 m.structuredDataBlocks.map((b) => (
-                  <div key={b.index} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs">
+                  <div key={b.index} className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-xs">
                     <p className="font-semibold text-slate-900 dark:text-slate-100">
                       Block #{b.index} · {b.validJson ? `Valid JSON (${b.types.join(', ') || 'Generic'})` : `Invalid JSON: ${b.error}`}
                     </p>
@@ -718,7 +718,7 @@ export function AuditReportView({
 
           {activeInspectionTab === 'social' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-2">
                 <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Document Head Metadata</p>
                 <p><span className="text-[#1D4ED8] dark:text-blue-400">Title:</span> {m.title || 'Missing'}</p>
                 <p><span className="text-[#1D4ED8] dark:text-blue-400">Meta Description:</span> {m.metaDescription || 'Missing'}</p>
@@ -726,7 +726,7 @@ export function AuditReportView({
                 <p><span className="text-[#1D4ED8] dark:text-blue-400">HTML lang:</span> {m.htmlLang || 'Missing'}</p>
                 <p><span className="text-[#1D4ED8] dark:text-blue-400">Robots Meta:</span> {m.robotsMeta || 'Not specified'}</p>
               </div>
-              <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-2">
                 <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Open Graph & Twitter Cards</p>
                 <p><span className="text-[#1D4ED8] dark:text-blue-400">og:title:</span> {m.openGraph.title || 'Missing'}</p>
                 <p><span className="text-[#1D4ED8] dark:text-blue-400">og:description:</span> {m.openGraph.description || 'Missing'}</p>

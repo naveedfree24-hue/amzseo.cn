@@ -42,7 +42,7 @@ export function CheckerPage() {
   });
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-3xl">
@@ -59,7 +59,7 @@ export function CheckerPage() {
           </div>
           <Link
             to={localePath('/audit')}
-            className="inline-flex items-center justify-center px-4 h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center px-4 h-11 rounded-xl border border-[#D0C0A0] dark:border-slate-700 bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#EFE6D2] dark:hover:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white whitespace-nowrap shrink-0"
           >
             Need a multi-page Site Audit?
           </Link>
@@ -84,10 +84,10 @@ export function CheckerPage() {
         )}
 
         {anonymousHistory.length > 0 && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+          <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white font-display">{t.checkerUi.recentAudits}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t.checkerUi.localStorageNote}</p>
-            <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="mt-4 divide-y divide-[#EAE0C9] dark:divide-slate-800">
               {anonymousHistory.map((item) => (
                 <div key={item.id} className="py-3 flex items-center justify-between gap-4 text-sm">
                   <div className="min-w-0">
@@ -110,7 +110,7 @@ export function CheckerPage() {
           </div>
         )}
 
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-3">
+        <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-3">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white font-display">
             Audit Methodology, Scope Limitations &amp; Privacy
           </h2>
@@ -156,7 +156,7 @@ export function AuditResultsPage() {
   });
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-10 sm:py-14">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -168,13 +168,13 @@ export function AuditResultsPage() {
               Crawl pages live, see top 5 fixes ranked by impact, and export CSV or PDF reports.
             </p>
           </div>
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg self-start">
+          <div className="flex items-center gap-1 p-1 bg-[#E8DEC5] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 rounded-lg self-start">
             <button
               type="button"
               onClick={() => setMode('site')}
               className={`px-3.5 py-2 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'site'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                  ? 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -185,7 +185,7 @@ export function AuditResultsPage() {
               onClick={() => setMode('single')}
               className={`px-3.5 py-2 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'single'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                  ? 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -198,7 +198,7 @@ export function AuditResultsPage() {
           <SiteAuditWorkspace />
         ) : (
           <div className="space-y-6">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-3xl">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 max-w-3xl">
               <AuditInputBar onAuditComplete={(audit) => setActiveAudit(audit)} />
             </div>
             {activeAudit ? (

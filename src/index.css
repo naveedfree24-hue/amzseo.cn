@@ -15,10 +15,17 @@
 }
 
 @layer base {
+  :root {
+    --surface-canvas: #F5EFE1;
+    --surface-card: #FCF8EE;
+    --surface-muted: #EDE4CE;
+    --border-champagne: #DFD3B8;
+  }
+
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #F8FAFC;
+    background-color: #F5EFE1;
     color: #0F172A;
   }
 

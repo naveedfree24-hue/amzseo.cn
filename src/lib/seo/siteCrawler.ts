@@ -1138,11 +1138,12 @@ export function analyzeSiteFixtures(input: SiteAuditFixtureInput): SiteAuditResu
     },
   ];
 
-  const overallScore = Math.round(
-    pillars.reduce((acc, p) => acc + (p.score * p.weightPercent) / 100, 0)
-  );
+  const overallScore =
+    okPages.length === 0
+      ? 0
+      : Math.round(pillars.reduce((acc, p) => acc + (p.score * p.weightPercent) / 100, 0));
   const grade: SiteAuditScoreBreakdown['grade'] =
-    overallScore >= 90 ? 'A' : overallScore >= 75 ? 'B' : overallScore >= 60 ? 'C' : overallScore >= 40 ? 'D' : 'F';
+    overallScore >= 90 ? 'A' : overallScore >= 80 ? 'B' : overallScore >= 65 ? 'C' : overallScore >= 50 ? 'D' : 'F';
 
   const finishedAt = input.finishedAt || new Date().toISOString();
   const durationMs = Math.max(0, new Date(finishedAt).getTime() - new Date(startedAt).getTime());
@@ -1389,17 +1390,25 @@ export async function runSiteAudit(options: RunSiteAuditOptions): Promise<SiteAu
       consistent: true,
       note: 'Trailing slashes monitored across crawled internal links',
     },
-    custom404: {
-      checked: Boolean(notFoundRes),
-      returns404: notFoundRes ? notFoundRes.status === 404 || notFoundRes.status === 410 : null,
-      testedUrl: tested404Url,
-      actualStatus: notFoundRes ? notFoundRes.status : null,
-      note: notFoundRes
-        ? notFoundRes.status === 404 || notFoundRes.status === 410
-          ? `Proper HTTP ${notFoundRes.status} returned for missing URL`
-          : `Warning: missing URL returned HTTP ${notFoundRes.status} (soft-404 risk)`
-        : 'Could not probe nonexistent URL',
-    },
+    custom404: (() => {
+      const status = notFoundRes ? notFoundRes.status : null;
+      const isReal404 = status === 404 || status === 410;
+      const isSoft404 = status !== null && status >= 200 && status < 300;
+      return {
+        checked: Boolean(notFoundRes),
+        returns404: isReal404 ? true : isSoft404 ? false : null,
+        testedUrl: tested404Url,
+        actualStatus: status,
+        note:
+          status === null
+            ? 'Could not probe nonexistent URL'
+            : isReal404
+              ? `Proper HTTP ${status} returned for missing URL`
+              : isSoft404
+                ? `Warning: missing URL returned HTTP ${status} instead of 404 (soft-404 risk)`
+                : `Unverified: missing URL probe returned HTTP ${status} (not a soft-404)`,
+      };
+    })(),
     favicon: {
       present: Boolean(faviconHref),
       url: faviconHref ? new URL(faviconHref, effectiveRootUrl).href : null,
@@ -1588,10 +1597,13 @@ export async function runSiteAudit(options: RunSiteAuditOptions): Promise<SiteAu
     truncatedNote,
   });
 
-  siteAuditCache.set(cacheKey, { result: finalResult, storedAt: Date.now() });
-  if (siteAuditCache.size > 40) {
-    const oldestKey = siteAuditCache.keys().next().value;
-    if (oldestKey) siteAuditCache.delete(oldestKey);
+  const hasHealthyPage = finalResult.pages.some((p) => p.statusCode >= 200 && p.statusCode < 500);
+  if (hasHealthyPage) {
+    siteAuditCache.set(cacheKey, { result: finalResult, storedAt: Date.now() });
+    if (siteAuditCache.size > 40) {
+      const oldestKey = siteAuditCache.keys().next().value;
+      if (oldestKey) siteAuditCache.delete(oldestKey);
+    }
   }
 
   emit?.({ type: 'complete', result: finalResult });

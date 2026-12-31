@@ -3,11 +3,13 @@ export function ScoreRing({
   size = 136,
   strokeWidth = 10,
   label,
+  grade: gradeOverride,
 }: {
   score: number;
   size?: number;
   strokeWidth?: number;
   label?: string;
+  grade?: 'A' | 'B' | 'C' | 'D' | 'F';
 }) {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const radius = (size - strokeWidth) / 2;
@@ -15,22 +17,25 @@ export function ScoreRing({
   const offset = circumference - (clamped / 100) * circumference;
 
   const grade =
-    clamped >= 90 ? 'A' : clamped >= 80 ? 'B' : clamped >= 65 ? 'C' : clamped >= 50 ? 'D' : 'F';
+    gradeOverride ||
+    (clamped >= 90 ? 'A' : clamped >= 80 ? 'B' : clamped >= 65 ? 'C' : clamped >= 50 ? 'D' : 'F');
 
-  const colorClass =
+  const strokeCls =
     clamped >= 80
-      ? 'stroke-emerald-600 dark:stroke-emerald-500 text-emerald-700 dark:text-emerald-400'
+      ? 'stroke-emerald-600 dark:stroke-emerald-500'
       : clamped >= 55
-        ? 'stroke-amber-500 text-amber-700 dark:text-amber-400'
-        : 'stroke-red-600 dark:stroke-red-500 text-red-700 dark:text-red-400';
+        ? 'stroke-amber-500'
+        : 'stroke-red-600 dark:stroke-red-500';
+
+  const textCls =
+    clamped >= 80
+      ? 'text-emerald-700 dark:text-emerald-400'
+      : clamped >= 55
+        ? 'text-amber-700 dark:text-amber-400'
+        : 'text-red-700 dark:text-red-400';
 
   const statusText =
     clamped >= 80 ? 'Healthy' : clamped >= 55 ? 'Needs Attention' : 'Critical Issues';
-
-  const [strokeCls, textCls] = [
-    colorClass.split(' ').slice(0, 2).join(' '),
-    colorClass.split(' ').slice(2).join(' '),
-  ];
 
   return (
     <div className="flex flex-col items-center">

@@ -52,8 +52,8 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-[60vh] bg-[#F8FAFC] dark:bg-[#0B1120] flex items-center justify-center px-4">
-          <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center space-y-4">
+        <div className="min-h-[60vh] bg-[#F5EFE1] dark:bg-[#0B1120] flex items-center justify-center px-4">
+          <div className="max-w-md w-full bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 text-center space-y-4">
             <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">Page Module Refresh Required</h1>
             <p className="text-sm text-slate-600 dark:text-slate-300">
               A new version or temporary connection hiccup prevented loading this view. Reload to continue cleanly.
@@ -74,7 +74,7 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
 }
 
 function PageFallback() {
-  return <div className="min-h-[60vh] bg-[#F8FAFC] dark:bg-[#0B1120]" aria-busy="true" />;
+  return <div className="min-h-[60vh] bg-[#F5EFE1] dark:bg-[#0B1120]" aria-busy="true" />;
 }
 
 function ScrollToTop() {

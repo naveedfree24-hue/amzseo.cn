@@ -45,7 +45,7 @@ function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) 
     <button
       type="button"
       onClick={handleCopy}
-      className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+      className="px-3 py-1.5 rounded-lg bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
     >
       {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
       <span>{copied ? 'Copied' : label}</span>
@@ -416,7 +416,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             onChange={(e) => setInspectUrl(e.target.value)}
             placeholder={getDefaultToolUrl(activeTool.id)}
             aria-label="Target URL to inspect"
-            className="flex-1 px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] text-slate-900 dark:text-slate-100"
+            className="flex-1 px-4 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] text-slate-900 dark:text-slate-100"
           />
           <button
             type="submit"
@@ -435,7 +435,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               type="button"
               disabled={inspectLoading}
               onClick={() => runServerInspect(mode, sample)}
-              className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-mono text-[11px] font-semibold cursor-pointer transition-colors"
+              className="px-2.5 py-1 rounded-md bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 font-mono text-[11px] font-semibold cursor-pointer transition-colors"
             >
               {sample.replace(/^https?:\/\//, '')}
             </button>
@@ -461,7 +461,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-5">
           {renderServerFetchBar('page_tags', 'Fetch Live Page Title')}
           {inspectResult && typeof inspectResult.title === 'string' && (
-            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-sm space-y-1.5">
+            <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-sm space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-[#1D4ED8] dark:text-blue-400">Fetched from {String(inspectResult.finalUrl)} (HTTP {String(inspectResult.status)})</p>
                 <span
@@ -494,7 +494,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               type="text"
               value={titleInput}
               onChange={(e) => setTitleInput(e.target.value)}
-              className="w-full px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full px-4 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
               <span className={titleInput.length >= 30 && titleInput.length <= 60 ? 'text-emerald-700 font-semibold' : 'text-[#1D4ED8] dark:text-blue-400 font-semibold'}>
@@ -503,7 +503,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               <CopyButton text={`<title>${titleInput}</title>`} label="Copy HTML" />
             </div>
           </div>
-          <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 space-y-1.5">
+          <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 space-y-1.5">
             <p className="font-bold text-slate-900 dark:text-slate-100">How Google Evaluates Title Length (Editorial Guidance)</p>
             <ul className="list-disc ps-5 space-y-1 text-slate-600 dark:text-slate-300">
               <li>Google has <strong>no fixed title character limit</strong> and no mandatory 30–60 or 50–60 character ranking rule.</li>
@@ -519,7 +519,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-5">
           {renderServerFetchBar('page_tags', 'Fetch Live Meta Description')}
           {inspectResult && typeof inspectResult.description === 'string' && (
-            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-sm space-y-1.5">
+            <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-sm space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-[#1D4ED8] dark:text-blue-400">Fetched from {String(inspectResult.finalUrl)} (HTTP {String(inspectResult.status)})</p>
                 <span
@@ -550,7 +550,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               rows={3}
               value={descInput}
               onChange={(e) => setDescInput(e.target.value)}
-              className="w-full px-4 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full px-4 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
               <span className={descInput.length >= 120 && descInput.length <= 160 ? 'text-emerald-700 font-semibold' : 'text-[#1D4ED8] dark:text-blue-400 font-semibold'}>
@@ -566,7 +566,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-4">
           {renderServerFetchBar('page_tags', 'Inspect Live H1 Tags')}
           {inspectResult && Array.isArray(inspectResult.h1s) && (
-            <div className="p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-3">
+            <div className="p-5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                   Found {inspectResult.h1s.length} H1 heading(s) on {String(inspectResult.finalUrl)}
@@ -594,7 +594,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               ) : (
                 <ul className="space-y-1.5 text-sm text-slate-900 dark:text-slate-100">
                   {(inspectResult.h1s as string[]).map((h, i) => (
-                    <li key={i} className="font-mono text-xs bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <li key={i} className="font-mono text-xs bg-[#FCF8EE] dark:bg-slate-900 p-2.5 rounded-lg border border-[#DFD3B8] dark:border-slate-700">
                       H1 #{i + 1} ({h.length} chars): {h}
                     </li>
                   ))}
@@ -614,14 +614,14 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                 <button
                   type="button"
                   onClick={() => setRawText(SAMPLE_WORD_COUNTER_TEXT)}
-                  className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
                 >
                   Load Sample Article
                 </button>
                 <button
                   type="button"
                   onClick={() => setRawText('')}
-                  className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#1D4ED8] dark:text-blue-400 font-medium cursor-pointer"
+                  className="px-2.5 py-1 rounded-md bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 text-[#1D4ED8] dark:text-blue-400 font-medium cursor-pointer"
                 >
                   Clear
                 </button>
@@ -632,7 +632,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
               placeholder="Paste your article, landing page copy, or product description..."
-              className="w-full px-4 py-3 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full px-4 py-3 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 tabular-nums">
@@ -644,7 +644,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               { label: 'Paragraphs', val: wordMetrics.paragraphCount },
               { label: 'Read Time', val: `${wordMetrics.readingMins} min` },
             ].map((stat) => (
-              <div key={stat.label} className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <div key={stat.label} className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                 <p className="text-xs text-[#1D4ED8] dark:text-blue-400">{stat.label}</p>
                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-slate-100 font-display">{stat.val}</p>
               </div>
@@ -673,11 +673,11 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           {inspectResult && inspectResult.notFound !== true && typeof inspectResult.content === 'string' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
-                <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                <div className="p-3 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                   <p className="text-[#1D4ED8] dark:text-blue-400">HTTP Status</p>
                   <p className="mt-0.5 font-bold text-slate-900 dark:text-slate-100">HTTP {String(inspectResult.status)} OK</p>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                <div className="p-3 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                   <p className="text-[#1D4ED8] dark:text-blue-400">User-Agent Directives</p>
                   <p className="mt-0.5 font-bold text-slate-900 dark:text-slate-100">
                     {Array.isArray(inspectResult.userAgents) && inspectResult.userAgents.length > 0
@@ -685,7 +685,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                       : 'None'}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                <div className="p-3 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                   <p className="text-[#1D4ED8] dark:text-blue-400">Declared Sitemaps</p>
                   <p className="mt-0.5 font-bold text-slate-900 dark:text-slate-100">
                     {Array.isArray(inspectResult.sitemaps) ? inspectResult.sitemaps.length : 0} URL(s)
@@ -693,7 +693,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                 </div>
               </div>
               {Array.isArray(inspectResult.sitemaps) && inspectResult.sitemaps.length > 0 && (
-                <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+                <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-xs space-y-1">
                   <p className="font-semibold text-slate-800 dark:text-slate-200">Sitemap Directives Found:</p>
                   {(inspectResult.sitemaps as string[]).map((sm, idx) => (
                     <p key={idx} className="font-mono text-[#1D4ED8] dark:text-blue-400 break-all">{sm}</p>
@@ -738,7 +738,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                   Valid XML document loaded, but 0 &lt;loc&gt; entries were found inside &lt;url&gt; or &lt;sitemap&gt; tags.
                 </div>
               ) : (
-                <div className="max-h-80 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl divide-y divide-slate-200 dark:divide-slate-800 text-xs font-mono bg-[#F8FAFC] dark:bg-[#0B1120]">
+                <div className="max-h-80 overflow-y-auto border border-[#DFD3B8] dark:border-slate-700 rounded-xl divide-y divide-[#DFD3B8] dark:divide-slate-800 text-xs font-mono bg-[#F5EFE1] dark:bg-[#0B1120]">
                   {(inspectResult.urls as string[]).map((u, idx) => (
                     <div key={idx} className="px-4 py-2 flex items-center justify-between gap-3">
                       <span className="truncate text-slate-900 dark:text-slate-100">{u}</span>
@@ -765,7 +765,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             const norm = (s: string) => s.replace(/\/$/, '');
             const isSelfMatch = !isMissing && norm(finalStr) === norm(resolvedStr);
             return (
-              <div className="p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-3 text-sm">
+              <div className="p-5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-slate-900 dark:text-slate-100">Canonical Evaluation</span>
                   <span
@@ -803,8 +803,8 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             const previewImg = String(inspectResult.resolvedOgImage || ogData.image || '');
             return (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
-                  <p className="font-semibold text-slate-900 dark:text-slate-100 pb-1 border-b border-slate-200 dark:border-slate-800">Extracted Social Metadata</p>
+                <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-2 text-xs">
+                  <p className="font-semibold text-slate-900 dark:text-slate-100 pb-1 border-b border-[#DFD3B8] dark:border-slate-800">Extracted Social Metadata</p>
                   {Object.entries(ogData).map(([k, v]) => (
                     <p key={k} className="flex items-start gap-2">
                       <span className={`font-semibold shrink-0 ${v ? 'text-emerald-700' : 'text-red-700'}`}>
@@ -817,16 +817,16 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                     </p>
                   ))}
                 </div>
-                <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900">
+                <div className="border border-[#DFD3B8] dark:border-slate-800 rounded-xl overflow-hidden bg-[#FCF8EE] dark:bg-slate-900">
                   {previewImg && !ogImgError ? (
                     <img
                       src={previewImg}
                       alt={ogData.title || 'Open Graph preview'}
                       onError={() => setOgImgError(true)}
-                      className="w-full h-44 object-cover border-b border-slate-200 dark:border-slate-800"
+                      className="w-full h-44 object-cover border-b border-[#DFD3B8] dark:border-slate-800"
                     />
                   ) : (
-                    <div className="w-full h-32 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-800 flex items-center justify-center text-xs text-[#1D4ED8] dark:text-blue-400 px-4 text-center">
+                    <div className="w-full h-32 bg-[#E8DEC5] dark:bg-slate-800 border-b border-[#DFD3B8] dark:border-slate-800 flex items-center justify-center text-xs text-[#1D4ED8] dark:text-blue-400 px-4 text-center">
                       {previewImg ? 'Remote host blocks external preview image embedding' : 'No og:image / twitter:image declared'}
                     </div>
                   )}
@@ -846,7 +846,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-5">
           {renderServerFetchBar('page_tags', 'Extract JSON-LD from URL')}
           {inspectResult && Array.isArray(inspectResult.jsonLd) && (
-            <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs space-y-2">
+            <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-xs space-y-2">
               <p className="font-semibold text-slate-900 dark:text-slate-100">
                 Found {inspectResult.jsonLd.length} JSON-LD script block(s) on {String(inspectResult.finalUrl)}.
               </p>
@@ -861,7 +861,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                       key={idx}
                       type="button"
                       onClick={() => setJsonLdInput(block)}
-                      className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 border border-[#D0C0A0] dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold cursor-pointer"
                     >
                       Load Block #{idx + 1}
                     </button>
@@ -898,7 +898,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                       )
                     )
                   }
-                  className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] hover:bg-[#E5D9BD] dark:hover:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer"
                 >
                   Load FAQ Sample
                 </button>
@@ -911,7 +911,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                       // keep text for user to inspect parse error
                     }
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold cursor-pointer"
                 >
                   Format JSON
                 </button>
@@ -922,7 +922,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               rows={7}
               value={jsonLdInput}
               onChange={(e) => setJsonLdInput(e.target.value)}
-              className="w-full px-4 py-3 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full px-4 py-3 text-xs font-mono bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
             <div className={`mt-3 p-3.5 rounded-xl border text-xs ${jsonLdValidation.valid ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-red-50 border-red-300 text-red-900'}`}>
               {jsonLdValidation.valid
@@ -941,22 +941,22 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
                 Page Title ({titleInput.length} chars · ~{Math.round(titleInput.length * 8.6)}px est. editorial guide)
               </label>
-              <input type="text" value={titleInput} onChange={(e) => setTitleInput(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={titleInput} onChange={(e) => setTitleInput(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Display URL</label>
-              <input type="text" value={serpUrl} onChange={(e) => setSerpUrl(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={serpUrl} onChange={(e) => setSerpUrl(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
                 Meta Description ({descInput.length} / {serpDevice === 'mobile' ? 120 : 160} chars)
               </label>
-              <textarea rows={2} value={descInput} onChange={(e) => setDescInput(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <textarea rows={2} value={descInput} onChange={(e) => setDescInput(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs">
+            <div className="inline-flex items-center p-1 bg-[#E8DEC5] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 rounded-lg text-xs">
               {(['desktop', 'mobile'] as const).map((mode) => (
                 <button
                   key={mode}
@@ -976,7 +976,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             />
           </div>
 
-          <div className={`p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white ${serpDevice === 'mobile' ? 'max-w-sm' : 'max-w-2xl'}`}>
+          <div className={`p-5 rounded-xl border border-[#DFD3B8] dark:border-slate-800 bg-[#FCF8EE] ${serpDevice === 'mobile' ? 'max-w-sm' : 'max-w-2xl'}`}>
             <p className="text-[11px] uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400 mb-2">{serpDevice} Search Snippet Preview</p>
             <p className="text-xs text-slate-700 truncate">{serpUrl}</p>
             <p className="text-lg text-blue-800 font-medium leading-snug mt-0.5">
@@ -1004,7 +1004,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               : [];
             return (
               <div className="space-y-3 text-xs">
-                <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 break-all">
                       Final URL: {String(inspectResult.finalUrl)}
@@ -1026,7 +1026,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                 {hops.length > 0 && (
                   <div className="space-y-2">
                     {hops.map((hop, i) => (
-                      <div key={i} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono break-all">
+                      <div key={i} className="p-3 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 font-mono break-all">
                         Hop {i + 1}: HTTP {hop.status} → {hop.url}
                       </div>
                     ))}
@@ -1059,7 +1059,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             return (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
-                  <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-[#1D4ED8] dark:text-blue-400">Sampled Links</p>
                     <p className="mt-0.5 text-lg font-bold text-slate-900 dark:text-slate-100">{rows.length}</p>
                   </div>
@@ -1081,16 +1081,16 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                     No static &lt;a href&gt; HTTP links were found on {String(inspectResult.finalUrl)}. Pages built purely as client-side JavaScript SPAs may not expose links in initial HTML.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto border border-slate-300 dark:border-slate-700 rounded-xl">
+                  <div className="overflow-x-auto border border-[#D0C0A0] dark:border-slate-700 rounded-xl">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#F8FAFC] dark:bg-[#0B1120] border-b border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+                      <thead className="bg-[#F5EFE1] dark:bg-[#0B1120] border-b border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200">
                         <tr>
                           <th className="py-2.5 px-4 font-semibold">URL</th>
                           <th className="py-2.5 px-4 font-semibold">Scope</th>
                           <th className="py-2.5 px-4 font-semibold text-right">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                      <tbody className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
                         {rows.map((r, i) => (
                           <tr key={i}>
                             <td className="py-2.5 px-4 font-mono max-w-xs truncate" title={r.url}>{r.url}</td>
@@ -1126,7 +1126,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             return (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
-                  <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+                  <div className="p-3 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                     <p className="text-[#1D4ED8] dark:text-blue-400">Images Sampled</p>
                     <p className="mt-0.5 text-lg font-bold text-slate-900 dark:text-slate-100">{imgs.length}</p>
                   </div>
@@ -1144,16 +1144,16 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                     No &lt;img&gt; elements were found in the static HTML response for {String(inspectResult.finalUrl)}. Try https://www.w3.org or https://www.wikipedia.org.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto border border-slate-300 dark:border-slate-700 rounded-xl">
+                  <div className="overflow-x-auto border border-[#D0C0A0] dark:border-slate-700 rounded-xl">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#F8FAFC] dark:bg-[#0B1120] border-b border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+                      <thead className="bg-[#F5EFE1] dark:bg-[#0B1120] border-b border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200">
                         <tr>
                           <th className="py-2.5 px-4 font-semibold">Image Src</th>
                           <th className="py-2.5 px-4 font-semibold">Alt Text</th>
                           <th className="py-2.5 px-4 font-semibold text-right">Size Attrs</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                      <tbody className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
                         {imgs.map((img, i) => (
                           <tr key={i}>
                             <td className="py-2.5 px-4 font-mono max-w-xs truncate" title={img.src}>{img.src || '(no src)'}</td>
@@ -1186,30 +1186,30 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Destination URL</label>
-              <input type="text" inputMode="url" value={utmBase} onChange={(e) => setUtmBase(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" inputMode="url" value={utmBase} onChange={(e) => setUtmBase(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">utm_source</label>
-              <input type="text" value={utmSource} onChange={(e) => setUtmSource(e.target.value)} placeholder="newsletter, linkedin, google" className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={utmSource} onChange={(e) => setUtmSource(e.target.value)} placeholder="newsletter, linkedin, google" className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">utm_medium</label>
-              <input type="text" value={utmMedium} onChange={(e) => setUtmMedium(e.target.value)} placeholder="email, social, cpc" className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={utmMedium} onChange={(e) => setUtmMedium(e.target.value)} placeholder="email, social, cpc" className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">utm_campaign</label>
-              <input type="text" value={utmCampaign} onChange={(e) => setUtmCampaign(e.target.value)} placeholder="spring_launch_2026" className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={utmCampaign} onChange={(e) => setUtmCampaign(e.target.value)} placeholder="spring_launch_2026" className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">utm_term (optional)</label>
-              <input type="text" value={utmTerm} onChange={(e) => setUtmTerm(e.target.value)} placeholder="technical seo audit" className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={utmTerm} onChange={(e) => setUtmTerm(e.target.value)} placeholder="technical seo audit" className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">utm_content (optional)</label>
-              <input type="text" value={utmContent} onChange={(e) => setUtmContent(e.target.value)} placeholder="header_cta" className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={utmContent} onChange={(e) => setUtmContent(e.target.value)} placeholder="header_cta" className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
           </div>
-          <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
+          <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
             <span className={`font-mono text-xs break-all min-w-0 flex-1 ${utmState.valid ? 'text-slate-900 dark:text-slate-100' : 'text-red-800'}`}>
               {generatedUtmUrl}
             </span>
@@ -1222,7 +1222,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Page or Article Title</label>
-            <input type="text" value={slugTitle} onChange={(e) => setSlugTitle(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+            <input type="text" value={slugTitle} onChange={(e) => setSlugTitle(e.target.value)} className="w-full px-3.5 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="inline-flex items-center gap-2 text-xs text-slate-800 dark:text-slate-200 cursor-pointer">
@@ -1233,7 +1233,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
               {generatedSlug ? generatedSlug.split('-').length : 0} word(s) · {generatedSlug.length} chars
             </span>
           </div>
-          <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-2">
+          <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <span className="font-mono text-sm font-semibold text-[#1D4ED8] dark:text-blue-400 break-all min-w-0 flex-1">/{generatedSlug}</span>
               <CopyButton text={generatedSlug} />
@@ -1251,11 +1251,11 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                 <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200">One Canonical URL per Line</label>
                 <span className="text-[11px] font-mono text-[#1D4ED8] dark:text-blue-400 tabular-nums">{sitemapParsedUrls.length} valid URL(s)</span>
               </div>
-              <textarea rows={4} value={sitemapUrlsText} onChange={(e) => setSitemapUrlsText(e.target.value)} className="w-full px-3.5 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <textarea rows={4} value={sitemapUrlsText} onChange={(e) => setSitemapUrlsText(e.target.value)} className="w-full px-3.5 py-2 text-xs font-mono bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div className="w-full sm:w-44">
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Changefreq</label>
-              <select value={sitemapFreq} onChange={(e) => setSitemapFreq(e.target.value)} className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg">
+              <select value={sitemapFreq} onChange={(e) => setSitemapFreq(e.target.value)} className="w-full px-3 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg">
                 <option value="daily">daily</option>
                 <option value="weekly">weekly</option>
                 <option value="monthly">monthly</option>
@@ -1287,7 +1287,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                 setRobotsAgent('*');
                 setRobotsDisallow('/dashboard/\n/api/');
               }}
-              className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
             >
               Standard SaaS
             </button>
@@ -1297,7 +1297,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                 setRobotsAgent('*');
                 setRobotsDisallow('/wp-admin/\n/wp-login.php\n/?s=');
               }}
-              className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
             >
               WordPress Site
             </button>
@@ -1307,7 +1307,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
                 setRobotsAgent('*');
                 setRobotsDisallow('/cart/\n/checkout/\n/account/');
               }}
-              className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#DFD3B8] dark:border-slate-700 text-slate-800 dark:text-slate-200 font-medium cursor-pointer"
             >
               E-Commerce Store
             </button>
@@ -1315,15 +1315,15 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">User-agent</label>
-              <input type="text" value={robotsAgent} onChange={(e) => setRobotsAgent(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={robotsAgent} onChange={(e) => setRobotsAgent(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Sitemap URL</label>
-              <input type="text" value={robotsSitemap} onChange={(e) => setRobotsSitemap(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={robotsSitemap} onChange={(e) => setRobotsSitemap(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Disallowed Paths (one per line)</label>
-              <textarea rows={3} value={robotsDisallow} onChange={(e) => setRobotsDisallow(e.target.value)} className="w-full px-3.5 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <textarea rows={3} value={robotsDisallow} onChange={(e) => setRobotsDisallow(e.target.value)} className="w-full px-3.5 py-2 text-xs font-mono bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
           </div>
           <pre className="p-4 rounded-xl bg-slate-950 text-white text-xs font-mono overflow-x-auto">{generatedRobotsTxt}</pre>
@@ -1351,9 +1351,9 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Entries (Keyword, Target URL, Priority per line)</label>
-            <textarea rows={4} value={kwListText} onChange={(e) => setKwListText(e.target.value)} className="w-full px-3.5 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+            <textarea rows={4} value={kwListText} onChange={(e) => setKwListText(e.target.value)} className="w-full px-3.5 py-2 text-xs font-mono bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
           </div>
-          <pre className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs font-mono overflow-x-auto">{generatedCsvTemplate}</pre>
+          <pre className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-xs font-mono overflow-x-auto">{generatedCsvTemplate}</pre>
           <div className="flex flex-wrap items-center gap-3">
             <CopyButton text={generatedCsvTemplate} label="Copy CSV" />
             <button
@@ -1373,11 +1373,11 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Primary Topic</label>
-              <input type="text" value={outlineTopic} onChange={(e) => setOutlineTopic(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={outlineTopic} onChange={(e) => setOutlineTopic(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Format Template</label>
-              <select value={outlineIntent} onChange={(e) => setOutlineIntent(e.target.value as 'how-to' | 'checklist' | 'comparison')} className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg">
+              <select value={outlineIntent} onChange={(e) => setOutlineIntent(e.target.value as 'how-to' | 'checklist' | 'comparison')} className="w-full px-3 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg">
                 <option value="how-to">How-To Guide</option>
                 <option value="checklist">Audit Checklist</option>
                 <option value="comparison">Comparison Guide</option>
@@ -1385,13 +1385,13 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             </div>
             <div className="sm:col-span-3">
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">Target Audience</label>
-              <input type="text" value={outlineAudience} onChange={(e) => setOutlineAudience(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg" />
+              <input type="text" value={outlineAudience} onChange={(e) => setOutlineAudience(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
           </div>
-          <div className="p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-3">
+          <div className="p-5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-3">
             <p className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">H1: {generatedOutline.h1}</p>
             {generatedOutline.sections.map((sec, idx) => (
-              <div key={idx} className="ps-3 border-s-2 border-slate-300 dark:border-slate-700 space-y-1">
+              <div key={idx} className="ps-3 border-s-2 border-[#D0C0A0] dark:border-slate-700 space-y-1">
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">H2: {sec.h2}</p>
                 {sec.h3s.map((sub, j) => (
                   <p key={j} className="text-xs text-slate-600 dark:text-slate-300 ps-4">H3: {sub}</p>
@@ -1496,7 +1496,7 @@ export function ToolsPage() {
   });
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.tools }]} />
 
@@ -1515,7 +1515,7 @@ export function ToolsPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${SEO_TOOLS_CATALOG.length + 1} tools...`}
               aria-label={`Search ${SEO_TOOLS_CATALOG.length + 1} SEO tools`}
-              className="w-full ps-11 pe-10 h-12 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+              className="w-full ps-11 pe-10 h-12 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
             />
             {searchQuery && (
               <button
@@ -1559,7 +1559,7 @@ export function ToolsPage() {
                     className={`px-3 py-2 rounded-lg text-sm font-medium text-left whitespace-nowrap shrink-0 flex items-center justify-between gap-3 transition-colors cursor-pointer tabular-nums ${
                       active
                         ? 'bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-blue-400 font-semibold'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <span>{cat === 'All' ? 'All tools' : translateToolCategory(cat, t)}</span>
@@ -1569,7 +1569,7 @@ export function ToolsPage() {
               })}
             </div>
 
-            <div className="hidden lg:block mt-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+            <div className="hidden lg:block mt-6 p-4 rounded-2xl bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 space-y-2.5">
               <p className="text-xs font-bold text-slate-900 dark:text-white">Flagship Analyzer</p>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Check titles, speed, links, schema, and crawlability all at once.
@@ -1586,7 +1586,7 @@ export function ToolsPage() {
           {/* Clean 3-Column Tool Grid */}
           <div className="lg:col-span-9">
             {visibleCatalog.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-4">
+              <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-10 text-center space-y-4">
                 <p className="text-base font-semibold text-slate-900 dark:text-white">{t.toolsUi.noToolsMatch}</p>
                 <button
                   type="button"
@@ -1607,7 +1607,7 @@ export function ToolsPage() {
                   return (
                     <div
                       key={tool.id}
-                      className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#1D4ED8] dark:hover:border-blue-500 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors"
+                      className="group bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 hover:border-[#1D4ED8] dark:hover:border-blue-500 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors"
                     >
                       <Link to={localePath(`/tools/${tool.id}`)} className="block space-y-2">
                         <Wrench className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400" aria-hidden="true" />
@@ -1618,7 +1618,7 @@ export function ToolsPage() {
                           {benefit}
                         </p>
                       </Link>
-                      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                      <div className="pt-3 border-t border-[#EAE0C9] dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
                         {overlap ? (
                           <Link
                             to={localePath(`/tools/${overlap.targetId}`)}
@@ -1724,7 +1724,7 @@ export function ToolDetailPage() {
   }
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-10 sm:py-14">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-10 sm:py-14">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -1745,8 +1745,8 @@ export function ToolDetailPage() {
         </div>
 
         {/* Tool Header & Working Workspace Immediately Above the Fold */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="border-b border-slate-200 dark:border-slate-800 pb-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="border-b border-[#DFD3B8] dark:border-slate-800 pb-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div>
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {translateToolCategory(tool.category, t)} · {tool.usesServerFetch ? t.toolsUi.liveFetchBadge : t.toolsUi.browserLocalBadge} · Free
@@ -1783,7 +1783,7 @@ export function ToolDetailPage() {
 
         {/* Dedicated Usage & Site Impact Explanations */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+          <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">
               {t.toolsUi.bestWayToUseTitle}: {tool.name}
             </h2>
@@ -1799,7 +1799,7 @@ export function ToolDetailPage() {
             </ol>
           </section>
 
-          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+          <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">
               {t.toolsUi.howItImprovesTitle}
             </h2>
@@ -1815,7 +1815,7 @@ export function ToolDetailPage() {
         </div>
 
         {/* Who Can Use This Tool */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+        <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">
             Who Can Use {tool.name}?
           </h2>
@@ -1829,7 +1829,7 @@ export function ToolDetailPage() {
                   'Agencies & freelancers preparing clear client audit summaries and next steps.',
                 ]
             ).map((audience, idx) => (
-              <div key={idx} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 leading-relaxed">
+              <div key={idx} className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 leading-relaxed">
                 {audience}
               </div>
             ))}
@@ -1838,9 +1838,9 @@ export function ToolDetailPage() {
 
         {/* Example Input, Common Problems, Solutions & Limitations */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+          <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">Worked Example &amp; Output Interpretation</h2>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+            <div className="p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
               <p className="text-[11px] font-bold uppercase tracking-wide text-[#1D4ED8] dark:text-blue-400">Example Input</p>
               <p className="mt-1 font-mono text-xs text-slate-900 dark:text-slate-100 whitespace-pre-wrap break-words">{guideDetails.exampleInput}</p>
             </div>
@@ -1848,7 +1848,7 @@ export function ToolDetailPage() {
               <p className="text-xs font-bold text-slate-900 dark:text-slate-100">What the Output Shows</p>
               <p className="mt-1 text-sm text-slate-800 dark:text-slate-200 leading-relaxed">{guideDetails.exampleOutputExplanation}</p>
             </div>
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div className="pt-3 border-t border-[#EAE0C9] dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                 <Info className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400" />
                 <span>Scope &amp; Technical Limitations</span>
@@ -1861,11 +1861,11 @@ export function ToolDetailPage() {
             </div>
           </section>
 
-          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+          <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">Common Problems &amp; Practical Fixes</h2>
             <div className="space-y-4">
               {guideDetails.commonProblems.map((item, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 space-y-1.5">
+                <div key={idx} className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 space-y-1.5">
                   <p className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400 flex items-start gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                     <span>{item.problem}</span>
@@ -1881,18 +1881,18 @@ export function ToolDetailPage() {
         </div>
 
         {/* Technical Specifications Reference Table */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
+        <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8">
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display mb-4">{t.toolsUi.specsTitle}</h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono border border-slate-300 dark:border-slate-700">
-              <thead className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-b border-slate-300 dark:border-slate-700">
+            <table className="w-full text-left text-xs font-mono border border-[#D0C0A0] dark:border-slate-700">
+              <thead className="bg-[#E8DEC5] dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-b border-[#D0C0A0] dark:border-slate-700">
                 <tr>
                   <th className="py-2.5 px-4 font-semibold">Metric</th>
                   <th className="py-2.5 px-4 font-semibold">Target / Spec</th>
                   <th className="py-2.5 px-4 font-semibold">Engineering Notes</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-[#DFD3B8] dark:divide-slate-800">
                 {tool.specsTable.map((row) => (
                   <tr key={row.metric}>
                     <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100">{row.metric}</td>
@@ -1906,14 +1906,14 @@ export function ToolDetailPage() {
         </section>
 
         {/* Tool-Specific Frequently Asked Questions (matching FAQPage JSON-LD) */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+        <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display flex items-center gap-2">
             <HelpCircle className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400" />
             <span>{tool.name} — Frequently Asked Questions</span>
           </h2>
           <div className="space-y-3">
             {guideDetails.faqs.map((faq, idx) => (
-              <div key={idx} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <div key={idx} className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{faq.q}</h3>
                 <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{faq.a}</p>
               </div>
@@ -1924,14 +1924,14 @@ export function ToolDetailPage() {
         {/* Related Guides & Companion Tools */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {companions.length > 0 && (
-            <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6">
+            <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-6">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.toolsUi.companionToolsTitle}</h2>
               <div className="mt-4 space-y-3">
                 {companions.map((comp) => (
                   <Link
                     key={comp.id}
                     to={localePath(`/tools/${comp.id}`)}
-                    className="block p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
+                    className="block p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600"
                   >
                     <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{comp.name}</p>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{comp.summary}</p>
@@ -1942,14 +1942,14 @@ export function ToolDetailPage() {
           )}
 
           {relatedArticles.length > 0 && (
-            <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6">
+            <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-6">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.toolsUi.relatedGuidesTitle}</h2>
               <div className="mt-4 space-y-3">
                 {relatedArticles.map((art) => (
                   <Link
                     key={art.slug}
                     to={localePath(`/blog/${art.slug}`)}
-                    className="block p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
+                    className="block p-3.5 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600"
                   >
                     <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{locale === 'fr' ? art.frTitle : art.title}</p>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2">
@@ -1963,7 +1963,7 @@ export function ToolDetailPage() {
         </div>
 
         {/* Companion Sister Platform Backlink */}
-        <section className="bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-[#1D4ED8] dark:text-blue-400">Sister Platform</p>
             <p className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -1988,7 +1988,7 @@ export function ToolDetailPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <Link
             to={localePath(`/tools/${prevTool.id}`)}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600 rounded-2xl p-5 flex items-center justify-between gap-4 transition-colors"
+            className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 hover:border-[#C7B48E] dark:hover:border-slate-600 rounded-2xl p-5 flex items-center justify-between gap-4 transition-colors"
           >
             <ArrowLeft className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
             <div className="min-w-0 flex-1">
@@ -1998,7 +1998,7 @@ export function ToolDetailPage() {
           </Link>
           <Link
             to={localePath(`/tools/${nextTool.id}`)}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600 rounded-2xl p-5 flex items-center justify-between gap-4 text-end transition-colors"
+            className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 hover:border-[#C7B48E] dark:hover:border-slate-600 rounded-2xl p-5 flex items-center justify-between gap-4 text-end transition-colors"
           >
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[#1D4ED8] dark:text-blue-400">{t.toolsUi.nextTool}</p>

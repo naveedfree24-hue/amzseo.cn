@@ -73,7 +73,7 @@ export function PricingPage() {
   ];
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div>
           <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.pricing }]} />
@@ -94,7 +94,7 @@ export function PricingPage() {
               className={`rounded-2xl p-7 flex flex-col justify-between transition-shadow ${
                 plan.highlighted
                   ? 'bg-slate-950 text-white border border-slate-800 shadow-md'
-                  : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800'
+                  : 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-[#DFD3B8] dark:border-slate-800'
               }`}
             >
               <div>
@@ -114,7 +114,7 @@ export function PricingPage() {
                 </div>
                 <p
                   className={`mt-2 text-xs font-semibold tabular-nums border-b pb-3 ${
-                    plan.highlighted ? 'text-blue-100 border-[#4B3121]' : 'text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800'
+                    plan.highlighted ? 'text-blue-100 border-[#4B3121]' : 'text-slate-800 dark:text-slate-200 border-[#DFD3B8] dark:border-slate-800'
                   }`}
                 >
                   {plan.limitLabel}
@@ -134,7 +134,7 @@ export function PricingPage() {
                 to={plan.to}
                 className={`mt-8 block text-center py-3 px-4 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
                   plan.highlighted
-                    ? 'bg-white hover:bg-slate-100 text-slate-900'
+                    ? 'bg-[#FCF8EE] hover:bg-[#E5D9BD] text-slate-900'
                     : 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white'
                 }`}
               >
@@ -145,13 +145,13 @@ export function PricingPage() {
         </div>
 
         {/* Plan Comparison Table */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#DFD3B8] dark:border-slate-800">
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Workspace Limits &amp; Plan Comparison</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm tabular-nums">
-              <thead className="bg-slate-100 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <thead className="bg-[#E8DEC5] dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
                 <tr>
                   <th className="px-6 py-3.5">Capability</th>
                   <th className="px-6 py-3.5">Free (€0)</th>
@@ -159,7 +159,7 @@ export function PricingPage() {
                   <th className="px-6 py-3.5">Unlimited (€29/mo)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-900 dark:text-slate-100">
+              <tbody className="divide-y divide-[#EAE0C9] dark:divide-slate-800 text-slate-900 dark:text-slate-100">
                 <tr>
                   <td className="px-6 py-3.5 font-medium">Saved Website Projects</td>
                   <td className="px-6 py-3.5 font-semibold">Up to 10 websites</td>
@@ -190,7 +190,7 @@ export function PricingPage() {
         </div>
 
         {/* Human-Reviewed Audits Banner */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">{t.pricingUi.auditAudience}</p>
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">
@@ -266,7 +266,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
         <button
           type="button"
           onClick={() => setReferenceId(null)}
-          className="mt-2 px-4 py-2 rounded-lg bg-white border border-emerald-400 text-xs font-semibold text-emerald-900 cursor-pointer"
+          className="mt-2 px-4 py-2 rounded-lg bg-[#FCF8EE] border border-emerald-400 text-xs font-semibold text-emerald-900 cursor-pointer"
         >
           Send Another Enquiry
         </button>
@@ -296,7 +296,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Claire Laurent"
-            className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+            className="w-full px-3.5 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
           />
         </div>
         <div>
@@ -307,7 +307,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="claire@company.com"
-            className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+            className="w-full px-3.5 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
           />
         </div>
       </div>
@@ -320,7 +320,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
             placeholder="https://yourwebsite.com"
-            className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+            className="w-full px-3.5 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
           />
         </div>
         <div>
@@ -328,7 +328,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
           <select
             value={service}
             onChange={(e) => setService(e.target.value)}
-            className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+            className="w-full px-3.5 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
           >
             <option value="Pro Plan — 100 Websites (€9.99/mo)">Pro Plan — 100 Websites (€9.99/mo)</option>
             <option value="Unlimited Plan (€29/mo)">Unlimited Plan (€29/mo)</option>
@@ -348,7 +348,7 @@ export function LeadEnquiryForm({ defaultService = 'Technical SEO Audit (€199)
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tell us about your platform (WordPress, Next.js, Shopify, custom), key pages, or upcoming migration..."
-          className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+          className="w-full px-3.5 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
         />
       </div>
 
@@ -461,7 +461,7 @@ export function ServicesPage() {
   ];
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-14 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         <div>
           <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.services }]} />
@@ -475,7 +475,7 @@ export function ServicesPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {packages.map((pkg) => (
-            <div key={pkg.name} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7 flex flex-col justify-between">
+            <div key={pkg.name} className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-baseline justify-between gap-4">
                   <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-display">{pkg.name}</h2>
@@ -502,7 +502,7 @@ export function ServicesPage() {
           ))}
         </div>
 
-        <div id="enquiry-form" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div id="enquiry-form" className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5 space-y-4">
             <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 font-display">{t.servicesPage.enquiryTitle}</h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">

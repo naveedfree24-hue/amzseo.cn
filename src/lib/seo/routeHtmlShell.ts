@@ -1344,12 +1344,12 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
           ? `<ul class="mt-2 list-disc list-inside space-y-1 text-sm">${sec.items.map((item) => `<li>${escapeHtmlRichText(item)}</li>`).join('')}</ul>`
           : '';
       const tableHtml = sec.tableData
-        ? `<div class="mt-3 overflow-x-auto"><table class="w-full text-left text-xs border border-slate-300"><thead><tr>${sec.tableData.headers
-            .map((h) => `<th class="py-2 px-3 border-b border-slate-300">${escapeHtmlRichText(h)}</th>`)
+        ? `<div class="mt-3 overflow-x-auto"><table class="w-full text-left text-xs border border-[#D0C0A0]"><thead><tr>${sec.tableData.headers
+            .map((h) => `<th class="py-2 px-3 border-b border-[#D0C0A0]">${escapeHtmlRichText(h)}</th>`)
             .join('')}</tr></thead><tbody>${sec.tableData.rows
             .map(
               (r) =>
-                `<tr>${r.map((cell) => `<td class="py-2 px-3 border-b border-slate-200">${escapeHtmlRichText(cell)}</td>`).join('')}</tr>`
+                `<tr>${r.map((cell) => `<td class="py-2 px-3 border-b border-[#DFD3B8]">${escapeHtmlRichText(cell)}</td>`).join('')}</tr>`
             )
             .join('')}</tbody></table></div>`
         : '';
@@ -1363,7 +1363,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
               .join('')}</ul>`
           : '';
       const inlineImgHtml = sec.image
-        ? `<figure class="mt-4"><img src="${escapeHtml(sec.image.src)}" alt="${escapeHtml(sec.image.alt)}" loading="lazy" width="800" height="450" class="rounded-lg border border-slate-300" />${
+        ? `<figure class="mt-4"><img src="${escapeHtml(sec.image.src)}" alt="${escapeHtml(sec.image.alt)}" loading="lazy" width="800" height="450" class="rounded-lg border border-[#D0C0A0]" />${
             sec.image.caption ? `<figcaption class="mt-1.5 text-xs text-slate-600">${escapeHtml(sec.image.caption)}</figcaption>` : ''
           }</figure>`
         : '';
@@ -1377,7 +1377,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
 
   const homeHref = payload.locale === 'en' ? '/' : `/${payload.locale}`;
   const routeRootHtml = `<div id="root">
-      <header class="border-b border-slate-200 bg-white px-6 py-4">
+      <header class="border-b border-[#DFD3B8] bg-[#FCF8EE] px-6 py-4">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <a href="${homeHref}">
             <img src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png" alt="naviseo.org SEO platform logo" width="600" height="220" class="h-10 w-auto rounded-md" />
@@ -1400,7 +1400,7 @@ export function resolveRouteSeoResult(baseHtml: string, pathname: string, origin
         ${sectionHtml}
         ${heroImageHtml}
       </main>
-      <footer class="border-t border-slate-200 px-6 py-8 text-sm text-slate-600">
+      <footer class="border-t border-[#DFD3B8] px-6 py-8 text-sm text-slate-600">
         <div class="mx-auto flex max-w-6xl flex-wrap gap-5">
           <a href="/en/faq">FAQ</a>
           <a href="/en/privacy">Privacy Policy</a>

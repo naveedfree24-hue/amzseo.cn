@@ -21,7 +21,7 @@ import { generateAuditPdfBytes } from '../reports/pdfGenerator.ts';
 import { generateSiteAuditPdfBytes } from '../reports/siteAuditPdfGenerator.ts';
 import { runSiteAudit } from '../seo/siteCrawler.ts';
 import { checkRateLimit, isValidEmail, sanitizePlainText } from '../security/rateLimit.ts';
-import { validatePublicUrlSyntax } from '../security/ssrf.ts';
+import { runWithSelfFetch, validatePublicUrlSyntax, type SelfFetchHandler } from '../security/ssrf.ts';
 import { SEO_TOOLS_CATALOG } from '../../content/toolsCatalog.ts';
 import { BLOG_ARTICLES } from '../../content/blogData.ts';
 import { resolveLocaleFromRequestHeaders } from '../../i18n/geoLocale.ts';
@@ -49,6 +49,7 @@ function getRequestClientIp(req: Request): string {
 
 export interface WebApiEnv {
   GEMINI_API_KEY?: string;
+  selfFetch?: SelfFetchHandler;
 }
 
 export async function handleWebApiRequest(
@@ -181,13 +182,15 @@ export async function handleWebApiRequest(
           }
         };
         try {
-          await runSiteAudit({
-            url: rawUrl,
-            maxPages,
-            runtime,
-            skipCache,
-            onProgress: (ev) => send(ev),
-          });
+          const executeAudit = () =>
+            runSiteAudit({
+              url: rawUrl,
+              maxPages,
+              runtime,
+              skipCache,
+              onProgress: (ev) => send(ev),
+            });
+          await (env?.selfFetch ? runWithSelfFetch(env.selfFetch, executeAudit) : executeAudit());
         } catch (err) {
           send({ type: 'error', message: err instanceof Error ? err.message : 'Site audit failed.' });
         } finally {

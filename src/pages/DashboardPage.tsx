@@ -436,7 +436,7 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -449,7 +449,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => logout()}
-              className="px-4 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-2 self-start cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-slate-100 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 inline-flex items-center gap-2 self-start cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{t.dashboardUi.signOut}</span>
@@ -473,8 +473,8 @@ export function DashboardPage() {
         </div>
         {!user ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
-              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg mb-6 w-fit">
+            <div className="lg:col-span-5 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8">
+              <div className="flex items-center gap-1 p-1 bg-[#E8DEC5] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 rounded-lg mb-6 w-fit">
                 <button
                   type="button"
                   onClick={() => setAuthMode('login')}
@@ -504,7 +504,7 @@ export function DashboardPage() {
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg"
                     />
                   </div>
                 )}
@@ -515,7 +515,7 @@ export function DashboardPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg"
                   />
                 </div>
                 <div>
@@ -526,7 +526,7 @@ export function DashboardPage() {
                     minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg"
                   />
                 </div>
 
@@ -545,7 +545,7 @@ export function DashboardPage() {
             </div>
 
             {/* Temporary Anonymous Browser History */}
-            <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
+            <div className="lg:col-span-7 bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8">
               <div className="flex items-center justify-between gap-4 mb-4">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.dashboardUi.anonHistoryTitle}</h2>
@@ -561,7 +561,7 @@ export function DashboardPage() {
                   {t.dashboardUi.emptyHistory}
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[#EAE0C9] dark:divide-slate-800">
                   {anonymousHistory.map((item) => (
                     <div key={item.id} className="py-3 flex items-center justify-between gap-4 text-sm">
                       <div className="min-w-0">
@@ -598,7 +598,7 @@ export function DashboardPage() {
         ) : (
           <div className="space-y-8">
             {/* Clean SaaS Workspace Underline Tabs */}
-            <div role="tablist" aria-label="Workspace Sections" className="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800">
+            <div role="tablist" aria-label="Workspace Sections" className="flex flex-wrap items-center gap-1 border-b border-[#DFD3B8] dark:border-slate-800">
               {(
                 [
                   { id: 'overview', label: 'Overview' },
@@ -627,12 +627,12 @@ export function DashboardPage() {
 
             {/* Profile & Plan Summary */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6">
                 <p className="text-xs text-slate-500 dark:text-slate-400">{t.dashboardUi.accountHolder}</p>
                 <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{user.name}</p>
                 <p className="text-xs text-slate-600 dark:text-slate-300">{user.email}</p>
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 tabular-nums">
+              <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 tabular-nums">
                 <p className="text-xs text-slate-500 dark:text-slate-400">{t.dashboardUi.workspaceTier}</p>
                 {(() => {
                   const activePlan = PLAN_OPTIONS.find((p) => p.id === user.plan) ?? PLAN_OPTIONS[0];
@@ -660,7 +660,7 @@ export function DashboardPage() {
                   );
                 })()}
               </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 tabular-nums">
+              <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 tabular-nums">
                 <p className="text-xs text-slate-500 dark:text-slate-400">{t.dashboardUi.savedRecords}</p>
                 <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100 font-display">
                   {projects.length} websites · {audits.length + cloudSiteAudits.length} audits
@@ -676,8 +676,8 @@ export function DashboardPage() {
             </div>
 
             {activeTab === 'overview' && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFD3B8] dark:border-slate-800 pb-3">
                   <div>
                     <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 font-display">Saved Audit Score Trend</h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">Historical scores from your saved audits (up to last 12 runs).</p>
@@ -695,7 +695,7 @@ export function DashboardPage() {
 
             {/* Workspace Plan Selector */}
             {(activeTab === 'billing' || activeTab === 'overview') && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+            <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Workspace Website Plan</h2>
@@ -722,7 +722,7 @@ export function DashboardPage() {
                     <div
                       key={option.id}
                       className={`rounded-xl p-4 border flex flex-col justify-between gap-3 ${
-                        isActive ? 'border-2 border-[#1D4ED8] bg-[#F8FAFC] dark:bg-[#0B1120]' : 'border-slate-200 dark:border-slate-700 bg-white'
+                        isActive ? 'border-2 border-[#1D4ED8] bg-[#F5EFE1] dark:bg-[#0B1120]' : 'border-[#DFD3B8] dark:border-slate-700 bg-[#FCF8EE]'
                       }`}
                     >
                       <div>
@@ -739,7 +739,7 @@ export function DashboardPage() {
                         className={`w-full py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
                           isActive
                             ? 'bg-[#1D4ED8] text-white cursor-default'
-                            : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 cursor-pointer'
+                            : 'bg-[#E8DEC5] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-[#D0C0A0] dark:border-slate-700 text-slate-900 dark:text-slate-100 cursor-pointer'
                         }`}
                       >
                         {isActive ? 'Current Plan' : planBusy ? 'Updating...' : `Switch to ${option.label}`}
@@ -766,7 +766,7 @@ export function DashboardPage() {
             {activeTab !== 'settings' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Saved Projects */}
-              <div className={`${activeTab === 'audits' || activeTab === 'billing' ? 'hidden' : activeTab === 'websites' ? 'lg:col-span-12' : 'lg:col-span-5'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5`}>
+              <div className={`${activeTab === 'audits' || activeTab === 'billing' ? 'hidden' : activeTab === 'websites' ? 'lg:col-span-12' : 'lg:col-span-5'} bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-5`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <FolderPlus className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400" />
@@ -783,7 +783,7 @@ export function DashboardPage() {
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value)}
                     placeholder="Project name (e.g. Main Store)"
-                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg"
                   />
                   <input
                     type="url"
@@ -791,7 +791,7 @@ export function DashboardPage() {
                     value={projectUrl}
                     onChange={(e) => setProjectUrl(e.target.value)}
                     placeholder="https://example.com"
-                    className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
+                    className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg"
                   />
                   {dashError && (
                     <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800 space-y-2">
@@ -829,7 +829,7 @@ export function DashboardPage() {
                   </button>
                 </form>
 
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[#EAE0C9] dark:divide-slate-800">
                   {projects.length === 0 ? (
                     <p className="text-xs text-slate-500 dark:text-slate-400 py-3">No projects saved yet.</p>
                   ) : (
@@ -855,7 +855,7 @@ export function DashboardPage() {
 
               {/* Persistent Audit History */}
               <div className={`${activeTab === 'websites' || activeTab === 'billing' ? 'hidden' : activeTab === 'audits' ? 'lg:col-span-12' : 'lg:col-span-7'} space-y-6`}>
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+                <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-4">
                   <div className="flex items-center justify-between gap-4">
                     <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">{t.dashboardUi.savedHistoryTitle}</h2>
                     <Link to={localePath('/checker')} className="px-3.5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold">
@@ -868,7 +868,7 @@ export function DashboardPage() {
                       {t.dashboardUi.emptyHistory}
                     </p>
                   ) : (
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <div className="divide-y divide-[#EAE0C9] dark:divide-slate-800">
                       {audits.map((a) => (
                         <div key={a.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
                           <div className="min-w-0">
@@ -908,13 +908,13 @@ export function DashboardPage() {
                 </div>
 
                 {/* Saved Multi-Page Site Audits */}
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+                <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Saved Multi-Page Site Audits</h2>
                       <p className="text-xs text-slate-500 dark:text-slate-400">Full crawls saved to your cloud account.</p>
                     </div>
-                    <Link to={localePath('/audit')} className="px-3.5 py-2 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-semibold">
+                    <Link to={localePath('/audit')} className="px-3.5 py-2 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#D0C0A0] dark:border-slate-700 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-semibold">
                       New site audit
                     </Link>
                   </div>
@@ -924,7 +924,7 @@ export function DashboardPage() {
                       No multi-page site audits saved to your cloud account yet. Run a crawl from the home page or Site Audit page while signed in.
                     </p>
                   ) : (
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <div className="divide-y divide-[#EAE0C9] dark:divide-slate-800">
                       {cloudSiteAudits.map((sa) => (
                         <div key={sa.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                           <div className="min-w-0">
@@ -965,7 +965,7 @@ export function DashboardPage() {
             {/* Settings & Data (GDPR Export + Account Deletion) */}
             {activeTab === 'settings' && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+                <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-4">
                   <div>
                     <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-display">Export Account Data (GDPR)</h2>
                     <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
@@ -983,7 +983,7 @@ export function DashboardPage() {
                   </button>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 border border-red-200 rounded-2xl p-6 space-y-4">
+                <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-red-200 rounded-2xl p-6 space-y-4">
                   <div className="flex items-start gap-2.5">
                     <ShieldAlert className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
@@ -1006,7 +1006,7 @@ export function DashboardPage() {
                         value={deletePassword}
                         onChange={(e) => setDeletePassword(e.target.value)}
                         autoComplete="current-password"
-                        className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
+                        className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg"
                       />
                     </div>
                     <div>
@@ -1020,7 +1020,7 @@ export function DashboardPage() {
                         value={deleteConfirmText}
                         onChange={(e) => setDeleteConfirmText(e.target.value)}
                         placeholder="DELETE"
-                        className="w-full px-3.5 py-2 text-sm font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
+                        className="w-full px-3.5 py-2 text-sm font-mono bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-lg"
                       />
                     </div>
                     <button
@@ -1050,8 +1050,8 @@ export function DashboardPage() {
         )}
 
         {/* Privacy-Safe Local Audit Funnel Metrics (Zero PII / Zero Raw URLs Stored) */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <section className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DFD3B8] dark:border-slate-800 pb-4">
             <div>
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
                 <BarChart3 className="w-4 h-4" aria-hidden="true" />
@@ -1070,7 +1070,7 @@ export function DashboardPage() {
                 resetLocalFunnelMetrics();
                 setFunnelMetrics(getLocalFunnelMetrics());
               }}
-              className="px-3.5 py-2 rounded-lg bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 self-start cursor-pointer"
+              className="px-3.5 py-2 rounded-lg bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 hover:border-[#C7B48E] dark:hover:border-slate-600 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 self-start cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Reset Counters</span>
@@ -1088,7 +1088,7 @@ export function DashboardPage() {
               { label: 'Workspace Signups', value: funnelMetrics.counts.signup },
               { label: 'Audits Started', value: funnelMetrics.counts.audit_started },
             ].map((stat) => (
-              <div key={stat.label} className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700">
+              <div key={stat.label} className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700">
                 <p className="text-xs text-slate-500 dark:text-slate-400">{stat.label}</p>
                 <p className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-slate-100 font-display">{stat.value}</p>
               </div>

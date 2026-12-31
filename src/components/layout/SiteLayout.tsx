@@ -78,9 +78,9 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC]">
+    <div className="min-h-screen flex flex-col bg-[#F5EFE1] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC]">
       {/* Slim Sticky Top Navigation Bar (3 clean zones, real crawlable links) */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-40 bg-[#F5EFE1]/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border-b border-[#DFD3B8] dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Brand Logo */}
           <Link
@@ -93,7 +93,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
               alt="naviseo.org"
               width={600}
               height={220}
-              className="h-9 w-auto rounded-md object-contain bg-white px-1 py-0.5"
+              className="h-9 w-auto rounded-md object-contain bg-[#FCF8EE] px-1 py-0.5"
             />
           </Link>
 
@@ -137,9 +137,9 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
               {activeDropdown === 'tools' && (
                 <div
                   role="menu"
-                  className="fixed left-1/2 -translate-x-1/2 top-16 w-[980px] max-w-[94vw] max-h-[78vh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-5 z-50"
+                  className="fixed left-1/2 -translate-x-1/2 top-16 w-[980px] max-w-[94vw] max-h-[78vh] overflow-y-auto bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl shadow-2xl p-5 z-50"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-[#DFD3B8] dark:border-slate-800">
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                         All {SEO_TOOLS_CATALOG.length + 1} Free SEO Tools
@@ -162,7 +162,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                           onChange={(e) => setToolQuickQuery(e.target.value)}
                           placeholder="Search 45 tools..."
                           aria-label="Filter SEO tools"
-                          className="pl-8 pr-3 py-1.5 w-52 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
+                          className="pl-8 pr-3 py-1.5 w-52 rounded-lg bg-[#EFE6D2] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
                         />
                       </div>
                       <Link
@@ -232,7 +232,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
               {activeDropdown === 'blog' && (
                 <div
                   role="menu"
-                  className="absolute left-1/2 -translate-x-1/2 top-10 w-[560px] max-w-[92vw] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-5 z-50"
+                  className="absolute left-1/2 -translate-x-1/2 top-10 w-[560px] max-w-[92vw] bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl shadow-2xl p-5 z-50"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
@@ -259,7 +259,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                             <Link
                               to={localePath(`/blog/${post.slug}`)}
                               onClick={() => setActiveDropdown(null)}
-                              className="block p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              className="block p-2 rounded-lg bg-[#EFE6D2] dark:bg-slate-800/70 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 transition-colors"
                             >
                               <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug">
                                 {post.title}
@@ -309,7 +309,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 aria-expanded={langMenuOpen}
                 aria-haspopup="listbox"
                 aria-label={`${t.footer.language}: ${localeMeta.nativeName}`}
-                className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-[#DFD3B8] dark:border-slate-700 bg-[#FCF8EE] dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-[#EFE6D2] dark:hover:bg-slate-800 cursor-pointer"
               >
                 <Globe className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 <span className="uppercase">{locale}</span>
@@ -319,9 +319,9 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 <div
                   role="listbox"
                   aria-label={t.footer.language}
-                  className="absolute end-0 mt-2 w-[500px] max-w-[92vw] max-h-[70vh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl p-3 z-50"
+                  className="absolute end-0 mt-2 w-[500px] max-w-[92vw] max-h-[70vh] overflow-y-auto bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-700 rounded-2xl shadow-xl p-3 z-50"
                 >
-                  <p className="px-2 pb-2 mb-2 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-900 dark:text-white">
+                  <p className="px-2 pb-2 mb-2 border-b border-[#DFD3B8] dark:border-slate-800 text-xs font-semibold text-slate-900 dark:text-white">
                     {t.footer.language} ({SUPPORTED_LOCALES.length})
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
@@ -340,7 +340,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                           className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start text-xs cursor-pointer transition-colors ${
                             selected
                               ? 'bg-[#1D4ED8] text-white font-semibold'
-                              : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
+                              : 'hover:bg-[#E5D9BD] dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
@@ -374,7 +374,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileOpen((v) => !v)}
               aria-expanded={mobileOpen}
               aria-label="Toggle navigation menu"
-              className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+              className="p-2.5 rounded-lg border border-[#DFD3B8] dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-[#E5D9BD] dark:hover:bg-slate-800 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -383,7 +383,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-4 py-4 space-y-2 max-h-[82vh] overflow-y-auto">
+          <div className="lg:hidden border-t border-[#DFD3B8] dark:border-slate-800 bg-[#FCF8EE] dark:bg-[#0F172A] px-4 py-4 space-y-2 max-h-[82vh] overflow-y-auto">
             <Link
               to={localePath('/audit')}
               onClick={() => setMobileOpen(false)}
@@ -391,15 +391,15 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
             >
               Check my website — free
             </Link>
-            <Link to={localePath('/')} onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <Link to={localePath('/')} onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-[#E5D9BD] dark:hover:bg-slate-800">
               {t.nav.home}
             </Link>
-            <Link to={localePath('/checker')} onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <Link to={localePath('/checker')} onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-[#E5D9BD] dark:hover:bg-slate-800">
               Page Checker &amp; Editor
             </Link>
 
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
-              <div className="flex items-center justify-between px-3 py-2.5 bg-slate-50 dark:bg-slate-900">
+            <div className="rounded-lg border border-[#DFD3B8] dark:border-slate-800 overflow-hidden">
+              <div className="flex items-center justify-between px-3 py-2.5 bg-[#EFE6D2] dark:bg-slate-900">
                 <Link to={localePath('/tools')} onClick={() => setMobileOpen(false)} className="text-sm font-semibold text-slate-900 dark:text-white">
                   {t.nav.tools} ({SEO_TOOLS_CATALOG.length + 1})
                 </Link>
@@ -414,7 +414,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 </button>
               </div>
               {mobileToolsOpen && (
-                <div className="p-2.5 max-h-60 overflow-y-auto space-y-2 border-t border-slate-200 dark:border-slate-800">
+                <div className="p-2.5 max-h-60 overflow-y-auto space-y-2 border-t border-[#DFD3B8] dark:border-slate-800">
                   {TOOL_CATEGORY_ORDER.map((cat) => {
                     const catTools = SEO_TOOLS_CATALOG.filter(
                       (tool) => tool.category === cat || Boolean(tool.secondaryCategories?.includes(cat))
@@ -433,7 +433,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                             key={`${cat}-${tool.id}`}
                             to={localePath(`/tools/${tool.id}`)}
                             onClick={() => setMobileOpen(false)}
-                            className="block px-2 py-1.5 rounded text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            className="block px-2 py-1.5 rounded text-xs text-slate-700 dark:text-slate-300 hover:bg-[#E5D9BD] dark:hover:bg-slate-800"
                           >
                             {tool.name}
                           </Link>
@@ -445,8 +445,8 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            <div className="rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
-              <div className="flex items-center justify-between px-3 py-2.5 bg-slate-50 dark:bg-slate-900">
+            <div className="rounded-lg border border-[#DFD3B8] dark:border-slate-800 overflow-hidden">
+              <div className="flex items-center justify-between px-3 py-2.5 bg-[#EFE6D2] dark:bg-slate-900">
                 <Link to={localePath('/blog')} onClick={() => setMobileOpen(false)} className="text-sm font-semibold text-slate-900 dark:text-white">
                   Guides ({BLOG_ARTICLES.length})
                 </Link>
@@ -461,13 +461,13 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 </button>
               </div>
               {mobileBlogOpen && (
-                <div className="p-2.5 space-y-1 border-t border-slate-200 dark:border-slate-800">
+                <div className="p-2.5 space-y-1 border-t border-[#DFD3B8] dark:border-slate-800">
                   {BLOG_CATEGORIES.map((cat) => (
                     <Link
                       key={cat.slug}
                       to={localePath(`/blog/category/${cat.slug}`)}
                       onClick={() => setMobileOpen(false)}
-                      className="block px-2 py-1.5 rounded text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      className="block px-2 py-1.5 rounded text-xs text-slate-700 dark:text-slate-300 hover:bg-[#E5D9BD] dark:hover:bg-slate-800"
                     >
                       {locale === 'fr' ? cat.frName : cat.name}
                     </Link>
@@ -476,13 +476,13 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            <Link to={localePath('/pricing')} onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <Link to={localePath('/pricing')} onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-[#E5D9BD] dark:hover:bg-slate-800">
               {t.nav.pricing}
             </Link>
-            <Link to={localePath('/dashboard')} onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <Link to={localePath('/dashboard')} onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-900 dark:text-slate-100 hover:bg-[#E5D9BD] dark:hover:bg-slate-800">
               {user ? `Dashboard (${user.name.split(' ')[0]})` : 'Log in / Dashboard'}
             </Link>
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="pt-2 border-t border-[#DFD3B8] dark:border-slate-800">
               <label htmlFor="mobile-lang-select" className="block px-1 pb-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 {t.footer.language} ({SUPPORTED_LOCALES.length})
               </label>
@@ -493,7 +493,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                   switchLocale(e.target.value as LocaleCode);
                   setMobileOpen(false);
                 }}
-                className="w-full px-3 py-2.5 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                className="w-full px-3 py-2.5 rounded-lg text-sm bg-[#EFE6D2] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700 text-slate-900 dark:text-slate-100"
               >
                 {SUPPORTED_LOCALES.map((loc) => (
                   <option key={loc.code} value={loc.code}>
@@ -513,7 +513,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
             <div className="lg:col-span-2 space-y-4">
-              <Link to={localePath('/')} aria-label="naviseo.org" className="inline-block rounded-lg bg-white px-2 py-1">
+              <Link to={localePath('/')} aria-label="naviseo.org" className="inline-block rounded-lg bg-[#FCF8EE] px-2 py-1">
                 <img
                   src="/assets/aistudio/Logo_naviseo.org_bleu_et_orange_14167458.png"
                   alt="naviseo.org"

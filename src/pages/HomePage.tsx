@@ -108,13 +108,13 @@ const HOME_FAQS_CONCISE = [
 function ExampleDashboardCard({ compact = false }: { compact?: boolean }) {
   const { localePath } = useI18n();
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
-      <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+    <div className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+      <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#EAE0C9] dark:border-slate-800">
         <div>
           <p className="text-sm font-bold text-slate-900 dark:text-white font-display">Audit dashboard</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">example-business.com · 12 pages</p>
         </div>
-        <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md whitespace-nowrap">
+        <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-[#E8DEC5] dark:bg-slate-800 px-2.5 py-1 rounded-md whitespace-nowrap">
           Example report
         </span>
       </div>
@@ -132,7 +132,7 @@ function ExampleDashboardCard({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
 
-      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+      <div className="divide-y divide-[#EAE0C9] dark:divide-slate-800">
         {EXAMPLE_ISSUES.map((issue) => (
           <div key={issue.title} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="min-w-0 space-y-0.5">
@@ -269,9 +269,9 @@ export function HomePage() {
   const totalToolsCount = SEO_TOOLS_CATALOG.length + 1;
 
   return (
-    <div className="bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC]">
+    <div className="bg-[#F5EFE1] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC]">
       {/* B. Hero Section (Above the fold, clean whitespace, one dominant search box) */}
-      <section className="bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800">
+      <section className="bg-gradient-to-b from-[#F5EFE1] to-[#EDE2C9] dark:from-[#0F172A] dark:to-[#0B1120] border-b border-[#DFD3B8] dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
@@ -288,13 +288,13 @@ export function HomePage() {
               </p>
 
               {/* Mode switch (clean segmented control below subtitle) */}
-              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E8DEC5] dark:bg-slate-800 border border-[#DFD3B8] dark:border-slate-700">
                 <button
                   type="button"
                   onClick={() => setHeroMode('site')}
                   className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     heroMode === 'site'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                      ? 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -305,7 +305,7 @@ export function HomePage() {
                   onClick={() => setHeroMode('single')}
                   className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     heroMode === 'single'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                      ? 'bg-[#FCF8EE] dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -320,7 +320,7 @@ export function HomePage() {
                   <form
                     action={localePath('/audit')}
                     method="get"
-                    className="flex flex-col sm:flex-row items-stretch gap-2.5 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-300 dark:border-slate-700 shadow-sm"
+                    className="flex flex-col sm:flex-row items-stretch gap-2.5 bg-[#FCF8EE] dark:bg-slate-900 p-2 rounded-2xl border border-[#D0C0A0] dark:border-slate-700 shadow-sm"
                   >
                     <div className="relative flex-1 flex items-center">
                       <Search className="w-5 h-5 text-slate-400 absolute start-3.5 pointer-events-none" aria-hidden="true" />
@@ -393,7 +393,7 @@ export function HomePage() {
       </section>
 
       {/* C. How it works (3 steps) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-t border-slate-200 dark:border-slate-800">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-t border-[#DFD3B8] dark:border-slate-800">
         <div className="max-w-2xl mb-10">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white font-display tracking-tight">
             How it works
@@ -428,7 +428,7 @@ export function HomePage() {
             return (
               <div
                 key={item.step}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3"
+                className="bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 rounded-2xl p-6 space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <Icon className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400" aria-hidden="true" />
@@ -443,7 +443,7 @@ export function HomePage() {
       </section>
 
       {/* D. What we check (6 category cards, not 45 tools) */}
-      <section className="bg-white dark:bg-[#0F172A] border-y border-slate-200 dark:border-slate-800 py-14 sm:py-20">
+      <section className="bg-[#EFE6D2]/65 dark:bg-[#0F172A] border-y border-[#DFD3B8] dark:border-slate-800 py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white font-display tracking-tight">
@@ -461,7 +461,7 @@ export function HomePage() {
                 <Link
                   key={cat.title}
                   to={cat.to}
-                  className="group bg-[#F8FAFC] dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#1D4ED8] dark:hover:border-blue-500 rounded-2xl p-6 transition-colors space-y-2.5"
+                  className="group bg-[#F5EFE1] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 hover:border-[#1D4ED8] dark:hover:border-blue-500 rounded-2xl p-6 transition-colors space-y-2.5"
                 >
                   <Icon className="w-5 h-5 text-[#1D4ED8] dark:text-blue-400" aria-hidden="true" />
                   <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#1D4ED8] dark:group-hover:text-blue-400 font-display">
@@ -500,7 +500,7 @@ export function HomePage() {
             <Link
               key={tool.id}
               to={localePath(`/tools/${tool.id}`)}
-              className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#1D4ED8] dark:hover:border-blue-500 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors"
+              className="group bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 hover:border-[#1D4ED8] dark:hover:border-blue-500 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors"
             >
               <div className="space-y-2">
                 <Tag className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400" aria-hidden="true" />
@@ -522,7 +522,7 @@ export function HomePage() {
         <div className="mt-8 text-center">
           <Link
             to={localePath('/tools')}
-            className="inline-flex items-center justify-center gap-2 px-6 h-12 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-6 h-12 rounded-xl border border-[#D0C0A0] dark:border-slate-700 bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#EFE6D2] dark:hover:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white transition-colors"
           >
             <span>See all {totalToolsCount} free tools</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -531,7 +531,7 @@ export function HomePage() {
       </section>
 
       {/* F. Why Naviseo / Honest Data & Real Maker */}
-      <section className="bg-white dark:bg-[#0F172A] border-y border-slate-200 dark:border-slate-800 py-14 sm:py-20">
+      <section className="bg-[#EFE6D2]/65 dark:bg-[#0F172A] border-y border-[#DFD3B8] dark:border-slate-800 py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white font-display tracking-tight">
@@ -564,14 +564,14 @@ export function HomePage() {
           </div>
 
           {/* Real Maker Trust Card */}
-          <div className="pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="pt-8 border-t border-[#DFD3B8] dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <img
                 src="/assets/aistudio/Portrait_professionnel_au_bureau_parisien_2e8850fa.png"
                 alt="Naveed Afzal, creator of Naviseo"
                 width={72}
                 height={72}
-                className="w-16 h-16 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                className="w-16 h-16 rounded-full object-cover border border-[#DFD3B8] dark:border-slate-700 shrink-0"
               />
               <div>
                 <p className="text-sm font-bold text-slate-900 dark:text-white font-display">
@@ -619,7 +619,7 @@ export function HomePage() {
       </section>
 
       {/* H. Pricing (Visible right on homepage) */}
-      <section className="bg-white dark:bg-[#0F172A] border-y border-slate-200 dark:border-slate-800 py-14 sm:py-20">
+      <section className="bg-[#EFE6D2]/65 dark:bg-[#0F172A] border-y border-[#DFD3B8] dark:border-slate-800 py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white font-display tracking-tight">
@@ -685,8 +685,8 @@ export function HomePage() {
                 key={plan.id}
                 className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 border ${
                   plan.highlighted
-                    ? 'bg-white dark:bg-slate-900 border-2 border-[#1D4ED8] shadow-md'
-                    : 'bg-[#F8FAFC] dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'
+                    ? 'bg-[#FCF8EE] dark:bg-slate-900 border-2 border-[#1D4ED8] shadow-md'
+                    : 'bg-[#F5EFE1] dark:bg-slate-900/60 border-[#DFD3B8] dark:border-slate-800'
                 }`}
               >
                 <div className="space-y-4">
@@ -719,7 +719,7 @@ export function HomePage() {
                   className={`w-full h-12 rounded-xl inline-flex items-center justify-center text-sm font-semibold transition-colors ${
                     plan.highlighted
                       ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white'
-                      : 'border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-white'
+                      : 'border border-[#D0C0A0] dark:border-slate-700 bg-[#FCF8EE] dark:bg-slate-900 hover:bg-[#EFE6D2] dark:hover:bg-slate-800 text-slate-900 dark:text-white'
                   }`}
                 >
                   {plan.cta}
@@ -762,9 +762,9 @@ export function HomePage() {
             <Link
               key={post.slug}
               to={localePath(`/blog/${post.slug}`)}
-              className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#1D4ED8] dark:hover:border-blue-500 rounded-2xl overflow-hidden flex flex-col transition-colors"
+              className="group bg-[#FCF8EE] dark:bg-slate-900 border border-[#DFD3B8] dark:border-slate-800 hover:border-[#1D4ED8] dark:hover:border-blue-500 rounded-2xl overflow-hidden flex flex-col transition-colors"
             >
-              <div className="aspect-[16/9] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="aspect-[16/9] bg-[#E8DEC5] dark:bg-slate-800 overflow-hidden">
                 <img
                   src={resolveMediaUrl(post.coverImage, post.slug)}
                   alt={post.title}
@@ -795,12 +795,12 @@ export function HomePage() {
       </section>
 
       {/* J. FAQ (6 questions max, accordion, schema kept) */}
-      <section className="bg-white dark:bg-[#0F172A] border-t border-slate-200 dark:border-slate-800 py-14 sm:py-20">
+      <section className="bg-[#EFE6D2]/65 dark:bg-[#0F172A] border-t border-[#DFD3B8] dark:border-slate-800 py-14 sm:py-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white font-display tracking-tight text-center mb-10">
             Frequently asked questions
           </h2>
-          <div className="divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
+          <div className="divide-y divide-[#DFD3B8] dark:divide-slate-800 border-y border-[#DFD3B8] dark:border-slate-800">
             {HOME_FAQS_CONCISE.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
