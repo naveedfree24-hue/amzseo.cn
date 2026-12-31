@@ -1019,14 +1019,26 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
       };
     }
 
-    if (topRoute === 'privacy' || topRoute === 'terms' || topRoute === 'cookies' || topRoute === 'disclaimer') {
+    if (
+      topRoute === 'privacy' ||
+      topRoute === 'terms' ||
+      topRoute === 'cookies' ||
+      topRoute === 'disclaimer' ||
+      topRoute === 'data-sources' ||
+      topRoute === 'bot'
+    ) {
       const legalTitleMap = {
         privacy: t.footer.privacy,
         terms: t.footer.terms,
         cookies: t.footer.cookies,
         disclaimer: t.footer.disclaimer,
+        'data-sources': 'Data Sources & Honesty Policy',
+        bot: 'NaviseoBot/1.0 Crawler Information',
       };
-      const legalSectionsMap: Record<'privacy' | 'terms' | 'cookies' | 'disclaimer', { desc: string; sections: RouteSection[] }> = {
+      const legalSectionsMap: Record<
+        'privacy' | 'terms' | 'cookies' | 'disclaimer' | 'data-sources' | 'bot',
+        { desc: string; sections: RouteSection[] }
+      > = {
         privacy: {
           desc: 'How naviseo.org collects, processes, and protects personal and technical audit data.',
           sections: [
@@ -1074,6 +1086,32 @@ function buildRouteSeoPayload(pathname: string, origin: string): RouteSeoPayload
               paragraphs: [
                 'naviseo.org operates without external paid SEO API dependencies; if affiliate links are ever introduced in editorial guides, they will be clearly disclosed.',
               ],
+            },
+          ],
+        },
+        'data-sources': {
+          desc: 'Every real data source used by naviseo.org—live HTML crawls, PageSpeed Insights, Google Autocomplete, DNS/RDAP, and user-supplied lists—and what we never fabricate.',
+          sections: [
+            {
+              heading: 'Real, Verifiable Data Sources Only',
+              body: 'Every metric on naviseo.org is labelled with its real source and timestamp: live HTML crawls via NaviseoBot/1.0, Google PageSpeed Insights / CrUX field data, Google Autocomplete suggestions (never fake volumes), DNS/RDAP records, and user-supplied link or keyword lists.',
+            },
+            {
+              heading: 'Metrics We Never Invent',
+              body: 'Naviseo never fabricates domain authority, competitor traffic estimates, monthly keyword volumes, hidden backlink counts, or synthetic rankings. Every score displays its exact weighted formula.',
+            },
+          ],
+        },
+        bot: {
+          desc: 'Information for website owners about NaviseoBot/1.0: user-agent, rate limiting, security safeguards, and robots.txt opt-out instructions.',
+          sections: [
+            {
+              heading: 'User-Agent & Politeness Policy',
+              body: 'NaviseoBot/1.0 (+https://naviseo.org/bot) only visits public pages when a user explicitly requests an audit or inspection on naviseo.org. It obeys robots.txt Allow/Disallow rules, honors Crawl-delay up to 2 seconds, enforces strict timeouts and size caps, and blocks private/internal IPs.',
+            },
+            {
+              heading: 'Opt Out via robots.txt',
+              body: 'To prevent NaviseoBot from crawling your website, add User-agent: NaviseoBot and Disallow: / to your /robots.txt file.',
             },
           ],
         },

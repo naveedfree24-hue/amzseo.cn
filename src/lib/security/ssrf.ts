@@ -234,6 +234,7 @@ export interface SafeFetchOptions {
   maxRedirects?: number;
   allowedContentTypes?: string[];
   acceptHeader?: string;
+  userAgent?: string;
 }
 
 export interface SafeFetchResponse {
@@ -495,9 +496,10 @@ async function executePinnedRequest(
   timeoutMs: number,
   maxBytes: number,
   acceptHeader: string,
-  truncateOnMaxBytes = false
+  truncateOnMaxBytes = false,
+  customUserAgent?: string
 ): Promise<{ status: number; headers: Record<string, string>; buffer: Buffer }> {
-  const defaultUa = 'Mozilla/5.0 (compatible; naviseo.org-Inspector/1.0; +https://naviseo.org)';
+  const defaultUa = customUserAgent || 'Mozilla/5.0 (compatible; naviseo.org-Inspector/1.0; +https://naviseo.org)';
   const browserUa =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -585,6 +587,7 @@ export async function safePublicFetch(
     maxRedirects = 5,
     allowedContentTypes,
     acceptHeader = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    userAgent,
   } = options;
 
   const startedAt = Date.now();
@@ -593,7 +596,7 @@ export async function safePublicFetch(
 
   for (let hop = 0; hop <= maxRedirects; hop++) {
     const dest = await resolveAndValidateDestination(currentUrl);
-    const res = await executePinnedRequest(dest, method, timeoutMs, maxBytes, acceptHeader, truncateOnMaxBytes);
+    const res = await executePinnedRequest(dest, method, timeoutMs, maxBytes, acceptHeader, truncateOnMaxBytes, userAgent);
 
     if (res.status >= 300 && res.status < 400 && res.headers.location) {
       if (hop === maxRedirects) {

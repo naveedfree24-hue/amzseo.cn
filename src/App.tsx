@@ -34,6 +34,8 @@ const PrivacyPage = lazyWithRetry(() => import('./pages/LegalAndNotFoundPages.ts
 const TermsPage = lazyWithRetry(() => import('./pages/LegalAndNotFoundPages.tsx').then((m) => ({ default: m.TermsPage })));
 const CookiePolicyPage = lazyWithRetry(() => import('./pages/LegalAndNotFoundPages.tsx').then((m) => ({ default: m.CookiePolicyPage })));
 const DisclaimerPage = lazyWithRetry(() => import('./pages/LegalAndNotFoundPages.tsx').then((m) => ({ default: m.DisclaimerPage })));
+const DataSourcesPage = lazyWithRetry(() => import('./pages/TransparencyPages.tsx').then((m) => ({ default: m.DataSourcesPage })));
+const BotInfoPage = lazyWithRetry(() => import('./pages/TransparencyPages.tsx').then((m) => ({ default: m.BotInfoPage })));
 const DashboardPage = lazyWithRetry(() => import('./pages/DashboardPage.tsx').then((m) => ({ default: m.DashboardPage })));
 
 class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -106,6 +108,8 @@ function LocaleRoutes() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/cookies" element={<CookiePolicyPage />} />
             <Route path="/disclaimer" element={<DisclaimerPage />} />
+            <Route path="/data-sources" element={<DataSourcesPage />} />
+            <Route path="/bot" element={<BotInfoPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

@@ -661,6 +661,8 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
                 <li><Link to={localePath('/terms')} className="hover:text-white transition-colors">{t.footer.terms}</Link></li>
                 <li><Link to={localePath('/cookies')} className="hover:text-white transition-colors">{t.footer.cookies}</Link></li>
                 <li><Link to={localePath('/disclaimer')} className="hover:text-white transition-colors">{t.footer.disclaimer}</Link></li>
+                <li><Link to={localePath('/data-sources')} className="hover:text-white transition-colors">Data Sources</Link></li>
+                <li><Link to={localePath('/bot')} className="hover:text-white transition-colors">NaviseoBot</Link></li>
               </ul>
             </div>
           </div>

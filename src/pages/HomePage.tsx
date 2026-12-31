@@ -23,6 +23,7 @@ import {
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { translateToolCategory } from '../i18n/locales.ts';
 import { AuditInputBar } from '../components/audit/AuditInputBar.tsx';
+import { SiteAuditWorkspace } from '../components/audit/SiteAuditWorkspace.tsx';
 import { AuditReportView } from '../components/audit/AuditReportView.tsx';
 import { ScoreRing } from '../components/audit/ScoreRing.tsx';
 import { SEO_TOOLS_CATALOG, type SeoToolDef } from '../content/toolsCatalog.ts';
@@ -278,6 +279,7 @@ export function HomePage() {
   const { locale, t, localePath } = useI18n();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeToolGroup, setActiveToolGroup] = useState<ToolGroupKey>('Keyword Research');
+  const [heroAuditMode, setHeroAuditMode] = useState<'site' | 'single'>('site');
 
   const sampleAudit = useMemo(() => buildIllustrativeSampleAudit(), []);
 
@@ -430,9 +432,40 @@ export function HomePage() {
                 {t.hero.subheadline}
               </p>
 
-              <div className="mt-8">
-                <AuditInputBar />
+              <div className="mt-7 flex items-center gap-1 p-1 bg-[#F3EAD9] rounded-lg w-fit">
+                <button
+                  type="button"
+                  onClick={() => setHeroAuditMode('site')}
+                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    heroAuditMode === 'site'
+                      ? 'bg-[#FFFDF8] text-[#2A1A10] shadow-xs'
+                      : 'text-[#5C4332] hover:text-[#2A1A10]'
+                  }`}
+                >
+                  Full Site Audit (multi-page)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHeroAuditMode('single')}
+                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    heroAuditMode === 'single'
+                      ? 'bg-[#FFFDF8] text-[#2A1A10] shadow-xs'
+                      : 'text-[#5C4332] hover:text-[#2A1A10]'
+                  }`}
+                >
+                  Page Checker (single URL)
+                </button>
               </div>
+
+              {heroAuditMode === 'single' ? (
+                <div className="mt-3">
+                  <AuditInputBar />
+                </div>
+              ) : (
+                <div className="mt-3 text-xs text-[#5C4332]">
+                  Paste your domain below to stream a live multi-page crawl, see your top 5 fixes first, and export CSV or PDF.
+                </div>
+              )}
 
               <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6B5140]">
                 <span>{t.hero.trust1}</span>
@@ -441,7 +474,9 @@ export function HomePage() {
                 <span aria-hidden="true" className="text-[#CBB89D]">·</span>
                 <span>{t.hero.trust3}</span>
                 <span aria-hidden="true" className="text-[#CBB89D]">·</span>
-                <span>{t.hero.trust4}</span>
+                <Link to={localePath('/data-sources')} className="hover:text-[#2A1A10] underline underline-offset-2">
+                  Real data only
+                </Link>
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-5">
@@ -453,10 +488,16 @@ export function HomePage() {
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
                 <Link
-                  to={localePath('/pricing')}
+                  to={localePath('/checker')}
                   className="text-xs font-semibold text-[#6B442A] hover:text-[#2A1A10] underline underline-offset-4 decoration-[#CBB89D] transition-colors"
                 >
-                  Compare Plans (€0 · €9.99 · €29)
+                  Live Title &amp; Meta Editor
+                </Link>
+                <Link
+                  to={localePath('/pricing')}
+                  className="text-xs font-medium text-[#7D6352] hover:text-[#2A1A10] transition-colors"
+                >
+                  Plans (€0 · €9.99 · €29)
                 </Link>
                 <Link
                   to={localePath('/about')}
@@ -530,6 +571,12 @@ export function HomePage() {
               </div>
             </div>
           </div>
+
+          {heroAuditMode === 'site' && (
+            <div className="mt-10 pt-8 border-t border-[#EADEC9]">
+              <SiteAuditWorkspace />
+            </div>
+          )}
         </div>
       </section>
 

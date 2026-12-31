@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuditInputBar } from '../components/audit/AuditInputBar.tsx';
 import { AuditReportView } from '../components/audit/AuditReportView.tsx';
+import { PageCheckerEditor } from '../components/audit/PageCheckerEditor.tsx';
+import { SiteAuditWorkspace } from '../components/audit/SiteAuditWorkspace.tsx';
 import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
 import { useAppContext } from '../context/AppContext.tsx';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
@@ -34,7 +36,7 @@ export function CheckerPage() {
   );
 
   usePageSeoMeta({
-    title: `${t.checkerUi.title} – naviseo.org`,
+    title: `${t.checkerUi.title} & Meta Title Pixel Checker | Naviseo`,
     description: t.checkerUi.subtitle,
     jsonLd: checkerJsonLd,
   });
@@ -42,9 +44,9 @@ export function CheckerPage() {
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div>
-          <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.checker }]} />
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-3xl">
+            <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: t.nav.checker }]} />
             <h1 className="text-3xl sm:text-4xl font-bold text-[#2A1A10] font-display tracking-tight">
               {t.checkerUi.title}
             </h1>
@@ -55,7 +57,21 @@ export function CheckerPage() {
               <AuditInputBar onAuditComplete={(a) => setActiveAudit(a)} />
             </div>
           </div>
+          <Link
+            to={localePath('/audit')}
+            className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-[#CBB89D] bg-[#FFFDF8] hover:bg-[#F3EAD9] text-sm font-semibold text-[#3D2516] whitespace-nowrap shrink-0"
+          >
+            Need a multi-page Site Audit?
+          </Link>
         </div>
+
+        {/* Module B — Live SERP & Social Snippet Editor (Real Canvas Arial Pixel Width) */}
+        <PageCheckerEditor
+          initialUrl={activeAudit?.finalUrl || 'https://naviseo.org/'}
+          initialTitle={activeAudit?.metrics.title || ''}
+          initialDescription={activeAudit?.metrics.metaDescription || ''}
+          initialOgImage={activeAudit?.metrics.openGraph?.image || null}
+        />
 
         {activeAudit && (
           <AuditReportView
@@ -68,7 +84,7 @@ export function CheckerPage() {
         )}
 
         {anonymousHistory.length > 0 && (
-          <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6">
+          <div className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6">
             <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.checkerUi.recentAudits}</h2>
             <p className="text-xs text-[#7D6352] mt-1">{t.checkerUi.localStorageNote}</p>
             <div className="mt-4 divide-y divide-[#EADEC9]">
@@ -94,8 +110,7 @@ export function CheckerPage() {
           </div>
         )}
 
-        {/* Audit Scope, HTML vs JS-SPA Methodology & Privacy Notice */}
-        <section className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 space-y-3">
+        <section className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6 sm:p-8 space-y-3">
           <h2 className="text-lg font-bold text-[#2A1A10] font-display">
             Audit Methodology, Scope Limitations &amp; Privacy
           </h2>
@@ -109,13 +124,17 @@ export function CheckerPage() {
             <div>
               <h3 className="font-bold text-[#2A1A10] mb-1">HTML Fetch vs. Browser Rendering</h3>
               <p>
-                Audits analyze initial server-returned HTML (matching raw crawler HTML fetches) rather than executing client JavaScript. Any external check blocked by a firewall or timeout is transparently marked Unverified and excluded from category penalties.
+                Audits analyze initial server-returned HTML rather than executing client JavaScript. Any external check blocked by a firewall or timeout is transparently marked Unverified and excluded from category penalties.
               </p>
             </div>
             <div>
               <h3 className="font-bold text-[#2A1A10] mb-1">Zero Raw HTML Storage</h3>
               <p>
-                Public pages are inspected on demand without storing raw target webpage HTML. Anonymous recent history stays solely in your browser localStorage unless you create a signed-in workspace account.
+                Public pages are inspected on demand without storing raw target webpage HTML. Read our{' '}
+                <Link to={localePath('/data-sources')} className="font-semibold text-[#6B442A] underline">
+                  Data Sources Policy
+                </Link>
+                .
               </p>
             </div>
           </div>
@@ -128,46 +147,70 @@ export function CheckerPage() {
 export function AuditResultsPage() {
   const { t, localePath } = useI18n();
   const { activeAudit, setActiveAudit } = useAppContext();
-  const [showNewInput, setShowNewInput] = useState(false);
+  const [mode, setMode] = useState<'site' | 'single'>(activeAudit ? 'single' : 'site');
 
-  // Never index user-submitted audit result pages
+  // Keep user-submitted audit views noindex so temporary reports never bloat Google's index
   usePageSeoMeta({
-    title: activeAudit ? `Audit Report: ${activeAudit.finalUrl} | naviseo.org` : 'SEO Audit Results | naviseo.org',
-    description: 'Detailed technical and on-page SEO audit report.',
+    title: activeAudit ? `Audit Report: ${activeAudit.finalUrl} | naviseo.org` : 'Free Website Site Audit | naviseo.org',
+    description: 'Run a live multi-page SEO site audit with transparent scoring, Fix-this-5-first priorities, CSV export, and PDF report.',
     noindex: true,
   });
 
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {(!activeAudit || showNewInput) && (
-          <div className="bg-[#FFFDF8] border-2 border-[#6B442A] rounded-2xl p-6 sm:p-8 max-w-3xl">
-            <h1 className="text-2xl font-bold text-[#2A1A10] font-display">{t.hero.runAudit}</h1>
-            <p className="mt-2 text-sm text-[#5C4332]">
-              {t.checkerUi.subtitle}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <Breadcrumbs items={[{ label: t.nav.home, to: localePath('/') }, { label: 'Site Audit' }]} />
+            <h1 className="text-3xl font-bold text-[#2A1A10] font-display tracking-tight">
+              Website Site Audit
+            </h1>
+            <p className="mt-1 text-sm text-[#5C4332]">
+              Crawl pages live, see top 5 fixes ranked by impact, and export CSV or PDF reports.
             </p>
-            <div className="mt-5">
-              <AuditInputBar
-                onAuditComplete={(audit) => {
-                  setActiveAudit(audit);
-                  setShowNewInput(false);
-                }}
-              />
-            </div>
           </div>
-        )}
+          <div className="flex items-center gap-1 p-1 bg-[#F3EAD9] rounded-lg self-start">
+            <button
+              type="button"
+              onClick={() => setMode('site')}
+              className={`px-3.5 py-2 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
+                mode === 'site' ? 'bg-[#FFFDF8] text-[#2A1A10]' : 'text-[#5C4332]'
+              }`}
+            >
+              Multi-page Site Audit
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('single')}
+              className={`px-3.5 py-2 text-xs font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
+                mode === 'single' ? 'bg-[#FFFDF8] text-[#2A1A10]' : 'text-[#5C4332]'
+              }`}
+            >
+              Single-page Report
+            </button>
+          </div>
+        </div>
 
-        {activeAudit ? (
-          <AuditReportView
-            audit={activeAudit}
-            onRunAnother={() => setShowNewInput(true)}
-          />
+        {mode === 'site' ? (
+          <SiteAuditWorkspace />
         ) : (
-          <div className="text-sm text-[#5C4332]">
-            {t.checkerUi.noAuditYet}{' '}
-            <Link to={localePath('/checker')} className="text-[#6B442A] font-semibold hover:underline">
-              {t.nav.checker}
-            </Link>
+          <div className="space-y-6">
+            <div className="bg-[#FFFDF8] border border-[#CBB89D] rounded-2xl p-6 max-w-3xl">
+              <AuditInputBar onAuditComplete={(audit) => setActiveAudit(audit)} />
+            </div>
+            {activeAudit ? (
+              <AuditReportView
+                audit={activeAudit}
+                onRunAnother={() => setActiveAudit(null)}
+              />
+            ) : (
+              <p className="text-sm text-[#5C4332]">
+                {t.checkerUi.noAuditYet}{' '}
+                <Link to={localePath('/checker')} className="text-[#6B442A] font-semibold hover:underline">
+                  {t.nav.checker}
+                </Link>
+              </p>
+            )}
           </div>
         )}
       </div>

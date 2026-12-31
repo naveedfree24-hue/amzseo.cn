@@ -590,6 +590,8 @@ export function buildSitemapXml(origin: string): string {
     { loc: `${cleanOrigin}/en/terms`, lastmod: '2026-12-15', freq: 'yearly' },
     { loc: `${cleanOrigin}/en/cookies`, lastmod: '2026-12-15', freq: 'yearly' },
     { loc: `${cleanOrigin}/en/disclaimer`, lastmod: '2026-12-15', freq: 'yearly' },
+    { loc: `${cleanOrigin}/en/data-sources`, lastmod: '2026-12-31', freq: 'monthly' },
+    { loc: `${cleanOrigin}/en/bot`, lastmod: '2026-12-31', freq: 'yearly' },
   ];
 
   const urlBlocks = urls.map(

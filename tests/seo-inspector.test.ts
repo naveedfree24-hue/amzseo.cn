@@ -566,8 +566,8 @@ test('SEO Repair Verification: unique route metadata, canonical / vs /en, non-En
   assert.equal(sitemapXml.includes('/fr/'), false, 'Sitemap must exclude partial-translation /fr/ clones');
   assert.equal(sitemapXml.includes('/de/'), false, 'Sitemap must exclude partial-translation /de/ clones');
   const locMatches = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locMatches.length, 170, `Expected 170 canonical sitemap URLs, got ${locMatches.length}`);
-  assert.equal(new Set(locMatches).size, 170, 'Sitemap contains duplicate <loc> URLs');
+  assert.equal(locMatches.length, 172, `Expected 172 canonical sitemap URLs, got ${locMatches.length}`);
+  assert.equal(new Set(locMatches).size, 172, 'Sitemap contains duplicate <loc> URLs');
 
   // Exhaustive check across ALL 150 sitemap URLs: every URL returns 200, indexable=true, unique title, unique description, unique H1, exact self-canonical, and zero broken /src/assets/images/ SSR paths
   const allTitles = new Map<string, string>();

@@ -18,12 +18,15 @@ import {
   ToolInspectHttpError,
 } from '../seo/toolInspector.ts';
 import { generateAuditPdfBytes } from '../reports/pdfGenerator.ts';
+import { generateSiteAuditPdfBytes } from '../reports/siteAuditPdfGenerator.ts';
+import { runSiteAudit } from '../seo/siteCrawler.ts';
 import { checkRateLimit, isValidEmail, sanitizePlainText } from '../security/rateLimit.ts';
 import { validatePublicUrlSyntax } from '../security/ssrf.ts';
 import { SEO_TOOLS_CATALOG } from '../../content/toolsCatalog.ts';
 import { BLOG_ARTICLES } from '../../content/blogData.ts';
 import { resolveLocaleFromRequestHeaders } from '../../i18n/geoLocale.ts';
 import type { AuditResult } from '../../types/seo.ts';
+import type { SiteAuditResult } from '../../types/siteAudit.ts';
 
 function jsonResponse(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {
@@ -126,6 +129,109 @@ export async function handleWebApiRequest(
       return jsonResponse({ audit: result });
     } catch (err) {
       return jsonResponse({ error: err instanceof Error ? err.message : 'Failed to audit target webpage.' }, 422);
+    }
+  }
+
+  if (path === '/api/site-audit' && method === 'POST') {
+    const rl = checkRateLimit(`siteaudit:${clientIp}`, 12, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: `Site audit rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    }
+
+    const rawUrl = sanitizePlainText(body.url, 2048);
+    const maxPages = typeof body.maxPages === 'number' ? body.maxPages : undefined;
+    const skipCache = Boolean(body.skipCache);
+    try {
+      validatePublicUrlSyntax(rawUrl);
+    } catch (err) {
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Invalid URL provided.' }, 400);
+    }
+
+    try {
+      const result = await runSiteAudit({ url: rawUrl, maxPages, runtime, skipCache });
+      return jsonResponse({ siteAudit: result });
+    } catch (err) {
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Site audit failed.' }, 422);
+    }
+  }
+
+  if (path === '/api/site-audit/stream' && method === 'POST') {
+    const rl = checkRateLimit(`siteaudit:${clientIp}`, 12, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: `Site audit rate limit reached. Retry in ${rl.retryAfterSeconds}s.` }, 429);
+    }
+
+    const rawUrl = sanitizePlainText(body.url, 2048);
+    const maxPages = typeof body.maxPages === 'number' ? body.maxPages : undefined;
+    const skipCache = Boolean(body.skipCache);
+    try {
+      validatePublicUrlSyntax(rawUrl);
+    } catch (err) {
+      return jsonResponse({ error: err instanceof Error ? err.message : 'Invalid URL provided.' }, 400);
+    }
+
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const send = (payload: unknown) => {
+          try {
+            controller.enqueue(encoder.encode(`${JSON.stringify(payload)}\n`));
+          } catch {
+            // client closed stream
+          }
+        };
+        try {
+          await runSiteAudit({
+            url: rawUrl,
+            maxPages,
+            runtime,
+            skipCache,
+            onProgress: (ev) => send(ev),
+          });
+        } catch (err) {
+          send({ type: 'error', message: err instanceof Error ? err.message : 'Site audit failed.' });
+        } finally {
+          try {
+            controller.close();
+          } catch {
+            // already closed
+          }
+        }
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/x-ndjson; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
+  if (path === '/api/reports/site-audit-pdf' && method === 'POST') {
+    const rl = checkRateLimit(`pdf:${clientIp}`, 25, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return jsonResponse({ error: 'Too many PDF requests. Please wait a moment.' }, 429);
+    }
+    try {
+      const siteAudit = body.siteAudit as SiteAuditResult | undefined;
+      if (!siteAudit || !siteAudit.domain || !Array.isArray(siteAudit.pages)) {
+        return jsonResponse({ error: 'Valid site audit payload is required.' }, 400);
+      }
+      const pdfBytes = await generateSiteAuditPdfBytes(siteAudit);
+      const safeDomain = siteAudit.domain.replace(/[^a-zA-Z0-9.-]/g, '_');
+      return new Response(pdfBytes.buffer as ArrayBuffer, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="naviseo-site-audit-${safeDomain}.pdf"`,
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    } catch {
+      return jsonResponse({ error: 'Unable to generate site audit PDF.' }, 500);
     }
   }
 

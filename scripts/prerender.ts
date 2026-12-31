@@ -60,7 +60,7 @@ for (const article of BLOG_ARTICLES) {
 }
 
 // 5. Prerender Legal pages & noindex workspace shells under /en
-for (const slug of ['privacy', 'terms', 'cookies', 'disclaimer', 'dashboard', 'audit']) {
+for (const slug of ['privacy', 'terms', 'cookies', 'disclaimer', 'data-sources', 'bot', 'dashboard', 'audit']) {
   writeRouteSnapshot(`/en/${slug}`, path.join('en', `${slug}.html`));
   count++;
 }

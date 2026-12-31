@@ -41,6 +41,9 @@ import {
   runPeopleAlsoAskFinder,
 } from './src/lib/seo/advancedTools.ts';
 import { generateAuditPdfBytes } from './src/lib/reports/pdfGenerator.ts';
+import { generateSiteAuditPdfBytes } from './src/lib/reports/siteAuditPdfGenerator.ts';
+import { runSiteAudit } from './src/lib/seo/siteCrawler.ts';
+import type { SiteAuditResult } from './src/types/siteAudit.ts';
 import { checkRateLimit, isValidEmail, sanitizePlainText } from './src/lib/security/rateLimit.ts';
 import { safePublicFetch, validatePublicUrlSyntax } from './src/lib/security/ssrf.ts';
 import { SEO_TOOLS_CATALOG } from './src/content/toolsCatalog.ts';
@@ -262,6 +265,102 @@ async function startServer() {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to audit target webpage.';
       res.status(422).json({ error: message });
+    }
+  });
+
+  // Naviseo 2.0 Module A — Multi-page Site Audit (JSON & streaming NDJSON)
+  app.post('/api/site-audit', async (req: Request, res: Response) => {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`siteaudit:${ip}`, 15, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Site audit rate limit reached. Retry in ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+
+    const rawUrl = sanitizePlainText(req.body?.url, 2048);
+    const maxPages = typeof req.body?.maxPages === 'number' ? req.body.maxPages : undefined;
+    const skipCache = Boolean(req.body?.skipCache);
+    try {
+      validatePublicUrlSyntax(rawUrl);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid URL provided.' });
+      return;
+    }
+
+    try {
+      const result = await runSiteAudit({ url: rawUrl, maxPages, runtime: 'node', skipCache });
+      res.json({ siteAudit: result });
+    } catch (err) {
+      res.status(422).json({ error: err instanceof Error ? err.message : 'Site audit failed.' });
+    }
+  });
+
+  app.post('/api/site-audit/stream', async (req: Request, res: Response) => {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`siteaudit:${ip}`, 15, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      res.status(429).json({ error: `Site audit rate limit reached. Retry in ${rl.retryAfterSeconds}s.` });
+      return;
+    }
+
+    const rawUrl = sanitizePlainText(req.body?.url, 2048);
+    const maxPages = typeof req.body?.maxPages === 'number' ? req.body.maxPages : undefined;
+    const skipCache = Boolean(req.body?.skipCache);
+    try {
+      validatePublicUrlSyntax(rawUrl);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid URL provided.' });
+      return;
+    }
+
+    res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    const writeEvent = (ev: unknown) => {
+      if (!res.writableEnded) {
+        res.write(`${JSON.stringify(ev)}\n`);
+      }
+    };
+
+    try {
+      await runSiteAudit({
+        url: rawUrl,
+        maxPages,
+        runtime: 'node',
+        skipCache,
+        onProgress: (ev) => writeEvent(ev),
+      });
+    } catch (err) {
+      writeEvent({ type: 'error', message: err instanceof Error ? err.message : 'Site audit failed.' });
+    } finally {
+      if (!res.writableEnded) res.end();
+    }
+  });
+
+  app.post('/api/reports/site-audit-pdf', async (req: Request, res: Response) => {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`pdf:${ip}`, 25, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      res.status(429).json({ error: 'Too many PDF requests. Please wait a moment.' });
+      return;
+    }
+    try {
+      const siteAudit = req.body?.siteAudit as SiteAuditResult | undefined;
+      if (!siteAudit || !siteAudit.domain || !Array.isArray(siteAudit.pages)) {
+        res.status(400).json({ error: 'Valid site audit payload is required.' });
+        return;
+      }
+      const pdfBytes = await generateSiteAuditPdfBytes(siteAudit);
+      const safeDomain = siteAudit.domain.replace(/[^a-zA-Z0-9.-]/g, '_');
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="naviseo-site-audit-${safeDomain}.pdf"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.send(Buffer.from(pdfBytes));
+    } catch {
+      res.status(500).json({ error: 'Unable to generate site audit PDF.' });
     }
   });
 
