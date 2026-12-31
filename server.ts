@@ -11,17 +11,23 @@ import {
   createUserProject,
   deleteSession,
   deleteUserAudit,
+  deleteUserAccount,
   deleteUserProject,
+  deleteUserSiteAudit,
+  exportUserData,
   getDb,
   getPlanSpec,
   getUserAuditById,
+  getUserSiteAuditById,
   getUserBySessionToken,
   getUserProjectCount,
   LIST_WORKSPACE_PLANS,
   listUserAudits,
   listUserProjects,
+  listUserSiteAudits,
   PlanQuotaError,
   saveAuditRecord,
+  saveSiteAuditRecord,
   saveLeadEnquiry,
   saveNewsletterSubscriber,
   updateUserPlan,
@@ -778,6 +784,66 @@ async function startServer() {
       res.status(404).json({ error: 'Audit report not found.' });
       return;
     }
+    res.json({ ok: true });
+  });
+
+  app.get('/api/dashboard/site-audits', requireAuth, (req: AuthedRequest, res: Response) => {
+    res.json({ siteAudits: listUserSiteAudits(db, req.user!.id) });
+  });
+
+  app.post('/api/dashboard/site-audits', requireAuth, (req: AuthedRequest, res: Response) => {
+    const payload = req.body?.siteAudit as SiteAuditResult | undefined;
+    if (!payload || typeof payload.id !== 'string' || typeof payload.domain !== 'string' || !payload.scoreBreakdown) {
+      res.status(400).json({ error: 'Valid siteAudit payload is required.' });
+      return;
+    }
+    saveSiteAuditRecord(db, req.user!.id, payload);
+    res.status(201).json({ ok: true, id: payload.id });
+  });
+
+  app.get('/api/dashboard/site-audits/:id', requireAuth, (req: AuthedRequest, res: Response) => {
+    const found = getUserSiteAuditById(db, String(req.params.id), req.user!.id);
+    if (!found) {
+      res.status(404).json({ error: 'Site audit not found.' });
+      return;
+    }
+    res.json({ siteAudit: found });
+  });
+
+  app.delete('/api/dashboard/site-audits/:id', requireAuth, (req: AuthedRequest, res: Response) => {
+    const deleted = deleteUserSiteAudit(db, String(req.params.id), req.user!.id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Site audit not found.' });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
+  app.get('/api/dashboard/export', requireAuth, (req: AuthedRequest, res: Response) => {
+    const bundle = exportUserData(db, req.user!.id);
+    if (!bundle) {
+      res.status(404).json({ error: 'Account not found.' });
+      return;
+    }
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="naviseo-account-export.json"');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(JSON.stringify(bundle, null, 2));
+  });
+
+  app.delete('/api/dashboard/account', requireAuth, (req: AuthedRequest, res: Response) => {
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const confirm = typeof req.body?.confirm === 'string' ? req.body.confirm.trim() : '';
+    if (confirm !== 'DELETE') {
+      res.status(400).json({ error: 'Please type DELETE to confirm permanent account deletion.' });
+      return;
+    }
+    const verified = authenticateUser(db, req.user!.email, password);
+    if (!verified || verified.id !== req.user!.id) {
+      res.status(401).json({ error: 'Password verification failed. Account was not deleted.' });
+      return;
+    }
+    deleteUserAccount(db, req.user!.id);
     res.json({ ok: true });
   });
 

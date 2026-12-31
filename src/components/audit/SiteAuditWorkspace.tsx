@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   AlertTriangle,
@@ -19,6 +19,8 @@ import {
   X,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext.tsx';
+import { useAppContext } from '../../context/AppContext.tsx';
+import { recordLocalSiteAudit } from '../../lib/workspace/localWorkspace.ts';
 import { ScoreRing } from './ScoreRing.tsx';
 import type {
   SiteAuditComparison,
@@ -153,7 +155,16 @@ export function SiteAuditWorkspace({
   onAuditComplete?: (audit: SiteAuditResult) => void;
 }) {
   const { localePath } = useI18n();
-  const [urlInput, setUrlInput] = useState(initialUrl);
+  const { authToken } = useAppContext();
+  const [searchParams] = useSearchParams();
+  const queryUrl = searchParams.get('url') || '';
+  const [urlInput, setUrlInput] = useState(initialUrl || queryUrl);
+
+  useEffect(() => {
+    if (queryUrl && !urlInput) {
+      setUrlInput(queryUrl);
+    }
+  }, [queryUrl]); // eslint-disable-line react-hooks/exhaustive-deps
   const [maxPages, setMaxPages] = useState<number>(12);
   const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
@@ -264,6 +275,14 @@ export function SiteAuditWorkspace({
         }
         setResult(completedResult);
         setComparison(saveSiteAuditToHistory(completedResult));
+        recordLocalSiteAudit(completedResult);
+        if (authToken) {
+          fetch('/api/dashboard/site-audits', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+            body: JSON.stringify({ siteAudit: completedResult }),
+          }).catch(() => {});
+        }
         setExpandedIssues(new Set(completedResult.top5Fixes.slice(0, 1).map((i) => i.id)));
         onAuditComplete?.(completedResult);
       } else {
@@ -273,6 +292,14 @@ export function SiteAuditWorkspace({
         if (!audit) throw new Error('Unexpected response format from site audit API.');
         setResult(audit);
         setComparison(saveSiteAuditToHistory(audit));
+        recordLocalSiteAudit(audit);
+        if (authToken) {
+          fetch('/api/dashboard/site-audits', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+            body: JSON.stringify({ siteAudit: audit }),
+          }).catch(() => {});
+        }
         setExpandedIssues(new Set(audit.top5Fixes.slice(0, 1).map((i) => i.id)));
         onAuditComplete?.(audit);
       }

@@ -1,11 +1,22 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, Download, FolderPlus, LogOut, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { BarChart3, Download, FolderPlus, LogOut, Plus, RefreshCw, RotateCcw, ShieldAlert, Trash2 } from 'lucide-react';
+import { LocalWorkspacePanel } from '../components/workspace/LocalWorkspacePanel.tsx';
 import { useAppContext } from '../context/AppContext.tsx';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { getLocalFunnelMetrics, resetLocalFunnelMetrics, trackAnalyticsEvent, type FunnelMetricsSnapshot } from '../lib/analytics/tracker.ts';
 import { generateAuditPdfBytes } from '../lib/reports/pdfGenerator.ts';
 import type { AuditResult, SavedProject, StoredAuditSummary, WorkspacePlan, WorkspaceQuota } from '../types/seo.ts';
+
+interface StoredSiteAuditItem {
+  id: string;
+  domain: string;
+  rootUrl: string;
+  overallScore: number;
+  grade: string;
+  pagesCrawled: number;
+  createdAt: string;
+}
 
 const PLAN_OPTIONS: Array<{
   id: WorkspacePlan;
@@ -79,7 +90,7 @@ function SavedAuditTrendChart({ audits }: { audits: StoredAuditSummary[] }) {
   );
 }
 
-type DashboardTab = 'overview' | 'websites' | 'audits' | 'billing';
+type DashboardTab = 'overview' | 'websites' | 'audits' | 'billing' | 'settings';
 
 export function DashboardPage() {
   const { t, localePath } = useI18n();
@@ -117,12 +128,18 @@ export function DashboardPage() {
 
   const [projects, setProjects] = useState<SavedProject[]>([]);
   const [audits, setAudits] = useState<StoredAuditSummary[]>([]);
+  const [cloudSiteAudits, setCloudSiteAudits] = useState<StoredSiteAuditItem[]>([]);
   const [quota, setQuota] = useState<WorkspaceQuota>({ used: 0, limit: 10 });
   const [projectName, setProjectName] = useState('');
   const [projectUrl, setProjectUrl] = useState('');
   const [dashError, setDashError] = useState<string | null>(null);
   const [planBusy, setPlanBusy] = useState(false);
   const [planNotice, setPlanNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [settingsNotice, setSettingsNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [funnelMetrics, setFunnelMetrics] = useState<FunnelMetricsSnapshot>(() => getLocalFunnelMetrics());
 
   useEffect(() => {
@@ -147,6 +164,13 @@ export function DashboardPage() {
       }
       if (data.user && authToken && (!user || user.plan !== data.user.plan)) {
         setAuthSession(authToken, data.user);
+      }
+      const siteAuditRes = await fetch('/api/dashboard/site-audits', {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (siteAuditRes.ok) {
+        const siteData = await siteAuditRes.json();
+        setCloudSiteAudits(Array.isArray(siteData.siteAudits) ? siteData.siteAudits : []);
       }
     } catch {
       // ignore
@@ -320,6 +344,97 @@ export function DashboardPage() {
     loadDashboard();
   };
 
+  const handleDeleteCloudSiteAudit = async (id: string) => {
+    if (!authToken) return;
+    const res = await fetch(`/api/dashboard/site-audits/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${authToken}` },
+    });
+    if (res.ok) {
+      setCloudSiteAudits((prev) => prev.filter((item) => item.id !== id));
+    }
+  };
+
+  const handleExportAccountData = async () => {
+    if (!authToken) return;
+    setExportBusy(true);
+    setSettingsNotice(null);
+    try {
+      const res = await fetch('/api/dashboard/export', {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(typeof errData.error === 'string' ? errData.error : `Export failed (HTTP ${res.status}).`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'naviseo-account-export.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setSettingsNotice({
+        type: 'success',
+        text: 'Account data exported to naviseo-account-export.json.',
+      });
+    } catch (err) {
+      setSettingsNotice({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Unable to export account data.',
+      });
+    } finally {
+      setExportBusy(false);
+    }
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authToken) return;
+    setSettingsNotice(null);
+    if (deleteConfirmText.trim() !== 'DELETE') {
+      setSettingsNotice({
+        type: 'error',
+        text: 'Please type DELETE in uppercase to confirm permanent account deletion.',
+      });
+      return;
+    }
+    setDeleteBusy(true);
+    try {
+      const res = await fetch('/api/dashboard/account', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          password: deletePassword,
+          confirm: deleteConfirmText.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(typeof data.error === 'string' ? data.error : `Account deletion failed (HTTP ${res.status}).`);
+      }
+      setDeletePassword('');
+      setDeleteConfirmText('');
+      setCloudSiteAudits([]);
+      setProjects([]);
+      setAudits([]);
+      await logout();
+      setAuthSession(null, null);
+    } catch (err) {
+      setSettingsNotice({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Unable to delete account.',
+      });
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
   return (
     <div className="bg-[#FAF5EC] min-h-screen py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
@@ -342,7 +457,20 @@ export function DashboardPage() {
           )}
         </div>
 
+        {/* Immediate Browser Workspace (Works on Cloudflare Workers without signing in) */}
+        <LocalWorkspacePanel />
+
         {/* Account Section or Auth Gate */}
+        <div className="pt-2 space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#92400E]">
+            Cloud Account · Cross-Device Sync (Node / SQLite Server)
+          </p>
+          {!user && (
+            <p className="text-xs text-[#5C4332]">
+              Optional email-and-password workspace when running on the Node/SQLite runtime. On the public Cloudflare edge deployment, use the Browser Workspace above for instant local storage.
+            </p>
+          )}
+        </div>
         {!user ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 sm:p-8">
@@ -475,8 +603,9 @@ export function DashboardPage() {
                 [
                   { id: 'overview', label: 'Overview' },
                   { id: 'websites', label: `My Websites (${projects.length})` },
-                  { id: 'audits', label: `Audit History (${audits.length})` },
+                  { id: 'audits', label: `Audit History (${audits.length + cloudSiteAudits.length})` },
                   { id: 'billing', label: 'Plan & Quota' },
+                  { id: 'settings', label: 'Settings & Data' },
                 ] as Array<{ id: DashboardTab; label: string }>
               ).map((tab) => (
                 <button
@@ -534,12 +663,14 @@ export function DashboardPage() {
               <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 tabular-nums">
                 <p className="text-xs text-[#7D6352]">{t.dashboardUi.savedRecords}</p>
                 <p className="mt-1 text-lg font-bold text-[#2A1A10] font-display">
-                  {projects.length} websites · {audits.length} audits
+                  {projects.length} websites · {audits.length + cloudSiteAudits.length} audits
                 </p>
                 <p className="mt-1 text-xs text-[#5C4332]">
                   {audits.length > 0
-                    ? `Average score: ${Math.round(audits.reduce((sum, a) => sum + a.score, 0) / audits.length)}/100`
-                    : 'Run your first audit to track scores'}
+                    ? `Average page score: ${Math.round(audits.reduce((sum, a) => sum + a.score, 0) / audits.length)}/100`
+                    : cloudSiteAudits.length > 0
+                      ? `${cloudSiteAudits.length} multi-page crawl(s) saved`
+                      : 'Run your first audit to track scores'}
                 </p>
               </div>
             </div>
@@ -632,9 +763,10 @@ export function DashboardPage() {
             </div>
             )}
 
+            {activeTab !== 'settings' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Saved Projects */}
-              <div className={`${activeTab === 'audits' ? 'hidden' : activeTab === 'websites' ? 'lg:col-span-12' : 'lg:col-span-5'} bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-5`}>
+              <div className={`${activeTab === 'audits' || activeTab === 'billing' ? 'hidden' : activeTab === 'websites' ? 'lg:col-span-12' : 'lg:col-span-5'} bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-5`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <FolderPlus className="w-5 h-5 text-[#92400E]" />
@@ -722,58 +854,198 @@ export function DashboardPage() {
               </div>
 
               {/* Persistent Audit History */}
-              <div className={`${activeTab === 'websites' ? 'hidden' : activeTab === 'audits' ? 'lg:col-span-12' : 'lg:col-span-7'} bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4`}>
-                <div className="flex items-center justify-between gap-4">
-                  <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.dashboardUi.savedHistoryTitle}</h2>
-                  <Link to={localePath('/checker')} className="px-3.5 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold">
-                    {t.dashboardUi.newAudit}
-                  </Link>
+              <div className={`${activeTab === 'websites' || activeTab === 'billing' ? 'hidden' : activeTab === 'audits' ? 'lg:col-span-12' : 'lg:col-span-7'} space-y-6`}>
+                <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <h2 className="text-lg font-bold text-[#2A1A10] font-display">{t.dashboardUi.savedHistoryTitle}</h2>
+                    <Link to={localePath('/checker')} className="px-3.5 py-2 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold">
+                      {t.dashboardUi.newAudit}
+                    </Link>
+                  </div>
+
+                  {audits.length === 0 ? (
+                    <p className="text-sm text-[#5C4332] py-6">
+                      {t.dashboardUi.emptyHistory}
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-[#EADEC9]">
+                      {audits.map((a) => (
+                        <div key={a.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#2A1A10] truncate">{a.finalUrl}</p>
+                            <p className="text-xs text-[#7D6352] tabular-nums">{new Date(a.createdAt).toLocaleString()}</p>
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <span className="font-bold tabular-nums text-[#2A1A10]">{a.score}/100</span>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenSavedAudit(a.id)}
+                              className="text-xs font-semibold text-[#6B442A] hover:underline cursor-pointer"
+                            >
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadSavedPdf(a.id)}
+                              aria-label="Download PDF report"
+                              className="text-[#5C4332] hover:text-[#2A1A10] cursor-pointer"
+                            >
+                              <Download className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSavedAudit(a.id)}
+                              aria-label="Delete saved audit"
+                              className="text-[#7D6352] hover:text-red-700 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {audits.length === 0 ? (
-                  <p className="text-sm text-[#5C4332] py-6">
-                    {t.dashboardUi.emptyHistory}
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[#EADEC9]">
-                    {audits.map((a) => (
-                      <div key={a.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-                        <div className="min-w-0">
-                          <p className="font-semibold text-[#2A1A10] truncate">{a.finalUrl}</p>
-                          <p className="text-xs text-[#7D6352] tabular-nums">{new Date(a.createdAt).toLocaleString()}</p>
+                {/* Saved Multi-Page Site Audits */}
+                <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-lg font-bold text-[#2A1A10] font-display">Saved Multi-Page Site Audits</h2>
+                      <p className="text-xs text-[#7D6352]">Full crawls saved to your cloud account.</p>
+                    </div>
+                    <Link to={localePath('/audit')} className="px-3.5 py-2 rounded-lg bg-[#FAF5EC] border border-[#6B442A] hover:bg-[#F3EAD9] text-[#2A1A10] text-xs font-semibold">
+                      New site audit
+                    </Link>
+                  </div>
+
+                  {cloudSiteAudits.length === 0 ? (
+                    <p className="text-xs text-[#5C4332] py-4">
+                      No multi-page site audits saved to your cloud account yet. Run a crawl from the home page or Site Audit page while signed in.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-[#EADEC9]">
+                      {cloudSiteAudits.map((sa) => (
+                        <div key={sa.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-mono font-semibold text-[#2A1A10] truncate">{sa.domain}</p>
+                            <p className="text-[#7D6352] tabular-nums">
+                              {new Date(sa.createdAt).toLocaleString()} · {sa.pagesCrawled} pages
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <span className="font-mono font-bold tabular-nums text-[#2A1A10]">
+                              {sa.overallScore}/100 ({sa.grade})
+                            </span>
+                            <Link
+                              to={`${localePath('/audit')}?url=${encodeURIComponent(sa.rootUrl)}`}
+                              className="inline-flex items-center gap-1 font-semibold text-[#6B442A] hover:underline"
+                            >
+                              <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                              Re-audit
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCloudSiteAudit(sa.id)}
+                              aria-label={`Delete site audit for ${sa.domain}`}
+                              className="text-[#7D6352] hover:text-red-700 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-3 shrink-0">
-                          <span className="font-bold tabular-nums text-[#2A1A10]">{a.score}/100</span>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenSavedAudit(a.id)}
-                            className="text-xs font-semibold text-[#6B442A] hover:underline cursor-pointer"
-                          >
-                            View
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadSavedPdf(a.id)}
-                            aria-label="Download PDF report"
-                            className="text-[#5C4332] hover:text-[#2A1A10] cursor-pointer"
-                          >
-                            <Download className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteSavedAudit(a.id)}
-                            aria-label="Delete saved audit"
-                            className="text-[#7D6352] hover:text-red-700 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+            )}
+
+            {/* Settings & Data (GDPR Export + Account Deletion) */}
+            {activeTab === 'settings' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                <div className="bg-[#FFFDF8] border border-[#DFD2BE] rounded-2xl p-6 space-y-4">
+                  <div>
+                    <h2 className="text-lg font-bold text-[#2A1A10] font-display">Export Account Data (GDPR)</h2>
+                    <p className="mt-1 text-xs text-[#5C4332]">
+                      Download a complete JSON archive of your account profile, saved websites, single-page audits, multi-page site audits, and subscription history. Password hashes and session tokens are never included.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={exportBusy}
+                    onClick={handleExportAccountData}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#3D2516] hover:bg-[#6B442A] text-[#FAF5EC] text-xs font-semibold cursor-pointer disabled:opacity-60"
+                  >
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                    <span>{exportBusy ? 'Preparing export...' : 'Export account data (JSON)'}</span>
+                  </button>
+                </div>
+
+                <div className="bg-[#FFFDF8] border border-red-200 rounded-2xl p-6 space-y-4">
+                  <div className="flex items-start gap-2.5">
+                    <ShieldAlert className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <h2 className="text-lg font-bold text-[#2A1A10] font-display">Delete Account Permanently</h2>
+                      <p className="mt-1 text-xs text-[#5C4332]">
+                        Removes your profile, active sessions, saved websites, subscription history, and all saved single-page and multi-page audits from the server. This action cannot be undone.
+                      </p>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleDeleteAccount} className="space-y-3">
+                    <div>
+                      <label htmlFor="delete-account-password" className="block text-xs font-semibold text-[#3D2516] mb-1">
+                        Current password
+                      </label>
+                      <input
+                        id="delete-account-password"
+                        type="password"
+                        required
+                        value={deletePassword}
+                        onChange={(e) => setDeletePassword(e.target.value)}
+                        autoComplete="current-password"
+                        className="w-full px-3.5 py-2 text-sm bg-white border border-[#CBB89D] rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="delete-account-confirm" className="block text-xs font-semibold text-[#3D2516] mb-1">
+                        Type <span className="font-mono font-bold text-red-700">DELETE</span> to confirm
+                      </label>
+                      <input
+                        id="delete-account-confirm"
+                        type="text"
+                        required
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                        placeholder="DELETE"
+                        className="w-full px-3.5 py-2 text-sm font-mono bg-white border border-[#CBB89D] rounded-lg"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={deleteBusy || deleteConfirmText.trim() !== 'DELETE'}
+                      className="w-full py-2.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      {deleteBusy ? 'Deleting account...' : 'Permanently delete my account'}
+                    </button>
+                  </form>
+                </div>
+
+                {settingsNotice && (
+                  <div
+                    className={`lg:col-span-2 p-3 rounded-lg text-xs border ${
+                      settingsNotice.type === 'success'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                        : 'bg-red-50 border-red-200 text-red-800'
+                    }`}
+                  >
+                    {settingsNotice.text}
                   </div>
                 )}
               </div>
-            </div>
+            )}
           </div>
         )}
 

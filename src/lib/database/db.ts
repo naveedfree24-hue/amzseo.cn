@@ -10,6 +10,7 @@ import type {
   UserProfile,
   WorkspacePlan,
 } from '../../types/seo.ts';
+import type { SiteAuditResult } from '../../types/siteAudit.ts';
 
 let dbInstance: DatabaseSync | null = null;
 
@@ -152,6 +153,24 @@ export function getDb(dbFilePath?: string): DatabaseSync {
       locale TEXT NOT NULL DEFAULT 'en',
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS site_audits (
+      id TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      domain TEXT NOT NULL,
+      root_url TEXT NOT NULL,
+      overall_score INTEGER NOT NULL,
+      grade TEXT NOT NULL,
+      pages_crawled INTEGER NOT NULL,
+      results_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_projects_user_id ON projects(user_id);
+    CREATE INDEX IF NOT EXISTS idx_audits_user_created ON audits(user_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_site_audits_user_domain ON site_audits(user_id, domain, created_at);
+    CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
   `);
 
   if (!dbFilePath) {
@@ -304,16 +323,17 @@ export function saveAuditRecord(
   }
 }
 
-export function listUserAudits(db: DatabaseSync, userId: number): StoredAuditSummary[] {
+export function listUserAudits(db: DatabaseSync, userId: number, limit = 50): StoredAuditSummary[] {
+  const safeLimit = Math.max(1, Math.min(500, Math.floor(limit)));
   const rows = db
     .prepare(
       `SELECT id, project_id, target_url, final_url, score, status, created_at
        FROM audits
        WHERE user_id = ?
        ORDER BY created_at DESC
-       LIMIT 50`
+       LIMIT ?`
     )
-    .all(userId);
+    .all(userId, safeLimit);
   return rows.map((r) => ({
     id: String(r.id),
     projectId: r.project_id === null ? null : Number(r.project_id),
@@ -466,3 +486,100 @@ export function saveNewsletterSubscriber(db: DatabaseSync, email: string, locale
   );
   return true;
 }
+
+export interface StoredSiteAuditSummary {
+  id: string;
+  domain: string;
+  rootUrl: string;
+  overallScore: number;
+  grade: string;
+  pagesCrawled: number;
+  createdAt: string;
+}
+
+export function saveSiteAuditRecord(db: DatabaseSync, userId: number, audit: SiteAuditResult): void {
+  db.prepare(
+    `INSERT OR REPLACE INTO site_audits
+      (id, user_id, domain, root_url, overall_score, grade, pages_crawled, results_json, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    audit.id,
+    userId,
+    audit.domain,
+    audit.rootUrl,
+    audit.scoreBreakdown.overallScore,
+    audit.scoreBreakdown.grade,
+    audit.pagesCrawled,
+    JSON.stringify(audit),
+    audit.finishedAt || new Date().toISOString()
+  );
+}
+
+export function listUserSiteAudits(db: DatabaseSync, userId: number, limit = 50): StoredSiteAuditSummary[] {
+  const rows = db
+    .prepare(
+      `SELECT id, domain, root_url, overall_score, grade, pages_crawled, created_at
+       FROM site_audits WHERE user_id = ? ORDER BY created_at DESC LIMIT ?`
+    )
+    .all(userId, limit);
+  return rows.map((r) => ({
+    id: String(r.id),
+    domain: String(r.domain),
+    rootUrl: String(r.root_url),
+    overallScore: Number(r.overall_score),
+    grade: String(r.grade),
+    pagesCrawled: Number(r.pages_crawled),
+    createdAt: String(r.created_at),
+  }));
+}
+
+export function getUserSiteAuditById(db: DatabaseSync, id: string, userId: number): SiteAuditResult | null {
+  const row = db
+    .prepare('SELECT results_json FROM site_audits WHERE id = ? AND user_id = ?')
+    .get(id, userId);
+  if (!row) return null;
+  return JSON.parse(String(row.results_json)) as SiteAuditResult;
+}
+
+export function deleteUserSiteAudit(db: DatabaseSync, id: string, userId: number): boolean {
+  const res = db.prepare('DELETE FROM site_audits WHERE id = ? AND user_id = ?').run(id, userId);
+  return Number(res.changes) > 0;
+}
+
+export function exportUserData(db: DatabaseSync, userId: number) {
+  const userRow = db
+    .prepare('SELECT id, name, email, plan, created_at FROM users WHERE id = ?')
+    .get(userId);
+  if (!userRow) return null;
+
+  const projects = listUserProjects(db, userId);
+  const audits = listUserAudits(db, userId, 200);
+  const siteAudits = listUserSiteAudits(db, userId, 200);
+  const subscriptions = db
+    .prepare('SELECT plan, status, created_at FROM subscriptions WHERE user_id = ? ORDER BY created_at DESC')
+    .all(userId)
+    .map((r) => ({ plan: String(r.plan), status: String(r.status), createdAt: String(r.created_at) }));
+
+  return {
+    exportedAt: new Date().toISOString(),
+    source: 'naviseo.org',
+    user: {
+      id: Number(userRow.id),
+      name: String(userRow.name),
+      email: String(userRow.email),
+      plan: normalizePlan(userRow.plan),
+      createdAt: String(userRow.created_at),
+    },
+    projects,
+    audits,
+    siteAudits,
+    subscriptions,
+  };
+}
+
+export function deleteUserAccount(db: DatabaseSync, userId: number): boolean {
+  db.prepare('DELETE FROM audits WHERE user_id = ?').run(userId);
+  const res = db.prepare('DELETE FROM users WHERE id = ?').run(userId);
+  return Number(res.changes) > 0;
+}
+
