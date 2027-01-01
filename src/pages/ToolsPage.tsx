@@ -7,8 +7,9 @@ import { getArticleBySlug } from '../content/blogData.ts';
 import { useI18n, usePageSeoMeta } from '../i18n/I18nContext.tsx';
 import { TOOL_CATEGORY_ORDER, translateToolCategory, type ToolCategory } from '../i18n/locales.ts';
 import { Breadcrumbs, buildBreadcrumbJsonLd } from '../components/layout/Breadcrumbs.tsx';
-import { PageCheckerEditor } from '../components/audit/PageCheckerEditor.tsx';
 import { KeywordDensityWorkspace } from '../components/tools/KeywordDensityWorkspace.tsx';
+import { MetaTitleCheckerWorkspace } from '../components/tools/MetaTitleCheckerWorkspace.tsx';
+import { analyzeMetaDescription, analyzeMetaTitle } from '../lib/seo/metaTitleChecker.ts';
 import { ExtendedSeoToolsWorkspace, type ToolInspectMode } from '../components/tools/ExtendedSeoToolsWorkspace.tsx';
 import { BACKLINK_CHECKER_FAQS, BacklinkCheckerWorkspace } from '../components/tools/BacklinkCheckerWorkspace.tsx';
 import { ADVANCED_TOOL_IDS, AdvancedSeoToolsWorkspace } from '../components/tools/AdvancedSeoToolsWorkspace.tsx';
@@ -457,63 +458,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
 
   return (
     <div>
-      {activeTool.id === 'meta-title-checker' && (
-        <div className="space-y-5">
-          {renderServerFetchBar('page_tags', 'Fetch Live Page Title')}
-          {inspectResult && typeof inspectResult.title === 'string' && (
-            <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-sm space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-[#1D4ED8] dark:text-blue-400">Fetched from {String(inspectResult.finalUrl)} (HTTP {String(inspectResult.status)})</p>
-                <span
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
-                    inspectResult.title.length >= 30 && inspectResult.title.length <= 60
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                      : inspectResult.title.length === 0
-                        ? 'bg-red-50 border-red-300 text-red-800'
-                        : 'bg-amber-50 border-amber-300 text-amber-900'
-                  }`}
-                >
-                  {inspectResult.title.length === 0
-                    ? 'Missing'
-                    : inspectResult.title.length >= 30 && inspectResult.title.length <= 60
-                      ? 'Fits Typical Width'
-                      : inspectResult.title.length > 60
-                        ? 'May Truncate'
-                        : 'Brief Title'}
-                </span>
-              </div>
-              <p className="font-semibold text-slate-900 dark:text-slate-100">{inspectResult.title || '(No <title> element found)'}</p>
-              <p className="text-xs tabular-nums text-slate-600 dark:text-slate-300">
-                {inspectResult.title.length} characters · ~{Math.round(inspectResult.title.length * 8.6)}px estimated display width
-              </p>
-            </div>
-          )}
-          <div>
-            <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100 mb-2">Test or Draft a Title Tag</label>
-            <input
-              type="text"
-              value={titleInput}
-              onChange={(e) => setTitleInput(e.target.value)}
-              className="w-full px-4 py-2.5 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]"
-            />
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
-              <span className={titleInput.length >= 30 && titleInput.length <= 60 ? 'text-emerald-700 font-semibold' : 'text-[#1D4ED8] dark:text-blue-400 font-semibold'}>
-                {titleInput.length} characters · ~{Math.round(titleInput.length * 8.6)}px est. ({titleInput.length === 0 ? 'Empty' : titleInput.length < 30 ? 'Brief — ensure it is descriptive' : titleInput.length > 60 ? 'May truncate on narrower displays' : 'Typically fits without ellipsis'})
-              </span>
-              <CopyButton text={`<title>${titleInput}</title>`} label="Copy HTML" />
-            </div>
-          </div>
-          <div className="p-4 rounded-xl bg-[#F5EFE1] dark:bg-[#0B1120] border border-[#DFD3B8] dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 space-y-1.5">
-            <p className="font-bold text-slate-900 dark:text-slate-100">How Google Evaluates Title Length (Editorial Guidance)</p>
-            <ul className="list-disc ps-5 space-y-1 text-slate-600 dark:text-slate-300">
-              <li>Google has <strong>no fixed title character limit</strong> and no mandatory 30–60 or 50–60 character ranking rule.</li>
-              <li>Search results truncate titles based on <strong>available container display width</strong> (pixels) on the user&apos;s screen.</li>
-              <li>Place <strong>important words naturally and early</strong> so your topic stays clear even on narrower mobile cards.</li>
-              <li>Write <strong>descriptive, unique titles</strong> for every page; the character and pixel estimates above are practical editorial guidance, not Google ranking requirements.</li>
-            </ul>
-          </div>
-        </div>
-      )}
+      {activeTool.id === 'meta-title-checker' && <MetaTitleCheckerWorkspace />}
 
       {activeTool.id === 'meta-description-checker' && (
         <div className="space-y-5">
@@ -939,7 +884,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
           <div className="grid grid-cols-1 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                Page Title ({titleInput.length} chars · ~{Math.round(titleInput.length * 8.6)}px est. editorial guide)
+                Page Title ({titleInput.length} chars · {analyzeMetaTitle(titleInput).desktopPx}px desktop Arial width)
               </label>
               <input type="text" value={titleInput} onChange={(e) => setTitleInput(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
@@ -949,7 +894,7 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                Meta Description ({descInput.length} / {serpDevice === 'mobile' ? 120 : 160} chars)
+                Meta Description ({descInput.length} chars · {analyzeMetaDescription(descInput).desktopPx}px desktop Arial width)
               </label>
               <textarea rows={2} value={descInput} onChange={(e) => setDescInput(e.target.value)} className="w-full px-3.5 py-2 text-sm bg-[#FCF8EE] dark:bg-slate-900 border border-[#D0C0A0] dark:border-slate-700 rounded-lg" />
             </div>
@@ -980,16 +925,13 @@ function ToolInteractiveWorkspace({ activeTool }: { activeTool: SeoToolDef }) {
             <p className="text-[11px] uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400 mb-2">{serpDevice} Search Snippet Preview</p>
             <p className="text-xs text-slate-700 truncate">{serpUrl}</p>
             <p className="text-lg text-blue-800 font-medium leading-snug mt-0.5">
-              {titleInput.length > 60 ? titleInput.slice(0, 57) + '...' : titleInput}
+              {serpDevice === 'mobile' ? analyzeMetaTitle(titleInput).mobileDisplayText : analyzeMetaTitle(titleInput).desktopDisplayText}
             </p>
             <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-              {(() => {
-                const limit = serpDevice === 'mobile' ? 120 : 160;
-                return descInput.length > limit ? descInput.slice(0, limit - 3) + '...' : descInput;
-              })()}
+{serpDevice === 'mobile' ? analyzeMetaDescription(descInput).mobileDisplayText : analyzeMetaDescription(descInput).desktopDisplayText}
             </p>
             <p className="mt-2 text-[11px] text-[#1D4ED8] dark:text-blue-400">
-              Editorial display estimate only: Google truncates titles based on available container width and has no fixed character limit.
+              Measured with Arial pixel widths: Google truncates titles based on available container width and has no fixed character limit.
             </p>
           </div>
         </div>
@@ -1767,18 +1709,7 @@ export function ToolDetailPage() {
             </Link>
           </div>
 
-          {tool.id === 'meta-title-checker' ? (
-            <div className="space-y-6">
-              <PageCheckerEditor
-                initialUrl="https://naviseo.org/"
-                initialTitle="Free SEO Checker & 45 Technical Audit Tools | Naviseo"
-                initialDescription="Inspect live HTML metadata, headings, broken links, canonical tags, and structured data free on naviseo.org with zero fake scores."
-              />
-              <ToolInteractiveWorkspace activeTool={tool} />
-            </div>
-          ) : (
-            <ToolInteractiveWorkspace activeTool={tool} />
-          )}
+          <ToolInteractiveWorkspace activeTool={tool} />
         </section>
 
         {/* Dedicated Usage & Site Impact Explanations */}
