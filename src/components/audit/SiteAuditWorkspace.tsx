@@ -984,7 +984,7 @@ export function SiteAuditWorkspace({
                       <td className="py-2.5 px-3 max-w-[260px]">
                         <p className="text-slate-900 dark:text-slate-100 truncate">{p.title || '— Missing title —'}</p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                          {p.titleLength} chars · ~{p.titlePixelWidth}px
+                          {p.titleLength} chars · {p.titlePixelWidth}/600 Arial px
                         </p>
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
