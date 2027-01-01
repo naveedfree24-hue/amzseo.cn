@@ -38,7 +38,7 @@ export const MASTER_BLOG_POSTS_BATCH_1: BlogArticle[] = [
       },
       {
         heading: 'How can you test live title tags before publishing changes?',
-        directAnswer: 'Fetch your published <title> element using the naviseo.org Meta Title Checker to review uniqueness, clarity, and editorial pixel-width estimates before updating your HTML.',
+        directAnswer: 'Fetch your published <title> element using the naviseo.org Meta Title Checker to review uniqueness, clarity, and real Arial pixel width before updating your HTML.',
         paragraphs: [
           'Live URL fetching runs through our SSRF-hardened server parser to read the exact raw HTML returned to crawlers, while live width estimation and SERP snippet drafting execute 100% locally in your browser without uploads or accounts.',
         ],
