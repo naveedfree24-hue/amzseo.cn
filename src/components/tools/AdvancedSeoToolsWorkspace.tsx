@@ -804,7 +804,7 @@ function AiMetaWorkspace({ toolId }: { toolId: 'ai-meta-title-generator' | 'ai-m
     engine: string;
     engineLabel: string;
     extractedContext: string | null;
-    suggestions: Array<{ angle: string; text: string; chars: number; estPx?: number }>;
+    suggestions: Array<{ angle: string; text: string; chars: number; px?: number; estPx?: number }>;
   } | null>(null);
 
   const generate = async () => {
