@@ -31,11 +31,11 @@ export const MASTER_BLOG_POSTS_BATCH_8: BlogArticle[] = [
       {
         heading: 'What should a live meta title checker inspect beyond basic character count?',
         directAnswer:
-          'A thorough meta title checker inspects whether the <title> element exists in the initial server HTML <head>, counts total occurrences to catch duplicate tags, estimates display width in pixels as editorial guidance, verifies uniqueness across the site, and compares the title against the page H1 and Open Graph title.',
+          'A thorough meta title checker inspects whether the <title> element exists in the initial server HTML <head>, counts total occurrences to catch duplicate tags, measures real Arial pixel width as editorial guidance, verifies uniqueness across the site, and compares the title against the page H1 and Open Graph title.',
         paragraphs: [
           'Counting letters alone misses the real technical failures that hurt clicks and indexing. Pages frequently ship with two <title> tags injected by competing CMS plugins, an empty fallback title on dynamic routes, or a generic label like "Home" that gives Google no reason to keep it.',
           'Google does not enforce a fixed character limit or ranking cutoff on title links. Instead, Google truncates display text based on available screen width and may rewrite titles entirely when they feel repetitive, stuffed with boilerplate, or out of sync with the visible H1 headline.',
-          'Run any public URL through the naviseo.org Meta Title Checker (/en/tools/meta-title-checker) to inspect the raw server-fetched <title> string, editorial display-width fit, and actionable diagnostics in one pass without paid APIs or browser extensions.',
+          'Run any public URL through the naviseo.org Meta Title Checker (/en/tools/meta-title-checker) to inspect the raw server-fetched <title> string, real Arial pixel-width fit, desktop/mobile SERP previews, and actionable diagnostics in one pass without paid APIs or browser extensions.',
         ],
         tableData: {
           caption: '5-Layer Diagnostic Matrix for a Live Meta Title Audit',
