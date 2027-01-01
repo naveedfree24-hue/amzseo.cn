@@ -544,7 +544,7 @@ Cache-Control: public, max-age=300, s-maxage=3600`,
     frTitle: 'Guide AI Meta Title Generator : Rédiger des titres clairs sans bourrage de mots-clés',
     metaTitle: 'AI Meta Title Generator Guide: Natural Titles | naviseo.org',
     metaDescription:
-      'Generate clear, unique HTML <title> tag options with display-width estimates and optional live URL context while following Google title link guidance.',
+      'Generate clear, unique HTML <title> tag options with real Arial pixel widths and optional live URL context while following Google title link guidance.',
     frMetaDescription:
       'Générez des balises HTML <title> naturelles et uniques avec estimation de largeur d’affichage et extraction optionnelle depuis une URL.',
     primaryKeyword: 'ai meta title generator',
@@ -562,10 +562,10 @@ Cache-Control: public, max-age=300, s-maxage=3600`,
       {
         heading: 'How does the naviseo.org AI Meta Title Generator work?',
         directAnswer:
-          'You enter a topic or keyword, optional brand name, preferred tone, or a live page URL for H1/title context; the tool generates distinct natural-language title candidates alongside estimated pixel widths.',
+          'You enter a topic or keyword, optional brand name, preferred tone, or a live page URL for H1/title context; the tool generates distinct natural-language title candidates alongside real Arial pixel widths.',
         paragraphs: [
           'Open the [naviseo.org AI Meta Title Generator](/en/tools/ai-meta-title-generator). When Gemini is configured server-side, it produces tailored AI drafts; otherwise it automatically uses a deterministic SEO copywriting engine and truthfully labels which engine ran.',
-          'Every candidate is paired with an estimated desktop display width (~580 px editorial guide) and character count. Treat those numbers strictly as practical formatting guides—Google has no fixed character limit for title tags and truncates according to available display width.',
+          'Every candidate is paired with an real Arial desktop pixel width (600 px budget) and character count. Treat those numbers strictly as practical formatting guides—Google has no fixed character limit for title tags and truncates according to available display width.',
         ],
         tableData: {
           caption: 'Weak vs. Natural Meta Title Examples',
@@ -589,7 +589,7 @@ Cache-Control: public, max-age=300, s-maxage=3600`,
           'Make every indexable URL’s <title> tag unique and specific to its exact topic',
           'Put primary descriptive words naturally near the beginning of the title',
           'Keep titles aligned with the visible page H1 so Google rarely rewrites them',
-          'Check display-width estimates around ~580 px as a guide, not a rigid ranking rule',
+          'Check real Arial pixel width against the 600 px desktop budget as a guide, not a rigid ranking rule',
           'Review every generated draft manually before pasting into production templates',
         ],
       },
