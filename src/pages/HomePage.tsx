@@ -61,9 +61,9 @@ const EXAMPLE_ISSUES = [
   {
     severity: 'Warning' as const,
     severityClasses: 'text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900',
-    title: 'Title tag exceeds 580 px on 4 pages',
+    title: 'Title tag exceeds 600 Arial px on 4 pages',
     why: 'Important words may get cut off in Google search snippets.',
-    fix: 'Trim titles toward 50–58 characters with key terms first.',
+    fix: 'Measure real Arial pixel width, keep key terms first, and check mobile truncation.',
     toolId: 'meta-title-checker',
     toolLabel: 'Meta Title Checker',
   },
