@@ -1159,10 +1159,10 @@ const TOOL_SPECIFIC_GUIDES: Record<string, ToolRichGuide> = {
   'ai-meta-title-generator': {
     exampleInput: 'Keyword: "free dns lookup tool" | Brand: "naviseo.org" | Tone: Clear | Optional URL: https://naviseo.org/en/tools/dns-lookup',
     exampleOutputExplanation:
-      'Optionally fetches the live page title and H1 for context, then generates multiple natural, unique <title> tag variations with estimated desktop pixel widths and character counts.',
+      'Optionally fetches the live page title and H1 for context, then generates multiple natural, unique <title> tag variations with real Arial desktop pixel widths and character counts.',
     commonProblems: [
       {
-        problem: 'Generated title looks truncated beyond ~580 px.',
+        problem: 'Generated title looks truncated beyond 600 Arial px.',
         solution: 'Tighten filler adjectives, move the most descriptive phrase toward the front, and trim redundant brand suffixes.',
       },
       {
