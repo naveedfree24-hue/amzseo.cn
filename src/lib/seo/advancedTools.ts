@@ -2,6 +2,7 @@ import dns from 'node:dns/promises';
 import net from 'node:net';
 import * as cheerio from 'cheerio/slim';
 import { safePublicFetch, validatePublicUrlSyntax } from '../security/ssrf.ts';
+import { measureSerpPixelWidth } from './pixelWidth.ts';
 
 export class AdvancedToolHttpError extends Error {
   status: number;
@@ -1264,11 +1265,13 @@ export interface AiMetaInput {
   geminiApiKey?: string;
 }
 
-function estimateTitlePixels(text: string): number {
-  return Math.round(text.length * 8.6);
+function measureTitlePixels(text: string): { px: number; estPx: number } {
+  const px = measureSerpPixelWidth(text, 20);
+  // estPx kept as a backwards-compatible alias; value is real Arial width.
+  return { px, estPx: px };
 }
 
-function buildRuleBasedTitles(input: AiMetaInput): Array<{ text: string; angle: string; chars: number; estPx: number }> {
+function buildRuleBasedTitles(input: AiMetaInput): Array<{ text: string; angle: string; chars: number; px: number; estPx: number }> {
   const kw = input.primaryKeyword.trim() || input.topic.trim();
   const capKw = kw.replace(/\b\w/g, (c) => c.toUpperCase());
   const topic = input.topic.trim() || capKw;
@@ -1290,7 +1293,7 @@ function buildRuleBasedTitles(input: AiMetaInput): Array<{ text: string; angle: 
 
   return raw.map((item) => {
     const clean = item.text.length > 68 ? item.text.slice(0, 65).trimEnd() + '…' : item.text;
-    return { text: clean, angle: item.angle, chars: clean.length, estPx: estimateTitlePixels(clean) };
+    return { text: clean, angle: item.angle, chars: clean.length, ...measureTitlePixels(clean) };
   });
 }
 
@@ -1422,7 +1425,7 @@ ${extractedContext ? `Live page context: ${extractedContext}` : ''}`;
             .map((x) => {
               const t = x.text!.trim();
               return input.mode === 'title'
-                ? { text: t, angle: String(x.angle || 'Editorial Option'), chars: t.length, estPx: estimateTitlePixels(t) }
+                ? { text: t, angle: String(x.angle || 'Editorial Option'), chars: t.length, ...measureTitlePixels(t) }
                 : { text: t, angle: String(x.angle || 'Editorial Option'), chars: t.length };
             });
           if (suggestions.length >= 3) {
