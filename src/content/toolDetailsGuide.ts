@@ -20,9 +20,9 @@ export interface ToolRichGuide {
 
 const TOOL_SPECIFIC_GUIDES: Record<string, ToolRichGuide> = {
   'meta-title-checker': {
-    exampleInput: 'https://www.wikipedia.org  (or draft: "Technical SEO Audit Guide & Free Checker | naviseo.org")',
+    exampleInput: 'https://naviseo.org/en/tools/meta-title-checker  (or draft: "Meta Title Checker – Pixel Width & SERP Preview | Naviseo")',
     exampleOutputExplanation:
-      'Returns the exact <title> string from raw HTML alongside its character count and estimated display width (~580px editorial desktop reference). There is no fixed Google character limit; these estimates help keep descriptive, unique titles legible on narrower screens.',
+      'Returns the exact title and meta description from raw HTML, measures both with real Arial pixel widths, shows desktop/mobile previews and likely cut text, checks keyword visibility, and can bulk-check up to 50 pasted rows for duplicates and missing fields. There is no fixed Google character limit.',
     commonProblems: [
       {
         problem: 'Important topic words appear near the end of a long title and get clipped with "..." on narrower search displays.',
@@ -35,7 +35,7 @@ const TOOL_SPECIFIC_GUIDES: Record<string, ToolRichGuide> = {
     ],
     limitations: [
       'Inspects the raw HTTP HTML <title> tag, not post-JavaScript client mutations.',
-      'Character counts and pixel width (~8.6px average per character) are editorial guidance only — Google truncates titles by available display width, has no fixed character limit, and does not treat 30–60 or 50–60 characters as ranking requirements.',
+      'Pixel budgets are truncation guidance only — Google truncates titles by available display width, has no fixed character limit, and does not treat 30–60 or 50–60 characters as ranking requirements. Bulk mode checks pasted rows only; it does not fetch a sitemap.',
     ],
     faqs: [
       {
