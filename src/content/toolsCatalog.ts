@@ -1270,9 +1270,9 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     category: 'AI SEO & GEO',
     secondaryCategories: ['On-Page SEO'],
     usesServerFetch: true,
-    summary: 'Draft natural, unique HTML <title> tag options with optional live URL context extraction and estimated pixel-width indicators.',
+    summary: 'Draft natural, unique HTML <title> tag options with optional live URL context extraction and real Arial pixel-width indicators.',
     metaTitle: 'Free AI Meta Title Generator & Width Tester | naviseo.org',
-    metaDescription: 'Generate clear, natural, non-stuffed HTML meta title ideas with display-width estimates and optional live URL extraction free on naviseo.org.',
+    metaDescription: 'Generate clear, natural, non-stuffed HTML meta title ideas with real Arial pixel widths and optional live URL extraction free on naviseo.org.',
     executionNote: 'Uses server-side Gemini (when configured) with an automatic deterministic SEO copywriting fallback, and truthfully displays which engine produced the suggestions.',
     whoCanUse: [
       'Bloggers and copywriters testing fresh headline angles without keyword stuffing.',
@@ -1283,18 +1283,18 @@ export const SEO_TOOLS_CATALOG: SeoToolDef[] = [
     bestWayToUse: [
       'Enter your target keyword/topic, brand name, and desired tone (Clear, Technical, Editorial, or Direct), or optionally pull H1/title context from a live URL.',
       'Click Generate Meta Titles to receive multiple distinct, natural-language options.',
-      'Compare estimated pixel widths and character counts as editorial guidance—remember Google has no fixed character limit and truncates by available display width.',
+      'Compare real Arial pixel widths and character counts as editorial guidance—remember Google has no fixed character limit and truncates by available display width.',
       'Pick the clearest, most accurate option matching your visible page H1, then preview it in SERP Snippet Preview.',
     ],
     howItImprovesSite: [
       'Encourages descriptive, unique titles that accurately set reader expectations before the click.',
       'Helps avoid repetitive boilerplate or stuffed keyword lists that Google frequently rewrites.',
       'Saves time during large content refreshes while keeping humans in charge of final editorial review.',
-      'Outputs copy-ready <title> HTML snippets aligned with real display-width estimates.',
+      'Outputs copy-ready <title> HTML snippets aligned with real Arial pixel widths.',
     ],
     specsTable: [
       { metric: 'Generation Engine', target: 'AI or Deterministic SEO Engine', notes: 'Transparently labels gemini vs. rule-based engine per run.' },
-      { metric: 'Width Estimate', target: '~580 px editorial guide', notes: 'Google truncates by pixel width, not a fixed character rule.' },
+      { metric: 'Arial Pixel Width', target: '600 px desktop budget', notes: 'Google truncates by pixel width, not a fixed character rule.' },
       { metric: 'Context Import', target: 'Optional Live URL Fetch', notes: 'Reads current <title>, H1, and intro text when URL is provided.' },
       { metric: 'Safety Rule', target: 'Human Review Required', notes: 'Always confirm claims match the real content on the page.' },
     ],
