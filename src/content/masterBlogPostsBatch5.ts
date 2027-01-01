@@ -45,7 +45,7 @@ export const MASTER_BLOG_POSTS_BATCH_5: BlogArticle[] = [
       },
       {
         heading: 'How do you inspect and refine truncated title tags using naviseo.org?',
-        directAnswer: 'Paste any live URL into /en/tools/meta-title-checker to inspect its rendered <title>, uniqueness, and editorial display-width estimates, then refine descriptive variations in the live editor.',
+        directAnswer: 'Paste any live URL into /en/tools/meta-title-checker to inspect its rendered <title>, uniqueness, and real Arial pixel width with desktop/mobile previews, then refine descriptive variations in the live editor.',
         paragraphs: [
           'Remember that Google has no fixed title character limit and truncates according to available display width on each device. Checking live rendered HTML exposes CMS boilerplate prefixes or repeated brand names pushing useful words out of view.',
         ],

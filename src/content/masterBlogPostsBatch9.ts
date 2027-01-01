@@ -814,7 +814,7 @@ Source 2: https://notes.example.net/removed-post
           'You can complete this full QA check in under three minutes using existing free tools on `naviseo.org`:',
         ],
         checklist: [
-          'Step 1 — Run your target URL (or paste your draft) into the [Meta Title Checker](/en/tools/meta-title-checker). It fetches the live `<title>` from HTML, displays character count plus an estimated pixel width (`characters × 8.6 px` editorial estimate), and flags missing, brief, or potentially truncated titles.',
+          'Step 1 — Run your target URL (or paste your draft) into the [Meta Title Checker](/en/tools/meta-title-checker). It fetches the live `<title>` from HTML, measures real Arial pixel width, previews desktop and mobile truncation, checks keyword visibility, and flags missing, brief, duplicate or potentially truncated titles.',
           'Step 2 — Open the [Meta Description Checker](/en/tools/meta-description-checker) to fetch the live `<meta name="description">` or draft a revised summary. Confirm quotes are HTML-escaped (`&quot;`) so attributes never break inside `<head>` when you copy the generated tag.',
           'Step 3 — Paste both tags into the [SERP Snippet Preview](/en/tools/serp-snippet-preview) and toggle between **Desktop** (`160`-character description preview) and **Mobile** (`120`-character description preview). Check that the most informative part of your long-tail phrase stays visible on mobile before any ellipsis.',
           'Step 4 — Verify alignment with your primary heading using the [H1 Checker](/en/tools/h1-checker), and ensure natural body phrasing without over-repetition using the [Keyword Density Checker](/en/tools/keyword-density-checker).',
