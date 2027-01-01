@@ -1006,7 +1006,7 @@ v=DMARC1; p=none; rua=mailto:dmarc@example.com`,
 > Free technical SEO checker and 44 practical browser and server-side web utilities.
 
 ## Core Tools
-- [Website SEO Checker](https://naviseo.org/en/tools/meta-title-checker): Inspect live page title tags and display width.
+- [Meta Title Checker](https://naviseo.org/en/tools/meta-title-checker): Inspect live page title tags and real Arial pixel width.
 - [DNS Lookup](https://naviseo.org/en/tools/dns-lookup): Check live A, AAAA, MX, TXT, SPF, and DMARC records.`,
         checklist: [
           'Place the file at your exact root domain path: /llms.txt',
