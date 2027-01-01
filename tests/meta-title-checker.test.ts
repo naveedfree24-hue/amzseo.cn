@@ -52,3 +52,19 @@ test('bulk meta checker parses rows, flags duplicates/missing fields, and export
   assert.match(csv, /^url,title,title_chars,title_desktop_px,description/);
   assert.match(csv, /Duplicate title/);
 });
+
+test('AI meta title suggestions use real Arial pixel width, not chars x 8.6', async () => {
+  const { runAiMetaGenerate } = await import('../src/lib/seo/advancedTools.ts');
+  const result = await runAiMetaGenerate({
+    mode: 'title',
+    topic: 'technical seo audit',
+    primaryKeyword: 'technical seo audit',
+    brandName: 'naviseo.org',
+  });
+  assert.ok(result.suggestions.length >= 3);
+  for (const suggestion of result.suggestions as Array<{ chars: number; px: number; estPx: number }>) {
+    assert.equal(typeof suggestion.px, 'number');
+    assert.equal(suggestion.estPx, suggestion.px);
+    assert.notEqual(suggestion.px, Math.round(suggestion.chars * 8.6));
+  }
+});
