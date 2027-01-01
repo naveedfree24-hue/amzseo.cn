@@ -804,7 +804,7 @@ function AiMetaWorkspace({ toolId }: { toolId: 'ai-meta-title-generator' | 'ai-m
     engine: string;
     engineLabel: string;
     extractedContext: string | null;
-    suggestions: Array<{ angle: string; text: string; chars: number; estPx?: number }>;
+    suggestions: Array<{ angle: string; text: string; chars: number; px?: number; estPx?: number }>;
   } | null>(null);
 
   const generate = async () => {
@@ -924,7 +924,7 @@ function AiMetaWorkspace({ toolId }: { toolId: 'ai-meta-title-generator' | 'ai-m
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-bold text-[#1D4ED8] dark:text-blue-400 uppercase">{s.angle}</span>
                     <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
-                      {s.chars} chars{typeof s.estPx === 'number' ? ` · ~${s.estPx} px` : ''}
+                      {s.chars} chars{typeof (s.px ?? s.estPx) === 'number' ? ` · ${s.px ?? s.estPx}/600 Arial px` : ''}
                     </span>
                   </div>
                   <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">{s.text}</p>
