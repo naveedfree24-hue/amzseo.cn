@@ -71,7 +71,7 @@ export function PrivacyPage() {
       <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 pt-2">2. Passwords &amp; Security</h2>
       <p>Account passwords are salted and hashed with cryptographic scrypt before storage. We never store plaintext passwords or sell personal information to third parties.</p>
       <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 pt-2">3. Advertising Readiness</h2>
-      <p>No third-party advertising scripts are loaded by default. Should Google AdSense be enabled in the future following publisher approval, an explicit consent notice will be provided.</p>
+      <p>We use Google Analytics 4 (measurement ID G-0EW9TP1EN9) with Consent Mode v2: analytics and advertising storage are denied by default until consent is granted. No third-party advertising scripts are loaded by default. Should Google AdSense be enabled in the future following publisher approval, an explicit consent notice will be provided.</p>
     </LegalShell>
   );
 }
@@ -106,7 +106,7 @@ export function CookiePolicyPage() {
   return (
     <LegalShell title={t.footer.cookies} updated="2026-12-15" path="/cookies">
       <p>naviseo.org operates without invasive tracking cookies. Anonymous audit history may be saved locally inside your browser’s localStorage for your convenience and can be cleared at any time.</p>
-      <p>Advertising cookies are not active unless and until third-party advertising is approved and explicitly consented to by the visitor.</p>
+      <p>We use Google Analytics 4 (measurement ID G-0EW9TP1EN9) with Consent Mode v2: analytics and advertising storage are denied by default until consent is granted. Advertising cookies are not active unless and until third-party advertising is approved and explicitly consented to by the visitor.</p>
     </LegalShell>
   );
 }
